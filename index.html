@@ -718,6 +718,7 @@ function renderMCW(q,card){
   function reveal(){
     acts.remove();ans.readOnly=true;
     after.append(el("div",{class:"note"},el("b",{text:"Fasit: "}),Object.assign(el("span"),{innerHTML:md((q.options.find(o=>o.k===q.correct)||{}).t||q.correct)})),
+      fasitBox({...q,fasit:String(q.fasit||"").replace(/^\s*<b>Riktig svar: [A-Z]<\/b>(<br\s*\/?>)?\s*/,"")}),
       el("p",{class:"verdict",text:"Stemte svaret ditt med fasiten?"}),
       el("div",{class:"actions"},el("button",{onclick:()=>fin(0),text:"Nei"}),el("button",{class:"primary",onclick:()=>fin(1),text:"Ja"})));
   }
