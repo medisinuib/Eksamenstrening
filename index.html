@@ -669,7 +669,7 @@ function renderReview(q,card,r){
     card.append(el("p",{class:`verdict ${ok?"ok":"bad"}`,text:r.correct?(ok?`✓ Du svarte ${r.chosen}, riktig`:`✗ Du svarte ${r.chosen}, riktig var ${r.correct}`):`Du svarte ${r.chosen}`}));
   }else{
     card.append(el("label",{class:"f",text:"Ditt svar"}),el("textarea",{readOnly:true,value:r.answer||""},r.answer||""));
-    card.append(el("p",{class:"verdict",text:r.written?(r.score>=1?"✓ Stemte med fasiten":"✗ Stemte ikke med fasiten")+(r.correctT?": "+r.correctT:""):`Du ga deg ${fmt(r.score)} av ${fmt(r.max)} poeng`}));
+    card.append(el("p",{class:"verdict",text:r.written?(r.score>=1?"✓ Stemte med fasiten":r.score>0?"◐ Stemte delvis med fasiten":"✗ Stemte ikke med fasiten")+(r.correctT?": "+r.correctT:""):`Du ga deg ${fmt(r.score)} av ${fmt(r.max)} poeng`}));
     if(r.ok)card.append(el("div",{class:"note"},el("b",{text:"✓ Riktig: "}),r.ok));
     if(r.miss)card.append(el("div",{class:"note"},el("b",{text:"✗ Manglet: "}),r.miss));
   }
@@ -719,8 +719,7 @@ function renderMCW(q,card){
     acts.remove();ans.readOnly=true;
     after.append(el("div",{class:"note"},el("b",{text:"Fasit: "}),Object.assign(el("span"),{innerHTML:md((q.options.find(o=>o.k===q.correct)||{}).t||q.correct)})),
       fasitBox({...q,fasit:String(q.fasit||"").replace(/^\s*<b>Riktig svar: [A-Z]<\/b>(<br\s*\/?>)?\s*/,"")}),
-      el("p",{class:"verdict",text:"Stemte svaret ditt med fasiten?"}),
-      el("div",{class:"actions"},el("button",{onclick:()=>fin(0),text:"Nei"}),el("button",{class:"primary",onclick:()=>fin(1),text:"Ja"})));
+      el("div",{class:"actions",style:"align-items:center"},el("span",{style:"font-weight:700;margin-right:4px",text:"Stemte svaret ditt med fasiten?"}),el("button",{onclick:()=>fin(0),text:"Nei"}),el("button",{onclick:()=>fin(.5),text:"Delvis"}),el("button",{class:"primary",onclick:()=>fin(1),text:"Ja"})));
   }
   function fin(s){record(q,s,{answer:ans.value.trim(),written:true,correct:q.correct,correctT:otxt(q,q.correct)});reward(s===1,s);Q.i++;showQ()}
 }
