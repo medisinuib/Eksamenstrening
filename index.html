@@ -205,6 +205,7 @@ let shared = new Map(); // id -> stored question in shared db
 let BANK = [];          // {id,title,tema,type,kilde,g}
 const cache = new Map(); // id -> parsed question
 const S = { themes:new Set(), type:"begge", count:10, onlyG:false, onlyMissed:false, skipU:true, src:"begge" };
+try{S.noOpts=!!localStorage.getItem("noOpts")}catch(_){S.noOpts=false}
 let Q = null;           // current session
 
 /* ---------- storage (convenience only) ---------- */
@@ -418,6 +419,7 @@ function renderSetup(){
   box.append(tg("Bare gjengangere","onlyG"));
   box.append(el("label",{class:"toggle"},el("input",{type:"checkbox",checked:!!S.onlyNew,onchange:e=>{S.onlyNew=e.target.checked;if(S.onlyNew)S.onlyMissed=false;renderSetup()}}),"Bare nye oppgaver"));
   if(Object.keys(qhist).length)box.append(el("label",{class:"toggle"},el("input",{type:"checkbox",checked:!!S.onlyMissed,onchange:e=>{S.onlyMissed=e.target.checked;if(S.onlyMissed)S.onlyNew=false;renderSetup()}}),"Bare oppgaver jeg har bommet på før"));
+  box.append(el("label",{class:"toggle"},el("input",{type:"checkbox",checked:!!S.noOpts,onchange:e=>{S.noOpts=e.target.checked;try{localStorage.setItem("noOpts",S.noOpts?"1":"")}catch(_){}}}),"Skru av alternativer på flervalg (skriv svaret selv)"));
   
   const av=available();
   box.append(el("h2",{text:"4. Antall oppgaver"}));
@@ -657,7 +659,7 @@ function reward(ok,frac){
 /* tidligere besvart oppgave */
 function renderReview(q,card,r){
   card.append(paras(q.stem));if(q.img&&q.img.length)card.append(qimgs(q));
-  if(q.type==="Flervalg"&&q.options){
+  if(q.type==="Flervalg"&&q.options&&!r.written){
     const wrap=el("div",{class:"opts"});
     q.options.forEach(o=>{const b=el("button",{class:"opt",disabled:true},el("span",{class:"k",text:o.k}),Object.assign(el("span"),{innerHTML:md(o.t)}));
       if(r.correct){if(o.k===r.correct)b.classList.add("right");else if(o.k===r.chosen)b.classList.add("wrong");else b.classList.add("dim")}else if(o.k===r.chosen)b.classList.add("right");
@@ -667,7 +669,7 @@ function renderReview(q,card,r){
     card.append(el("p",{class:`verdict ${ok?"ok":"bad"}`,text:r.correct?(ok?`✓ Du svarte ${r.chosen}, riktig`:`✗ Du svarte ${r.chosen}, riktig var ${r.correct}`):`Du svarte ${r.chosen}`}));
   }else{
     card.append(el("label",{class:"f",text:"Ditt svar"}),el("textarea",{readOnly:true,value:r.answer||""},r.answer||""));
-    card.append(el("p",{class:"verdict",text:`Du ga deg ${fmt(r.score)} av ${fmt(r.max)} poeng`}));
+    card.append(el("p",{class:"verdict",text:r.written?(r.score>=1?"✓ Stemte med fasiten":"✗ Stemte ikke med fasiten")+(r.correctT?": "+r.correctT:""):`Du ga deg ${fmt(r.score)} av ${fmt(r.max)} poeng`}));
     if(r.ok)card.append(el("div",{class:"note"},el("b",{text:"✓ Riktig: "}),r.ok));
     if(r.miss)card.append(el("div",{class:"note"},el("b",{text:"✗ Manglet: "}),r.miss));
   }
@@ -677,6 +679,7 @@ function renderReview(q,card,r){
 
 /* flervalg */
 function renderMC(q,card){
+  if(S.noOpts&&q.correct)return renderMCW(q,card);
   card.append(paras(q.stem));if(q.img&&q.img.length)card.append(qimgs(q));
   const wrap=el("div",{class:"opts"});
   const btns=q.options.map((o,idx)=>el("button",{class:"opt","data-k":o.k,onclick:()=>{const sel=window.getSelection&&String(window.getSelection()||"");if(sel.trim())return;answer(o.k)}},el("span",{class:"k",text:o.k}),Object.assign(el("span"),{innerHTML:md(o.t)})));
@@ -702,6 +705,23 @@ function renderMC(q,card){
     keyH=e=>{if(e.key==="Enter"){e.preventDefault();Q.i++;showQ()}};
   }
   keyH=e=>{if(e.target.tagName==="TEXTAREA"||e.target.tagName==="INPUT")return;const k=e.key.toUpperCase();if(q.options.some(o=>o.k===k)){e.preventDefault();answer(k)}};
+}
+
+/* flervalg uten alternativer: skriv selv */
+function renderMCW(q,card){
+  card.append(paras(q.stem));if(q.img&&q.img.length)card.append(qimgs(q));
+  const ans=el("textarea",{id:"ans",placeholder:"Skriv svaret ditt selv, uten alternativer …"});
+  card.append(el("label",{class:"f",for:"ans",text:"Ditt svar"}),ans);
+  const after=el("div");card.append(after);
+  const acts=el("div",{class:"actions"},el("button",{class:"primary",onclick:reveal,text:"Vis fasit"}));card.append(acts);
+  keyH=null;setTimeout(()=>ans.focus(),60);
+  function reveal(){
+    acts.remove();ans.readOnly=true;
+    after.append(el("div",{class:"note"},el("b",{text:"Fasit: "}),Object.assign(el("span"),{innerHTML:md((q.options.find(o=>o.k===q.correct)||{}).t||q.correct)})),
+      el("p",{class:"verdict",text:"Stemte svaret ditt med fasiten?"}),
+      el("div",{class:"actions"},el("button",{onclick:()=>fin(0),text:"Nei"}),el("button",{class:"primary",onclick:()=>fin(1),text:"Ja"})));
+  }
+  function fin(s){record(q,s,{answer:ans.value.trim(),written:true,correct:q.correct,correctT:otxt(q,q.correct)});reward(s===1,s);Q.i++;showQ()}
 }
 
 /* kortsvar */
