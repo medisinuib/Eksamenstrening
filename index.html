@@ -11,7 +11,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. */
-(function(){var V='fcb636b8a255',rort=false;
+(function(){var V='71d4262fa481',rort=false;
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -1196,5 +1196,6 @@ function examSection(){
   cloudInit();
 })();
 </script>
+<div id="sistoppd" style="text-align:center;font-size:11px;color:#9a9aa3;opacity:.8;padding:24px 16px 14px">Sist oppdatert lørdag 5. desember kl. 09.18</div>
 </body>
 </html>
