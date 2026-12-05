@@ -8,6 +8,22 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Eksamenstrening">
 <meta name="theme-color" content="#6d4aff">
+<meta http-equiv="Cache-Control" content="no-cache">
+<script>
+/* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. */
+(function(){var V='fcb636b8a255',rort=false;
+['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
+function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
+function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
+b.textContent='Ny versjon av siden er klar \u2013 trykk for \u00e5 oppdatere';
+b.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99999;padding:12px 18px;border:0;border-radius:999px;background:#6d4aff;color:#fff;font:600 15px system-ui,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.25);cursor:pointer;max-width:calc(100% - 32px)';
+b.onclick=function(){last(nv)};document.body.appendChild(b)}
+function sjekk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+if(!j||!j.v||j.v===V)return;if(!rort)last(j.v);else banner(j.v)}).catch(function(){})}
+addEventListener('load',sjekk);
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')sjekk()});
+setInterval(sjekk,30*60*1000);})();
+</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Eksamenstrening MED5</title>
