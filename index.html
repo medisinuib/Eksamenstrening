@@ -11,7 +11,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. */
-(function(){var V='71d4262fa481',rort=false;
+(function(){var V='d6b0ee00199b',rort=false;
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -85,6 +85,7 @@ button.ghost{background:transparent}
 .hud{display:flex;align-items:center;gap:12px;margin-bottom:14px}
 .card.search{padding:14px 16px}.searchlbl{display:block;font-weight:700;margin-bottom:6px}#qsearch{width:100%;min-height:42px;box-sizing:border-box;font:inherit;font-size:.95rem;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line,#ccc);background:var(--card,#fff);color:inherit}#qsearch:focus{outline:2px solid var(--acc);outline-offset:1px}
 .searchbar{margin:0 0 28px}
+.navtabs{margin:4px 0 22px;background:#fff}
 .shead{display:flex;justify-content:flex-end;margin:-4px 0 2px}
 .progbtn{display:inline-flex;align-items:center;gap:6px;padding:0 4px;width:auto;margin:0;font-weight:600;background:none;border:none;box-shadow:none;color:var(--acc);min-height:40px;border-radius:8px}
 .progbtn:hover{text-decoration:underline;background:none}
@@ -409,6 +410,13 @@ function available(){
   const anyT=sWords().length>0;
   return BANK.filter(b=>(anyT||S.themes.has(b.tema))&&sHit(b)&&(S.type==="begge"||b.type===(S.type==="flervalg"?"Flervalg":"Kortsvar"))&&(!S.onlyG||b.g)&&(!S.skipU||!b.u)&&(S.src==="begge"||(S.src==="forelesning"?b.c:!b.c))&&yHit(b)&&(!S.skipHi||!isHi(b))&&(!S.onlyMissed||(qhist[b.id]&&qhist[b.id].last<.7))&&(!S.onlyNew||!qhist[b.id]));
 }
+function pageTop(A,oldBody,act){
+  A.append(el("h1",{text:"Eksamenstrening"}),el("p",{class:"sub",text:(()=>{const nc=BANK.filter(b=>b.c).length;return `${BANK.length-nc} oppgaver fra tidligere UiB-eksamener${nc?` + ${nc} egne øvingsoppgaver laget ut fra forelesninger og læringsmål`:""}. Velg tema, antall og kjør på.`})()}));
+  A.append(el("p",{class:"hint cloudst",text:cloudText()}));
+  if(!oldBody&&!window.SHOW_NOTION&&!/github\.io$/.test(location.hostname)&&!sessionStorage.getItem("med5quiz:movedx")){const NY="https://medisinuib.github.io/Eksamenstrening/";const tip=el("div",{class:"movedtip"},el("span",{},"💡 Tips: På den nye nettadressen huskes fremdriften din automatisk: ",el("a",{href:NY,target:"_blank",rel:"noopener",text:"medisinuib.github.io/Eksamenstrening"})),el("button",{class:"ghost","aria-label":"Lukk tipset",onclick:()=>{try{sessionStorage.setItem("med5quiz:movedx","1")}catch(e){}tip.remove()},text:"✕"}));A.append(tip)}
+  A.append(el("p",{class:"hint disclaimer",text:"Laget av en medstudent, ikke offisielt fra UiB. Oppgavene fra forelesningene og alle forklaringene er skrevet med hjelp av KI og kan inneholde feil. Ser du noe rart, si fra med 💬-knappen nede til høyre."}));
+  if(!oldBody)A.append(el("div",{class:"seg navtabs",role:"tablist","aria-label":"Side"},[["tema","Lag oppgavesett"],["prog","Min progresjon"]].map(([k,l])=>el("button",{role:"tab","aria-selected":act===k?"true":"false","aria-pressed":act===k?"true":"false",onclick:()=>{if(act===k)return;k==="prog"?renderProgress():renderSetup()},text:l}))));
+}
 function renderSetup(){
   const saved=store.get("setup",null);
   if(saved&&!renderSetup._init){(saved.themes||[]).forEach(t=>BANK.some(b=>b.tema===t)&&S.themes.add(t));Object.assign(S,{type:saved.type||"begge",count:saved.count||10,onlyG:!!saved.onlyG,skipU:saved.skipU!==false,src:saved.src||"begge"});if(saved.y0)S.y0=saved.y0;if(saved.y1)S.y1=saved.y1;renderSetup._init=1}renderSetup._init=1;
@@ -417,13 +425,10 @@ function renderSetup(){
   const counts={};BANK.forEach(b=>counts[b.tema]=(counts[b.tema]||0)+1);
   const oldBody=renderSetup._bodyOnly&&document.getElementById("setupBody");renderSetup._bodyOnly=0;
   const A=oldBody?{append(){}}:app;if(!oldBody)app.replaceChildren();
-  A.append(el("h1",{text:"Eksamenstrening"}),el("p",{class:"sub",text:(()=>{const nc=BANK.filter(b=>b.c).length;return `${BANK.length-nc} oppgaver fra tidligere UiB-eksamener${nc?` + ${nc} egne øvingsoppgaver laget ut fra forelesninger og læringsmål`:""}. Velg tema, antall og kjør på.`})()}));
-  A.append(el("p",{class:"hint cloudst",text:cloudText()}));
-  if(!oldBody&&!window.SHOW_NOTION&&!/github\.io$/.test(location.hostname)&&!sessionStorage.getItem("med5quiz:movedx")){const NY="https://medisinuib.github.io/Eksamenstrening/";const tip=el("div",{class:"movedtip"},el("span",{},"💡 Tips: På den nye nettadressen huskes fremdriften din automatisk: ",el("a",{href:NY,target:"_blank",rel:"noopener",text:"medisinuib.github.io/Eksamenstrening"})),el("button",{class:"ghost","aria-label":"Lukk tipset",onclick:()=>{try{sessionStorage.setItem("med5quiz:movedx","1")}catch(e){}tip.remove()},text:"✕"}));A.append(tip)}
-  A.append(el("p",{class:"hint disclaimer",text:"Laget av en medstudent, ikke offisielt fra UiB. Oppgavene fra forelesningene og alle forklaringene er skrevet med hjelp av KI og kan inneholde feil. Ser du noe rart, si fra med 💬-knappen nede til høyre."}));
+  pageTop(A,oldBody,"tema");
   {const sc=el("div",{class:"searchbar"});
    const inp=el("input",{type:"search",id:"qsearch",placeholder:"Søk etter oppgaver …","aria-label":"Søk etter oppgaver, for eksempel EKG eller D-dimer",value:S.q||"",autocomplete:"off",oninput:e=>{S.q=e.target.value;clearTimeout(renderSetup._t);renderSetup._t=setTimeout(()=>{renderSetup._bodyOnly=1;renderSetup()},150)}});
-   sc.append(el("div",{class:"shead"},el("button",{class:"progbtn",onclick:()=>renderProgress()},el("span",{text:"Min progresjon"}),el("span",{"aria-hidden":"true",text:"→"}))),inp);
+   sc.append(inp);
    if(!oldBody)A.append(sc);}
   const body=oldBody||el("div",{id:"setupBody"});if(oldBody)body.replaceChildren();else app.append(body);
   {const sres=el("div",{class:"sres",style:"margin:-4px 4px 12px"});body.append(sres);if(sWords().length){const n=available().length;
@@ -519,30 +524,31 @@ function pstats(list){const d=list.filter(b=>qhist[b.id]);const conf=Math.min(1,
 function startFrom(list){if(!list.length)return;startSession(shuffle(list).slice(0,Math.min(S.count||10,list.length)))}
 function renderProgress(){
   setFab("Min progresjon","Annet",false,"Gi tilbakemelding");
-  const PS=renderProgress.s||"begge";
+  const PS="begge";
   const pool=BANK.filter(b=>(!S.skipU||!b.u)&&(PS==="begge"||(PS==="forelesning"?b.c:!b.c)));
   const all=pstats(pool);
-  app.replaceChildren(el("div",{class:"row",style:"justify-content:space-between;align-items:center"},el("button",{class:"link",onclick:()=>renderSetup(),text:"← Tilbake"}),el("span")),el("h1",{text:"Min progresjon"}));
-  app.append(el("h2",{class:"psec",text:"Oppgaver"}),el("div",{class:"flabel",text:"Vis progresjon for:"}));
-  app.append(el("div",{class:"seg pfilter",role:"group","aria-label":"Kilde"},[["eksamen","Tidligere eksamen"],["forelesning","Fra forelesningene"],["begge","Alle oppgaver"]].map(([k,l])=>el("button",{"aria-pressed":PS===k?"true":"false",onclick:()=>{renderProgress.s=k;renderProgress()},text:l}))));
+  app.replaceChildren();pageTop(app,false,"prog");
   const top=el("div",{class:"card ptop"});
   top.append(el("div",{class:"pringcol"},ring(all.avg||0,all.avg,130,all.avg==null?"–":`${Math.round(100*all.avg)} %`,all.avg==null?"":"snittscore",all.conf),
       el("p",{class:"hint legend"},...[["var(--bad)","under 50"],["var(--warn)","50–69"],["var(--ok)","70+ %"]].map(([c,t])=>el("span",{class:"li"},el("span",{class:"dot",style:`background:${c}`}),t)))),
     el("div",{class:"pmid"},el("div",{class:"pbig",text:`${all.done} av ${all.n} gjort`}),
       all.avg==null?el("div",{class:"hint",text:"Du har ikke gjort noen oppgaver ennå."}):"",
       el("div",{class:"pbar"},el("i",{style:`width:${all.n?100*all.done/all.n:0}%`}))),
-    el("div",{class:"pact"},all.feil.length?el("button",{class:"primary",title:"Oppgaver der du fikk under 70 % sist",onclick:()=>startFrom(all.feil),text:`Øv på feil (${all.feil.length})`}):"",all.nye.length?el("button",{onclick:()=>startFrom(all.nye),text:`Nye oppgaver (${all.nye.length})`}):""));
+    el("div",{class:"pact"},all.feil.length?el("button",{title:"Oppgaver der du fikk under 70 % sist",onclick:()=>startFrom(all.feil),text:`Øv på feil (${all.feil.length})`}):"",all.nye.length?el("button",{onclick:()=>startFrom(all.nye),text:`Nye oppgaver (${all.nye.length})`}):""));
   app.append(top);
-  {const th=[...new Set(pool.map(b=>b.tema))].map(t=>{const l=pool.filter(b=>b.tema===t);return {t,l,s:pstats(l)}}).filter(x=>x.s.done>=3&&x.s.avg<.85);
-    th.forEach(x=>x.pri=(1-x.s.avg)*Math.sqrt(x.l.length));th.sort((a,b)=>b.pri-a.pri);
+  {const th=[...new Set(pool.map(b=>b.tema))].map(t=>{const l=pool.filter(b=>b.tema===t);return {t,l,s:pstats(l)}}).filter(x=>!(x.s.done>=3&&x.s.avg>=.85));
+    {const ex=pool.filter(b=>!b.c),oth=ex.filter(b=>!/^(Samfunnsmedisin|Farmakologi)/.test(b.tema)).length||1;
+     th.forEach(x=>{const ne=x.l.filter(b=>!b.c).length;x.w=/^(Samfunnsmedisin|Farmakologi)/.test(x.t)?.15:.7*ne/oth;
+      const k=Math.min(x.s.done,3)/3;x.gap=k*(1-(x.s.avg??.5))+(1-k)*.5;x.pri=x.gap*x.w})}
+    th.sort((a,b)=>b.pri-a.pri);
     const box=el("div",{class:"card prec"});
-    if(!th.length)box.append(el("div",{class:"precl",text:"Anbefalt nå"}),el("p",{class:"hint",style:"margin:4px 0 0",text:pstats(pool).done<3?"Gjør noen oppgaver først, så foreslår vi hva du bør øve mer på.":"Ingen temaer skiller seg ut som svake. Prøv nye temaer eller en prøveeksamen."}));
+    if(!th.length)box.append(el("div",{class:"precl",text:"Anbefalt nå"}),el("p",{class:"hint",style:"margin:4px 0 0",text:"Du scorer høyt på alle temaene. Prøv en prøveeksamen."}));
     else{const r=th[0],sh=t=>t.replace(/^Tema [\d–-]+: /,"");const go=x=>startFrom([...x.s.feil,...shuffle(x.s.nye)].slice(0,Math.max(10,x.s.feil.length)));
       box.append(el("div",{class:"precrow"},el("div",{style:"min-width:0"},el("div",{class:"precl",text:"Anbefalt nå"}),el("div",{class:"prect",text:sh(r.t)}),
-          el("div",{class:"hint",style:"margin:2px 0 0"},el("span",{style:`color:${pcol(r.s.avg)};font-weight:700`,text:`${Math.round(100*r.s.avg)} % snittscore`}),` på ${r.s.done} oppgaver · ${r.l.length} oppgaver i temaet`)),
+          el("div",{class:"hint",style:"margin:2px 0 0"},...(r.s.done?[el("span",{style:`color:${pcol(r.s.avg)};font-weight:700`,text:`${Math.round(100*r.s.avg)} % snittscore`}),` på ${r.s.done} oppgaver · `]:[el("b",{text:"Ikke startet"})," · "]),`${r.l.length} oppgaver i temaet`)),
         el("button",{class:"primary",onclick:()=>go(r),text:"Øv på dette"})),
-        th.length>1?el("div",{class:"precnext"},el("span",{class:"hint",text:"Deretter: "}),...th.slice(1,3).map(x=>el("button",{class:"link",onclick:()=>go(x),text:`${sh(x.t)} (${Math.round(100*x.s.avg)} %)`}))):null,
-        el("p",{class:"hint",style:"margin:8px 0 0;font-size:12px",text:"Valgt ut fra lav snittscore og hvor stort temaet er. Bare temaer der du har gjort minst 3 oppgaver er med."}))}
+        th.length>1?el("div",{class:"precnext"},el("span",{class:"hint",text:"Deretter: "}),...th.slice(1,3).map(x=>el("button",{class:"link",onclick:()=>go(x),text:`${sh(x.t)} (${x.s.done?Math.round(100*x.s.avg)+" %":"ikke startet"})`}))):"",
+        el("p",{class:"hint",style:"margin:8px 0 0;font-size:12px",text:"Valgt ut fra hvor mye temaet teller på eksamen og hvor godt du kan det. Temaer du ikke har startet på er også med."}))}
     app.append(box)}
   app.append(examSection());
   requestAnimationFrame(()=>{const a=app.querySelector(".pact button:not(#exbtn)"),b=document.getElementById("exbtn");if(a&&b){b.style.width=a.offsetWidth+"px";b.style.minHeight=a.offsetHeight+"px";b.style.minWidth="0"}});
@@ -557,7 +563,7 @@ function renderProgress(){
       el("div",{class:"pinfo"},el("b",{text:t}),el("div",{class:"hint",text:`${s.done} av ${s.n} gjort`}),el("div",{class:"pbar sm"},el("i",{style:`width:${100*s.done/s.n}%`})),
         btns.length?el("div",{class:"pbtns"},btns):""))};
   const PF=renderProgress.f||"alle";
-  app.append(el("h2",{class:"psec",text:"Temaer"}),el("div",{class:"flabel",text:"Vis temaer:"}));
+  app.append(el("h2",{class:"psec",text:"Temaer"}));
   app.append(el("div",{class:"seg pfilter",role:"group"},[["alle","Alle"],["svak","Svakest resultat"],["ny","Ikke påbegynt"]].map(([k,l])=>el("button",{"aria-pressed":PF===k?"true":"false",onclick:()=>{renderProgress.f=k;renderProgress()},text:l}))));
   const gsort=(a,b)=>{const na=parseInt((a.match(/\d+/)||[999])[0]),nb=parseInt((b.match(/\d+/)||[999])[0]);return /^Tema/.test(a)?na-nb:a.localeCompare(b,"no")};
   if(PF==="svak"){
@@ -1162,7 +1168,7 @@ function exBrowseQ(k,id,list){
 function examSection(){
   const all=store.get("exams",[]);
   const sec=el("div",{class:"card",style:"margin-bottom:18px"});
-  sec.append(el("div",{class:"row",style:"justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"},el("h2",{style:"margin:0",text:"Mine eksamensforsøk"}),el("div",{class:"pact",style:"width:auto;min-width:0"},el("button",{id:"exbtn",class:"primary",onclick:()=>renderExamStart(),text:EX&&!EX.graded?"Fortsett forsøk":"Nytt forsøk"}))));
+  sec.append(el("div",{class:"row",style:"justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"},el("h2",{style:"margin:0",text:"Mine eksamensforsøk"}),el("div",{class:"pact",style:"width:auto;min-width:0"},el("button",{id:"exbtn",onclick:()=>renderExamStart(),text:EX&&!EX.graded?"Fortsett forsøk":"Nytt forsøk"}))));
   if(!all.length){sec.append(el("p",{class:"hint",text:"Du har ikke tatt noen prøveeksamen ennå. En prøveeksamen er 120 poeng på 4 timer, satt sammen som forventet MED5-eksamen."}));return sec}
   const sh=t=>t.replace(/^Tema [\d–-]+: /,"");
   const grid=el("div",{class:"exgrid"});
@@ -1196,6 +1202,6 @@ function examSection(){
   cloudInit();
 })();
 </script>
-<div id="sistoppd" style="text-align:center;font-size:11px;color:#9a9aa3;opacity:.8;padding:24px 16px 14px">Sist oppdatert lørdag 5. desember kl. 09.18</div>
+<div id="sistoppd" style="text-align:left;font-size:11px;color:#9a9aa3;opacity:.8;padding:24px 16px 14px">Sist oppdatert lørdag 5. desember kl. 10.18</div>
 </body>
 </html>
