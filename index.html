@@ -11,7 +11,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. */
-(function(){var V='71d68f6fc6c5',rort=false;
+(function(){var V='a59642e7ab8a',rort=false;
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -232,7 +232,7 @@ body{position:relative;min-height:100vh;box-sizing:border-box;padding-bottom:48p
 .moreopts{margin-top:22px;border-top:1px solid var(--line,#e7e3f3);padding-top:14px}.moreopts>summary{cursor:pointer;list-style:none;padding:6px 0;font-size:1.02rem}.moreopts>summary::-webkit-details-marker{display:none}.moreopts>summary::before{content:"▸ ";color:#5b3fd6}.moreopts[open]>summary::before{content:"▾ "}.moh{font-size:.95rem;margin:16px 0 8px}
 @media (hover:none),(pointer:coarse){.kbtip{display:none}}
 @media (max-width:640px){body{padding-bottom:76px}.fab{width:48px;height:48px;min-height:48px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:1.25rem}.fab .fabt{display:none}}
-.fctip{position:absolute;transform:translate(-50%,calc(-100% - 12px));background:#1f1d2b;color:#fff;font-size:12px;padding:5px 9px;border-radius:6px;white-space:nowrap;pointer-events:none;z-index:5}.fctip[hidden]{display:none}.bolkwrap{flex:1;min-width:0}.ptop .pact{min-width:150px}.bolks{display:grid;grid-template-columns:1fr 1fr;gap:14px}.bolkg{background:#efe9fc;border-radius:14px;padding:10px 10px 12px;min-width:0}.bolkg>.bolkw{text-align:center;margin:0 0 8px;font-weight:600;color:#5b4b8a}.bolkp{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bolk{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;min-width:0;cursor:pointer;border-radius:12px;padding:10px 6px 8px;background:#fff;border:1px solid #e2daf7;box-shadow:0 1px 3px rgba(60,40,120,.08);transition:border-color .15s,box-shadow .15s,transform .15s}.bolk:hover,.bolk:focus-visible{border-color:#a78bfa;box-shadow:0 4px 12px rgba(109,74,255,.15);transform:translateY(-1px);outline:none}.bolkn{font-weight:700;font-size:.95rem;line-height:1.2;min-height:2.4em;display:flex;align-items:center;justify-content:center;max-width:100%}.ptop .bolkwrap{flex:1 1 100%}.ptop .pact{flex:1 1 100%;flex-direction:row}.ptop .pact button{flex:1;white-space:normal}@media (max-width:700px){.ptop .pact{flex-direction:column}}.bolkgo{font-size:12px;color:#7c5cd6;font-weight:600;opacity:.75}.bolk:hover .bolkgo{opacity:1}.bolkw{white-space:nowrap}.bolkw{margin:0 0 4px;font-size:12px}@media (max-width:700px){.bolks{grid-template-columns:1fr}}</style>
+.fctip{position:absolute;transform:translate(-50%,calc(-100% - 12px));background:#1f1d2b;color:#fff;font-size:12px;padding:5px 9px;border-radius:6px;white-space:nowrap;pointer-events:none;z-index:5}.fctip[hidden]{display:none}.bolkwrap{flex:1;min-width:0}.ptop .pact{min-width:150px}.bolks{display:grid;grid-template-columns:1fr 1fr;gap:14px}.bolkg{background:#efe9fc;border-radius:14px;padding:10px 10px 12px;min-width:0}.bolkg>.bolkw{text-align:center;margin:0 0 8px;font-weight:600;color:#5b4b8a}.bolkp{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bolk{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;min-width:0;cursor:pointer;border-radius:12px;padding:10px 6px 8px;background:#fff;border:1px solid #e2daf7;box-shadow:0 1px 3px rgba(60,40,120,.08);transition:border-color .15s,box-shadow .15s,transform .15s}.bolk:hover,.bolk:focus-visible{border-color:#a78bfa;box-shadow:0 4px 12px rgba(109,74,255,.15);transform:translateY(-1px);outline:none}.bolkn{font-weight:700;font-size:.95rem;line-height:1.2;min-height:2.4em;display:flex;align-items:center;justify-content:center;max-width:100%}.ptop .bolkwrap{flex:1 1 100%}.ptop .pact{flex:1 1 100%;flex-direction:row}.ptop .pact button{flex:1;white-space:normal}@media (max-width:700px){.ptop .pact{flex-direction:column}}.bolkgo{font-size:12px;color:#7c5cd6;font-weight:600;opacity:.75}.bolk:hover .bolkgo{opacity:1}.bolkw{white-space:nowrap}.bolkw{margin:0 0 4px;font-size:12px}@media (max-width:700px){.bolks{grid-template-columns:1fr}}.exans{white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#faf9fd;min-height:3em;line-height:1.5;margin-bottom:10px}</style>
 </head>
 <body>
 <main id="app"><div class="loading"><div><div class="spin"></div>Laster eksamensbanken …</div></div></main>
@@ -765,7 +765,7 @@ function renderReview(q,card,r){
     const ok=r.score>=1;
     card.append(el("p",{class:`verdict ${ok?"ok":"bad"}`,text:r.correct?(ok?`✓ Du svarte ${r.chosen}, riktig`:`✗ Du svarte ${r.chosen}, riktig var ${r.correct}`):`Du svarte ${r.chosen}`}));
   }else{
-    card.append(el("label",{class:"f",text:"Ditt svar"}),el("textarea",{readOnly:true,value:r.answer||""},r.answer||""));
+    card.append(el("label",{class:"f",text:"Ditt svar"}),el("div",{class:"exans",text:r.answer||""}));
     card.append(el("p",{class:"verdict",text:r.written?(r.score>=1?"✓ Stemte med fasiten":r.score>0?"◐ Stemte delvis med fasiten":"✗ Stemte ikke med fasiten")+(r.correctT?": "+r.correctT:""):`Du ga deg ${fmt(r.score)} av ${fmt(r.max)} poeng`}));
     if(r.ok)card.append(el("div",{class:"note"},el("b",{text:"✓ Riktig: "}),r.ok));
     if(r.miss)card.append(el("div",{class:"note"},el("b",{text:"✗ Manglet: "}),r.miss));
@@ -1137,7 +1137,7 @@ function exGrade(){exClean();if(!EX)return renderProgress();EX.gi=EX.gi||0;
   const card=el("div",{class:"card"});
   card.append(el("div",{class:"meta"},el("span",{class:"tag",text:q.tema}),el("span",{class:"tag plain",text:`${q.max} p`})),el("h2",{class:"qtitle",text:q.title}),paras(q.stem));
   if(q.img&&q.img.length)card.append(qimgs(q));
-  card.append(el("label",{class:"f",text:"Ditt svar"}),el("textarea",{readOnly:true},EX.ans[q.id]||"(ikke besvart)"),fasitBox(q));
+  card.append(el("label",{class:"f",text:"Ditt svar"}),el("div",{class:"exans",text:EX.ans[q.id]||"(ikke besvart)"}),fasitBox(q));
   const num=el("input",{type:"number",min:"0",max:String(q.max),step:"0.5",inputmode:"decimal","aria-label":"Poeng du fikk"});
   if(EX.pts[q.id]!=null)num.value=String(EX.pts[q.id]);else if(!(EX.ans[q.id]||"").trim())num.value="0";
   const big=el("span",{class:"big"});
@@ -1221,7 +1221,7 @@ function exBrowseQ(k,id,list){
   const ans=(a.ans||{})[id];
   if(q.type==="Flervalg"){const w=el("div",{class:"opts"});q.options.forEach(o=>{const c=o.k===q.correct?"right":o.k===ans?"wrong":"dim";w.append(el("div",{class:"opt "+c},el("span",{class:"k",text:o.k}),Object.assign(el("span"),{innerHTML:md(o.t)})))});
     card.append(el("p",{class:"hint",text:ans?(ans===q.correct?"Du svarte riktig.":`Du svarte ${ans}. Riktig svar er ${q.correct}.`):"Du svarte ikke på denne."}),w)}
-  else card.append(el("label",{class:"f",text:"Ditt svar"}),el("textarea",{readOnly:true},ans||"(ikke besvart)"));
+  else card.append(el("label",{class:"f",text:"Ditt svar"}),el("div",{class:"exans",text:ans||"(ikke besvart)"}));
   card.append(fasitBox(q),el("p",{style:`font-weight:700;color:${pcol(g/q.max)}`,text:`${q.type==="Flervalg"?"Du fikk":"Du ga deg"} ${fmt(g)} av ${fmt(q.max)} poeng.`}));
   const nav=el("div",{class:"actions"},el("button",{disabled:i<=0,onclick:()=>exBrowseQ(k,list[i-1],list),text:"← Forrige"}),el("span",{class:"hint",style:"align-self:center",text:`${i+1} av ${list.length}`}),i<list.length-1?el("button",{class:"primary",onclick:()=>exBrowseQ(k,list[i+1],list),text:"Neste →"}):el("button",{class:"primary",onclick:()=>exBrowse(k),text:"Til listen"}));
   app.replaceChildren(el("div",{class:"row",style:"justify-content:space-between;align-items:center"},el("button",{class:"link",onclick:()=>exBrowse(k),text:"← Til oppgavelisten"}),el("button",{class:"ghost small",title:"Du kan fortsette der du slapp fra forsiden",onclick:()=>{toast("Gjennomgangen er lagret. Du kan fortsette fra forsiden.");goHome()},text:"✕"})),card,nav);window.scrollTo(0,0);
@@ -1263,6 +1263,6 @@ function examSection(){
   cloudInit();
 })();
 </script>
-<div id="sistoppd" style="text-align:left;font-size:12px;color:#6b6b80;padding:24px 16px 14px">Sist oppdatert tirsdag 8. desember kl. 09.41</div>
+<div id="sistoppd" style="text-align:left;font-size:12px;color:#6b6b80;padding:24px 16px 14px">Sist oppdatert tirsdag 8. desember kl. 16.40</div>
 </body>
 </html>
