@@ -11,7 +11,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. */
-(function(){var V='e603c47c702e',rort=false;
+(function(){var V='71d68f6fc6c5',rort=false;
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -535,6 +535,8 @@ function ring(frac,avg,size,label,sub,conf){
 }
 function bolkOf(t){t=t||"";return /^Samfunnsmedisin/.test(t)?0:/^Farmakologi/.test(t)?1:/^Tema \d/.test(t)?3:2}
 /* snitt på de 30 siste nye oppgavene (første forsøk), så ringen viser nivået nå og ikke henger igjen fra starten */
+/* Bolkscore: vektet snitt av temaene med minst 5 gjort (hvert tema: 30 siste førsteforsøk), vekt = antall eksamensoppgaver i temaet */
+function bolkScore(list){const g={};for(const q of list)(g[q.tema]=g[q.tema]||[]).push(q);let sw=0,sa=0,tv=0,n=0;const tn=Object.keys(g).length;for(const l of Object.values(g)){const f=firstScore(l);n+=f.n;if(f.n<5)continue;const w=Math.max(1,l.filter(q=>!q.c).length);sw+=w;sa+=w*f.avg;tv++}return {n,tv,tn,avg:sw?sa/sw:null}}
 function firstScore(list,k=30){const a=[];for(const q of list){const v=qhist[q.id];if(!v)continue;const f=typeof v.f==="number";a.push([f?v.ft:(v.t||0),f?v.f:v.last])}a.sort((x,y)=>y[0]-x[0]);const r=a.slice(0,k);return {n:a.length,avg:r.length?r.reduce((s,x)=>s+x[1],0)/r.length:null}}
 function pstats(list){const d=list.filter(b=>qhist[b.id]);const conf=Math.min(1,d.length/Math.max(5,Math.min(50,0.3*list.length)));const avg=d.length?d.reduce((s,b)=>s+qhist[b.id].last,0)/d.length:null;return {n:list.length,done:d.length,avg,conf,nye:list.filter(b=>!qhist[b.id]),feil:list.filter(b=>qhist[b.id]&&qhist[b.id].last<.7)}}
 /* Fast 15 oppgaver. Blanding: inntil 8 feil (ca. halvparten) (tilfeldig utvalg), resten nye; mangler det av en type fylles det med den andre */
@@ -549,12 +551,12 @@ function renderProgress(){
   const top=el("div",{class:"card ptop"});
   const bset=[0,1,2,3].map(k=>({k,l:pool.filter(q=>bolkOf(q.tema)===k)}));
   {const ex=pool.filter(q=>!q.c),n2=ex.filter(q=>bolkOf(q.tema)===2).length,n3=ex.filter(q=>bolkOf(q.tema)===3).length||1;bset[0].w=15;bset[1].w=15;bset[2].w=Math.round(70*n2/(n2+n3));bset[3].w=70-bset[2].w}
-  const btile=x=>{const f=firstScore(x.l),few=f.n<5,ps=pstats(x.l),go=()=>{const l=mixSet(ps);if(l.length)startSession(shuffle(l))};
+  const btile=x=>{const f=bolkScore(x.l),few=!f.tv,ps=pstats(x.l),go=()=>{const l=mixSet(ps);if(l.length)startSession(shuffle(l))};
     return el("div",{class:"bolk",role:"button",tabindex:"0",title:"Øv på denne bolken: feil først, så nye",onclick:go,onkeydown:e=>{if(e.key==="Enter")go()}},el("div",{class:"bolkn",text:["Samfunnsmedisin","Farmakologi","Propedeutikk","Grunnkurs klinikk"][x.k]}),
       (few?ring(0,null,100,"–"):ring(f.avg||0,f.avg,100,`${Math.round(100*f.avg)}%`)),
-      el("div",{class:"hint",style:"margin:0",text:`${f.n} av ${x.l.length} gjort`}),el("div",{class:"pbar sm",style:"width:100%;margin:2px 0 0",title:`Du har gjort ${f.n} av ${x.l.length} oppgaver i bolken`},el("i",{style:`width:${100*f.n/x.l.length}%`})),el("div",{class:"bolkgo",text:"Øv →"}))};
+      el("div",{class:"hint",style:"margin:0",text:`${f.n} av ${x.l.length} gjort`}),el("div",{class:"pbar sm",style:"width:100%;margin:2px 0 0",title:`Du har gjort ${f.n} av ${x.l.length} oppgaver i bolken`},el("i",{style:`width:${100*f.n/x.l.length}%`})),el("div",{class:"hint",style:"margin:4px 0 0;font-size:12px"+(f.tn>1?"":";visibility:hidden"),title:"Temaer med minst 5 nye oppgaver gjort teller med i prosenten",text:`${f.tv} av ${f.tn} temaer vurdert`}),el("div",{class:"bolkgo",text:"Øv →"}))};
   const btiles=el("div",{class:"bolks"},...[[0,1,"30 % av eksamen"],[2,3,"70 % av eksamen"]].map(([i,j,t])=>el("div",{class:"bolkg"},el("div",{class:"hint bolkw",text:t}),el("div",{class:"bolkp"},btile(bset[i]),btile(bset[j])))));
-  top.append(el("div",{class:"bolkwrap"},btiles,el("p",{class:"hint",style:"font-size:12px;margin:10px 0 0",text:"Prosenten er andel riktig på de 30 siste nye oppgavene du har gjort i bolken. Linjen viser hvor mange av bolkens oppgaver du har gjort. Strek betyr under 5 gjort, for lite til å vurdere."})),
+  top.append(el("div",{class:"bolkwrap"},btiles,el("p",{class:"hint",style:"font-size:12px;margin:10px 0 0",text:"Prosenten er andel riktig på nye oppgaver, som snitt av temaene der du har gjort minst 5, vektet etter hvor mye temaet teller på eksamen. Linjen viser hvor mange av bolkens oppgaver du har gjort. Strek betyr at ingen temaer har nok oppgaver ennå."})),
     el("div",{class:"pact"},all.feil.length?el("button",{title:"Oppgaver der du fikk under 70 % sist",onclick:()=>startFrom(all.feil),text:`Øv på alle feil (${all.feil.length})`}):"",all.nye.length?el("button",{onclick:()=>startFrom(all.nye),text:"Nye oppgaver fra alle temaer"}):""));
   app.append(top);{const fc=firstChart();if(fc)app.append(fc)}
   {const th=[...new Set(pool.map(b=>b.tema))].map(t=>{const l=pool.filter(b=>b.tema===t);return {t,l,s:pstats(l)}}).filter(x=>!(x.s.done>=3&&x.s.avg>=.85));
@@ -1261,6 +1263,6 @@ function examSection(){
   cloudInit();
 })();
 </script>
-<div id="sistoppd" style="text-align:left;font-size:12px;color:#6b6b80;padding:24px 16px 14px">Sist oppdatert tirsdag 8. desember kl. 09.14</div>
+<div id="sistoppd" style="text-align:left;font-size:12px;color:#6b6b80;padding:24px 16px 14px">Sist oppdatert tirsdag 8. desember kl. 09.41</div>
 </body>
 </html>
