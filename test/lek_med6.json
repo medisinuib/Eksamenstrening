@@ -1,0 +1,1431 @@
+{
+"alias": {
+"hypotumor og hypofysesvikt*": [
+"Hypofysetumor og hypofysesvikt"
+],
+"hypofysetumor og hypofysesvikt*": [
+"Hypofysetumor og hypofysesvikt"
+],
+"akromegali*": [
+"Akromegali og hyperkortisolisme"
+],
+"binyretumorer (1 t)*": [
+"Binyretumorer, endokrin hypertensjon, binyrebarksvikt og gonadesvikt"
+],
+"fellesundervisning": [
+"Fellesundervisning"
+],
+"id:27V-MED6-0-1-FARM-F-3": [
+"Absorpsjon og distribusjon",
+"Metabolisme og kinetikk",
+"Halveringstid, clearance og likevekt",
+"Toleranse, terapeutisk indeks og variasjon"
+],
+"id:27V-MED6-0-1-FARM-F-4": [
+"Biverkninger",
+"Interaksjoner",
+"Trygg forskrivning og samfunnsperspektiv",
+"TBL farmakologi"
+]
+},
+"ikkeAuto": [
+"Fellesundervisning",
+"Annet"
+],
+"notes": {
+"Akuttmedisin-AHLR": {
+"sum": "Avansert hjerte-lungeredning etter norske retningslinjer (basert på ERC 2025). Kompresjoner har høyest prioritet, deretter rask defibrillering ved sjokkbar rytme (VF/VT), luftveishåndtering og legemidler, og til slutt behandling etter gjenoppliving.",
+"stikk": [
+"Konstatere hjertestans: bevisstløs og puster ikke normalt → varsle 113",
+"Kjeden som redder liv",
+"Prioritering: kompresjoner → defibrillering → luftvei → legemidler",
+"Sjokkbare rytmer (VF/VT) vs. ikke-sjokkbare (PEA/asystole)",
+"3-minutters sykluser, rytmeanalyse",
+"Adrenalin; amiodaron 300 mg etter 2 sjokk ved fortsatt VF/VT",
+"Sjekke tubeplassering",
+"Reversible årsaker, POCUS under AHLR",
+"Behandling etter gjenoppliving"
+],
+"kilde": "AHLR-kompendium 2026 (Heltne)",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"Akuttmedisin. Traume - Behandling av alvorlig skadde": {
+"sum": "Hvordan alvorlig skadde identifiseres og behandles etter ABCDE i primærundersøkelsen, før sekundærundersøkelsen. Vekt på sjokk og blødningskontroll, hodeskader og godt teamarbeid i traumeteamet.",
+"stikk": [
+"Traumesystemet i Norge (NKT-Traume, traumeplan.no)",
+"Kriterier for alvorlig skade",
+"Primærundersøkelse ABCDE med nakkestabilisering",
+"Traumesideleie",
+"Årsaker til sjokk: blødning, trykkpneumothorax, tamponade",
+"Blødningskontroll, TXA, fullblod",
+"Damage control resuscitation",
+"GCS og C-AVPU",
+"Hodeskader: unngå hypoksi og hypotensjon",
+"CRM, situasjonsforståelse og kommunikasjon i teamet"
+],
+"kilde": "Brattebø: Traumer og traumebehandling (lysbilder)",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"Brannskade": {
+"sum": "Initialbehandling av store brannskader: avkjøling, vurdering av dybde og utbredelse (%TBSA), væskebehandling etter modifisert Parkland-formel styrt etter klinisk respons, og hvilke pasienter som skal til brannskadeavdeling.",
+"stikk": [
+"Dybde (grad): farge, kapillærfylning, smerte",
+"20-20-regelen for avkjøling",
+"%TBSA",
+"Modifisert Parkland: Ringer-acetat 3 ml/kg/%TBSA første døgn",
+"Væske styres etter diurese og klinikk",
+"Eskarotomi",
+"Høyvoltskader (> 1000 V)",
+"Kriterier for overflytting til brannskadeavdeling",
+"Barn: eget væskebehov"
+],
+"kilde": "HUS-skjema: Initialbehandling av store brannskader (Onarheim, Guttormsen)",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"Introduksjon til intensivmedisin": {
+"sum": "Hva intensivmedisin er: overvåking og behandling av pasienter med truende eller manifest svikt i vitale organer. Forelesningen går gjennom faget historie (polioepidemien i København 1952), typiske pasientgrupper, etiske dilemma og systematisk ABCDE-vurdering av kritisk syke.",
+"stikk": [
+"Definisjon av intensivmedisin",
+"Typiske pasienter: traume, sepsis, lungesvikt, hjertesvikt, postoperativ svikt",
+"Polioepidemien 1952 og overtrykksventilasjon",
+"Rett behandling til rett pasient, lenge nok men ikke for lenge",
+"Etiske dilemma og prioritering",
+"Norsk intensivregister",
+"ABCDE ved kritisk sykdom"
+],
+"kilde": "Kvåle: Introduksjon til intensivmedisin (lysbilder 2026)",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"Organsvikt": {
+"sum": "Akutt sykdom og skade kan gi svikt i ett eller flere organer (MODS). Forelesningen viser hvordan organfunksjon undersøkes klinisk, hvordan organsvikt graderes med SOFA-skår, og bruker en pasientkasuistikk med akutt pankreatitt og sepsis.",
+"stikk": [
+"Stressrespons",
+"Fleirorgansvikt (MODS)",
+"Klinisk vurdering: CNS (GCS), respirasjon, sirkulasjon",
+"Organsvikt er dynamisk",
+"SOFA-skår",
+"PaO2/FiO2-ratio",
+"Kasuistikk: akutt pankreatitt med sepsis",
+"Organsvikt og dødelighet"
+],
+"kilde": "Kvåle: Akutt organsvikt (lysbilder 2026)",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"Regional anestesi": {
+"sum": "Lokalanestetika virker ved å blokkere spenningsstyrte natriumkanaler. Forelesningen dekker infiltrasjonsanestesi, spinal- og epiduralbedøvelse og perifere nerveblokader på overekstremiteten, samt systemisk toksisitet (LAST) og behandlingen av den.",
+"stikk": [
+"Virkningsmekanisme: blokkerer Na+-kanaler",
+"Systemisk toksisitet (LAST): CNS først, så hjerte",
+"Behandling av LAST (stopp, luftvei, O2, lipidemulsjon)",
+"Infiltrasjonsanestesi",
+"Spinal vs. epidural",
+"Kontraindikasjoner mot nevroaksial blokade",
+"Komplikasjoner: hypotensjon, bradykardi, postspinal hodepine",
+"Plexus brachialis: interskalen, supraklavikulær, aksillær blokade",
+"Diafragmaparese ved interskalen blokade"
+],
+"kilde": "Buljovcic: Regional-, lednings- og lokalanestesi (lysbilder 2026)",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"Preoperativ vurdering": {
+"sum": "Den preoperative vurderingen skal etablere kontakt, kartlegge sykehistorie, medisiner og arv, vurdere luftveier og risiko (ASA-klasse), og planlegge faste, premedikasjon og anestesi.",
+"stikk": [
+"Anamnese: arv, tidligere sykdommer, tidligere anestesi",
+"Legemidler: hva seponeres, hva fortsetter",
+"Blodprøver, EKG og røntgen: hvem trenger det",
+"Tilsyn",
+"Luftveisvurdering",
+"ASA-klassifikasjon",
+"Fasteregler og klare væsker",
+"Premedikasjon",
+"Norsk standard for anestesi 2024"
+],
+"kilde": "Anestesiologi: Preoperativ vurdering (lysbilder)",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"Anestesi til operasjoner": {
+"sum": "Forskjellen på sedasjon og generell anestesi, og hvordan generell anestesi gjennomføres (innledning, vedlikehold og avslutning). Forelesningen går gjennom de viktigste midlene (propofol, gass, opioider, muskelrelaksantia), RSI, monitorering og oppvåkning.",
+"stikk": [
+"Sedasjon vs. generell anestesi",
+"Balansert anestesi: søvn, smertefrihet, muskelrelaksasjon",
+"Propofol, barbiturater, ketamin, benzodiazepiner",
+"Inhalasjonsanestesi og MAC",
+"Depolariserende (suksametonium) og ikke-depolariserende muskelrelaksantia",
+"Rapid sequence induction (RSI) og preoksygenering",
+"Monitorering: pulsoksymetri, EKG, BT",
+"Oppvåkning og kriterier for utskrivning fra operasjonsstuen"
+],
+"kilde": "Anestesiologi: Anestesi til operative inngrep (lysbilder)",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"Den postoperative pasient": {
+"sum": "Den nyopererte pasienten vurderes systematisk etter ABCDE i tillegg til følger av inngrepet: smerter, kvalme, infeksjon, blødning/trombose og væskebehov. Til slutt avgjøres hvilket omsorgsnivå pasienten trenger.",
+"stikk": [
+"ABCDE hos den postoperative pasienten",
+"Fire typer sirkulasjonssvikt: hypovolemisk, kardiogen, distributiv, obstruktiv",
+"Postoperativt delirium",
+"Smertebehandling starter preoperativt: paracetamol, NSAIDs, opioider",
+"Postoperativ kvalme og oppkast",
+"Antibiotikaprofylakse ≠ behandling",
+"Tromboseprofylakse",
+"Basalt væske- og ernæringsbehov",
+"Videre omsorgsnivå: sengepost, intermediær, intensiv"
+],
+"kilde": "Anestesiologi: Den postoperative pasient (lysbilder)",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"Anestesiologiske komplikasjoner": {
+"sum": "Oversiktsartikkel om komplikasjoner ved anestesi: hvordan de defineres og klassifiseres, hvor vanlige de er, og hvordan menneskelige faktorer og systemer påvirker pasientsikkerheten.",
+"stikk": [
+"Definisjon og klassifikasjon av komplikasjoner",
+"Hyppige vs. sjeldne, alvorlige komplikasjoner",
+"Menneskelige faktorer og feil",
+"Identifisere pasienter med høy risiko",
+"Pasientsikkerhet og systemtenkning"
+],
+"kilde": "Merry og Mitchell: Complications of anaesthesia (Anaesthesia 2018); lysbilder fra forelesningen mangler",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"Veneflon introtime med anestesisykepleier": {
+"sum": "Teoridelen av kurset i perifert venekateter (PVK): indikasjoner, kontraindikasjoner, valg av kateter og komplikasjoner som flebitt og ekstravasering.",
+"stikk": [
+"Indikasjoner: væske, iv-legemidler, blodprodukter",
+"Perifer vs. sentral tilgang",
+"Kontraindikasjoner: skadet arm, AV-fistel, side for aksilledisseksjon",
+"Flebitt/tromboflebitt",
+"Ekstravasering og hudnekrose",
+"Hovedregel: minst mulig kanyle i størst mulig åre"
+],
+"kilde": "Undervisning perifert venekateter for stud.med. (lysbilder)",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"Trombose, trombofili, monitorering av antikoagulantia blødningsutredning": {
+"sum": "Tre deler fra medisinsk biokjemi: utredning av økt blødningstendens (primær og sekundær hemostase, arvelige og ervervede årsaker), trombose og trombofiliutredning, og laboratoriemonitorering av blodfortynnende legemidler.",
+"stikk": [
+"Primær hemostase: blodplater og von Willebrand-faktor",
+"Sekundær hemostase: koagulasjonsfaktorer",
+"Arvelige blødningstilstander (von Willebrand, hemofili) og ervervede",
+"Basale prøver: blodplater, APTT, INR, fibrinogen",
+"Trombofili: hvem skal utredes",
+"Monitorering: INR (warfarin), anti-Xa, APTT",
+"DOAK og laboratorieprøver"
+],
+"kilde": "Kristoffersen: Blødningsutredning, Trombose og trombofili, Monitorering av antikoagulantia (lysbilder 2026)",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"Transfusjonsmedisin": {
+"sum": "Introduksjon til blodbank og transfusjon: tapping og fremstilling av blodkomponenter, ABO- og RhD-systemet, valg av blod til blødende og ikke-blødende pasienter, balansert transfusjon/fullblod, ID-sikring og transfusjonsreaksjoner, samt blodberedskap.",
+"stikk": [
+"Blodkomponenter: erytrocytter, plasma, trombocytter, fullblod",
+"ABO-systemet og major ABO-uforlik",
+"RhD og anti-D-immunisering",
+"Nødtransfusjon ved ukjent blodtype",
+"Balansert transfusjon og fullblod ved massiv blødning",
+"Dobbel ID-kontroll: det farligste er feil blod",
+"Tiltak ved transfusjonsreaksjon: stopp, varsle blodbanken",
+"Blodberedskap og vandrende blodbank"
+],
+"kilde": "Apelseth: Intro transfusjonsmedisin (lysbilder 2026)",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"Diabetes mellitus: diagnostikk og behandlingskontroll": {
+"sum": "Klassifikasjon av diabetes (type 1, LADA, type 2, MODY, svangerskapsdiabetes), diagnosekriterier og laboratorieprøver i utredning og årskontroll.",
+"stikk": [
+"Typer: T1D, LADA, T2D, MODY, svangerskapsdiabetes",
+"Diagnose: HbA1c ≥ 48 mmol/mol eller fastende glukose ≥ 7,0 eller 2-t-verdi ≥ 11,1",
+"Nedsatt glukosetoleranse og glukosebelastning",
+"HbA1c: hva påvirker målingen",
+"C-peptid og antistoffer (GAD, IA2)",
+"Urin-albumin/kreatinin-ratio",
+"Årskontroll: HbA1c, lipider, nyrefunksjon",
+"Behandlingsmål"
+],
+"kilde": "Mellgren: Diabetes mellitus, diagnostikk og behandlingskontroll (lysbilder 2026)",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"Diagnostikk av kalsiumforstyrrelser": {
+"sum": "Kalsiumreguleringen med PTH og vitamin D, årsaker til og utredning av hypo- og hyperkalsemi, med vekt på primær hyperparatyreoidisme og FHH som differensialdiagnose.",
+"stikk": [
+"S-Ca 2,15–2,55 mmol/l; korriger for albumin eller mål fritt Ca",
+"PTH og vitamin D",
+"Hypokalsemi: årsaker, nevromuskulære symptomer, behandling",
+"Hyperkalsemi: PTH-mediert vs. ikke-PTH-mediert (malignitet)",
+"Alvorlig hyperkalsemi: rehydrering, bisfosfonat",
+"Primær hyperparatyreoidisme: diagnostikk og indikasjon for kirurgi",
+"FHH: lavt kalsium i urin",
+"MEN 1 og MEN 2A"
+],
+"kilde": "Mellgren: Diagnostikk av kalsiumforstyrrelser (lysbilder 2026)",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"Metabolisme og kinetikk": {
+"sum": "Legemiddelmetabolisme (KK14) med fase 1 (CYP) og fase 2, prodrugs og genetisk variasjon, og første- og nullteordens kinetikk (KK15). Bygget rundt kasus med klopidogrel, kodein og paracetamol.",
+"stikk": [
+"Fase 1 (CYP) og fase 2 (konjugering)",
+"Prodrug: klopidogrel og CYP2C19",
+"Kodein → morfin via CYP2D6, ultrarask omsetning",
+"Viktige CYP-enzymer: 1A2, 2C9, 2C19, 2D6, 3A4",
+"Første orden: fast andel elimineres per tid",
+"Nulte orden: fast mengde per tid (metning), f.eks. alkohol",
+"Paracetamol og NAPQI ved overdose"
+],
+"kilde": "Bjånes: Metabolisme og første-/nullteordens kinetikk (lysbilder 2026)",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"Absorpsjon og distribusjon": {
+"sum": "Distribusjon (KK12) og distribusjonsvolum (KK13): hvordan legemidler fordeler seg fra blodet til vev, hva som påvirker det (proteinbinding, pH, blodstrøm, barrierer), og hva Vd sier om legemidlet.",
+"stikk": [
+"Distribusjon først til sentralt rom, så til vev",
+"Passiv diffusjon",
+"Bare ubundet legemiddel er aktivt",
+"Distribusjonsvolum Vd = dose / konsentrasjon",
+"Lavt, middels og stort Vd",
+"Når legemidlet må nå et vanskelig sted (f.eks. abscess, CNS)"
+],
+"kilde": "Kjernekonsept 12–13: Distribusjon (lysbilder MED6 2026)",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"Halveringstid, clearance og likevekt": {
+"sum": "Eliminasjonshalveringstid (KK17), clearance og likevektskonsentrasjon: sammenhengen t½ = ln2 · Vd / CL, at likevekt nås etter omtrent 5 halveringstider, og når en ladningsdose er nyttig. Kasus med penicillin, alkohol, gentamicin og sertralin.",
+"stikk": [
+"t½ = ln2 × Vd / CL",
+"Halveringstid er proporsjonal med Vd når CL er konstant",
+"Clearance: volum plasma renset per tid",
+"Likevekt (steady state) etter ca. 5 halveringstider",
+"Ladningsdose gir raskere likevekt",
+"Variasjon mellom pasienter (nyrefunksjon, alder)",
+"Gentamicin: dosering og konsentrasjonsmåling"
+],
+"kilde": "Bjånes m.fl.: Halveringstid, Clearance og Likevekt (lysbilder 2026)",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"Biverkninger": {
+"sum": "Hva en biverkning er, typer (A–F), hvordan man gjenkjenner dem og finner informasjon, hvem som er særlig utsatt, og hvorfor biverkningsmelding er viktig (meldeplikt til DMP).",
+"stikk": [
+"Definisjon: skadelig og utilsiktet virkning",
+"Type A (doseavhengig) og B (bisarr) m.fl.",
+"Tidssammenheng og vurdering av årsakssammenheng",
+"Utsatte: eldre, nedsatt nyre-/leverfunksjon, mange legemidler",
+"Felleskatalogen, SPC og frekvensangivelser",
+"Kliniske studier avdekker ikke sjeldne biverkninger",
+"Spontanrapportering og meldeplikt (melde.no)",
+"Eksempel: SGLT2-hemmere og ketoacidose"
+],
+"kilde": "Andreassen: Biverknader og legemiddelovervaking (lysbilder 2026)",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"Toleranse, terapeutisk indeks og variasjon": {
+"sum": "Tre farmakologiske kjernekonsepter: toleranseutvikling (KK20), terapeutisk indeks og konsentrasjonsmåling (KK22), og individuell variasjon i legemiddelrespons.",
+"stikk": [
+"Toleranse: redusert effekt ved gjentatt bruk (nitrater, opioider)",
+"Vanedannende legemidler og plan før oppstart",
+"Terapeutisk indeks og terapeutisk vindu",
+"Legemidler med smal terapeutisk indeks (f.eks. gentamicin)",
+"Serumkonsentrasjonsmåling (TDM)",
+"Individuell variasjon: genetikk, alder, organfunksjon, interaksjoner"
+],
+"kilde": "Bjånes: Toleranseutvikling, Terapeutisk indeks, Individuell variasjon (lysbilder 2026)",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"Interaksjoner": {
+"sum": "Klassifisering av legemiddelinteraksjoner, særlig enzymhemming og -induksjon (ulikt tidsforløp), farmakodynamiske interaksjoner som «triple whammy», og bruk av interaksjonsdatabaser.",
+"stikk": [
+"Farmakokinetiske vs. farmakodynamiske interaksjoner",
+"Enzymhemming (rask) vs. induksjon (langsom)",
+"Eksempel: azoler og CYP3A4",
+"«Triple whammy»: diuretika + RAS-hemmer + NSAID",
+"Interaksjonsdatabaser og FEST",
+"Konsekvens: ingen tiltak, forholdsregler, unngå",
+"Nedsatt lever- eller nyrefunksjon endrer utgangspunktet"
+],
+"kilde": "Bjånes: Legemiddelinteraksjoner (lysbilder 2026)",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"TBL farmakologi": {
+"sum": "Teambasert repetisjon av farmakokinetikk og farmakodynamikk med iRAT/tRAT og kliniske kasus (nyresvikt og hjertesvikt, paracetamolforgiftning, postoperativ smertebehandling).",
+"stikk": [
+"Potens og effekt",
+"Dosering ved nedsatt nyrefunksjon (eGFR)",
+"Paracetamolforgiftning og NAPQI",
+"Interaksjonssøk i praksis",
+"Bruk av Felleskatalogen og Legemiddelhåndboka"
+],
+"kilde": "Serkland og Bjånes: TBL farmakologi (lysbilder 2026)",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"Trygg forskrivning og samfunnsperspektiv": {
+"sum": "Legemidler i et samfunnsperspektiv: utprøving og markedsføringstillatelse, prioriteringskriteriene (nytte, ressurs, alvorlighet), QALY og kostnad per vunnet QALY, og bruk utenfor godkjent indikasjon.",
+"stikk": [
+"Utprøving og markedsføringstillatelse",
+"On label vs. off label",
+"Prioriteringskriteriene: nytte, ressursbruk, alvorlighet",
+"QALY og ICER",
+"Hvorfor ikke alle får alle legemidler",
+"Søknadsordninger"
+],
+"kilde": "Samfunnsfarmakologisk perspektiv (lysbilder 2026)",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"Syresekresjonshemming": {
+"sum": "Regulering av magesyre og de syrerelaterte sykdommene (refluks, ulkus, Zollinger-Ellison), virkningsmekanisme og riktig bruk av antacida, alginater, H2-blokkere og PPI, og bivirkninger ved langtidsbruk.",
+"stikk": [
+"Syrerelaterte sykdommer: GERD, ulkus, Zollinger-Ellison",
+"Helicobacter pylori og eradikasjon",
+"NSAID og ASA gir ulkus; PPI til risikopasienter",
+"Antacida og alginater",
+"H2-blokkere",
+"PPI: virkningsmekanisme i parietalcellen",
+"Bivirkninger ved langtidsbruk (gastrin, infeksjoner)",
+"Riktig bruk: kur 4–8 uker, så laveste effektive dose"
+],
+"kilde": "Hatlebakk: Syresekresjonshemming (lysbilder 2025)",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"Team based learning: funksjonelle gastrointestinale sykdommer": {
+"sum": "Funksjonell dyspepsi og IBS: diagnostisk overlapp, hvordan organisk sykdom utelukkes, og hvordan ultralyd kan påvise forstyrrelser i ventrikkelens akkomodasjon og tømming.",
+"stikk": [
+"Dyspepsisymptomer: smerte, fylde, oppblåsthet, kvalme",
+"Funksjonell dyspepsi og IBS overlapper",
+"Utelukke organisk sykdom (gallestein, kreft, pankreatitt)",
+"Ultralyd: akkomodasjonstest og tømming",
+"Bred antrum som markør",
+"Alarmsymptomer"
+],
+"kilde": "Gilja: Ultralyd ved dyspepsi (TBL 2026); Hatlebakk m.fl.: Funksjonelle mage-tarmsykdommer (bokkapittel 2021)",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"Foredrag om IBS": {
+"sum": "Irritabel tarm-syndrom (IBS) er en funksjonell tarmlidelse med magesmerter knyttet til avføring og endret avføringsmønster. Diagnosen stilles på symptomer (Roma IV) etter at alarmsymptomer og organisk sykdom er vurdert, og behandlingen er rettet mot symptomene.",
+"stikk": [
+"Roma IV-kriterier",
+"Undertyper: diaré, obstipasjon, blandet",
+"Alarmsymptomer som krever utredning",
+"Utredning: blodprøver, cøliaki, kalprotektin",
+"Behandling: informasjon, kost (FODMAP), legemidler mot symptomene",
+"Tarm-hjerne-aksen"
+],
+"kilde": "Hatlebakk m.fl.: Funksjonelle mage-tarmsykdommer (bokkapittel 2021); lysbilder fra foredraget mangler",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"Maldigesjon og malabsorbsjon": {
+"sum": "Maldigesjon er sviktende nedbrytning av næringsstoffer (typisk eksokrin pankreassvikt eller mangel på galle), malabsorpsjon er sviktende opptak over tarmslimhinnen (typisk cøliaki). Forelesningen dekker også laktasemangel, kort tarm-syndrom/tarmsvikt og ernæringsbehandling.",
+"stikk": [
+"Maldigesjon vs. malabsorpsjon",
+"Fettfordøyelse krever pankreasenzymer og galle",
+"Eksokrin pankreassvikt: enzymtilskudd",
+"Gallesyrediaré etter kolecystektomi",
+"Cøliaki: duodenalbiopsi, glutenfri kost",
+"Laktasemangel",
+"Kort tarm-syndrom og tarmsvikt",
+"Parenteral ernæring"
+],
+"kilde": "Hatlebakk: Maldigesjon og malabsorpsjon (lysbilder 2026)",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"Pankreassykdommer": {
+"sum": "Pankreas har både eksokrin (enzymer) og endokrin (insulin, glukagon) funksjon. Forelesningen tar for seg symptomer på pankreassykdom, ny definisjon og diagnostikk av eksokrin pankreassvikt (fekal elastase), utredning og bildediagnostikk, pankreatogen diabetes og ernæringssvikt.",
+"stikk": [
+"Anatomi og funksjon",
+"Typisk pankreassmerte",
+"Eksokrin pankreassvikt (PEI): steatoré, vekttap",
+"Fekal elastase",
+"Kronisk pankreatitt: røyk og alkohol",
+"Bildediagnostikk: CT, MR, EUS",
+"Diabetes sekundært til pankreassykdom",
+"Ernæringssvikt"
+],
+"kilde": "Engjom: Pankreassykdommer (lysbilder 2026)",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"Sykdomsrelatert underernæring": {
+"sum": "Underernæring er vanlig hos syke og eldre og gir flere infeksjoner, komplikasjoner og økt dødelighet. Risiko kartlegges enkelt (vekt, vekttap, matinntak, MST), og legen har ansvar for at det lages en ernæringsplan.",
+"stikk": [
+"ESPEN-definisjon av underernæring",
+"Forekomst i sykehus og sykehjem",
+"Kartlegging: vekt, vekttap, redusert inntak, MST",
+"Tap av muskelmasse betyr mest",
+"Blodprøver sier lite (albumin faller sent)",
+"Dysfagi hos eldre",
+"Tiltak: hyppige måltider, berikning, næringsdrikker",
+"Reernæringssyndrom",
+"Ernæringsplan er et legeansvar"
+],
+"kilde": "Hatlebakk: Sykdomsrelatert underernæring (2025) og Ernæringsbehandling (2026)",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"Kronisk leversykdom - utredning og behandling": {
+"sum": "Utredning av kronisk leversykdom: leverens funksjoner, mønstre i leverprøvene (hepatitt vs. kolestase), serologi, leverstivhetsmåling og biopsi. Gjennomgang av alkoholrelatert leversykdom, MASLD og autoimmune leversykdommer.",
+"stikk": [
+"Hepatittmønster vs. kolestatisk mønster",
+"Utredning: virusserologi, immunglobuliner, autoantistoffer, jern",
+"Leverstivhetsmåling (elastografi) og biopsi",
+"Alkoholrelatert leversykdom: AUDIT-C, PEth",
+"MASLD (tidligere NAFLD)",
+"Autoimmun hepatitt, PBC og PSC"
+],
+"kilde": "Vesterhus: Kronisk leversykdom (lysbilder 13.04.2026)",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"Avansert kronisk leversykdom og leversvikt": {
+"sum": "Skillet mellom cirrhose (struktur) og leversvikt (funksjon), kompensert og dekompensert cirrhose, og komplikasjonene ved portal hypertensjon: ascites, varicer, nyresvikt/hepatorenalt syndrom og hepatisk encefalopati.",
+"stikk": [
+"Avansert kronisk leversykdom (leverstivhet > 10 kPa)",
+"Cirrhose = struktur, leversvikt = funksjon",
+"Kompensert vs. dekompensert",
+"Portal hypertensjon",
+"Ascites: tapping og albumin",
+"Øsofagusvaricer og variceblødning",
+"Hepatorenalt syndrom",
+"Hepatisk encefalopati",
+"TIPS"
+],
+"kilde": "Vesterhus: Dekompensert kronisk leversykdom, leversvikt og komplikasjoner (lysbilder 2026)",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"IBD": {
+"sum": "Klinikk ved inflammatorisk tarmsykdom: ulcerøs kolitt (kontinuerlig fra rektum, slimhinnen) og Crohns sykdom (hele GI-kanalen, transmural, granulomer). Symptomer, diagnostikk, sykdomsaktivitet, ekstraintestinale manifestasjoner og epidemiologi.",
+"stikk": [
+"Ulcerøs kolitt vs. Crohns sykdom",
+"UC: rektalblødning, blodig diaré",
+"Crohn: magesmerter, vekttap, fistler",
+"Histologi: kryptarkitektur vs. granulomer og transmural sykdom",
+"Diagnostikk: koloskopi, kalprotektin, MR tynntarm",
+"Truelove og Witts (alvorlig kolitt)",
+"Ekstraintestinale manifestasjoner, PSC",
+"Debut 15–30 og 50–80 år"
+],
+"kilde": "Nylund: Inflammatoriske tarmsykdommer – klinikk (lysbilder 2026)",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"IBD medikasjon": {
+"sum": "Prognose ved IBD og legemidlene som brukes: kortikosteroider, 5-ASA, immunmodulerende og biologiske legemidler (anti-TNF, vedolizumab, ustekinumab), JAK-hemmere og S1P-modulatorer, med kontraindikasjoner og vaksineråd.",
+"stikk": [
+"Prognose: kolektomi ved UC, operasjon ved Crohn",
+"Kortikosteroider for rask symptombedring",
+"5-ASA ved ulcerøs kolitt",
+"Tiopuriner (immunmodulerende)",
+"Anti-TNF (infliksimab, adalimumab)",
+"Vedolizumab (tarmspesifikk integrinhemmer), ustekinumab (IL-12/23)",
+"JAK-hemmere og S1P-modulatorer",
+"Før biologisk behandling: TB, virusserologi; ikke levende vaksiner"
+],
+"kilde": "Nylund: Medikamentell behandling ved IBD (lysbilder 2026)",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"Fagdag Gastrokirurgi": {
+"sum": "Kirurgiske sykdommer i lever, galleveier og pankreas (ikterus, pankreaskreft og pakkeforløp), gallesteinssykdom, og proktologi.",
+"stikk": [
+"Ikterus: prehepatisk, hepatisk, posthepatisk",
+"Stille ikterus er pankreaskreft til det motsatte er bevist",
+"Pankreaskreft: symptomer, risikofaktorer, CT-staging, pakkeforløp",
+"EUS, ERCP og stent",
+"Gallestein: lokalisasjon og klinikk",
+"Kolangitt",
+"Proktologi"
+],
+"kilde": "Angelsen: Kirurgiske sykdommer i lever, galle og pankreas (2026); Akutt abdomen I – gallestein (2022); Proktologi (2025)",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"TBL i gastroradiologi": {
+"sum": "Gastroradiologi i 6. semester: hvilke undersøkelser som passer for hvilke problemstillinger, og karakteristiske bildefunn ved vanlige akutte og kroniske tilstander i buken.",
+"stikk": [
+"Indikasjoner for røntgen, CT, MR og ultralyd",
+"MRCP og ERCP",
+"Ileus: tynntarm > 3 cm, colon > 6 cm, coecum > 10 cm",
+"Volvulus",
+"Fri luft",
+"Gallestein, kolecystitt, appendisitt på ultralyd/CT"
+],
+"kilde": "Haldorsen: Gastroradiologi – spesifikke læringsmål",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"Kurs A": {
+"sum": "CBL A handler om funksjon og akutt funksjonssvikt hos eldre: tap av evnen til å klare seg i hverdagen, ofte det første tegnet på akutt sykdom. Man må finne og behandle utløsende årsak og vurdere funksjon med standardiserte verktøy.",
+"stikk": [
+"Akutt (< 2 uker), subakutt og kronisk funksjonssvikt",
+"Symptomene kommer der reservekapasiteten er lavest",
+"Geriatrisk arbeidsmetode",
+"Undersøkelse topp til tå og legemiddelgjennomgang",
+"SPPB: balanse, gangtest, reise seg fra stol",
+"Personlig ADL (Barthel)",
+"Finn og behandle årsaken"
+],
+"kilde": "Hernes: CBL A Akutt funksjonssvikt (lysbilder januar 2026)",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"Kurs B": {
+"sum": "CBL B om delirium: en akutt forstyrrelse i oppmerksomhet og bevissthet som er vanlig hos eldre innlagte og har alvorlige konsekvenser. Screen med 4AT, finn og behandle årsaken, og bruk ikke-medikamentelle tiltak først.",
+"stikk": [
+"Forekomst 20–50 % hos eldre innlagte",
+"4AT: tolkning (≥ 4 tyder på delirium)",
+"Hyperaktivt vs. hypoaktivt delirium",
+"Risikofaktorer: alder, demens, sansesvikt",
+"Utløsende årsaker: infeksjon, legemidler, urinretensjon, smerter",
+"Forebygging og ikke-medikamentell behandling",
+"Medikamenter bare ved behov",
+"Delirium tremens"
+],
+"kilde": "Naik: Delirium (lysbilder 2024); CBL B informasjonsark 2026",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"Kurs C": {
+"sum": "CBL C om fall hos eldre: vanlig, ofte uerkjent og med sammensatte årsaker. Grundig anamnese, legemiddelgjennomgang og ortostatisk blodtrykksmåling er sentralt, og fallforebygging bygger på World Falls Guidelines.",
+"stikk": [
+"En av tre over 65 faller minst én gang i året",
+"Sammensatte årsaker og redusert reservekapasitet",
+"Høy fallrisiko: tidligere fall, alder > 80, nedsatt styrke/balanse",
+"Anamnese og komparentopplysninger",
+"Legemiddelgjennomgang ved fall",
+"Alkohol",
+"Standardisert ortostatisk blodtrykksmåling",
+"Synkopeutredning",
+"Fallforebygging"
+],
+"kilde": "Bakken: CBL C Fall (lysbilder 2025)",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"Kurs D": {
+"sum": "CBL D om skrøpelighet og behandlingsvalg hos eldre: hvordan skrøpelighet vurderes (Clinical Frailty Scale) og brukes sammen med pasientens ønsker når man velger hvor aktiv behandlingen skal være.",
+"stikk": [
+"Skrøpelighet: redusert reservekapasitet",
+"Clinical Frailty Scale (CFS)",
+"Robust vs. skrøpelig pasient",
+"Behandlingsvalg og behandlingsbegrensning",
+"Samtale om pasientens ønsker",
+"Tester og vurderinger (CFS, ADL)"
+],
+"kilde": "CBL D: Skrøpelighet og behandlingsvalg (kasuistikk og miniforedrag 2026)",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"Ortogeriatri": {
+"sum": "Hoftebrudd hos eldre: typer (lårhalsbrudd, trokantære og subtrokantære brudd), klassifikasjon (Garden), utredning, rask kirurgi og ortogeriatrisk forløp, samt prognose og osteoporotiske brudd.",
+"stikk": [
+"Lårhalsbrudd vs. trokantære og subtrokantære brudd",
+"Garden-klassifikasjon, udislokert vs. dislokert",
+"Utredning og røntgen",
+"Kirurgi: osteosyntese vs. protese",
+"Operasjon innen 24–48 timer",
+"Ortogeriatrisk samarbeid, delirium og mobilisering",
+"Prognose og dødelighet etter hoftebrudd",
+"Osteoporotiske brudd og sekundærforebygging"
+],
+"kilde": "Gjertsen: Hoftebrudd og Osteoporotiske brudd (lysbilder 2026)",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"TBL depresjon VS demens": {
+"sum": "Depresjon og demens er vanlig hos eldre og kan ligne hverandre. TBL-en går gjennom forekomst, kjennetegn som skiller dem, og hvordan man utreder og følger opp.",
+"stikk": [
+"Forekomst hjemme og i sykehjem",
+"Depresjon kan gi kognitiv svikt",
+"Kjennetegn som skiller depresjon og demens",
+"Screening og kartleggingsverktøy",
+"Depresjon som tidlig tegn på demens",
+"Behandling av depresjon hos eldre"
+],
+"kilde": "Hernes: TBL depresjon og demens hos eldre (lysbilder 2025); Bystad 2014",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"Demens": {
+"sum": "Demens er en ervervet, kronisk og vanligvis progredierende svikt i kognitive funksjoner som påvirker dagliglivet. Forelesningen dekker definisjon, typer, utredning og skillet mot mild kognitiv svikt (MCI), depresjon og delirium.",
+"stikk": [
+"Definisjon (ICD-10) og MCI",
+"Alzheimer, vaskulær, Lewy-legeme, frontotemporal demens",
+"Utredning: komparentintervju, kognitive tester, blodprøver, CT/MR",
+"Skille demens, depresjon og delirium",
+"Oppfølging og pårørende"
+],
+"kilde": "Lysbilder fra forelesningen mangler; bygger på TBL depresjon og demens (Hernes 2025) og tidligere eksamener",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"Infeksjoner": {
+"sum": "Hvorfor eldre er mer utsatt for infeksjoner (immunosenescens, komorbiditet, legemidler, skrøpelighet) og ofte har atypisk presentasjon som funksjonssvikt eller delirium uten feber.",
+"stikk": [
+"Immunosenescens og nedsatt vaksinerespons",
+"Komorbiditet, skrøpelighet og legemidler",
+"Atypisk presentasjon: funksjonssvikt, delirium, fall",
+"Ofte lite feber",
+"Pneumoni hos eldre: aspirasjon, svelgvansker",
+"Urinveisinfeksjon og asymptomatisk bakteriuri",
+"Let metodisk og behandle årsaken"
+],
+"kilde": "Hernes: Infeksjoner hos eldre (lysbilder 2024)",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"Tungpust": {
+"sum": "Akutt tungpust hos eldre: vanligste årsaker (hjertesvikt, KOLS, pneumoni, lungeemboli), atypisk presentasjon, vurdering av skrøpelighet (CFS), og nytten av EKG, blodprøver, røntgen, lungeultralyd og ekkokardiografi.",
+"stikk": [
+"Vanlige årsaker: hjertesvikt, KOLS-forverring, pneumoni, lungeemboli",
+"Atypisk presentasjon og funksjonssvikt",
+"Komparentopplysninger",
+"Skrøpelighet: CFS",
+"Supplerende undersøkelser: EKG, Hb, CRP, NT-proBNP, blodgass",
+"Røntgen thorax og lungeultralyd",
+"Normalverdier endres med alder"
+],
+"kilde": "Skaar og Aanerud: Tungpust hos eldre (lysbilder 2026)",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"Akutte bakterielle infeksjoner": {
+"sum": "Infeksjonsdiagnostikk i praksis (riktig prøvetaking, blodkultur, urinprøve, serologi og PCR), urinveisinfeksjoner og kildekontroll ved hud- og bløtdelsinfeksjoner.",
+"stikk": [
+"Sepsis: tid til behandling er viktig",
+"Prøvetaking: pensel vs. sterilt glass, anaerob prøve",
+"Blodkultur ved alvorlig infeksjon før antibiotika",
+"16S rRNA PCR",
+"Urin-stix og urindyrkning: når trengs prøve",
+"Serologi: IgM og IgG, monospot",
+"Urinveisinfeksjon: nedre, øvre, komplisert",
+"Kildekontroll ved abscess og bløtdelsinfeksjon"
+],
+"kilde": "Infeksjonsuken dag 1: Infeksjonsdiagnostikk, Urinveisinfeksjon (2026); Bruun: Kildekontroll og hud-bløtdeler (2026)",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"Kronisk bakterielle infeksjoner": {
+"sum": "Når en infeksjon blir kronisk, hvordan mikrober unngår immunforsvaret (gjemmer seg intracellulært, kapsel, biofilm), reaktivering ved immunsvikt, og eksempler som protesinfeksjon og borreliose.",
+"stikk": [
+"Kronisk vs. residiverende infeksjon",
+"Latent infeksjon og reaktivering",
+"Immunforsvaret: fagocytter, antistoff, cytotoksiske T-celler",
+"Mikrobenes strategier: kapsel, intracellulært, biofilm",
+"Immunsvikt (f.eks. HIV) øker risiko",
+"Protesinfeksjon",
+"Borreliose"
+],
+"kilde": "Oppegaard: Kroniske infeksjonstilstander; Protese og borrelia (lysbilder 2026)",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"Virale infeksjoner": {
+"sum": "Klinisk håndtering av virusinfeksjoner: akutt, kronisk og latent forløp, vurdering av alvorlighet og risiko, diagnostikk (anamnese, inkubasjonstid, prøvetaking), behandling og forebygging, samt hepatitter.",
+"stikk": [
+"Akutt, kronisk, persisterende og latent infeksjon",
+"Vurdere alvorlighet: agens og pasientens risikofaktorer",
+"Viral eller bakteriell? CRP oftest lav ved virus",
+"Prøvetaking fra øvre luftveier",
+"De fleste virusinfeksjoner er selvbegrensende",
+"Antiviral behandling ved alvorlig sykdom og risikopasienter",
+"Forebygging: vaksiner, smittevern",
+"Hepatitt A, B, C og E"
+],
+"kilde": "Bruun: Virale infeksjoner, en intro; Hepatitt (lysbilder 2026)",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"Antibakterielle midler": {
+"sum": "Introduksjon til infeksjonsuken: inndeling av infeksjoner, sepsis (infeksjon + organdysfunksjon), de vanligste bakteriene og antibiotikaene, angrepspunkter og hvordan klinikk, mikrobiologi og antibiotikavalg henger sammen. Også mikrobiota og antibiotika.",
+"stikk": [
+"Sepsis = infeksjon + organdysfunksjon",
+"Vanligste fokus på sykehus: pneumoni, urinveier, buk, hud",
+"Angrepspunkter: cellevegg, proteinsyntese, DNA",
+"Penicillin, ampicillin, gentamicin, metronidazol, ciprofloksacin",
+"Gram-positive vs. gram-negative",
+"Kobling klinikk – mikrobe – antibiotikum",
+"Mikrobiota og resistens"
+],
+"kilde": "Infeksjonsuke dag 1: Introduksjon (2026); Oppegaard: Mikrobiota og antibiotika (2026)",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"Fellesundervisning": {
+"sum": "Parasittinfeksjoner med vekt på malaria: Plasmodium-arter, smitte via Anopheles-mygg, symptomer, diagnostikk og hvorfor feber etter tropeopphold alltid skal utredes for malaria.",
+"stikk": [
+"Plasmodium falciparum er farligst",
+"Smitte via Anopheles-mygg",
+"Feber etter tropeopphold: tenk malaria",
+"Diagnostikk: blodutstryk og hurtigtest",
+"Alvorlig malaria",
+"Andre parasitter: bendelorm, spolorm, schistosomiasis, leishmaniasis"
+],
+"kilde": "Blomberg: Malaria (lysbilder 2024); Parasittinfeksjoner oversikt MED6",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"Kommunikasjonskurs": {
+"sum": "Klinisk kommunikasjon: pasientsentrert konsultasjon, åpne og lukkede spørsmål, å fange opp hint og følelser, oppsummering og validering, Calgary-Cambridge-modellen, og samtaler via tolk.",
+"stikk": [
+"Hvorfor god kommunikasjon er god medisin",
+"Åpen vs. lukket modus",
+"Fange opp emosjoner og hint",
+"Oppsummering og validering",
+"Calgary-Cambridge-guiden",
+"Pasientens perspektiv: tanker, bekymringer, forventninger",
+"Kommunikasjon via tolk"
+],
+"kilde": "Håndbok i klinisk kommunikasjon (Allmennlegebiblioteket); Strømme: Kommunikasjon via tolk (2026)",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"Skulderplager": {
+"sum": "Akutte skader i skulder og overarm (humerus- og klavikulafrakturer, rotatorcuffruptur, luksasjon og labrumskader) og degenerative skuldersmerter (impingement, rotatorcuff-degenerasjon, frossen skulder).",
+"stikk": [
+"Humerusskaftfraktur og n. radialis-skade (dropphånd)",
+"Proksimal humerusfraktur hos eldre",
+"Klavikulafraktur: oftest konservativt",
+"Traumatisk rotatorcuffruptur: vurder tidlig",
+"Skulderluksasjon, Bankart- og SLAP-skade",
+"Degenerative skuldersmerter og subakromial smerte",
+"Frossen skulder"
+],
+"kilde": "Lindanger: Skader i skulder og overarm, Degenerative skuldersmerter (lysbilder 03.02.2026)",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"Kneatrose": {
+"sum": "Kneartrose er den vanligste leddlidelsen. Forelesningen dekker risikofaktorer, kliniske diagnosekriterier, symptomer, undersøkelse, røde flagg og behandlingspyramiden fra egentrening til protese.",
+"stikk": [
+"Risikofaktorer: alder, overvekt, tidligere skade",
+"Klinisk diagnose: røntgen trengs ikke rutinemessig",
+"Startsmerter og belastningssmerter",
+"Røde flagg",
+"Differensialdiagnoser: krystallartropati, artritt",
+"Undersøkelse: inspeksjon, bevegelighet, hydrops, stabilitet",
+"Behandlingspyramide: informasjon, trening, vektreduksjon, smertestillende, protese"
+],
+"kilde": "Furnes: Kneartrose (lysbilder 2026)",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"Fot- og ankellidelser": {
+"sum": "Vanlige fotlidelser i ortopedien: deformiteter (klumpfot, hallux valgus, hallux rigidus, hammertå og klotå), Mortons nevrom, plattfot og hulfot, med undersøkelse og behandling.",
+"stikk": [
+"Klinisk undersøkelse av foten",
+"Klumpfot (pes equinovarus)",
+"Hallux valgus og hallux rigidus",
+"Hammertå vs. klotå",
+"Mortons nevrom",
+"Pes planus og pes cavus",
+"Konservativ vs. kirurgisk behandling"
+],
+"kilde": "Indrekvam: Vanlige fotlidelser innen ortopedisk kirurgi (lysbilder 2026)",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"Degenerative rygglidelser": {
+"sum": "Ryggsmerter er en av de vanligste årsakene til legebesøk. Forelesningen dekker klassifisering, anamnese og røde flagg, klinisk undersøkelse og de vanligste degenerative tilstandene: lumbalt skiveprolaps og spinal stenose.",
+"stikk": [
+"Akutte, subakutte og kroniske ryggsmerter",
+"Sykehistorien betyr nesten alt",
+"Røde flagg",
+"Lumbalt skiveprolaps: dermatom, utfall, Lasègue",
+"Nerverot L4, L5 og S1",
+"Spinal stenose og spondylolistese",
+"Konservativ behandling først, kirurgi ved utvalgte"
+],
+"kilde": "Indrekvam: Vanlige ortopediske rygglidelser (lysbilder 2026)",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"Rygg hos barn og ungdom": {
+"sum": "Ryggplager hos barn og ungdom: når de skal utredes (smerter hos små barn, nattsmerter, nevrologiske utfall), skoliose, Scheuermanns sykdom og spondylolyse/spondylolistese.",
+"stikk": [
+"Røde flagg hos barn",
+"Skoliose",
+"Scheuermanns sykdom",
+"Spondylolyse og spondylolistese",
+"Utredning og oppfølging"
+],
+"kilde": "Indrekvam: Vanlige ortopediske rygglidelser (lysbilder 2026); Kadar: Ryggkasus",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"Kurs i undersøkelsesteknikk": {
+"sum": "Systematisk ortopedisk undersøkelse av over- og underekstremiteter: inspeksjon, palpasjon, aktiv og passiv bevegelighet og spesifikke tester for skulder, albue, hånd, hofte, kne og ankel. Pasienten må være tilstrekkelig avkledd og sidene sammenlignes.",
+"stikk": [
+"Inspeksjon, palpasjon, bevegelighet, spesialtester",
+"Skulder: impingement, rotatorcuff, frozen shoulder, crossover-test (AC-ledd)",
+"Albue: epikondylitt, varus/valgus",
+"Hånd/håndledd: Colles-brudd, karpaltunnelsyndrom (thenaratrofi)",
+"Hofte: undersøkes gående, stående og liggende; bekken i nøytral stilling",
+"Kne: menisk- og leddbåndstester (McMurray, Lachman, skuffetest)",
+"Ankel og fot",
+"Sammenlign alltid med frisk side"
+],
+"kilde": "Ortopedisk undersøkelsesteknikk (hefte rev. 2021) og Undersøkelsesteknikk 2024",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"TBL i ortopediske tilstander/radiologi": {
+"sum": "Kasusbasert gjennomgang av ryggsmerter og bildediagnostikk: skille spesifikke fra uspesifikke ryggsmerter, røde flagg, når røntgen og MR er nyttig, og hvordan MR-funn som Modic-forandringer og spinal stenose tolkes i lys av klinikken.",
+"stikk": [
+"Spesifikke vs. uspesifikke ryggsmerter",
+"Røde flagg",
+"Røntgen vs. MR",
+"T1, T2 og STIR",
+"Modic-forandringer (type I–III, bare synlig på MR)",
+"Skiveprolaps og nerverotsaffeksjon",
+"Spinal stenose hos eldre",
+"Funn på MR må passe med klinikken"
+],
+"kilde": "Kadar/Vikane: Ryggkasus og radiologi (TBL)",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"Nakkelidelser": {
+"sum": "Nakkesmerter er svært vanlige. Forelesningen dekker anamnese og undersøkelse (ICF, smertetegning), inndeling i cervikalgi, cervikobrakialgi og cervikocefalgi, røde og gule flagg, når MR er indisert og behandling av uspesifikke nakkesmerter.",
+"stikk": [
+"30–50 % har nakkesmerter i løpet av ett år",
+"Cervikalgi, cervikobrakialgi, cervikocefalgi",
+"Røde flagg: brudd, infeksjon, kreft, myelopati",
+"Nevrologiske utfall og radikulopati",
+"Gule flagg: risiko for langvarige plager",
+"MR ved mistanke om røde flagg eller nerverotsaffeksjon",
+"Uspesifikke nakkesmerter: aktivitet, trening, mestring",
+"Spurlings test"
+],
+"kilde": "Kadar og Vikane: Nakkelidelser, semester 6",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"Generaliserte muskelplager": {
+"sum": "Skille lokaliserte fra generaliserte (utbredte) smerter, differensialdiagnoser (revmatisk sykdom), fibromyalgi, sekundær generalisering og sensitisering, og behandling med fysisk aktivitet, kognitiv tilnærming og smerteforståelse.",
+"stikk": [
+"Lokaliserte vs. generaliserte smerter (smertetegning)",
+"Differensialdiagnoser: RA, spondyloartritt, SLE, Sjøgren",
+"Fibromyalgi: prevalens 2–7 % hos kvinner",
+"Sekundær generalisering og sensitisering",
+"Gule flagg og psykososial belastning",
+"GPE-52-tester (albuedropp, nakkedupp)",
+"Fysisk aktivitet og kognitiv atferdsterapi",
+"Undervisning i smerteforståelse"
+],
+"kilde": "Vikane: Generaliserte muskelsmerter",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"Rygglidelser": {
+"sum": "Uspesifikke og spesifikke ryggplager: naturlig forløp (bløtvev og skiver gror som oftest på uker til måneder), kategorisering etter smertetegning, sekundær generalisering, unngåelsesatferd og behandling med kognitiv tilnærming, eksponering og aktivitet, også i allmennpraksis.",
+"stikk": [
+"Spesifikke vs. uspesifikke ryggplager",
+"Godt naturlig forløp",
+"Lokalisert vs. generalisert smerte",
+"Sekundær generalisering",
+"Frykt- og unngåelsesatferd",
+"Katastrofetenkning og stress",
+"Kognitiv tilnærming og eksponering",
+"Ryggpasienten hos fastlegen"
+],
+"kilde": "Kadar/Vikane: Ryggplager; Rygg med allmennlege 6. semester",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"Forelesning: Fysmed": {
+"sum": "Oversikt over de vanligste muskel- og skjelettplagene: nakke (inkludert svimmelhet og hodepine, radikulære symptomer) og skulder (systematisk undersøkelse og de vanligste vevsspesifikke skulderdiagnosene) med vekt på primærhelsetjenesten.",
+"stikk": [
+"Nakkesmerter: hyppig og ofte langvarig",
+"Svimmelhet og hodepine ved nakkeplager",
+"Radikulære symptomer og Spurlings test",
+"MR viser ofte aldersforandringer uten betydning",
+"Skulder: 3. vanligste muskel-skjelettårsak hos fastlege",
+"Systematisk skulderundersøkelse",
+"Subakromialt smertesyndrom, frozen shoulder, rotatorcuffruptur"
+],
+"kilde": "Skouen og Juel: De vanligste muskel- og skjelettplagene (kompendium)",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"Lungemedisin - klinikkforelesning": {
+"sum": "Pasientkasus med småcellet lungekreft: symptomer (vena cava superior-syndrom med hovent ansikt og venetegninger, hemoptyse), pakkeforløp, stadieinndeling (CT thorax, MR caput, PET/CT), diagnose ved biopsi/cytologi og behandling.",
+"stikk": [
+"Vena cava superior-syndrom",
+"Hemoptyse",
+"Pakkeforløp for lungekreft",
+"CT thorax med kontrast, MR caput, PET/CT",
+"Biopsi og cytologi (børsteprøve)",
+"Funksjonsvurdering: spirometri, diffusjon, komorbiditet",
+"Småcellet lungekreft: kjemo og stråling"
+],
+"kilde": "Aanerud: Lungekreftklinikk (2026)",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"Lungemedisin - forelesning om lungekreft": {
+"sum": "Kompendium og ordliste om lungekreft: begreper (adjuvant, neoadjuvant, kjemoradiasjon), lymfeknutekart, symptomer og paraneoplastiske syndromer (SIADH, hyperkalsemi), molekylære forandringer (EGFR, ALK, RET) og behandlingslinjer.",
+"stikk": [
+"Adjuvant vs. neoadjuvant",
+"Kjemoradiasjon, immunterapi",
+"Lymfeknutestasjoner (N1–N3)",
+"SIADH ved småcellet kreft",
+"Hyperkalsemi (PTHrP)",
+"EGFR, ALK og andre drivermutasjoner",
+"Målrettet behandling"
+],
+"kilde": "Aaneruds lungekreftkompendium",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"Lungemedisin - TBL utredning lungekreft": {
+"sum": "Tre kasus om utredning og behandling av lungekreft: fra funn hos fastlege og henvisning via CT, PET/CT og vevsprøve til TNM-stadium og behandlingsvalg (kirurgi, adjuvant behandling, kjemoterapi), samt nøytropen feber under kjemoterapi.",
+"stikk": [
+"God henvisning: hva skal med",
+"CT thorax og øvre abdomen, PET/CT, MR caput",
+"Vevsprøve: bronkoskopi, EBUS, CT-veiledet",
+"TNM og stadium",
+"EGFR-positiv kreft og adjuvant behandling",
+"Nøytropen feber: akutt tilstand",
+"Heshet: recurrensparese ved mediastinal spredning"
+],
+"kilde": "Kasus til TBL lunge",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"Lungekreft": {
+"sum": "Kirurgisk behandling av lungekreft: epidemiologi og effekt av røykestopp, TNM-klassifikasjon, forutsetninger for operasjon (stadium og pasientens lungefunksjon), indikasjoner med kurativ intensjon i stadium I–II og operasjonstyper.",
+"stikk": [
+"Lungekreft: høy dødelighet, røyking viktigste årsak",
+"Røykestopp reduserer risiko",
+"TNM-klassifikasjon",
+"Preoperativ utredning: CT, PET-CT, EBUS",
+"Lungefunksjon (FEV1, DLCO) avgjør operabilitet",
+"Kurativ kirurgi i tidlig stadium",
+"Lobektomi, ofte med VATS/robot"
+],
+"kilde": "Salminen: Lungekirurgi MED6 2026",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"Empyem og lungeabscess": {
+"sum": "Pleurasykdommer: normal pleuravæske, pleuraeffusjon (symptomer, funn), transudat vs. eksudat (Lights kriterier), empyem (utvikling i faser, drenasje og antibiotika), pneumothorax og pleuratumorer.",
+"stikk": [
+"Normalt ca. 20 mL pleuravæske per side",
+"Dyspné, dempning, nedsatt respirasjonslyd",
+"Transudat (hjertesvikt) vs. eksudat (infeksjon, kreft)",
+"Lights kriterier",
+"Empyem: puss i pleura, ofte etter pneumoni",
+"Drenasje og antibiotika",
+"Pneumothorax: spontan eller traumatisk"
+],
+"kilde": "Husebø: Pleurasykdommer (2023)",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"TBL - Palliasjon": {
+"sum": "Palliasjon ved lungekreft og andre alvorlige sykdommer: hva palliasjon er (WHO), symptomkartlegging (ESAS), forhåndssamtaler og HLR minus, og lindring av tungpust, smerter, kvalme og forstoppelse ved livets slutt.",
+"stikk": [
+"Palliasjon (WHO): livskvalitet for pasient og pårørende",
+"Mange med hjerte- og lungesykdom trenger palliasjon",
+"Symptomskår 0–10, tiltak over 3",
+"Forhåndssamtaler",
+"HLR minus",
+"Tungpust: opioider, vifte, ro",
+"Smerter, kvalme, forstoppelse",
+"Livets siste dager"
+],
+"kilde": "Palliativt lungekompendium",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"Fagdag Thoraxkirurgi": {
+"sum": "Kirurgisk behandling av koronarsykdom og lungekreft: iskemisk hjertesykdom, utredning av brystsmerter (CT cor, angiografi), valg mellom medikamenter, PCI og bypass (CABG med LIMA, radialis og vener) og hjerte-lungemaskin. I tillegg lungekirurgi ved kreft.",
+"stikk": [
+"Stabil angina vs. akutt koronarsyndrom",
+"Belastnings-EKG, CT cor, angiografi",
+"Medikamentell behandling, PCI eller CABG",
+"Hjerte-lungemaskin (full heparinisering)",
+"LIMA som foretrukket graft",
+"Allens test før radialisgraft",
+"Vena saphena magna"
+],
+"kilde": "Kvalheim: Koronarkirurgi 2026; Salminen: Lungekirurgi 2026",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"Fagdag kardiologi": {
+"sum": "Fem temaer: hjertesvikt (forekomst, prognose, fysiologi, patofysiologi og behandling), arytmier, koronarsykdom hos kvinner, forebyggende kardiologi og voksne med medfødt hjertefeil.",
+"stikk": [
+"Hjertesvikt: høy dødelighet, dårligere prognose enn mange kreftformer",
+"Minuttvolum = slagvolum × frekvens",
+"Preload, afterload, kontraktilitet",
+"Hjertesviktbehandling",
+"Arytmier",
+"Koronarsykdom hos kvinner: andre symptomer",
+"Forebygging: risikofaktorer og livsstil",
+"Voksne med medfødt hjertefeil"
+],
+"kilde": "Keilegavlen: Hjertesvikt (V26); Arytmier; Lønnebakken: Koronarsykdom kvinner 2026; Pedersen: Preventiv kardiologi; Voksne med medfødt hjertefeil",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"Fagdag karkirurgi": {
+"sum": "Perifer karsykdom: aterosklerose og perifer arteriell sykdom (PAD) med claudicatio og kritisk iskemi, akutt iskemi (6 P), aneurismer og behandling, med kasuistikker fra vakt.",
+"stikk": [
+"6 P ved akutt iskemi: pain, pallor, pulselessness, paresthesia, paralysis, poikilothermia",
+"Aterosklerose",
+"PAD: prevalens 11–16 %, ofte samtidig koronarsykdom",
+"Claudicatio intermittens",
+"Ankel-arm-indeks",
+"Kritisk iskemi: hvilesmerter, sår",
+"Røykestopp, gangtrening, statin, platehemmer",
+"Revaskularisering"
+],
+"kilde": "Gleditsch: Perifer karsykdom MED6",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+},
+"Fagdag småkirurgi og plastikkirurgi": {
+"sum": "Vanlige småkirurgiske problemstillinger: sårbehandling og suturering, lokalbedøvelse, hudtumorer, abscesser, inngrodd negl, brannskader og prinsipper i plastikkirurgi (rekonstruksjon, transplantater, lapper).",
+"stikk": [
+"Sårbehandling og primær/sekundær tilheling",
+"Lokalanestesi og maksdoser",
+"Abscess: incisjon og drenasje",
+"Hudtumorer: eksisjon med margin",
+"Brannskader: dybde, utbredelse (9-regelen), væske",
+"Hudtransplantat vs. lapp",
+"Arr og kontraktur"
+],
+"kilde": "Ingen MED6-lysbilder ennå. Bygger på MED5-undervisningen og tidligere eksamensoppgaver",
+"merk": "Utkast uten MED6-lysbilder. Ikke bekreftet: oppdateres når lysbildene kommer."
+},
+"Fagdag urologi": {
+"sum": "Vanlige urologiske tilstander: nyrestein, urinretensjon og benign prostatahyperplasi, prostatakreft (PSA), blærekreft (hematuri), testis (torsjon, kreft) og urinveisinfeksjoner med komplikasjoner.",
+"stikk": [
+"Nyrestein: kolikk, CT, avlastning ved infeksjon",
+"Urinretensjon og kateter",
+"BPH: LUTS og behandling",
+"PSA og prostatakreft",
+"Makroskopisk hematuri: utred for blærekreft",
+"Testistorsjon: akutt operasjon",
+"Testikkelkreft"
+],
+"kilde": "Ingen MED6-lysbilder ennå. Bygger på MED5-undervisningen og tidligere eksamensoppgaver",
+"merk": "Utkast uten MED6-lysbilder. Ikke bekreftet: oppdateres når lysbildene kommer."
+},
+"Fagdag Hematologi": {
+"sum": "Anemiutredning (MCV, ferritin, retikulocytter, B12/folat) og vanlige hematologiske funn. Malign hematologi mangler foreløpig kilde.",
+"stikk": [
+"Anemi: mikrocytær, normocytær, makrocytær",
+"Jernmangel: lav ferritin",
+"B12- og folatmangel",
+"Retikulocytter: produksjon vs. tap/hemolyse",
+"Hemolyse: LD, haptoglobin, bilirubin",
+"Anemi ved kronisk sykdom"
+],
+"kilde": "Ingen MED6-lysbilder ennå. Bygger på MED5-undervisningen og tidligere eksamensoppgaver",
+"merk": "Utkast uten MED6-lysbilder. Ikke bekreftet: oppdateres når lysbildene kommer."
+},
+"Fagdag Nefrologi": {
+"sum": "Akutt og kronisk nyresvikt, eGFR og albuminuri, elektrolyttforstyrrelser (kalium), glomerulære sykdommer (nefrotisk/nefritisk) og behandling av nyresykdom.",
+"stikk": [
+"Akutt nyreskade: prerenal, renal, postrenal",
+"Kronisk nyresykdom: eGFR og albuminuri (stadier)",
+"Hyperkalemi: EKG og akutt behandling",
+"Nefrotisk vs. nefritisk syndrom",
+"Legemidler og nyrefunksjon",
+"Dialyse og transplantasjon"
+],
+"kilde": "Ingen MED6-lysbilder ennå. Bygger på MED5-undervisningen og tidligere eksamensoppgaver",
+"merk": "Utkast uten MED6-lysbilder. Ikke bekreftet: oppdateres når lysbildene kommer."
+},
+"Binyretumorer, endokrin hypertensjon, binyrebarksvikt og gonadesvikt": {
+"sum": "Binyresykdom: tilfeldig oppdaget binyretumor (incidentalom), primær hyperaldosteronisme og feokromocytom som årsaker til sekundær hypertensjon, binyrebarksvikt (Addison, binyrekrise) og gonadesvikt.",
+"stikk": [
+"Incidentalom: hormonutredning",
+"Primær hyperaldosteronisme: hypertensjon og lav kalium",
+"Feokromocytom: anfall, metanefriner",
+"Addison: trøtthet, hypotensjon, hyponatremi, hyperkalemi",
+"Binyrekrise: hydrokortison iv straks",
+"Gonadesvikt (hypogonadisme)"
+],
+"kilde": "Ingen MED6-lysbilder ennå. Bygger på MED5-undervisningen og tidligere eksamensoppgaver",
+"merk": "Utkast uten MED6-lysbilder. Ikke bekreftet: oppdateres når lysbildene kommer."
+},
+"Diagnostikk av thyreoideasykdommer": {
+"sum": "Laboratoriediagnostikk ved thyreoideasykdom: TSH som første analyse, fritt T4 (og T3), antistoffer (anti-TPO, TRAS) og tolkning av mønstre ved hypo- og hypertyreose og ved sentral sykdom.",
+"stikk": [
+"TSH først",
+"Høy TSH + lav fT4: primær hypotyreose",
+"Lav TSH + høy fT4/fT3: hypertyreose",
+"Subklinisk sykdom",
+"Anti-TPO (Hashimoto), TRAS (Graves)",
+"Feilkilder: biotin, akutt sykdom, legemidler"
+],
+"kilde": "Ingen MED6-lysbilder ennå. Bygger på MED5-undervisningen og tidligere eksamensoppgaver",
+"merk": "Utkast uten MED6-lysbilder. Ikke bekreftet: oppdateres når lysbildene kommer."
+},
+"Utredning av anemi": {
+"sum": "Laboratorieutredning av anemi: Hb, MCV og retikulocytter som utgangspunkt, jernstatus (ferritin, transferrinmetning), B12/folat og hemolyseprøver.",
+"stikk": [
+"Inndeling etter MCV",
+"Ferritin: beste markør for jernlager (øker ved inflammasjon)",
+"Transferrinmetning",
+"B12, folat, metylmalonsyre",
+"Retikulocytter",
+"Hemolyseprøver"
+],
+"kilde": "Ingen MED6-lysbilder ennå. Bygger på MED5-undervisningen og tidligere eksamensoppgaver",
+"merk": "Utkast uten MED6-lysbilder. Ikke bekreftet: oppdateres når lysbildene kommer."
+},
+"Tuberkulose": {
+"sum": "Tuberkulose: smitte via luft, latent vs. aktiv sykdom, symptomer (hoste, feber, nattesvette, vekttap), diagnostikk (røntgen, ekspektorat mikroskopi/dyrking/PCR, IGRA) og smittevern.",
+"stikk": [
+"Luftsmitte",
+"Latent vs. aktiv TB",
+"B-symptomer og langvarig hoste",
+"Ekspektorat: mikroskopi, PCR, dyrking",
+"IGRA og tuberkulintest",
+"Luftsmitteisolering",
+"Meldingspliktig"
+],
+"kilde": "Ingen MED6-lysbilder ennå. Bygger på MED5-undervisningen og tidligere eksamensoppgaver",
+"merk": "Utkast uten MED6-lysbilder. Ikke bekreftet: oppdateres når lysbildene kommer."
+},
+"Utredning av gammopati og myelom": {
+"sum": "M-komponent (monoklonal gammopati): påvisning med serumproteinelektroforese og frie lette kjeder, MGUS vs. myelomatose og CRAB-kriteriene.",
+"stikk": [
+"Serumproteinelektroforese",
+"Frie lette kjeder (kappa/lambda)",
+"MGUS: ingen organskade",
+"Myelomatose: CRAB (kalsium, nyre, anemi, bein)",
+"Bence Jones-protein i urin"
+],
+"kilde": "Ingen MED6-lysbilder ennå. Bygger på MED5-undervisningen og tidligere eksamensoppgaver",
+"merk": "Utkast uten MED6-lysbilder. Ikke bekreftet: oppdateres når lysbildene kommer."
+},
+"Akromegali og hyperkortisolisme": {
+"sum": "Akromegali (veksthormonoverskudd, måles med IGF-1) og Cushings syndrom (kortisoloverskudd): kliniske tegn, screeningtester og årsaker.",
+"stikk": [
+"Akromegali: forstørrede hender/føtter, grove trekk",
+"IGF-1 og glukosebelastning",
+"Cushing: sentral fedme, striae, muskelsvakhet, hypertensjon",
+"Screening: deksametasonhemmingstest, kveldsspyttkortisol, døgnurin",
+"Iatrogent Cushing (steroider) vanligst"
+],
+"kilde": "Ingen MED6-lysbilder ennå. Bygger på MED5-undervisningen og tidligere eksamensoppgaver",
+"merk": "Utkast uten MED6-lysbilder. Ikke bekreftet: oppdateres når lysbildene kommer."
+},
+"Brystsykdommer og brystkreft": {
+"sum": "Utredning av kul i brystet med trippeldiagnostikk, brystkreft (risikofaktorer, mammografiscreening, behandling) og benigne brysttilstander.",
+"stikk": [
+"Trippeldiagnostikk: klinikk, bildediagnostikk, biopsi",
+"Mammografiscreening 50–74 år",
+"Risikofaktorer, BRCA",
+"Reseptorstatus (ER, HER2)",
+"Kirurgi, stråling, hormonbehandling",
+"Fibroadenom, cyster, mastitt"
+],
+"kilde": "Ingen MED6-lysbilder ennå. Bygger på MED5-undervisningen og tidligere eksamensoppgaver",
+"merk": "Utkast uten MED6-lysbilder. Ikke bekreftet: oppdateres når lysbildene kommer."
+},
+"Hypofysetumor og hypofysesvikt": {
+"sum": "Hypofysetumorer (prolaktinom, ikke-hormonproduserende adenom) med trykksymptomer (synsfeltutfall) og hormonoverskudd, og hypofysesvikt med bortfall av hormonaksene.",
+"stikk": [
+"Prolaktinom: medikamentell behandling",
+"Synsfeltutfall (bitemporal hemianopsi)",
+"Hypofysesvikt: kortisol, TSH, gonadotropiner, GH",
+"Kortisolmangel først å erstatte",
+"Diabetes insipidus"
+],
+"kilde": "Ingen MED6-lysbilder ennå. Bygger på MED5-undervisningen og tidligere eksamensoppgaver",
+"merk": "Utkast uten MED6-lysbilder. Ikke bekreftet: oppdateres når lysbildene kommer."
+},
+"Biomarkører ved hjertesykdom": {
+"sum": "Troponin ved hjerteinfarkt (høysensitiv, dynamikk, 0/1- eller 0/3-timersalgoritme) og natriuretiske peptider (NT-proBNP) ved hjertesvikt.",
+"stikk": [
+"Høysensitivt troponin",
+"Stigning/fall skiller akutt fra kronisk",
+"Andre årsaker til forhøyet troponin",
+"NT-proBNP: utelukke hjertesvikt",
+"Påvirkes av alder og nyrefunksjon"
+],
+"kilde": "Ingen MED6-lysbilder ennå. Bygger på MED5-undervisningen og tidligere eksamensoppgaver",
+"merk": "Utkast uten MED6-lysbilder. Ikke bekreftet: oppdateres når lysbildene kommer."
+},
+"Diagnostisk sensitivitet, spesifisitet og prediktive verdier": {
+"sum": "Testegenskaper: sensitivitet, spesifisitet, positiv og negativ prediktiv verdi og hvordan prevalens påvirker prediktive verdier. Referanseområder og beslutningsgrenser.",
+"stikk": [
+"Sensitivitet: andel syke med positiv test",
+"Spesifisitet: andel friske med negativ test",
+"PPV og NPV avhenger av prevalens",
+"Referanseområde: 95 % av friske",
+"Beslutningsgrense"
+],
+"kilde": "Ingen MED6-lysbilder ennå. Bygger på MED5-undervisningen og tidligere eksamensoppgaver",
+"merk": "Utkast uten MED6-lysbilder. Ikke bekreftet: oppdateres når lysbildene kommer."
+},
+"Akuttfase- og infeksjonsmarkører": {
+"sum": "CRP, SR, leukocytter og differensialtelling, prokalsitonin: hva de viser, tidsforløp og begrensninger ved infeksjon og inflammasjon.",
+"stikk": [
+"CRP stiger etter 6–12 t, topper 2–3 døgn",
+"SR: treg, påvirkes av mange faktorer",
+"Leukocytter og differensialtelling",
+"Prokalsitonin ved bakteriell infeksjon"
+],
+"kilde": "Ingen MED6-lysbilder ennå. Bygger på MED5-undervisningen og tidligere eksamensoppgaver",
+"merk": "Utkast uten MED6-lysbilder. Ikke bekreftet: oppdateres når lysbildene kommer."
+},
+"Diagnostikk av lever- og galleveissykdom": {
+"sum": "Leverprøver: ALAT/ASAT (hepatocellulær skade), ALP/GT (kolestase), bilirubin, og syntesefunksjon (INR, albumin).",
+"stikk": [
+"ALAT/ASAT: celleskade",
+"ALP og GT: kolestase",
+"Bilirubin: konjugert vs. ukonjugert",
+"INR og albumin: syntesefunksjon",
+"Gilberts syndrom"
+],
+"kilde": "Ingen MED6-lysbilder ennå. Bygger på MED5-undervisningen og tidligere eksamensoppgaver",
+"merk": "Utkast uten MED6-lysbilder. Ikke bekreftet: oppdateres når lysbildene kommer."
+},
+"Akutt syke gamle": {
+"sum": "Den akutt syke eldre pasienten: atypisk presentasjon, delirium, funksjonsfall, legemiddelgjennomgang og avklaring av behandlingsnivå.",
+"stikk": [
+"Atypisk presentasjon",
+"Delirium (4AT)",
+"Funksjonsfall som sykdomstegn",
+"Legemidler som årsak",
+"Behandlingsnivå og pasientens ønsker"
+],
+"kilde": "Ingen MED6-lysbilder ennå. Bygger på MED5-undervisningen og tidligere eksamensoppgaver",
+"merk": "Utkast uten MED6-lysbilder. Ikke bekreftet: oppdateres når lysbildene kommer."
+},
+"Cystisk fibrose og bronkiektasier": {
+"sum": "Bronkiektasier (kronisk hoste med mye ekspektorat, residiverende infeksjoner) og cystisk fibrose (arvelig CFTR-sykdom med lunge- og bukspyttkjertelaffeksjon).",
+"stikk": [
+"Bronkiektasier: daglig slimhoste, CT",
+"Residiverende infeksjoner",
+"Slimmobilisering",
+"Cystisk fibrose: CFTR, autosomalt recessivt",
+"Svettetest"
+],
+"kilde": "Ingen MED6-lysbilder ennå. Bygger på MED5-undervisningen og tidligere eksamensoppgaver",
+"merk": "Utkast uten MED6-lysbilder. Ikke bekreftet: oppdateres når lysbildene kommer."
+},
+"Akutte smerter": {
+"sum": "Behandling av akutte og postoperative smerter: smertevurdering (NRS), multimodal analgesi (paracetamol, NSAID, opioider, lokalanestesi) og bivirkninger.",
+"stikk": [
+"NRS-smerteskår",
+"Multimodal analgesi",
+"Paracetamol og NSAID",
+"Opioider: respirasjonsdepresjon, kvalme, obstipasjon",
+"Regional- og lokalanestesi"
+],
+"kilde": "Ingen MED6-lysbilder ennå. Bygger på MED5-undervisningen og tidligere eksamensoppgaver",
+"merk": "Utkast uten MED6-lysbilder. Ikke bekreftet: oppdateres når lysbildene kommer."
+},
+"Ulike analyseverktøy og relevante feilkilder": {
+"sum": "Preanalytiske, analytiske og postanalytiske feilkilder: prøvetaking, hemolyse, stase, feil rør og tid før analyse.",
+"stikk": [
+"Preanalytiske feil vanligst",
+"Hemolyse gir falsk høy kalium",
+"Stase og feil rør",
+"Biologisk og analytisk variasjon"
+],
+"kilde": "Ingen MED6-lysbilder ennå. Bygger på MED5-undervisningen og tidligere eksamensoppgaver",
+"merk": "Utkast uten MED6-lysbilder. Ikke bekreftet: oppdateres når lysbildene kommer."
+},
+"Laboratoriediagnostikk ved nyresykdom og bestemmelse av proteiner i urin": {
+"sum": "Kreatinin og eGFR, cystatin C, og urinundersøkelse med albumin/kreatinin-ratio for å påvise og følge nyresykdom.",
+"stikk": [
+"Kreatinin påvirkes av muskelmasse",
+"eGFR (CKD-EPI)",
+"Cystatin C",
+"Albumin/kreatinin-ratio (ACR)",
+"Urinstiks"
+],
+"kilde": "Ingen MED6-lysbilder ennå. Bygger på MED5-undervisningen og tidligere eksamensoppgaver",
+"merk": "Utkast uten MED6-lysbilder. Ikke bekreftet: oppdateres når lysbildene kommer."
+},
+"Anafylaksi": {
+"sum": "Anafylaksi: rask systemisk allergisk reaksjon med luftveis- og/eller sirkulasjonspåvirkning. Adrenalin im er førstevalg.",
+"stikk": [
+"Hud, luftveier, sirkulasjon, mage-tarm",
+"Adrenalin 0,5 mg im (voksne)",
+"Leie, oksygen, væske",
+"Antihistamin og steroid er tillegg",
+"Observasjon (bifasisk reaksjon)"
+],
+"kilde": "Ingen MED6-lysbilder ennå. Bygger på MED5-undervisningen og tidligere eksamensoppgaver",
+"merk": "Utkast uten MED6-lysbilder. Ikke bekreftet: oppdateres når lysbildene kommer."
+},
+"Matvareintoleranse og matvareallergi": {
+"sum": "Skillet mellom IgE-mediert matvareallergi, cøliaki og ikke-immunologisk intoleranse (laktose), og hvordan de utredes.",
+"stikk": [
+"IgE-mediert allergi: rask reaksjon",
+"Spesifikk IgE og prikktest",
+"Cøliaki: transglutaminase-antistoff, biopsi",
+"Laktoseintoleranse",
+"Eliminasjon og provokasjon"
+],
+"kilde": "Ingen MED6-lysbilder ennå. Bygger på MED5-undervisningen og tidligere eksamensoppgaver",
+"merk": "Utkast uten MED6-lysbilder. Ikke bekreftet: oppdateres når lysbildene kommer."
+},
+"Hofteatrose": {
+"sum": "Hofteartrose: smerter i lyske, redusert innadrotasjon, røntgenfunn og behandling fra trening og vektreduksjon til protese.",
+"stikk": [
+"Lyskesmerter, stivhet",
+"Redusert innadrotasjon",
+"Røntgen: leddspalteinnsnevring, osteofytter",
+"Trening, vektreduksjon, smertestillende",
+"Totalprotese"
+],
+"kilde": "Ingen MED6-lysbilder ennå. Bygger på MED5-undervisningen og tidligere eksamensoppgaver",
+"merk": "Utkast uten MED6-lysbilder. Ikke bekreftet: oppdateres når lysbildene kommer."
+},
+"Atrose i andre ledd": {
+"sum": "Artrose i kne, hånd og andre ledd: klinikk, røntgen og behandling.",
+"stikk": [
+"Kneartrose",
+"Håndartrose (Heberden, Bouchard)",
+"Trening og vektreduksjon",
+"Protese ved alvorlige plager"
+],
+"kilde": "Ingen MED6-lysbilder ennå. Bygger på MED5-undervisningen og tidligere eksamensoppgaver",
+"merk": "Utkast uten MED6-lysbilder. Ikke bekreftet: oppdateres når lysbildene kommer."
+},
+"Biokjemisk diagnostikk av lipidforstyrrelser": {
+"sum": "Lipidprofil (totalkolesterol, LDL, HDL, triglyserider), familiær hyperkolesterolemi og vurdering av kardiovaskulær risiko.",
+"stikk": [
+"LDL-kolesterol",
+"Ikke-fastende prøve er vanligvis nok",
+"Familiær hyperkolesterolemi",
+"Lp(a)",
+"Risikovurdering"
+],
+"kilde": "Ingen MED6-lysbilder ennå. Bygger på MED5-undervisningen og tidligere eksamensoppgaver",
+"merk": "Utkast uten MED6-lysbilder. Ikke bekreftet: oppdateres når lysbildene kommer."
+},
+"Endokrine faktorer ved hypertensjon": {
+"sum": "Endokrine årsaker til sekundær hypertensjon og hvordan de utredes.",
+"stikk": [
+"Primær hyperaldosteronisme (aldosteron/renin)",
+"Feokromocytom (metanefriner)",
+"Cushing",
+"Hypertyreose"
+],
+"kilde": "Ingen MED6-lysbilder ennå. Bygger på MED5-undervisningen og tidligere eksamensoppgaver",
+"merk": "Utkast uten MED6-lysbilder. Ikke bekreftet: oppdateres når lysbildene kommer."
+},
+"Fertilitetsdiagnostikk": {
+"sum": "Hormonutredning ved infertilitet hos kvinne og mann.",
+"stikk": [
+"FSH, LH, østradiol",
+"AMH: eggreserve",
+"Prolaktin og TSH",
+"Sædanalyse"
+],
+"kilde": "Ingen MED6-lysbilder ennå. Bygger på MED5-undervisningen og tidligere eksamensoppgaver",
+"merk": "Utkast uten MED6-lysbilder. Ikke bekreftet: oppdateres når lysbildene kommer."
+},
+"Innføring i medisinsk biokjemi": {
+"sum": "Introduksjon til laboratoriemedisin: rekvirering, referanseområder, feilkilder og tolkning.",
+"stikk": [
+"Referanseområder",
+"Feilkilder",
+"Riktig rekvirering"
+],
+"kilde": "Ingen MED6-lysbilder ennå. Bygger på MED5-undervisningen og tidligere eksamensoppgaver",
+"merk": "Utkast uten MED6-lysbilder. Ikke bekreftet: oppdateres når lysbildene kommer."
+},
+"Sykdommer i binyre": {
+"sum": "Binyrebarksvikt, Cushing, hyperaldosteronisme og feokromocytom.",
+"stikk": [
+"Addison",
+"Cushing",
+"Hyperaldosteronisme",
+"Feokromocytom"
+],
+"kilde": "Ingen MED6-lysbilder ennå. Bygger på MED5-undervisningen og tidligere eksamensoppgaver",
+"merk": "Utkast uten MED6-lysbilder. Ikke bekreftet: oppdateres når lysbildene kommer."
+},
+"Anestesiinnføring": {
+"sum": "Innføring i anestesi: preoperativ vurdering, generell anestesi og regionalanestesi, luftveishåndtering og overvåking.",
+"stikk": [
+"ASA-klassifikasjon",
+"Faste før anestesi",
+"Generell vs. regional anestesi",
+"Luftveishåndtering",
+"Overvåking"
+],
+"kilde": "Ingen MED6-lysbilder ennå. Bygger på MED5-undervisningen og tidligere eksamensoppgaver",
+"merk": "Utkast uten MED6-lysbilder. Ikke bekreftet: oppdateres når lysbildene kommer."
+},
+"Introduksjon palliasjon": {
+"sum": "Palliasjon ved lungekreft og andre alvorlige sykdommer: hva palliasjon er (WHO), symptomkartlegging (ESAS), forhåndssamtaler og HLR minus, og lindring av tungpust, smerter, kvalme og forstoppelse ved livets slutt.",
+"stikk": [
+"Palliasjon (WHO): livskvalitet for pasient og pårørende",
+"Mange med hjerte- og lungesykdom trenger palliasjon",
+"Symptomskår 0–10, tiltak over 3",
+"Forhåndssamtaler",
+"HLR minus",
+"Tungpust: opioider, vifte, ro",
+"Smerter, kvalme, forstoppelse",
+"Livets siste dager"
+],
+"kilde": "Palliativt lungekompendium",
+"merk": "Utkast laget med KI ut fra lysbildene. Ikke kontrollert av foreleser."
+}
+}
+}
