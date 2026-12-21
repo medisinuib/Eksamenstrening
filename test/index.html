@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. */
-(function(){var V='6d02eaf301d0',rort=false;function B(){return window.BANKV||''}
+(function(){var V='a44ae2654777',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -1897,7 +1897,8 @@ function privacy(){return el("details",{class:"fbpriv"},el("summary",{text:"Pers
   "Innlogging er frivillig. Uten innlogging lagres alt bare i nettleseren din.",
   "Når du logger inn, lagres e-postadressen, navnet og profilbildelenken fra Google-kontoen, oppgavefremgang, avkryssede forelesninger, M-gruppe og notatene dine.",
   "Det brukes bare til å vise deg din egen fremgang på flere enheter. Andre brukere kan ikke se det, og det deles ikke videre.",
-  "Dataene ligger hos Google (Firebase). Selve innloggingen, med e-post, IP-adresse og nettlesertype, behandles i USA.",
+  "Oppgavefremgang, avkrysning, M-gruppe og notater lagres i Sverige (Stockholm), hos Google Firebase.",
+  "Selve innloggingen, med e-post, navn, IP-adresse og nettlesertype, håndteres av Google i USA.",
   "Siden drives av en medstudent, som teknisk sett har tilgang til databasen.",
   "Du kan slette alt når som helst under «Konto». Google kan bruke opptil 180 dager på å fjerne innloggingsdata fra sikkerhetskopier.",
   "Ikke skriv pasientopplysninger i notatene."].map(t=>el("li",{text:t}))))}
