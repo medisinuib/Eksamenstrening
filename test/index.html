@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. */
-(function(){var V='a44ae2654777',rort=false;function B(){return window.BANKV||''}
+(function(){var V='fd02851c4791',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -1800,8 +1800,8 @@ new MutationObserver(()=>{document.body.classList.toggle("lkwide",!!document.que
 
 </script>
 <script>
-window.FBCFG={"apiKey": "AIzaSyDrTpAwoiGrEGoxIPH5Z06KOuwUX4LSRxU", "authDomain": "medisinoving.firebaseapp.com", "projectId": "medisinoving", "storageBucket": "medisinoving.firebasestorage.app", "messagingSenderId": "243203299704", "appId": "1:243203299704:web:88b906ef85c57acee0908d"};window.FBSDKV="b75c8f7df1";
-/* Valgfri Google-innlogging. Alt lagres først lokalt, og slås sammen med kontoen når brukeren er innlogget.
+window.FBCFG={"apiKey": "AIzaSyDrTpAwoiGrEGoxIPH5Z06KOuwUX4LSRxU", "authDomain": "medisinoving.firebaseapp.com", "projectId": "medisinoving", "storageBucket": "medisinoving.firebasestorage.app", "messagingSenderId": "243203299704", "appId": "1:243203299704:web:88b906ef85c57acee0908d", "clientId": "243203299704-i1f9h28ne07edk61kut56q2mujct28j8.apps.googleusercontent.com", "site": "https://medisinuib.github.io/Eksamenstrening/"};window.FBSDKV="ec8e5d63f7";
+/* Valgfri Google-innlogging. Vi ber Google bare om ID-nummeret (scope openid), aldri e-post eller navn. Alt lagres først lokalt, og slås sammen med kontoen når brukeren er innlogget.
    Data: users/{uid}/emner/{med5|med6} = {v:1, z:<gzip+base64 av JSON>, at:<ms>}. Settes inn av build_split.py. */
 (function(){
 const CFG=window.FBCFG||null,DEMO=!CFG&&!!window.FBDEMO;
@@ -1809,6 +1809,10 @@ if(!CFG&&!DEMO)return;
 const KEYS={q:1,sessions:1,resetAt:1,lchk:1,lmg:1};
 const WAIT=15e3,MAXWAIT=60e3,PULLGAP=60e3;
 const F={st:DEMO?"demo":"load",user:null,auth:null,db:null,sdk:null,t:null,first:0,busy:false,again:false,last:0,pulled:0,applying:false,gone:false};
+const RET=(()=>{try{const h=new URLSearchParams(location.hash.slice(1));if(!h.get("state")||!(h.get("id_token")||h.get("error")))return null;
+  history.replaceState(null,"",location.pathname+location.search);const w=JSON.parse(localStorage.getItem("fblogin")||"null");localStorage.removeItem("fblogin");
+  if(!w||w.state!==h.get("state")||Date.now()-w.t>15*60e3)return {error:"state"};
+  return {error:h.get("error"),token:h.get("id_token"),raw:w.raw,del:w.del}}catch(e){return null}})();
 window.FBSYNC={on:()=>F.st==="on"||F.st==="err",changed:()=>schedule()};
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
@@ -1864,21 +1868,38 @@ function redraw(){if(typeof Q!=="undefined"&&Q&&!document.querySelector(".navtab
 /* ---------- innlogging ---------- */
 function loadSdk(){return new Promise((ok,no)=>{const s=document.createElement("script");s.src="fbsdk.js"+(window.FBSDKV?"?v="+FBSDKV:"");s.onload=ok;s.onerror=no;document.head.append(s)})}
 async function start(){try{await loadSdk()}catch(e){F.st="none";return paint()}
-  F.sdk=window.FBSDK;const app=F.sdk.initializeApp(CFG);F.auth=F.sdk.getAuth(app);F.db=F.sdk.getFirestore(app);F.auth.languageCode="no";
+  F.sdk=window.FBSDK;const app=F.sdk.initializeApp(CFG);F.auth=F.sdk.initializeAuth(app,{persistence:[F.sdk.indexedDBLocalPersistence,F.sdk.browserLocalPersistence]});F.db=F.sdk.getFirestore(app);
   if(CFG.emu){F.sdk.connectAuthEmulator(F.auth,"http://127.0.0.1:"+CFG.emu[0],{disableWarnings:true});F.sdk.connectFirestoreEmulator(F.db,"127.0.0.1",CFG.emu[1])}
+  if(RET)await finish();
   F.sdk.onAuthStateChanged(F.auth,async u=>{
+    if(u&&F.gone)return;
     if(!u){F.user=null;clearTimeout(F.t);F.st="out";return paint()}
     const prev=lsGet("fbuid");
-    if(prev&&prev!==u.uid&&await hasLocal()){const keep=await askKeep(u.email);if(keep==null){await F.sdk.signOut(F.auth);return}if(!keep)await wipeLocal()}
+    if(prev&&prev!==u.uid&&await hasLocal()){const keep=await askKeep();if(keep==null){await F.sdk.signOut(F.auth);return}if(!keep)await wipeLocal()}
     lsSet("fbuid",u.uid);F.gone=false;F.user=u;F.st="on";paint();sync()})}
-const provider=()=>{const p=new F.sdk.GoogleAuthProvider();p.setCustomParameters({prompt:"select_account"});return p};
-const fake=()=>F.sdk.GoogleAuthProvider.credential(JSON.stringify({sub:CFG.fakeSub||lsGet("fakesub")||"a",email:(lsGet("fakesub")||"a")+"@test.no",email_verified:true}));
-const ERR={"auth/popup-blocked":"Nettleseren stoppet innloggingsvinduet. Tillat popup-vinduer for siden og prøv igjen.","auth/network-request-failed":"Får ikke kontakt med Google. Sjekk nettet og prøv igjen.","auth/unauthorized-domain":"Innlogging er ikke slått på for denne nettadressen."};
-const QUIET=["auth/popup-closed-by-user","auth/cancelled-popup-request","auth/user-cancelled"];
-function say(e){if(e&&QUIET.includes(e.code))return "";return ERR[e&&e.code]||"Innloggingen virket ikke. Åpne siden i Safari eller Chrome og prøv igjen."}
-async function login(){if(DEMO)return dialog("Logg inn med Google",[el("p",{text:"I forhåndsvisningen er innloggingen slått av. Slik ser knappen ut, og den blir koblet til når Firebase er satt opp."})]);
-  try{CFG.emu?await F.sdk.signInWithCredential(F.auth,fake()):await F.sdk.signInWithPopup(F.auth,provider())}
-  catch(e){const t=say(e);if(t)dialog("Innlogging",[el("p",{text:t})])}}
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
+const rnd=()=>hex(crypto.getRandomValues(new Uint8Array(24)));
+/* adressen må være lagt inn som «Authorized redirect URI» i Google-konsollen */
+function back(){const t=/\/test\//.test(location.pathname);return CFG.site&&new URL(CFG.site).origin===location.origin?CFG.site+(t?"test/":""):location.origin+location.pathname.replace(/[^/]*$/,"")}
+async function toGoogle(del){const w={state:rnd(),raw:rnd(),t:Date.now(),del:del||null};
+  const nonce=hex(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(w.raw)));
+  localStorage.setItem("fblogin",JSON.stringify(w));
+  location.assign("https://accounts.google.com/o/oauth2/v2/auth?"+new URLSearchParams({client_id:CFG.clientId,response_type:"id_token",scope:"openid",redirect_uri:back(),nonce,state:w.state,prompt:"select_account"}))}
+const TIPS="Innloggingen virket ikke. Prøv igjen, helst i Safari eller Chrome.";
+async function finish(){
+  if(RET.error){if(RET.error!=="access_denied")dialog("Innlogging",[el("p",{text:TIPS})]);return}
+  if(RET.del)F.gone=true;
+  try{const c=await F.sdk.signInWithCredential(F.auth,new F.sdk.OAuthProvider("google.com").credential({idToken:RET.token,rawNonce:RET.raw}));
+    if(RET.del)await wipeAccount(c.user)}
+  catch(e){console.warn("innlogging",e&&e.code||e);F.gone=false;
+    dialog("Innlogging",[el("p",{text:RET.del?"Slettingen ble ikke fullført. Sjekk nettet og prøv igjen.":e&&e.code==="auth/network-request-failed"?"Får ikke kontakt med Google. Sjekk nettet og prøv igjen.":TIPS}),el("p",{class:"hint",text:"Feilkode: "+(e&&e.code||"ukjent")})])}}
+async function wipeAccount(u){
+  if(u.uid!==RET.del){await F.sdk.signOut(F.auth);F.gone=false;dialog("Ingenting er slettet",[el("p",{text:"Du valgte en annen Google-konto enn den du var innlogget med. Logg inn med riktig konto og prøv igjen."})]);return}
+  for(const [k] of EMNER)await F.sdk.deleteDoc(F.sdk.doc(F.db,"users",u.uid,"emner",k));
+  await F.sdk.deleteUser(u);lsSet("fbuid",null);F.gone=false;
+  dialog("Slettet",[el("p",{text:"Kontoen din og alt som var lagret på den, er slettet."})])}
+async function login(){if(DEMO)return dialog("Logg inn med Google",[el("p",{text:"I forhåndsvisningen er innloggingen slått av. Den kan prøves på testsiden."})]);
+  try{await toGoogle()}catch(e){dialog("Innlogging",[el("p",{text:TIPS})])}}
 async function hasLocal(){for(const p of ["med5quiz:","med6quiz:"]){for(const k of ["q","lchk"]){const v=lsGet(p+k);if(v&&v!=="{}")return true}}return !!(window.LEKSYNC&&Object.keys(await LEKSYNC.notes()).length)}
 async function wipeLocal(){F.applying=true;try{for(const p of ["med5quiz:","med6quiz:"])for(const k of ["q","sessions","resetAt","lchk","lmg","lmgt"])lsSet(p+k,null);
   qhist={};shist=[];CLOUD.resetAt=0;await wipeNotes()}finally{F.applying=false}}
@@ -1889,38 +1910,36 @@ async function wipeNotes(){if(window.LEKSYNC)return LEKSYNC.clear();await new Pr
 function dialog(title,kids,onclose){const bg=el("div",{class:"fbbg"});const done=()=>{bg.remove();document.removeEventListener("keydown",esc);if(onclose)onclose()};const esc=e=>{if(e.key==="Escape")done()};
   const box=el("div",{class:"fbdlg",role:"dialog","aria-modal":"true","aria-label":title},el("div",{class:"fbh"},el("h2",{text:title}),el("button",{class:"ghost","aria-label":"Lukk",onclick:done,text:"✕"})),kids);
   bg.append(box);bg.addEventListener("click",e=>{if(e.target===bg)done()});document.addEventListener("keydown",esc);document.body.append(bg);const b=box.querySelector("button");if(b)b.focus();return {close:done,box}}
-function askKeep(mail){return new Promise(res=>{let v=null;const d=dialog("Du bruker en annen konto enn sist",[
-  el("p",{text:`Denne nettleseren har allerede fremdrift fra en annen konto. Vil du legge den til på ${mail||"denne kontoen"}?`}),
+function askKeep(){return new Promise(res=>{let v=null;const d=dialog("Du bruker en annen konto enn sist",[
+  el("p",{text:"Denne nettleseren har allerede fremdrift fra en annen konto. Vil du legge den til på kontoen du logget inn med nå?"}),
   el("div",{class:"fbbtn"},el("button",{onclick:()=>{v=false;d.close()},text:"Nei, bruk bare det som ligger på kontoen"}),el("button",{onclick:()=>{v=true;d.close()},text:"Ja, legg den til"})),
   el("p",{class:"hint",text:"Velger du nei, fjernes den andre fremdriften fra denne nettleseren."})],()=>res(v))})}
 function privacy(){return el("details",{class:"fbpriv"},el("summary",{text:"Personvern: hva som lagres"}),el("ul",{},[
   "Innlogging er frivillig. Uten innlogging lagres alt bare i nettleseren din.",
-  "Når du logger inn, lagres e-postadressen, navnet og profilbildelenken fra Google-kontoen, oppgavefremgang, avkryssede forelesninger, M-gruppe og notatene dine.",
+  "Siden ber ikke om e-postadressen eller navnet ditt. Google sender bare et ID-nummer, så siden kjenner deg igjen på en annen enhet.",
+  "Når du er innlogget, lagres ID-nummeret, oppgavefremgang, avkryssede forelesninger, M-gruppe og notatene dine.",
   "Det brukes bare til å vise deg din egen fremgang på flere enheter. Andre brukere kan ikke se det, og det deles ikke videre.",
   "Oppgavefremgang, avkrysning, M-gruppe og notater lagres i Sverige (Stockholm), hos Google Firebase.",
-  "Selve innloggingen, med e-post, navn, IP-adresse og nettlesertype, håndteres av Google i USA.",
-  "Siden drives av en medstudent, som teknisk sett har tilgang til databasen.",
+  "Selve innloggingen, med ID-nummer, IP-adresse og nettlesertype, håndteres av Google i USA.",
+  "Siden drives av en medstudent. Den som drifter databasen kan teknisk sett se det som er lagret, men ikke navn eller e-post.",
   "Du kan slette alt når som helst under «Konto». Google kan bruke opptil 180 dager på å fjerne innloggingsdata fra sikkerhetskopier.",
-  "Ikke skriv pasientopplysninger i notatene."].map(t=>el("li",{text:t}))))}
+  "Ikke skriv pasientopplysninger, navnet ditt eller annet privat i notatene."].map(t=>el("li",{text:t}))))}
 function account(){
   const msg=el("p",{class:"hint"});const d=dialog("Konto",[
-    el("p",{},"Innlogget som ",el("b",{text:F.user.email||"Google-konto"})),
+    el("p",{text:"Du er innlogget med Google. Siden vet ikke hvem du er, bare ID-nummeret ditt."}),
     el("p",{class:"hint",text:F.last?`Sist lagret kl. ${new Date(F.last).toLocaleTimeString("no",{hour:"2-digit",minute:"2-digit"})}. Oppgaver, avkrysning og notater følger med når du logger inn på en annen enhet.`:"Ikke lagret på kontoen ennå."}),
     el("div",{class:"fbbtn"},
       el("button",{onclick:async()=>{await sync();await F.sdk.signOut(F.auth);d.close();toast("Du er logget ut")},text:"Logg ut"}),
       el("button",{onclick:async()=>{await sync();if(F.st!=="on"){msg.textContent="Fikk ikke lagret på kontoen, så ingenting er fjernet. Prøv igjen når du er på nett.";return}F.gone=true;await F.sdk.signOut(F.auth);await wipeLocal();lsSet("fbuid",null);location.reload()},text:"Logg ut og fjern fra denne enheten"})),
     msg,privacy(),
-    el("button",{class:"link fbdel",onclick:e=>{e.target.replaceWith(delBox(msg,d))},text:"Slett alt om meg"})])}
-function delBox(msg,d){return el("div",{class:"fbdelbox"},el("p",{text:"Dette sletter kontoen og alt som er lagret på den. Det kan ikke angres. Det som ligger i denne nettleseren, blir ikke slettet."}),
+    el("button",{class:"link fbdel",onclick:e=>{e.target.replaceWith(delBox(msg))},text:"Slett alt om meg"})])}
+function delBox(msg){return el("div",{class:"fbdelbox"},el("p",{text:"Du sendes til Google for å bekrefte. Når du velger kontoen din der, slettes alt med en gang. Dette sletter kontoen og alt som er lagret på den. Det kan ikke angres. Det som ligger i denne nettleseren, blir ikke slettet."}),
   el("button",{class:"fbdanger",onclick:async()=>{F.gone=true;clearTimeout(F.t);
-    try{CFG.emu?await F.sdk.reauthenticateWithCredential(F.user,fake()):await F.sdk.reauthenticateWithPopup(F.user,provider());
-      while(F.busy)await new Promise(r=>setTimeout(r,100));
-      for(const [k] of EMNER)await F.sdk.deleteDoc(F.sdk.doc(F.db,"users",F.user.uid,"emner",k));
-      await F.sdk.deleteUser(F.user);lsSet("fbuid",null);d.close();dialog("Slettet",[el("p",{text:"Kontoen din og alt som var lagret på den, er slettet."})])}
-    catch(e){F.gone=false;console.warn("slett",e&&e.code||e);msg.textContent=QUIET.includes(e&&e.code)?"Ingenting ble slettet.":"Slettingen ble ikke fullført. Sjekk nettet og prøv igjen."}},text:"Bekreft med Google og slett"}))}
+    try{while(F.busy)await new Promise(r=>setTimeout(r,100));await toGoogle(F.user.uid)}
+    catch(e){F.gone=false;msg.textContent="Slettingen ble ikke startet. Prøv igjen."}},text:"Bekreft med Google og slett"}))}
 const link=(t,f)=>el("button",{class:"link fblink",onclick:f,text:t});
 function paint(){document.querySelectorAll(".cloudst").forEach(e=>{e.hidden=false;const s=F.st;
-  if(s==="on")e.replaceChildren(`Lagres på kontoen din (${F.user.email||"Google"}). `,link("Konto",account));
+  if(s==="on")e.replaceChildren("Du er innlogget. Fremdriften lagres på kontoen din. ",link("Konto",account));
   else if(s==="err")e.replaceChildren("Får ikke kontakt med kontoen din akkurat nå. Alt lagres i nettleseren og sendes når det virker igjen. ",link("Konto",account));
   else if(s==="out"||s==="demo")e.replaceChildren("Fremdriften lagres i denne nettleseren. ",link("Logg inn med Google",login)," for å ha den på alle enheter. ",link("Hva lagres?",()=>{const p=privacy();p.open=true;dialog("Lagring og personvern",[p])}));
   else e.replaceChildren("Fremdriften lagres i denne nettleseren.")});
