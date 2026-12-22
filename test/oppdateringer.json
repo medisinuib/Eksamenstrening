@@ -2,6 +2,13 @@
  {
   "d": null,
   "k": null,
+  "p": "Mål: kortere og tydeligere tekst under temaene.",
+  "e": "Forelesningslisten under et tema heter nå «Snitt per forelesning».",
+  "f": 0
+ },
+ {
+  "d": null,
+  "k": null,
   "p": "Mål: det skal være tydelig hva tallene under et tema betyr.",
   "e": "Forelesningslisten under et tema heter nå «Snittscore per forelesning».",
   "f": 0

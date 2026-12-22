@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. */
-(function(){var V='da1c39138bfb',rort=false;function B(){return window.BANKV||''}
+(function(){var V='9ee638bcc0fd',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -675,7 +675,7 @@ function renderProgress(){
   const st={};themes.forEach(t=>st[t]=pstats(pool.filter(b=>b.tema===t)));
   /* MED6: åpne et tema og se hver forelesning */
   const lekBox=t=>{const g={};for(const b of pool)if(b.tema===t&&b.d)(g[b.d]=g[b.d]||[]).push(b);const E=Object.entries(g);if(E.length<2)return "";
-    const o=renderProgress._lek=renderProgress._lek||{};const d=el("details",{class:"plek"},el("summary",{text:`Snittscore per forelesning (${E.length})`}));if(o[t])d.open=true;d.addEventListener("toggle",()=>{o[t]=d.open});
+    const o=renderProgress._lek=renderProgress._lek||{};const d=el("details",{class:"plek"},el("summary",{text:`Snitt per forelesning (${E.length})`}));if(o[t])d.open=true;d.addEventListener("toggle",()=>{o[t]=d.open});
     d.append(...E.sort((a,b)=>a[0].localeCompare(b[0],"no",{numeric:true})).map(([n,l])=>{const f=pstats(l);return el("button",{class:"plekr",title:"Øv på denne forelesningen",onclick:()=>startOv({kind:"tema",label:`forelesningen ${n}`,make:N=>mixSet(pstats(l),N),size:()=>l.length})},
       el("span",{class:"plekn",text:n}),el("span",{class:"plekt",text:`${f.done} av ${l.length} gjort`}),f.done>=Math.min(5,l.length)?ring(f.avg,f.avg,42,`${Math.round(100*f.avg)}%`):ring(0,null,42,"–"))}));return d};
   const tcard=t=>{const c=tcard0(t);if(!M6)return c;return el("div",{class:"pwrap"},c,lekBox(t))};
