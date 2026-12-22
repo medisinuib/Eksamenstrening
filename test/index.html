@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. */
-(function(){var V='fd02851c4791',rort=false;function B(){return window.BANKV||''}
+(function(){var V='16755a4260f9',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -1372,6 +1372,7 @@ function moveUI(){
   try{[all,gl]=await Promise.all([J(BF+qb),J("glossary.json"+q)])}
   catch(e){if(EMNE!=="med5"){app.replaceChildren(el("div",{class:"toprow"},el("h1",{text:"Medisinøving"}),emneSwitch()),el("div",{class:"card"},el("p",{text:EMNELAB+" er ikke klart ennå. Velg et annet emne over."})));return}return fail("Fikk ikke hentet oppgavene. Sjekk nettforbindelsen og prøv igjen.")}
   window.GLOS=gl;
+  window.MOVE='test';
   all.forEach(v=>{if(v&&v.id&&v.tema)shared.set(v.id,v)});
   BANK=[...shared.values()].map(v=>({id:v.id,title:v.title,tema:v.tema,type:v.type,kilde:v.kilde,g:!!v.g,u:!!v.utenfor,us:!!v.usikker,c:!!v.claude,d:v.d||""}));
   const so=document.getElementById("sistoppd");if(so&&ver.t)so.textContent="Sist oppdatert "+ver.t;
@@ -1406,13 +1407,14 @@ let DB=null;
 function dbOpen(){return new Promise(res=>{try{const r=indexedDB.open("medisinoving-med6",1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore("notes");d.createObjectStore("imgs")};r.onsuccess=()=>{DB=r.result;res(true)};r.onerror=()=>res(false)}catch(e){res(false)}})}
 function dbAll(s){return new Promise(res=>{if(!DB)return res({});try{const o={},tx=DB.transaction(s),c=tx.objectStore(s).openCursor();c.onsuccess=()=>{const k=c.result;if(k){o[k.key]=k.value;k.continue()}else res(o)};c.onerror=()=>res(o)}catch(e){res({})}})}
 function dbPut(s,k,v){return new Promise(res=>{if(!DB)return res(false);try{const tx=DB.transaction(s,"readwrite");v==null?tx.objectStore(s).delete(k):tx.objectStore(s).put(v,k);tx.oncomplete=()=>res(true);tx.onerror=()=>res(false)}catch(e){res(false)}})}
+function dbDelete(){return new Promise((resolve,reject)=>{let done=false;const finish=e=>{if(done)return;done=true;clearTimeout(timer);e?reject(e):resolve()};const timer=setTimeout(()=>finish(new Error("Tidsavbrudd ved sletting av IndexedDB; en annen fane kan ha databasen åpen")),10000);try{const r=indexedDB.deleteDatabase("medisinoving-med6");r.onsuccess=()=>finish();r.onerror=()=>finish(r.error||new Error("IndexedDB-sletting feilet"));r.onblocked=()=>{}}catch(e){finish(e)}})}
 function notesLoad(){return LK.dbp||(LK.dbp=(async()=>{await dbOpen();LK.notes=await dbAll("notes");LK.imgs=await dbAll("imgs");LK.dbok=true})())}
 /* koblingspunkt for innlogging/synk (ovingsside/sync/sync.js). Bilder synkes ikke. */
 const changed=()=>{if(window.FBSYNC)FBSYNC.changed()};
 window.LEKSYNC={
   async notes(){await notesLoad();const o={};for(const[k,n]of Object.entries(LK.notes)){const{img,...r}=n;o[k]=r}return o},
   async setNotes(N){await notesLoad();for(const[k,n]of Object.entries(N)){const m=LK.notes[k];if(m&&(m.t||0)>=(n.t||0))continue;LK.notes[k]=m&&m.img?{...n,img:m.img}:n;await dbPut("notes",k,LK.notes[k])}},
-  async clear(){await notesLoad();for(const k of Object.keys(LK.notes))await dbPut("notes",k,null);for(const k of Object.keys(LK.imgs))await dbPut("imgs",k,null);LK.notes={};LK.imgs={}},
+  async clear(){if(LK.dbp)await LK.dbp;if(DB){DB.close();DB=null}LK.notes={};LK.imgs={};LK.dbp=null;LK.dbok=false;LK.editing=null;await dbDelete()},
   redraw(){if(!LK.editing)rerender()}};
 
 /* ---------- data ---------- */
@@ -1800,7 +1802,7 @@ new MutationObserver(()=>{document.body.classList.toggle("lkwide",!!document.que
 
 </script>
 <script>
-window.FBCFG={"apiKey": "AIzaSyDrTpAwoiGrEGoxIPH5Z06KOuwUX4LSRxU", "authDomain": "medisinoving.firebaseapp.com", "projectId": "medisinoving", "storageBucket": "medisinoving.firebasestorage.app", "messagingSenderId": "243203299704", "appId": "1:243203299704:web:88b906ef85c57acee0908d", "clientId": "243203299704-i1f9h28ne07edk61kut56q2mujct28j8.apps.googleusercontent.com", "site": "https://medisinuib.github.io/Eksamenstrening/"};window.FBSDKV="ec8e5d63f7";
+window.FBCFG={"apiKey": "AIzaSyDrTpAwoiGrEGoxIPH5Z06KOuwUX4LSRxU", "authDomain": "medisinoving.firebaseapp.com", "projectId": "medisinoving", "storageBucket": "medisinoving.firebasestorage.app", "messagingSenderId": "243203299704", "appId": "1:243203299704:web:88b906ef85c57acee0908d", "clientId": "243203299704-i1f9h28ne07edk61kut56q2mujct28j8.apps.googleusercontent.com", "site": "https://medisinuib.github.io/Eksamenstrening/"};window.FBSDKV="6c9795125d";
 /* Valgfri Google-innlogging. Vi ber Google bare om ID-nummeret (scope openid), aldri e-post eller navn. Alt lagres først lokalt, og slås sammen med kontoen når brukeren er innlogget.
    Data: users/{uid}/emner/{med5|med6} = {v:1, z:<gzip+base64 av JSON>, at:<ms>}. Settes inn av build_split.py. */
 (function(){
@@ -1808,7 +1810,7 @@ const CFG=window.FBCFG||null,DEMO=!CFG&&!!window.FBDEMO;
 if(!CFG&&!DEMO)return;
 const KEYS={q:1,sessions:1,resetAt:1,lchk:1,lmg:1};
 const WAIT=15e3,MAXWAIT=60e3,PULLGAP=60e3;
-const F={st:DEMO?"demo":"load",user:null,auth:null,db:null,sdk:null,t:null,first:0,busy:false,again:false,last:0,pulled:0,applying:false,gone:false};
+const F={st:DEMO?"demo":"load",user:null,auth:null,db:null,functions:null,sdk:null,t:null,first:0,busy:false,again:false,last:0,pulled:0,applying:false,gone:false,hold:null};
 const RET=(()=>{try{const h=new URLSearchParams(location.hash.slice(1));if(!h.get("state")||!(h.get("id_token")||h.get("error")))return null;
   history.replaceState(null,"",location.pathname+location.search);const w=JSON.parse(localStorage.getItem("fblogin")||"null");localStorage.removeItem("fblogin");
   if(!w||w.state!==h.get("state")||Date.now()-w.t>15*60e3)return {error:"state"};
@@ -1816,10 +1818,15 @@ const RET=(()=>{try{const h=new URLSearchParams(location.hash.slice(1));if(!h.ge
 window.FBSYNC={on:()=>F.st==="on"||F.st==="err",changed:()=>schedule()};
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+const HOLD_KEY="medisinoving:deleteHold";
+const readHold=()=>{try{const h=JSON.parse(localStorage.getItem(HOLD_KEY)||"null"),key=h&&(h.key||h.uid);return key?{key,stage:h.stage,at:h.at}:null}catch(e){return null}};
+function setHold(key,stage){const h={key,stage,at:Date.now()};localStorage.setItem(HOLD_KEY,JSON.stringify(h));const check=readHold();if(!check||check.key!==key)throw new Error("Kunne ikke lagre gjenopprettingsstatus");F.hold=h;F.gone=true;clearTimeout(F.t)}
+function clearHold(){localStorage.removeItem(HOLD_KEY);if(readHold())throw new Error("Kunne ikke fjerne gjenopprettingsstatus");F.hold=null}
+F.hold=readHold();if(F.hold)F.gone=true;
 
 /* ---------- lokale data og sammenslåing ---------- */
 const _set=store.set;
-store.set=function(k,v){if(k==="lmg"&&!F.applying)_set("lmgt",Date.now());_set(k,v);if(KEYS[k]&&!F.applying)schedule()};
+store.set=function(k,v){if(F.gone)return;if(k==="lmg"&&!F.applying)_set("lmgt",Date.now());_set(k,v);if(KEYS[k]&&!F.applying)schedule()};
 async function local(){const o={q:qhist,s:shist,r:CLOUD.resetAt||0};
   if(window.LEKSYNC){o.chk=store.get("lchk",{});o.mg=store.get("lmg",null);o.mgt=store.get("lmgt",0);o.notes=await LEKSYNC.notes()}return o}
 function mergeChk(a,b){const o=Object.assign({},a||{});for(const[k,v]of Object.entries(b||{}))if(typeof v==="number"&&(!(k in o)||Math.abs(v)>Math.abs(o[k])))o[k]=v;return o}
@@ -1836,6 +1843,47 @@ async function apply(M,L){if(same(M,L))return false;F.applying=true;
   return true}
 const pack=async o=>{const js=JSON.stringify(o);return window.CompressionStream?"Z"+b64e(await zip(js)):"J"+js};
 const unpack=async s=>JSON.parse(s[0]==="Z"?await zip(b64d(s.slice(1)),true):s.slice(1));
+const deletionRef=uid=>F.sdk.doc(F.db,"deletionMarkers",uid);
+const identityRef=gid=>F.sdk.doc(F.db,"identityMarkers",gid);
+async function ownDeletionMarkers(gid){
+  const q=F.sdk.query(F.sdk.collection(F.db,"deletionMarkers"),F.sdk.where("googleId","==",gid));
+  return (await F.sdk.getDocs(q)).docs;
+}
+async function deletionStatus(){
+  const u=F.user||F.auth.currentUser;if(!u)return {marked:false,status:null};
+  const gid=providerKey(u);if(!gid)return {marked:false,status:null};
+  const snap=await F.sdk.getDoc(identityRef(gid));if(!snap.exists())return {marked:false,status:null};
+  return {marked:true,status:snap.data().status,googleId:gid};
+}
+async function beginDeletion(u){
+  const gid=providerKey(u);if(!gid)throw new Error("Google-ID mangler");
+  const markers=await ownDeletionMarkers(gid),current=markers.find(d=>d.id===u.uid);
+  const snap=await F.sdk.getDoc(identityRef(gid));
+  if(!snap.exists()){
+    const batch=F.sdk.writeBatch(F.db),at=Date.now();
+    if(!current)batch.set(deletionRef(u.uid),{uid:u.uid,googleId:gid,status:"deleting",at});
+    batch.set(identityRef(gid),{googleId:gid,status:"deleting",at});await batch.commit();
+    return {status:"deleting",targetCurrent:true};
+  }
+  const status=snap.data().status,targetCurrent=!!current||status!=="deleted";
+  if(targetCurrent&&!current){const batch=F.sdk.writeBatch(F.db);batch.set(deletionRef(u.uid),{uid:u.uid,googleId:gid,status:"deleting",at:Date.now()});await batch.commit()}
+  return {status,targetCurrent};
+}
+async function deleteUserData(u){
+  for(;;){
+    const snap=await F.sdk.getDocs(F.sdk.collection(F.db,"users",u.uid,"emner"));if(snap.empty)return;
+    for(let i=0;i<snap.docs.length;i+=400){const batch=F.sdk.writeBatch(F.db);snap.docs.slice(i,i+400).forEach(d=>batch.delete(d.ref));await batch.commit()}
+  }
+}
+async function markDeletionComplete(u){
+  const gid=providerKey(u),docs=await ownDeletionMarkers(gid),batch=F.sdk.writeBatch(F.db),at=Date.now();
+  docs.forEach(d=>batch.set(d.ref,{status:"deleted",at},{merge:true}));
+  batch.set(identityRef(gid),{status:"deleted",at},{merge:true});await batch.commit();
+}
+async function removeDeletionMarkers(u){
+  const gid=providerKey(u),docs=await ownDeletionMarkers(gid),batch=F.sdk.writeBatch(F.db);
+  docs.forEach(d=>batch.delete(d.ref));batch.delete(identityRef(gid));await batch.commit();
+}
 
 /* ---------- synk ---------- */
 const ref=()=>F.sdk.doc(F.db,"users",F.user.uid,"emner",EMNE);
@@ -1855,6 +1903,7 @@ async function sync(){
     F.last=F.pulled=Date.now();F.st="on";
   }catch(e){
     if(e&&GONE.includes(e.code)){try{await F.sdk.signOut(F.auth)}catch(x){}toast("Du er logget ut")}
+    else if(e&&e.code==="permission-denied"&&F.user){try{const s=await deletionStatus();if(s.marked)await showDeletionStatus(F.user,s);else{F.st="err";F.t=setTimeout(sync,60e3)}}catch(_){F.st="err"}}
     else if(F.user){F.st="err";console.warn("synk",e&&e.code||e);clearTimeout(F.t);F.t=setTimeout(sync,60e3)}
   }finally{F.busy=false}
   paint();if(changed)redraw();
@@ -1874,11 +1923,16 @@ async function start(){try{await loadSdk()}catch(e){F.st="none";return paint()}
   F.sdk.onAuthStateChanged(F.auth,async u=>{
     if(u&&F.gone)return;
     if(!u){F.user=null;clearTimeout(F.t);F.st="out";return paint()}
+    F.user=u;
+    try{const s=await deletionStatus();if(s.marked){lsSet("fbuid",u.uid);await showDeletionStatus(u,s);return}}catch(e){F.st="err";return paint()}
     const prev=lsGet("fbuid");
     if(prev&&prev!==u.uid&&await hasLocal()){const keep=await askKeep();if(keep==null){await F.sdk.signOut(F.auth);return}if(!keep)await wipeLocal()}
-    lsSet("fbuid",u.uid);F.gone=false;F.user=u;F.st="on";paint();sync()})}
+    if(F.hold){F.gone=true;return paint()}
+    lsSet("fbuid",u.uid);F.gone=false;F.user=u;F.st="on";paint();sync()});
+  if(F.hold){F.gone=true;paint();if(!document.querySelector(".fbdlg"))holdDialog()}}
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
 const rnd=()=>hex(crypto.getRandomValues(new Uint8Array(24)));
+const providerKey=u=>{const p=u&&u.providerData&&u.providerData.find(x=>x.providerId==="google.com");return p&&(p.rawId||p.uid)||u.uid};
 /* adressen må være lagt inn som «Authorized redirect URI» i Google-konsollen */
 function back(){const t=/\/test\//.test(location.pathname);return CFG.site&&new URL(CFG.site).origin===location.origin?CFG.site+(t?"test/":""):location.origin+location.pathname.replace(/[^/]*$/,"")}
 async function toGoogle(del){const w={state:rnd(),raw:rnd(),t:Date.now(),del:del||null};
@@ -1887,24 +1941,66 @@ async function toGoogle(del){const w={state:rnd(),raw:rnd(),t:Date.now(),del:del
   location.assign("https://accounts.google.com/o/oauth2/v2/auth?"+new URLSearchParams({client_id:CFG.clientId,response_type:"id_token",scope:"openid",redirect_uri:back(),nonce,state:w.state,prompt:"select_account"}))}
 const TIPS="Innloggingen virket ikke. Prøv igjen, helst i Safari eller Chrome.";
 async function finish(){
-  if(RET.error){if(RET.error!=="access_denied")dialog("Innlogging",[el("p",{text:TIPS})]);return}
-  if(RET.del)F.gone=true;
-  try{const c=await F.sdk.signInWithCredential(F.auth,new F.sdk.OAuthProvider("google.com").credential({idToken:RET.token,rawNonce:RET.raw}));
+  if(RET.error){if(RET.del){try{clearHold()}catch(e){}F.gone=!!F.hold;dialog("Sletting avbrutt",[el("p",{text:"Ingenting er slettet."})])}else if(RET.error!=="access_denied")dialog("Innlogging",[el("p",{text:TIPS})]);return}
+  try{if(RET.del)setHold(RET.del,"confirm");
+    const c=await F.sdk.signInWithCredential(F.auth,new F.sdk.OAuthProvider("google.com").credential({idToken:RET.token,rawNonce:RET.raw}));
     if(RET.del)await wipeAccount(c.user)}
-  catch(e){console.warn("innlogging",e&&e.code||e);F.gone=false;
-    dialog("Innlogging",[el("p",{text:RET.del?"Slettingen ble ikke fullført. Sjekk nettet og prøv igjen.":e&&e.code==="auth/network-request-failed"?"Får ikke kontakt med Google. Sjekk nettet og prøv igjen.":TIPS}),el("p",{class:"hint",text:"Feilkode: "+(e&&e.code||"ukjent")})])}}
+  catch(e){console.warn("innlogging",e&&e.code||e);const stage=e&&e.deleteStage,keep=!!RET.del&&(stage?["backend","local","hold"].includes(stage):e&&e.code==="auth/network-request-failed");
+    if(RET.del){if(keep){F.gone=true;try{setHold(RET.del,stage)}catch(_){}}else{try{clearHold();F.gone=false}catch(_){F.gone=true}}}
+    const text=!RET.del?(e&&e.code==="auth/network-request-failed"?"Får ikke kontakt med Google. Sjekk nettet og prøv igjen.":TIPS):
+      stage==="backend"?"Slettingen ble ikke fullført. Noen data kan allerede være slettet. Synk er stoppet til du prøver igjen.":
+      stage==="local"?"De lokale dataene kunne ikke fjernes helt. Slettingen er satt på vent, og synk er stoppet til du prøver igjen.":
+      stage==="hold"?"Kontoen og dataene er slettet, men gjenopprettingsstatus kunne ikke fjernes. Lukk alle faner og slett nettleserdata for denne siden manuelt.":
+      "Slettingen ble ikke fullført. Sjekk nettet og prøv igjen.";
+    const kids=[el("p",{text}),el("p",{class:"hint",text:"Feilkode: "+(e&&e.code||"ukjent")})];
+    if(keep&&stage!=="hold")kids.push(el("button",{text:"Prøv igjen med Google",onclick:()=>retryDeletion(RET.del)}));
+    dialog(RET.del?"Sletting":"Innlogging",kids)}}
+async function retryDeletion(key){F.gone=true;clearTimeout(F.t);try{setHold(key,"retry");await toGoogle(key)}catch(e){dialog("Sletting",[el("p",{text:"Slettingen kunne ikke startes. Sjekk nettet og prøv igjen."})])}}
 async function wipeAccount(u){
-  if(u.uid!==RET.del){await F.sdk.signOut(F.auth);F.gone=false;dialog("Ingenting er slettet",[el("p",{text:"Du valgte en annen Google-konto enn den du var innlogget med. Logg inn med riktig konto og prøv igjen."})]);return}
-  for(const [k] of EMNER)await F.sdk.deleteDoc(F.sdk.doc(F.db,"users",u.uid,"emner",k));
-  await F.sdk.deleteUser(u);lsSet("fbuid",null);F.gone=false;
-  dialog("Slettet",[el("p",{text:"Kontoen din og alt som var lagret på den, er slettet."})])}
+  if(providerKey(u)!==RET.del){await F.sdk.signOut(F.auth);try{clearHold()}catch(e){}F.gone=!!F.hold;dialog("Ingenting er slettet",[el("p",{text:"Du valgte en annen Google-konto enn den du var innlogget med. Logg inn med riktig konto og prøv igjen."})]);return}
+  let begin;
+  try{begin=await beginDeletion(u)}catch(e){e.deleteStage="backend";throw e}
+  try{await wipeLocal()}catch(e){e.deleteStage="local";throw e}
+  if(begin.targetCurrent){
+    try{
+      await deleteUserData(u);await markDeletionComplete(u);await F.sdk.deleteUser(u);
+    }catch(e){e.deleteStage="backend";throw e}
+  }
+  try{await F.sdk.signOut(F.auth)}catch(e){e.deleteStage="backend";throw e}
+  lsSet("fbuid",null);
+  try{clearHold()}catch(e){e.deleteStage="hold";throw e}
+  try{sessionStorage.setItem("medisinoving:deleted","1");location.reload();return}catch(e){}
+  F.gone=false;deletedDialog()}
+function deletedDialog(){dialog("Slettet",[el("p",{text:"Medisinøving-kontoen, skydataene og dataene i denne nettleseren er slettet. Google-kontoen din er ikke slettet."}),el("p",{class:"hint",text:"Data på andre enheter må fjernes der."})])}
+function holdDialog(){const h=F.hold||readHold();if(!h)return;const kids=[
+  el("p",{text:"Forrige sletting ble ikke fullført. Synk er stoppet for å hindre at gamle data lastes opp igjen."}),
+  el("p",{text:"Skydata kan allerede være slettet. Ikke logg inn normalt. Prøv slettingen på nytt, eller slett nettleserdata for denne siden manuelt."})];
+  if(h.stage!=="hold")kids.push(el("button",{text:"Prøv igjen med Google",onclick:()=>retryDeletion(h.key)}));
+  kids.push(el("p",{class:"hint",text:"Lukk andre faner med Medisinøving før du prøver igjen."}));dialog("Sletting må fullføres",kids)}
+async function showDeletionStatus(u,s){F.user=u;F.gone=true;clearTimeout(F.t);F.st="out";paint();const deleting=s.status==="deleting",kids=[
+  el("p",{text:deleting?"Sletting pågår på en annen enhet. Synk er stoppet for å hindre at gamle data lastes opp igjen.":"Denne Medisinøving-kontoen er slettet. Gamle data kan fortsatt finnes i denne nettleseren."})];
+  if(deleting)kids.push(el("button",{text:"Sjekk status igjen",onclick:async()=>{try{const n=await deletionStatus();if(n.marked)await showDeletionStatus(u,n);else{F.gone=false;F.st="on";paint();sync()}}catch(e){dialog("Status",[el("p",{text:"Fikk ikke kontakt. Prøv igjen."})])}}}));
+  else kids.push(el("button",{text:"Slett lokale data og start på nytt",onclick:()=>startFresh(u)}));
+  kids.push(el("button",{text:"Ikke nå",onclick:async()=>{F.gone=true;await F.sdk.signOut(F.auth);F.user=null;F.gone=false;F.st="out";paint()}}));
+  dialog(deleting?"Sletting pågår":"Kontoen er slettet",kids)}
+async function startFresh(u){F.gone=true;try{
+  await wipeLocal();await removeDeletionMarkers(u);
+  lsSet("fbuid",u.uid);F.gone=false;F.user=u;F.st="on";paint();sync()}catch(e){F.gone=true;dialog("Kunne ikke starte på nytt",[
+    el("p",{text:"Slettingen eller den lokale oppryddingen ble ikke fullført. Ingen data er synkronisert."}),
+    el("button",{text:"Prøv igjen",onclick:()=>startFresh(u)}),
+    el("button",{text:"Logg inn på nytt",onclick:()=>toGoogle()})])}}
 async function login(){if(DEMO)return dialog("Logg inn med Google",[el("p",{text:"I forhåndsvisningen er innloggingen slått av. Den kan prøves på testsiden."})]);
   try{await toGoogle()}catch(e){dialog("Innlogging",[el("p",{text:TIPS})])}}
-async function hasLocal(){for(const p of ["med5quiz:","med6quiz:"]){for(const k of ["q","lchk"]){const v=lsGet(p+k);if(v&&v!=="{}")return true}}return !!(window.LEKSYNC&&Object.keys(await LEKSYNC.notes()).length)}
-async function wipeLocal(){F.applying=true;try{for(const p of ["med5quiz:","med6quiz:"])for(const k of ["q","sessions","resetAt","lchk","lmg","lmgt"])lsSet(p+k,null);
-  qhist={};shist=[];CLOUD.resetAt=0;await wipeNotes()}finally{F.applying=false}}
+const LOCAL_GLOBAL_KEYS=["emne","noOpts","skipHi","skip7","skip8","disclHidden","fbuid","fblogin"];
+const isAppKey=k=>k&&(k.startsWith("med5quiz:")||k.startsWith("med6quiz:")||LOCAL_GLOBAL_KEYS.includes(k));
+function storageKeys(storage){const keys=[];for(let i=0;i<storage.length;i++){const k=storage.key(i);if(isAppKey(k))keys.push(k)}return keys}
+function clearAppStorage(storage){for(const k of storageKeys(storage))storage.removeItem(k);const left=storageKeys(storage);if(left.length)throw new Error("Lokale nøkler kunne ikke fjernes: "+left.join(", "))}
+async function hasLocal(){try{for(const k of storageKeys(localStorage))if(k.startsWith("med5quiz:")||k.startsWith("med6quiz:"))return true}catch(e){}return !!(window.LEKSYNC&&Object.keys(await LEKSYNC.notes()).length)}
+async function wipeLocal(){F.applying=true;try{
+  qhist={};shist=[];CLOUD.resetAt=0;if(typeof Q!=="undefined")Q=null;if(typeof EX!=="undefined")EX=null;
+  clearAppStorage(localStorage);clearAppStorage(sessionStorage);await wipeNotes()}finally{F.applying=false}}
 /* notatene ligger i IndexedDB og finnes også når MED5 er valgt */
-async function wipeNotes(){if(window.LEKSYNC)return LEKSYNC.clear();await new Promise(r=>{try{const q=indexedDB.deleteDatabase("medisinoving-med6");q.onsuccess=q.onerror=q.onblocked=()=>r()}catch(e){r()}})}
+async function wipeNotes(){if(window.LEKSYNC){const r=await LEKSYNC.clear();if(r===false)throw new Error("IndexedDB-sletting feilet");return}await new Promise((resolve,reject)=>{let done=false;const finish=e=>{if(done)return;done=true;clearTimeout(timer);e?reject(e):resolve()};const timer=setTimeout(()=>finish(new Error("Tidsavbrudd ved sletting av IndexedDB")),10000);try{const q=indexedDB.deleteDatabase("medisinoving-med6");q.onsuccess=()=>finish();q.onerror=()=>finish(q.error||new Error("IndexedDB-sletting feilet"));q.onblocked=()=>{}}catch(e){finish(e)}})}
 
 /* ---------- utseende ---------- */
 function dialog(title,kids,onclose){const bg=el("div",{class:"fbbg"});const done=()=>{bg.remove();document.removeEventListener("keydown",esc);if(onclose)onclose()};const esc=e=>{if(e.key==="Escape")done()};
@@ -1915,14 +2011,16 @@ function askKeep(){return new Promise(res=>{let v=null;const d=dialog("Du bruker
   el("div",{class:"fbbtn"},el("button",{onclick:()=>{v=false;d.close()},text:"Nei, bruk bare det som ligger på kontoen"}),el("button",{onclick:()=>{v=true;d.close()},text:"Ja, legg den til"})),
   el("p",{class:"hint",text:"Velger du nei, fjernes den andre fremdriften fra denne nettleseren."})],()=>res(v))})}
 function privacy(){return el("details",{class:"fbpriv"},el("summary",{text:"Personvern: hva som lagres"}),el("ul",{},[
-  "Innlogging er frivillig. Uten innlogging lagres alt bare i nettleseren din.",
-  "Siden ber ikke om e-postadressen eller navnet ditt. Google sender bare et ID-nummer, så siden kjenner deg igjen på en annen enhet.",
-  "Når du er innlogget, lagres ID-nummeret, oppgavefremgang, avkryssede forelesninger, M-gruppe og notatene dine.",
-  "Det brukes bare til å vise deg din egen fremgang på flere enheter. Andre brukere kan ikke se det, og det deles ikke videre.",
-  "Oppgavefremgang, avkrysning, M-gruppe og notater lagres i Sverige (Stockholm), hos Google Firebase.",
-  "Selve innloggingen, med ID-nummer, IP-adresse og nettlesertype, håndteres av Google i USA.",
-  "Siden drives av en medstudent. Den som drifter databasen kan teknisk sett se det som er lagret, men ikke navn eller e-post.",
-  "Du kan slette alt når som helst under «Konto». Google kan bruke opptil 180 dager på å fjerne innloggingsdata fra sikkerhetskopier.",
+  "Innlogging med Google er frivillig. Uten innlogging lagres alt bare i nettleseren din.",
+  "Jeg ber ikke om e-postadressen eller navnet ditt. Jeg får et unikt ID-nummer som brukes til å kjenne deg igjen på dine egne enheter. Det er ikke navnet eller e-posten din.",
+  "Fremgang, avkryssing, M-gruppe og notater lagres slik at du kan bruke samme konto på PC og mobil. Andre studenter kan ikke lese dataene dine.",
+  "Selve oppgave- og notatdataene lagres hos Google i Stockholm.",
+  "Innlogging og sletting går gjennom Google. Google kan behandle tekniske opplysninger i USA eller andre land. Dette kan være nettlesertype, feillogger og IP-adresse – et nummer som kobler deg til internett. Det brukes til sikkerhet og feilsøking.",
+  "Nettsiden drives alene av meg, en medstudent. Jeg kan teknisk sett se det som er lagret. Innloggingen ber ikke om navn eller e-post, og dataene kobles til det unike ID-nummeret ditt.",
+  "Under «Konto» kan du slette Medisinøving-kontoen, aktive skydata og dataene i nettleseren du bruker. Google-kontoen din slettes ikke. Data på andre enheter må fjernes der.",
+  "Etter sletting beholdes en liten teknisk sperre med ID-numre og tidspunkt. Den hindrer at gamle data kommer tilbake. Sperren fjernes når du velger «Slett lokale data og start på nytt».",
+  "Google oppgir at innloggingsdata fjernes fra aktive systemer og sikkerhetskopier innen 180 dager. Enkelte sikkerhetslogger med IP-adresse beholdes i noen uker.",
+  "Har du andre spørsmål om hva som lagres, eller om sletting, er det bare å ta kontakt med meg på mail: injoh5493@uib.no, eller på Messenger :)",
   "Ikke skriv pasientopplysninger, navnet ditt eller annet privat i notatene."].map(t=>el("li",{text:t}))))}
 function account(){
   const msg=el("p",{class:"hint"});const d=dialog("Konto",[
@@ -1933,13 +2031,14 @@ function account(){
       el("button",{onclick:async()=>{await sync();if(F.st!=="on"){msg.textContent="Fikk ikke lagret på kontoen, så ingenting er fjernet. Prøv igjen når du er på nett.";return}F.gone=true;await F.sdk.signOut(F.auth);await wipeLocal();lsSet("fbuid",null);location.reload()},text:"Logg ut og fjern fra denne enheten"})),
     msg,privacy(),
     el("button",{class:"link fbdel",onclick:e=>{e.target.replaceWith(delBox(msg))},text:"Slett alt om meg"})])}
-function delBox(msg){return el("div",{class:"fbdelbox"},el("p",{text:"Du sendes til Google for å bekrefte. Når du velger kontoen din der, slettes alt med en gang. Dette sletter kontoen og alt som er lagret på den. Det kan ikke angres. Det som ligger i denne nettleseren, blir ikke slettet."}),
-  el("button",{class:"fbdanger",onclick:async()=>{F.gone=true;clearTimeout(F.t);
-    try{while(F.busy)await new Promise(r=>setTimeout(r,100));await toGoogle(F.user.uid)}
-    catch(e){F.gone=false;msg.textContent="Slettingen ble ikke startet. Prøv igjen."}},text:"Bekreft med Google og slett"}))}
+function delBox(msg){return el("div",{class:"fbdelbox"},el("p",{text:"Du sendes til Google for å bekrefte. Når du velger kontoen din der, slettes Medisinøving-kontoen din og dataene som er lagret i Firebase (Skylagring), samt alle data som ligger lokalt i denne nettleseren. Google-kontoen din slettes ikke. Data på andre enheter må fjernes der. Slettingen kan ikke angres."}),
+  el("button",{class:"fbdanger",onclick:async()=>{
+    try{const key=providerKey(F.user);setHold(key,"start");while(F.busy)await new Promise(r=>setTimeout(r,100));await toGoogle(key)}
+    catch(e){try{clearHold()}catch(_){};F.gone=!!F.hold;msg.textContent="Slettingen ble ikke startet. Prøv igjen."}},text:"Bekreft med Google og slett alt"}))}
 const link=(t,f)=>el("button",{class:"link fblink",onclick:f,text:t});
 function paint(){document.querySelectorAll(".cloudst").forEach(e=>{e.hidden=false;const s=F.st;
-  if(s==="on")e.replaceChildren("Du er innlogget. Fremdriften lagres på kontoen din. ",link("Konto",account));
+  if(F.hold)e.replaceChildren("Sletting ble ikke fullført. Synk er stoppet. ",link("Gjenopprett sletting",holdDialog));
+  else if(s==="on")e.replaceChildren("Du er innlogget. Fremdriften lagres på kontoen din. ",link("Konto",account));
   else if(s==="err")e.replaceChildren("Får ikke kontakt med kontoen din akkurat nå. Alt lagres i nettleseren og sendes når det virker igjen. ",link("Konto",account));
   else if(s==="out"||s==="demo")e.replaceChildren("Fremdriften lagres i denne nettleseren. ",link("Logg inn med Google",login)," for å ha den på alle enheter. ",link("Hva lagres?",()=>{const p=privacy();p.open=true;dialog("Lagring og personvern",[p])}));
   else e.replaceChildren("Fremdriften lagres i denne nettleseren.")});
@@ -1953,6 +2052,10 @@ const css=document.createElement("style");css.textContent=`.fblink{padding:0;min
 .fbdlg p{margin:10px 0}.fbbtn{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.fbpriv{margin:14px 0}.fbpriv summary{cursor:pointer;font-weight:600}.fbpriv ul{padding-left:20px;margin:8px 0;font-size:.9rem}.fbpriv li{margin:5px 0}
 .fbdel{color:#b3261e;padding:0}.fbdelbox{border-top:1px solid #e6e2f0;margin-top:12px}.fbdanger{background:#b3261e;color:#fff;border-color:#b3261e}
 .fbon .lk-backup{display:none}`;document.head.append(css);
+
+addEventListener("storage",e=>{if(e.key!==HOLD_KEY)return;const h=readHold();if(h){const first=!F.hold;F.hold=h;F.gone=true;clearTimeout(F.t);if(first)location.reload()}else if(F.hold){F.hold=null;F.gone=false;location.reload()}});
+const showDeleted=(()=>{try{const v=sessionStorage.getItem("medisinoving:deleted");if(v==="1"){sessionStorage.removeItem("medisinoving:deleted");return true}}catch(e){}return false})();
+if(showDeleted)setTimeout(deletedDialog,0);
 
 if(!DEMO){const go=()=>start().catch(e=>{console.warn("firebase",e);F.st="none";paint()});document.readyState==="complete"?setTimeout(go,0):addEventListener("load",go);
   document.addEventListener("visibilitychange",()=>{if(!FBSYNC.on())return;if(document.visibilityState==="hidden"){if(F.t)sync()}else if(Date.now()-F.pulled>PULLGAP)sync()});
