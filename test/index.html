@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. */
-(function(){var V='9e6c614f66d7',rort=false;function B(){return window.BANKV||''}
+(function(){var V='5f42e9f0b80a',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -1840,6 +1840,29 @@ function richRestore(){
     return true;
   }catch(e){return false}
 }
+/* Egen angre-historikk for notatfeltene. Tabeller og toggler settes inn direkte i DOM, og da
+   kjenner nettleserens egen angre-funksjon dem ikke. Derfor tas et øyeblikksbilde etter hver
+   endring (ren skriving innen 0,7 s slås sammen), og Cmd/Ctrl+Z går tilbake i dem. */
+const UH=new WeakMap();
+function uhGet(ed){let h=UH.get(ed);if(!h){h={s:[ed.innerHTML],r:[],t:0};UH.set(ed,h)}return h}
+function uhRecord(ed){
+  const h=uhGet(ed),cur=ed.innerHTML;
+  if(cur===h.s[h.s.length-1])return;
+  const now=Date.now(),skel=x=>x.replace(/>[^<]*</g,"><");
+  /* ren tekst slås sammen; ny tabell, toggle, liste eller avsnitt gir eget angre-steg */
+  if(now-h.t<700&&h.s.length>1&&skel(h.s[h.s.length-1])===skel(cur))h.s[h.s.length-1]=cur;else h.s.push(cur);
+  if(h.s.length>200)h.s.shift();
+  h.r=[];h.t=now;
+}
+function uhStep(ed,redo){
+  const h=uhGet(ed);let html;
+  if(!redo){if(h.s.length<2)return false;h.r.push(h.s.pop());html=h.s[h.s.length-1]}
+  else{if(!h.r.length)return false;html=h.r.pop();h.s.push(html)}
+  ed.innerHTML=html;h.t=0;
+  const r=document.createRange();r.selectNodeContents(ed);r.collapse(false);
+  const s=window.getSelection();s.removeAllRanges();s.addRange(r);ed.focus();richSaveSel(ed);
+  return true;
+}
 function richEditor(html,label,ph){
   const ed=el("div",{class:"lk-rich",contenteditable:"true",role:"textbox","aria-multiline":"true","aria-label":label,"data-ph":ph||""});
   ed.innerHTML=sanitizeHtml(html);
@@ -1855,6 +1878,7 @@ function richEditor(html,label,ph){
     if(html)document.execCommand("insertHTML",false,sanitizeHtml(html));
     else if(text)document.execCommand("insertText",false,text);
   });
+  uhGet(ed);
   return ed;
 }
 /* Sletter man alt, blir en tom toggle/liste/overskrift ellers liggende igjen */
@@ -2366,6 +2390,7 @@ document.addEventListener("mousedown",e=>{if(slash&&slash.menu&&!slash.menu.cont
 function wireRich(ed,save){
   ed.addEventListener("keydown",e=>{
     const mod=e.metaKey||e.ctrlKey,k=(e.key||"").toLowerCase();
+    if(mod&&!e.altKey&&(k==="z"||k==="y")){e.preventDefault();uhStep(ed,k==="y"||e.shiftKey);return}
     /* slash-meny åpen: piltaster velger, Enter/TAB kjører, Escape lukker */
     if(slash&&slash.ed===ed){
       if(e.key==="Escape"){e.preventDefault();slashClose();return}
@@ -2720,7 +2745,7 @@ function noteBox(it){
     const ed2=richEditor(stikkInit,"Stikkord","Skriv stikkord … — / for kommandoer");
     autoEd=[ed1,ed2];autoDirty=false;richEd=null;richSel=null;
     const markDirty=()=>{autoDirty=true};
-    for(const e of [ed1,ed2])new MutationObserver(markDirty).observe(e,{childList:true,subtree:true,characterData:true,attributes:true});
+    for(const e of [ed1,ed2])new MutationObserver(()=>{markDirty();uhRecord(e)}).observe(e,{childList:true,subtree:true,characterData:true,attributes:true});
     const save=async()=>{
       const sum=htmlEmpty(ed1.innerHTML)?"":sanitizeHtml(ed1.innerHTML);
       const stikk=htmlEmpty(ed2.innerHTML)?"":sanitizeHtml(ed2.innerHTML);
@@ -3488,7 +3513,7 @@ async function startFresh(u){F.gone=true;try{
     el("button",{text:"Logg inn på nytt",onclick:()=>toGoogle()})])}}
 async function login(){if(DEMO)return dialog("Logg inn med Google",[el("p",{text:"I forhåndsvisningen er innloggingen slått av. Den kan prøves på testsiden."})]);
   try{await toGoogle()}catch(e){dialog("Innlogging",[el("p",{text:TIPS})])}}
-const LOCAL_GLOBAL_KEYS=["emne","noOpts","skipHi","skip7","skip8","disclHidden","fbuid","fblogin","trivsel","trivselTimer"];
+const LOCAL_GLOBAL_KEYS=["emne","noOpts","skipHi","skip7","skip8","disclHidden","loginInfoHidden","fbuid","fblogin","trivsel","trivselTimer"];
 const isAppKey=k=>k&&(k.startsWith("med5quiz:")||k.startsWith("med6quiz:")||LOCAL_GLOBAL_KEYS.includes(k));
 function storageKeys(storage){const keys=[];for(let i=0;i<storage.length;i++){const k=storage.key(i);if(isAppKey(k))keys.push(k)}return keys}
 function clearAppStorage(storage){for(const k of storageKeys(storage))storage.removeItem(k);const left=storageKeys(storage);if(left.length)throw new Error("Lokale nøkler kunne ikke fjernes: "+left.join(", "))}
@@ -3536,22 +3561,37 @@ function delBox(msg){return el("div",{class:"fbdelbox"},el("p",{text:"Du sendes 
   el("button",{class:"fbdanger",onclick:async()=>{
     try{const key=providerKey(F.user);setHold(key,"start");while(F.busy)await new Promise(r=>setTimeout(r,100));await toGoogle(key)}
     catch(e){try{clearHold()}catch(_){};F.gone=!!F.hold;msg.textContent="Slettingen ble ikke startet. Prøv igjen."}},text:"Bekreft med Google og slett alt"}))}
+const showPrivacy=()=>dialog(PRIV_TITLE,[privacyText()]);
 const link=(t,f)=>el("button",{class:"link fblink",onclick:f,text:t});
 function paint(){document.querySelectorAll(".cloudst").forEach(e=>{e.hidden=false;const s=F.st;
   if(F.hold)e.replaceChildren("Sletting ble ikke fullført. Synk er stoppet. ",link("Gjenopprett sletting",holdDialog));
   else if(s==="on")e.replaceChildren("Du er innlogget. Fremdriften lagres på kontoen din. ",link("Konto",account));
   else if(s==="err")e.replaceChildren("Får ikke kontakt med kontoen din akkurat nå. Alt lagres i nettleseren og sendes når det virker igjen. ",link("Konto",account));
-  else if(s==="out"||s==="demo")e.replaceChildren("Fremdriften lagres i denne nettleseren. ",link("Logg inn med Google",login)," for å ha den på alle enheter. ",link("Hva lagres?",()=>dialog(PRIV_TITLE,[privacyText()])));
+  else if(s==="out"||s==="demo")e.replaceChildren("Fremdriften lagres i denne nettleseren. ",link("Logg inn med Google",login)," for å ha den på alle enheter. ",link("Hva lagres?",showPrivacy));
   else e.replaceChildren("Fremdriften lagres i denne nettleseren.")});
+  if(F.hold||["on","err","none"].includes(F.st))document.querySelectorAll(".fbinfo").forEach(e=>e.remove());
   document.body.classList.toggle("fbon",FBSYNC.on())}
 cloudPaint=paint;
-const _top=pageTop;pageTop=function(){const r=_top.apply(this,arguments);paint();return r};
+/* Infoboks om innlogging. Settes bare inn når siden tegnes, aldri etterpå, så innholdet ikke hopper.
+   fbuid = innlogget her før; da ventes det til vi vet at brukeren er logget ut. */
+function loginInfo(A){if(lsGet("loginInfoHidden")||F.hold||F.st==="on"||F.st==="err"||F.st==="none"||(lsGet("fbuid")&&F.st!=="out"))return;
+  const after=A.querySelector(".updl");if(!after)return;
+  const box=el("section",{class:"fbinfo","aria-label":"Om innlogging"},el("div",{},
+    el("b",{text:"Nytt: lagre fremgangen din i skyen"}),
+    el("p",{text:"Hvis du vil, kan du logge inn med Google. Da lagres fremgang og notater i skyen (i Stockholm), og du kan fortsette på både PC og mobil."}),
+    el("p",{text:"Uten innlogging fungerer alt som før, men fremgangen ligger bare i nettleseren. Safari kan slette den hvis du ikke har vært innom på en uke."}),
+    el("div",{class:"fbinfob"},el("button",{onclick:login,text:"Logg inn"}),el("button",{class:"link",onclick:showPrivacy,text:"Hva lagres?"}))),
+    el("button",{class:"ghost","aria-label":"Skjul infoboksen",onclick:()=>{lsSet("loginInfoHidden","1");box.remove()},text:"✕"}));
+  after.after(box)}
+const _top=pageTop;pageTop=function(A){const r=_top.apply(this,arguments);loginInfo(A);paint();return r};
 const css=document.createElement("style");css.textContent=`.fblink{padding:0;min-height:0;font-size:inherit;display:inline}
 .fbbg{position:fixed;inset:0;background:rgba(30,25,50,.45);z-index:9000;display:flex;align-items:center;justify-content:center;padding:16px}
 .fbdlg{background:#fff;border-radius:16px;padding:18px 20px;width:100%;max-width:480px;max-height:calc(100dvh - 32px);overflow:auto;box-shadow:0 12px 40px rgba(0,0,0,.25)}
 .fbh{display:flex;justify-content:space-between;align-items:center;gap:12px}.fbh h2{margin:0;font-size:1.15rem}
 .fbdlg p{margin:10px 0}.fbbtn{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.fbpriv{margin:14px 0}.fbpriv summary{cursor:pointer;font-weight:600}.fbprivt{font-size:.92rem;line-height:1.5}.fbprivt h3{font-size:.95rem;margin:14px 0 2px}.fbprivt p{margin:2px 0 8px}.fbprivt ul{padding-left:20px;margin:4px 0 8px}.fbprivt li{margin:5px 0}
 .fbdel{color:#b3261e;padding:0}.fbdelbox{border-top:1px solid #e6e2f0;margin-top:12px}.fbdanger{background:#b3261e;color:#fff;border-color:#b3261e}
+.fbinfo{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 14px;font-size:.92rem;line-height:1.5}
+.fbinfo p{margin:4px 0 8px}.fbinfo>.ghost{flex:none}.fbinfob{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:8px}
 .fbon .lk-backup{display:none}`;document.head.append(css);
 
 addEventListener("storage",e=>{if(e.key!==HOLD_KEY)return;const h=readHold();if(h){const first=!F.hold;F.hold=h;F.gone=true;clearTimeout(F.t);if(first)location.reload()}else if(F.hold){F.hold=null;F.gone=false;location.reload()}});
