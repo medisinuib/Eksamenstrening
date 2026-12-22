@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. */
-(function(){var V='a65ac81d09a9',rort=false;function B(){return window.BANKV||''}
+(function(){var V='5bbdcdbb0899',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -3251,7 +3251,7 @@ function showBreak(){
     const t=mk("div",{class:"tv-tip","aria-live":"polite",text:nextTip()});
     brk=mk("div",{class:"tv-break",role:"dialog","aria-modal":"true","aria-label":"Pause"},
       mk("button",{class:"tv-x","aria-label":"Gå ut av pausen",title:"Gå ut av pausen (Esc)",text:"✕",onclick:stop}),
-      mk("div",{class:"tv-bin"},mk("div",{class:"tv-hop"},animal(C.art,8)),mk("h2",{}),mk("div",{class:"tv-time"}),mk("p",{class:"tv-sub"}),t,mk("div",{class:"tv-btns"})));
+      mk("div",{class:"tv-bin"},C.dyr?mk("div",{class:"tv-hop"},animal(C.art,8)):"",mk("h2",{}),mk("div",{class:"tv-time"}),mk("p",{class:"tv-sub"}),t,mk("div",{class:"tv-btns"})));
     brk.tipEl=t;document.body.append(brk);document.documentElement.style.overflow="hidden"}
   const done=T.ph==="done",mode=T.ph+(T.lang?"L":"")+T.n;
   brk.querySelector(".tv-time").textContent=done?"":fmt(T.end-Date.now());
