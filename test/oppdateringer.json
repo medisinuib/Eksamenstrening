@@ -2,6 +2,13 @@
  {
   "d": null,
   "k": null,
+  "p": "Ryddigere «Lag oppgavesett», med de samme valgene som inne i et sett.",
+  "e": "Utvalg, type og antall står samlet under «2. Velg oppgaver». «Bare nye» og «Bare feil» er synlige med en gang.",
+  "f": 0
+ },
+ {
+  "d": null,
+  "k": null,
   "p": "Mål: ta notater uten forstyrrelser.",
   "e": "Notatene kan åpnes i fullskjerm med pilen øverst til høyre. På PC ligger Oppsummering og Stikkord side om side, og linjen mellom dem kan dras.",
   "f": 0
