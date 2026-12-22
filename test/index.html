@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. */
-(function(){var V='5bbdcdbb0899',rort=false;function B(){return window.BANKV||''}
+(function(){var V='0da624202398',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -230,6 +230,7 @@ body.exam #fbfab{bottom:76px;z-index:60}@media (max-width:640px){body.exam #fbfa
 .exwarn{background:#fff4e5;border:1px solid #f0c27a;border-radius:10px;padding:10px 12px}
 body.exam #app{padding-bottom:110px}
 @media (max-width:640px){.exovc{display:none}.exsum{font-size:.8rem!important}.exsum th,.exsum td{padding:6px 3px!important}.exsum th{hyphens:auto;overflow-wrap:anywhere;font-size:.72rem!important}body.exam #app{padding-bottom:110px}.extab td,.extab th{padding:6px 4px}}
+.ex6r{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:10px 14px;margin:6px 0;min-height:56px}.ex6r .hint{margin:0}.ex6r[aria-checked=true]{background:#f6f5f9;border-color:#8b84a3}.ex6d{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid #b9b3cb}.ex6r[aria-checked=true] .ex6d{border:6px solid #3b3650}.ex6t{flex:1;min-width:0;display:flex;flex-direction:column}.ex6g{white-space:nowrap}@media (max-width:640px){.ex6v.seg{display:grid;grid-template-columns:1fr 1fr}}.ex6n{background:#f6f5f9;border-radius:12px;padding:12px 14px;margin:12px 0}.ex6n p{margin:0}.ex6n p+p{margin-top:8px}
 .exrow{display:flex;gap:12px;width:100%;align-items:center;margin:4px 0;padding:10px 12px;border-radius:8px}
 .extip{margin:12px 0 4px;padding-left:20px;font-size:.95rem;line-height:1.5}.extip li{margin:4px 0}
 body{position:relative;min-height:100vh;box-sizing:border-box;padding-bottom:48px}#sistoppd{position:absolute;left:0;bottom:0}
@@ -1152,17 +1153,20 @@ const EXL={lett:{n:"Grunnleggende",g:.2,reuse:.3,mix:[1,0,0],tip:"Ca. 30 % gjeng
   middels:{n:"Middels",g:.17,reuse:.2,mix:[.6,.4,0],tip:"Ca. 25 % gjengangere og 20 % oppgaver du har gjort før, resten en blanding av grunnleggende og middels vanskelige."},
   vanskelig:{n:"Vanskelig",g:.08,reuse:.15,mix:[.34,.33,.33],tip:"Ca. 15 % gjengangere og 15 % oppgaver du har gjort før, resten grunnleggende, middels og vanskelige."},
   pluss:{n:"Ekstra vanskelig",g:.05,reuse:0,mix:[.2,.4,.4],tip:"Bare oppgaver du ikke har gjort før, med overvekt av middels og vanskelige. Ca. 10 % gjengangere."}};
-const EXH=4*3600e3, EXTOT=120;
+const EXH=(EMNE==="med5"?4:5)*3600e3, EXTOT=120, EX6=EMNE!=="med5";
 const BOLK=[{n:"Samfunnsmedisin",d:"Samfunnsmedisin"},{n:"Farmakologi",d:"Farmakologi"},{n:"Propedeutikk",d:"De symptombaserte temaene (f.eks. akutt abdomen, dyspnø, brystsmerter, feber) og psykiatrisk propedeutikk"},{n:"Grunnkurs klinikk",d:"Tema 7–28"}];
-function exBolk(id){const t=(shared.get(id)||{}).tema||"";return /^Samfunnsmedisin/.test(t)?0:/^Farmakologi/.test(t)?1:/^Tema \d/.test(t)?3:2}
+function exBolk(id){if(EX6)return 0;/* MED6 har ikke bolker, men én nummerrekke */const t=(shared.get(id)||{}).tema||"";return /^Samfunnsmedisin/.test(t)?0:/^Farmakologi/.test(t)?1:/^Tema \d/.test(t)?3:2}
 function exOrder(ids){return [0,1,2,3].flatMap(b=>{const x=ids.filter(id=>exBolk(id)===b);return [...x.filter(id=>shared.get(id).type==="Flervalg"),...x.filter(id=>shared.get(id).type!=="Flervalg")]})}
-function exLabel(j){const b=exBolk(EX.ids[j]);let k=0;for(let i=0;i<j;i++)if(exBolk(EX.ids[i])===b)k++;return `${b+1}.${k+1}`}
+function exLabel(j){if(EX6)return String(j+1);const b=exBolk(EX.ids[j]);let k=0;for(let i=0;i<j;i++)if(exBolk(EX.ids[i])===b)k++;return `${b+1}.${k+1}`}
+/* Navn på et forsøk: tidligere eksamen (tid), prøveeksamen i MED6 (ks = andel kortsvar) eller nivå (MED5) */
+function exName(a){return a.tid?"Eksamen "+a.tid:(EXL[a.level]||EXL.middels).n+(a.ks?` · ${a.ks} % kortsvar`:"")}
+function exSec(id){return EX6?(EX&&EX.tid?"Eksamen "+EX.tid:"Prøveeksamen"):`${exBolk(id)+1}. ${BOLK[exBolk(id)].n}`}
 function exPts(q){return q.type==="Flervalg"?1:(q.maxp||Math.max(1,(q.parts||[]).length))}
 function exDiff(q){const k=q.kilde||"",hi=/MED[78]/.test(k)&&!/MED[56]/.test(k);
   if(q.type==="Flervalg")return hi?2:1;
   const p=exPts(q),L=(q.stem||"").length;let d=p<=2&&L<500?1:p<=3&&L<1200?2:3;if(hi)d=Math.min(3,d+1);if(q.g)d=Math.max(1,d-1);return d}
-function exBuild(lv){
-  const L=EXL[lv]||EXL.middels,pool=[...shared.values()].filter(q=>q&&q.tema&&!q.utenfor&&!q.usikker&&(q.type==="Flervalg"?q.options&&q.correct:true));
+function exBuild(lv,ks){
+  const L=EXL[lv]||EXL.middels,pool=[...shared.values()].filter(q=>q&&q.tema&&!q.ax&&!q.utenfor&&!q.usikker&&(q.type==="Flervalg"?q.options&&q.correct:true));
   const farm=t=>/^(Farmakologi|Samfunnsmedisin)/.test(t),hiK=k=>/MED[78]/.test(k||"")&&!/MED[56]/.test(k||""),lmK=k=>/Laget av Claude \((læringsmål|forelesning)/.test(k||"");
   const used=new Set(),simB=new Set(),tc={},out=[];/* simB: oppgaver som ligner en valgt oppgave (feltet sim) kommer ikke på samme eksamen */
   /* gjort før: feil først, så de du ikke har sett på lengst */
@@ -1182,6 +1186,12 @@ function exBuild(lv){
       if(!c)break;used.add(c.q.id);(c.q.sim||[]).forEach(x=>simB.add(x));tc[c.q.tema]=(tc[c.q.tema]||0)+1;out.push(c.q.id);s+=c.p}
     return s}
   const C=pool.map(q=>({q,p:exPts(q),d:exDiff(q),old:!!qhist[q.id]}));
+  if(EX6){/* MED6: poengene fordeles på temaene etter antall tidligere eksamensoppgaver, minst 3 % per tema. ks = andel kortsvar */
+    const A=temaAndel(BANK),ts=shuffle([...new Set(C.map(c=>c.q.tema))]),w=ts.map(t=>Math.max(.03,A(t))),sw=w.reduce((a,b)=>a+b,0),isF=c=>c.q.type==="Flervalg";
+    for(const [fl,part,gm] of [[false,ks/100,1],[true,1-ks/100,2]]){const tot=Math.round(EXTOT*part);let want=0,got=0;if(!tot)continue;
+      ts.forEach((t,i)=>{want+=tot*w[i]/sw;got+=pick(C.filter(c=>c.q.tema===t&&isF(c)===fl),want-got-.5,gm)});
+      if(got<tot)pick(C.filter(c=>isF(c)===fl),tot-got,gm)}
+    return ts.flatMap(t=>[true,false].flatMap(f=>out.filter(id=>{const q=shared.get(id);return q.tema===t&&(q.type==="Flervalg")===f})))}
   const F=C.filter(c=>farm(c.q.tema)),K=C.filter(c=>!farm(c.q.tema));
   const tF=Math.round(EXTOT*.3),tK=EXTOT-tF;
   pick(F.filter(c=>c.q.type!=="Flervalg"),Math.round(tF*.7));pick(F.filter(c=>c.q.type==="Flervalg"),tF-Math.round(tF*.7),2);
@@ -1199,9 +1209,10 @@ function renderExamStart(){exClean();
   const disc=EX?null:store.get("examDiscarded",null);
   if(disc&&Array.isArray(disc.ids)){app.replaceChildren(el("button",{class:"link",onclick:()=>renderProgress(),text:"← Tilbake"}),el("h1",{text:"Eksamensmodus"}),el("div",{class:"card"},el("h2",{text:"Du forkastet et eksamensforsøk"}),el("p",{text:`Forsøket fra ${new Date(disc.start).toLocaleString("no",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"})} kan hentes tilbake. Tiden står stille til du fortsetter.`}),
     el("div",{class:"actions"},el("button",{onclick:()=>{store.set("examDiscarded",null);renderExamStart()},text:"Nei, start et nytt"}),el("button",{class:"primary",onclick:()=>{EX=disc;exSave();store.set("examDiscarded",null);renderExamStart()},text:"Hent tilbake forsøket"}))));return}
-  if(EX&&!EX.graded){const c=el("div",{class:"card"},el("h2",{text:"Du har et påbegynt eksamensforsøk"}),el("p",{text:`Nivå: ${EXL[EX.level].n}. ${EX.submitted?"Levert, men ikke rettet ferdig.":EX.paused?`Satt på pause med ${exFmt(exLeft())} igjen.`:"Tiden går fortsatt."}`}),
+  if(EX&&!EX.graded){const c=el("div",{class:"card"},el("h2",{text:"Du har et påbegynt eksamensforsøk"}),el("p",{text:`${EX.tid?"":"Nivå: "}${exName(EX)}. ${EX.submitted?"Levert, men ikke rettet ferdig.":EX.paused?`Satt på pause med ${exFmt(exLeft())} igjen.`:"Tiden går fortsatt."}`}),
       el("div",{class:"actions"},el("button",{onclick:e=>{const b=e.currentTarget;if(!b.dataset.ok){b.dataset.ok="1";b.textContent="Sikker? Trykk igjen for å forkaste";b.style.borderColor="#c62828";b.style.color="#c62828";return}const d={...EX};if(!d.submitted&&!d.paused)d.paused=Date.now();store.set("examDiscarded",d);EX=null;store.set("examCur",null);renderExamStart()},text:"Forkast forsøket"}),el("button",{class:"primary",onclick:()=>EX.submitted?exGrade():exResume(),text:"Fortsett"})));
     app.replaceChildren(el("button",{class:"link",onclick:()=>renderProgress(),text:"← Tilbake"}),el("h1",{text:"Eksamensmodus"}),c);return}
+  if(EX6)return renderExam6();
   let lv=renderExamStart.lv||"middels";
   const seg=el("div",{class:"seg",role:"group"});
   const paint=()=>{seg.replaceChildren(...Object.keys(EXL).map(k=>el("button",{"aria-pressed":lv===k?"true":"false",onclick:()=>{lv=renderExamStart.lv=k;paint()},text:EXL[k].n})))};
@@ -1218,6 +1229,49 @@ function renderExamStart(){exClean();
       el("div",{class:"actions"},el("button",{class:"primary",onclick:()=>{const ids=exBuild(lv);store.set("examDiscarded",null);EX={level:lv,start:Date.now(),deadline:Date.now()+EXH,ids,ans:{},i:0,pts:{}};exSave();exShow()},text:"Neste →"}))));
   window.scrollTo(0,0);
 }
+/* ---------- eksamensmodus i MED6: tidligere eksamener og egen prøveeksamen ----------
+   Oppgaver med ax=true finnes bare her, ikke i vanlig øving. eks = ["V26-12"] gir eksamen og oppgavenummer. */
+const EX6TOT={V26:86,H25:121,V25:124,H24:135,V24:135,H23:135,V23:135,H22:134,V22:136,H21:131,V21:135,H20:134,V20:137,H19:120,V19:117,H18:90,V18:90};
+const EX6S={tab:"tid",tid:"V26",ks:50,extra:null,old:false};
+const EX6NY=[q=>q.tema==="Nyre og urinveier"&&/nefro/i.test(q.d||""),q=>q.tema==="Nyre og urinveier"&&/uro/i.test(q.d||""),q=>q.tema==="Endokrinologi og bryst",q=>/hematologi/i.test(q.d||""),q=>q.tema==="Småkirurgi og plastikkirurgi"];
+function ex6Ids(t){const m=new Map();for(const q of shared.values()){if(q.claude)continue;for(const e of q.eks||[]){const [s,n]=e.split("-");if(s===t&&!m.has(+n))m.set(+n,q.id)}}return [...new Set([...m].sort((a,b)=>a[0]-b[0]).map(x=>x[1]))]}
+/* 15 oppgaver fra de nye temaene, tre fra hvert, halvparten kortsvar. Oppgaver du ikke har gjort, kommer først */
+function ex6Extra(skip){const used=new Set(skip),sim=new Set(),out=[];let ks=0;
+  for(let i=0;i<15;i++){const f=EX6NY[i%5],wantK=ks<=i/2;let l=[...shared.values()].filter(q=>!q.ax&&!used.has(q.id)&&!sim.has(q.id)&&f(q));
+    const a=l.filter(q=>(q.type!=="Flervalg")===wantK);if(a.length)l=a;const s=l.filter(q=>exPts(q)<=3);if(s.length)l=s;const b=l.filter(q=>!q.usikker);if(b.length)l=b;const c=l.filter(q=>!qhist[q.id]);if(c.length)l=c;if(!l.length)continue;
+    const q=l[Math.floor(Math.random()*l.length)];used.add(q.id);(q.sim||[]).forEach(x=>sim.add(x));if(q.type!=="Flervalg")ks++;out.push(q.id)}
+  return out}
+function ex6Min(ids,tot,extra){const p=l=>l.reduce((a,id)=>a+exPts(shared.get(id)),0),base=300*Math.min(1,ids.length/tot);return Math.round((base+(extra?p(extra)*base/p(ids):0))/5)*5}
+function ex6T(m){const h=Math.floor(m/60),r=m%60;return `${h} ${h===1?"time":"timer"}${r?` og ${r} minutter`:""}`}
+function renderExam6(){
+  const Z=EX6S,redo=()=>{const y=window.scrollY;renderExam6();window.scrollTo(0,y)};
+  const start=(x,min)=>{store.set("examDiscarded",null);const t=Date.now();EX={level:"middels",...x,start:t,deadline:t+min*60e3,ans:{},i:0,pts:{},bv:1};Z.extra=null;exSave();exShow()};
+  const seg=(lab,o,v,f)=>el("div",{class:"seg"+(o.length>3?" ex6v":""),role:"group","aria-label":lab},o.map(([k,t])=>el("button",{"aria-pressed":v===k?"true":"false",onclick:()=>{f(k);redo()},text:t})));
+  const c=el("div",{class:"card"},seg("Type eksamen",[["tid","Tidligere eksamen"],["lag","Lag prøveeksamen"]],Z.tab,k=>Z.tab=k));
+  const rules=el("p",{class:"hint",style:"margin:16px 0 0",text:"Du ser ikke fasit underveis. Etterpå rettes flervalg automatisk, og du retter kortsvarene selv mot fasiten. Trykk «Pause og gå ut» hvis du vil stoppe tiden og fortsette senere."});
+  if(Z.tab==="tid"){
+    const ids=ex6Ids(Z.tid),tot=EX6TOT[Z.tid],full=ids.length>=tot;
+    const row=t=>{const l=ex6Ids(t),k=l.filter(id=>shared.get(id).type!=="Flervalg").length,g=l.filter(id=>qhist[id]).length,n=EX6TOT[t],on=t===Z.tid;
+      return el("button",{class:"ex6r",role:"radio","aria-checked":on?"true":"false",onclick:()=>{Z.tid=t;Z.extra=Z.extra?ex6Extra(l):null;redo()}},el("span",{class:"ex6d"}),
+        el("span",{class:"ex6t"},el("b",{text:`${t[0]==="V"?"Vår":"Høst"} 20${t.slice(1)} (${t}${t[0]==="H"?", konte":""})`}),el("span",{class:"hint",text:`${l.length>=n?`${l.length} oppgaver`:`${l.length} av ${n} oppgaver`} · ${k?`${l.length-k} flervalg og ${k} kortsvar`:"bare flervalg"}`})),
+        g?el("span",{class:"hint ex6g",text:`${g} gjort før`}):null)};
+    const all=Object.keys(EX6TOT),ny=all.filter(t=>+t.slice(1)>=23),old=all.filter(t=>+t.slice(1)<23),min=ex6Min(ids,tot,Z.extra);
+    c.append(el("h3",{style:"margin:18px 0 6px",text:"Velg eksamen"}),el("div",{role:"radiogroup","aria-label":"Velg eksamen"},ny.map(row),Z.old?old.map(row):null),
+      el("button",{class:"link","aria-expanded":Z.old?"true":"false",onclick:()=>{Z.old=!Z.old;if(!Z.old&&!ny.includes(Z.tid)){Z.tid="V26";Z.extra=Z.extra?ex6Extra(ex6Ids("V26")):null}redo()},text:Z.old?"Skjul eldre eksamener":"Vis eldre eksamener (2018–2022)"}),
+      el("div",{class:"ex6n"},el("p",{},el("b",{text:"Dette er en ekte, tidligere eksamen. "}),"Den kan ha temaer som ikke står i timeplanen for 2027, for eksempel samfunnsmedisin. Andelen kortsvar er trolig lavere enn du kan vente deg."),
+        el("p",{},el("b",{text:"Nye temaer som mangler eller nesten ikke er med: "}),"nefrologi, urologi, endokrinologi, hematologi, småkirurgi og plastikkirurgi, og patologi."),
+        full?null:el("p",{},`${tot-ids.length} av oppgavene er ikke lagt inn på siden ennå. Tiden er kortet ned tilsvarende.`)),
+      el("label",{class:"toggle"},el("input",{type:"checkbox",checked:!!Z.extra,onchange:e=>{Z.extra=e.target.checked?ex6Extra(ids):null;redo()}}),el("span",{},"Legg til 15 oppgaver fra de nye temaene ",el("span",{class:"hint",text:"(du får mer tid)"}))),
+      rules,el("div",{class:"actions",style:"align-items:center"},el("span",{class:"hint",style:"margin:0 auto 0 0"},"Tid: ",el("b",{text:ex6T(min)})),el("button",{class:"primary",onclick:()=>start({tid:Z.tid,ids:[...ids,...(Z.extra||[])]},min),text:"Start eksamen →"})));
+  }else{
+    const lv=renderExamStart.lv||"middels";
+    c.append(el("p",{style:"margin:16px 0 0",text:"En ny prøveeksamen på 120 poeng med oppgaver fra alle MED6-temaene, også de nye. Temaer med mange tidligere eksamensoppgaver får flest poeng. Oppgaver merket «Usikkert pensum» er ikke med."}),
+      el("h3",{style:"margin:20px 0 8px",text:"Andel kortsvar"}),seg("Andel kortsvar",[[50,"50 %"],[75,"75 %"],[100,"100 %"]],Z.ks,k=>Z.ks=k),
+      el("p",{class:"hint",style:"margin:8px 0 0"},"En komité ved UiB foreslo i mars 2026 minst 50 % kortsvar på alle skriftlige eksamener (",el("a",{href:"https://ekstern.filer.uib.no/mofa/studie/Medisin/PUM%20sakspapir/2026/Saksliste%20PUM%2011.03.26%20samlet.pdf",target:"_blank",rel:"noopener",text:"saksliste, sak 8/26"}),"). Andelen for MED6 er ikke oppgitt. Våren 2026 ga kortsvar 58 av 128 poeng."),
+      el("h3",{style:"margin:20px 0 8px",text:"Vanskelighetsgrad"}),seg("Vanskelighetsgrad",Object.keys(EXL).map(k=>[k,EXL[k].n]),lv,k=>renderExamStart.lv=k),el("p",{class:"hint",style:"margin:8px 0 0",text:EXL[lv].tip}),
+      rules,el("div",{class:"actions",style:"align-items:center"},el("span",{class:"hint",style:"margin:0 auto 0 0"},"Tid: ",el("b",{text:"5 timer"})),el("button",{class:"primary",onclick:()=>start({level:lv,ks:Z.ks,ids:exBuild(lv,Z.ks)},300),text:"Start prøveeksamen →"})));
+  }
+  app.replaceChildren(el("button",{class:"link",onclick:()=>renderProgress(),text:"← Tilbake"}),el("h1",{text:"Nytt eksamensforsøk"}),c);window.scrollTo(0,0)}
 function exLeft(){return Math.max(0,EX.deadline-(EX.paused||Date.now()))}
 function exPause(){if(!EX.paused){EX.paused=Date.now();exSave()}clearInterval(exShow.t);exPaused()}
 function exResume(){exClean();if(EX.paused){EX.deadline+=Date.now()-EX.paused;delete EX.paused;exSave()}exShow()}
@@ -1244,7 +1298,7 @@ function exShow(){exClean();
   const q=exQ(EX.ids[EX.i]);setFab(`Eksamensoppgave ${exLabel(EX.i)} (${q.id})`,"",false,"Gi tilbakemelding på denne oppgaven");document.body.classList.add("exam");
   const card=el("div",{class:"exq"});
   const fl=!!EX.flag[q.id];
-  card.append(el("div",{class:"extop"},el("span",{class:"hint",text:`${exBolk(q.id)+1}. ${BOLK[exBolk(q.id)].n}`}),el("button",{class:"exflag"+(fl?" on":""),onclick:()=>{EX.flag[q.id]=!fl;exSave();exShow()},text:fl?"🚩 Flagget":"🚩 Flagg oppgaven",title:fl?"Trykk for å fjerne flagget":"Flagg oppgaven"}),el("button",{class:"expout",title:"Tiden stopper, og du kan fortsette senere",onclick:()=>{exPause();document.body.classList.remove("exam");toast("Eksamen er satt på pause. Tiden står stille til du fortsetter.");renderProgress()},text:"⏸ Pause og gå ut"})),
+  card.append(el("div",{class:"extop"},el("span",{class:"hint",text:exSec(q.id)}),el("button",{class:"exflag"+(fl?" on":""),onclick:()=>{EX.flag[q.id]=!fl;exSave();exShow()},text:fl?"🚩 Flagget":"🚩 Flagg oppgaven",title:fl?"Trykk for å fjerne flagget":"Flagg oppgaven"}),el("button",{class:"expout",title:"Tiden stopper, og du kan fortsette senere",onclick:()=>{exPause();document.body.classList.remove("exam");toast("Eksamen er satt på pause. Tiden står stille til du fortsetter.");renderProgress()},text:"⏸ Pause og gå ut"})),
     el("div",{class:"exhead"},el("b",{class:"exnum",text:exLabel(EX.i)}),el("div",{style:"flex:1"},paras(q.stem))));
   if(q.img&&q.img.length)card.append(qimgs(q));
   if(q.type==="Flervalg"){card.append(el("p",{style:"font-weight:700;margin:14px 0 6px",text:"Velg ett alternativ"}));const w=el("div",{class:"opts"});q.options.forEach(o=>{const sel=EX.ans[q.id]===o.k;w.append(el("button",{class:"opt",style:sel?"outline:3px solid var(--acc);background:#efe9ff":"",onclick:()=>{EX.ans[q.id]=sel?"":o.k;exSave();exShow()}},el("span",{class:"k",text:o.k}),Object.assign(el("span"),{innerHTML:md(o.t)})))});card.append(w)}
@@ -1267,7 +1321,7 @@ function exReview(){
   box.append(el("div",{class:"extop"},el("h1",{style:"margin:0",text:"Oversikt"}),el("button",{class:"expause",onclick:()=>exPause(),text:"Pause eksamensforsøket"})),
     el("p",{class:"hint"},`${n-un.length} av ${n} besvart · ${fl.length} flagget · ⏱ `,el("span",{class:"exleft",text:exFmt(exLeft())})," igjen"));
   if(fl.length)box.append(el("h2",{text:"🚩 Flaggede oppgaver"}),table(fl));
-  BOLK.forEach((B,k)=>{const l=all.filter(j=>exBolk(EX.ids[j])===k);if(l.length)box.append(el("h2",{text:`${k+1}. ${B.n}`}),table(l))});
+  BOLK.forEach((B,k)=>{const l=all.filter(j=>exBolk(EX.ids[j])===k);if(l.length)box.append(el("h2",{text:exSec(EX.ids[l[0]])}),table(l))});
   box.append(el("div",{class:"actions"},el("button",{onclick:()=>{EX.i=Math.min(n-1,Math.max(0,EX.ids.findIndex(id=>exBolk(id)===exBar.b)));exSave();exShow()},text:"← Tilbake til oppgavene"}),el("button",{class:"primary",onclick:()=>exSubmit(false),text:"Lever eksamen"})));
   app.replaceChildren(box,exBar(n));keyH=null;window.scrollTo(0,0);
 }
@@ -1304,7 +1358,7 @@ function exStats(e){const by={};let s=0,m=0;for(const id of e.ids){const q=share
 function exFinish(){exClean();if(!EX)return renderProgress();
   const st=exStats(EX);
   for(const id of EX.ids){const q=shared.get(id);qhist[id]=qRec(qhist[id],(EX.pts[id]||0)/exPts(q))}store.set("q",qhist);
-  const att={at:EX.start,level:EX.level,s:st.s,m:st.m,by:st.by,ids:EX.ids,pts:EX.pts,ans:EX.ans,flag:Object.keys(EX.flag||{}).filter(x=>EX.flag[x])};
+  const att={at:EX.start,level:EX.level,...(EX.tid?{tid:EX.tid}:{}),...(EX.ks?{ks:EX.ks}:{}),s:st.s,m:st.m,by:st.by,ids:EX.ids,pts:EX.pts,ans:EX.ans,flag:Object.keys(EX.flag||{}).filter(x=>EX.flag[x])};
   const all=store.get("exams",[]);all.push(att);store.set("exams",all.slice(-20));EX=null;store.set("examCur",null);
   if(st.s/st.m>=.7)confetti(60);exOverview(all.length-1,true);
 }
@@ -1323,10 +1377,10 @@ function exOverview(k,fresh){
   const p=Math.round(100*a.s/a.m);
   app.replaceChildren(el("button",{class:"link",onclick:()=>renderProgress(),text:"← Til Min progresjon"}),el("h1",{text:fresh?"Eksamen levert":`Eksamensforsøk ${new Date(a.at).toLocaleDateString("no",{day:"numeric",month:"long",year:"numeric"})}`}),
     a.ids&&a.ids.length?el("div",{class:"actions",style:"justify-content:flex-start;margin:18px 0 28px"},el("button",{class:"primary",onclick:()=>exBrowse(k),text:"Gå gjennom oppgavene"})):null,
-    el("div",{class:"card ptop",style:"padding:28px 32px;gap:48px;margin-bottom:28px"},el("div",{class:"pringcol"},ring(a.s/a.m,a.s/a.m,130,`${p} %`,"riktig",1)),el("div",{class:"pmid"},el("div",{class:"pbig",text:`${fmt(a.s)} av ${fmt(a.m)} poeng`}),el("div",{class:"hint",style:"margin-top:8px",text:`${EXL[a.level].n} vanskelighetsgrad · ${new Date(a.at).toLocaleDateString("no")}`}))),
+    el("div",{class:"card ptop",style:"padding:28px 32px;gap:48px;margin-bottom:28px"},el("div",{class:"pringcol"},ring(a.s/a.m,a.s/a.m,130,`${p} %`,"riktig",1)),el("div",{class:"pmid"},el("div",{class:"pbig",text:`${fmt(a.s)} av ${fmt(a.m)} poeng`}),el("div",{class:"hint",style:"margin-top:8px",text:`${a.tid?exName(a):EXL[a.level].n+" vanskelighetsgrad"+(a.ks?` · ${a.ks} % kortsvar`:"")} · ${new Date(a.at).toLocaleDateString("no")}`}))),
     el("h2",{text:"Dette er styrkene dine"}),strong.length?el("div",{class:"pgrid"},strong.map(line)):el("p",{class:"hint",text:"Ingen temaer over 70 % denne gangen."}),
     el("h2",{text:"Her bør du jobbe mer"}),weak.length?el("div",{class:"pgrid"},weak.map(line)):el("p",{class:"hint",text:"Ingen temaer under 70 %. Sterkt!"}),
-    el("div",{class:"actions"},a.ids&&a.ids.length?el("button",{onclick:()=>exBrowse(k),text:"Gå gjennom oppgavene"}):null,el("button",{class:"primary",onclick:()=>{renderExamStart.lv=a.level;renderExamStart()},text:"Nytt eksamensforsøk"})));
+    el("div",{class:"actions"},a.ids&&a.ids.length?el("button",{onclick:()=>exBrowse(k),text:"Gå gjennom oppgavene"}):null,el("button",{class:"primary",onclick:()=>{renderExamStart.lv=a.level;if(EX6)EX6S.tab=a.tid?"tid":"lag";renderExamStart()},text:"Nytt eksamensforsøk"})));
   window.scrollTo(0,0);
 }
 function exChart(all){
@@ -1340,7 +1394,7 @@ function exChart(all){
     if(n<=8||i%Math.ceil(n/8)===0||i===n-1){const t=mk("text",{x:pts[i][0],y:H-8,"text-anchor":i===0?"start":i===n-1?"end":"middle","font-size":11,fill:"#6b7280"});t.textContent=new Date(a.at).toLocaleDateString("no",{day:"numeric",month:"short"});svg.append(t)}});
   return el("div",{class:"exchartw"},el("div",{class:"exwh",text:"Utvikling i totalresultat"}),svg,el("div",{class:"hint",style:"font-size:12px;margin:0",text:"Stiplet grønn linje = 70 %."}));
 }
-function exLab(ids,j){const b=exBolk(ids[j]);let n=0;for(let i=0;i<j;i++)if(exBolk(ids[i])===b)n++;return `${b+1}.${n+1}`}
+function exLab(ids,j){if(EX6)return String(j+1);const b=exBolk(ids[j]);let n=0;for(let i=0;i<j;i++)if(exBolk(ids[i])===b)n++;return `${b+1}.${n+1}`}
 function exBrowse(k,only){
   const a=store.get("exams",[])[k];if(!a)return renderProgress();document.body.classList.remove("exam");
   setFab("Gjennomgang av eksamensforsøk","Annet",false,"Gi tilbakemelding");
@@ -1377,11 +1431,10 @@ function exBrowseQ(k,id,list){
   app.replaceChildren(el("div",{class:"row",style:"justify-content:space-between;align-items:center"},el("button",{class:"link",onclick:()=>exBrowse(k),text:"← Til oppgavelisten"}),el("button",{class:"ghost small",title:"Du kan fortsette der du slapp fra forsiden",onclick:()=>{toast("Gjennomgangen er lagret. Du kan fortsette fra forsiden.");goHome()},text:"✕"})),card,nav);window.scrollTo(0,0);
 }
 function examSection(){
-  if(EMNE!=="med5")return el("div");
   const all=store.get("exams",[]);
   const sec=el("div",{class:"card",style:"margin-bottom:18px"});
   sec.append(el("div",{class:"row",style:"justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"},el("h2",{style:"margin:0",text:"Mine eksamensforsøk"}),el("div",{class:"pact",style:"width:auto;min-width:0"},el("button",{id:"exbtn",onclick:()=>renderExamStart(),text:EX&&!EX.graded?"Fortsett forsøk":"Nytt forsøk"}))));
-  if(!all.length){sec.append(el("p",{class:"hint",text:"Du har ikke tatt noen prøveeksamen ennå. En prøveeksamen er 120 poeng på 4 timer, satt sammen som forventet MED5-eksamen."}));return sec}
+  if(!all.length){sec.append(el("p",{class:"hint",text:EX6?"Du har ikke tatt noen eksamen her ennå. Du kan gjøre en tidligere MED6-eksamen eller lage din egen prøveeksamen.":"Du har ikke tatt noen prøveeksamen ennå. En prøveeksamen er 120 poeng på 4 timer, satt sammen som forventet MED5-eksamen."}));return sec}
   const sh=t=>t.replace(/^Tema [\d–-]+: /,"");
   const grid=el("div",{class:"exgrid"});
   const rows=all.map((a,k)=>[a,k]).reverse();
@@ -1389,7 +1442,7 @@ function examSection(){
     const pr=v=>Math.round(100*v.s/v.m),weak=Object.entries(a.by).sort((x,y)=>pr(x[1])-pr(y[1])||y[1].m-x[1].m).slice(0,3);
     const open=()=>exOverview(k);
     return el("div",{class:"excard",role:"button",tabindex:"0",title:"Se resultatoversikt",onclick:open,onkeydown:e=>{if(e.key==="Enter")open()}},
-      el("div",{class:"exch"},el("span",{class:"exdate",text:new Date(a.at).toLocaleDateString("no",{day:"numeric",month:"long"})}),el("span",{class:"exlv",text:EXL[a.level].n})),
+      el("div",{class:"exch"},el("span",{class:"exdate",text:new Date(a.at).toLocaleDateString("no",{day:"numeric",month:"long"})}),el("span",{class:"exlv",text:exName(a)})),
       el("div",{class:"exrow1"},el("span",{class:"extot",style:`color:${pcol(f)}`,text:`${Math.round(100*f)} %`}),
         d!=null&&d!==0?el("span",{class:"exdelta "+(d>0?"up":"down"),text:`${d>0?"▲ +":"▼ "}${d} %-poeng`}):null),
       el("div",{class:"hint",style:"margin-top:0",text:`${fmt(a.s)} av ${fmt(a.m)} poeng`}),
@@ -1446,7 +1499,7 @@ function moveUI(){
   catch(e){if(EMNE!=="med5"){app.replaceChildren(el("div",{class:"toprow"},el("h1",{text:"Medisinøving"}),emneSwitch()),el("div",{class:"card"},el("p",{text:EMNELAB+" er ikke klart ennå. Velg et annet emne over."})));return}return fail("Fikk ikke hentet oppgavene. Sjekk nettforbindelsen og prøv igjen.")}
   window.GLOS=gl;
   all.forEach(v=>{if(v&&v.id&&v.tema)shared.set(v.id,v)});
-  BANK=[...shared.values()].map(v=>({id:v.id,title:v.title,tema:v.tema,type:v.type,kilde:v.kilde,g:!!v.g,u:!!v.utenfor,us:!!v.usikker,c:!!v.claude,d:v.d||""}));
+  BANK=[...shared.values()].filter(v=>!v.ax).map(v=>({id:v.id,title:v.title,tema:v.tema,type:v.type,kilde:v.kilde,g:!!v.g,u:!!v.utenfor,us:!!v.usikker,c:!!v.claude,d:v.d||""}));
   const so=document.getElementById("sistoppd");if(so&&ver.t)so.textContent="Sist oppdatert "+ver.t;
   renderSetup();
   if(window.MOVE)moveUI();

@@ -2,6 +2,13 @@
  {
   "d": null,
   "k": null,
+  "p": "Øv på hele, ekte MED6-eksamener, eller lag din egen prøveeksamen.",
+  "e": "Under Min progresjon og «Oppgaver» kan du ta alle tidligere eksamener fra 2023 til 2026 i sin helhet, og eldre eksamener med de oppgavene som er lagt inn så langt. Du kan legge til 15 oppgaver fra temaer som er nye i MED6. Når du lager din egen prøveeksamen, velger du 50, 75 eller 100 % kortsvar og vanskelighetsgrad.",
+  "f": 0
+ },
+ {
+  "d": null,
+  "k": null,
   "p": "Tydeligere kortsvar i MED6: du ser hva som forventes, og hva som gir poeng.",
   "e": "Kortsvaroppgavene laget av Claude sier nå hvor mange ting du skal nevne, og fasiten har én rad per poeng. Når flere svar er riktige, står det hvor mange du må ha med og hvor mye hvert gir. Fremgangen din er beholdt.",
   "f": 0
