@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. */
-(function(){var V='5f42e9f0b80a',rort=false;function B(){return window.BANKV||''}
+(function(){var V='955df0d9f4c0',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -1421,7 +1421,7 @@ function moveUI(){
    Notater redigeres i en WYSIWYG-editor (én verktøylinje øverst som virker på
    feltet markøren står i) og lagres som sanitert HTML i sum/stikk (flagg f:1).
    Eldre notater i ren tekst/mini-markup vises som før og konverteres ved redigering.
-   Synk, sikkerhetskopi og sletting er uendret (samme felt og tidsstempel som før).
+   Synk og sletting er uendret (samme felt og tidsstempel som før).
    Endringer lagres automatisk direkte i notatet hvert 5. sekund og ved navigasjon
    (som i Notion); «Avbryt» gjenoppretter redigeringsøktens utgangspunkt. Gamle
    separate utkast migreres inn i notatene ved lasting (engangskjøring).
@@ -1542,7 +1542,7 @@ async function renderLek(keepScroll){
   W.append(toolbar());
   const cb=changeBanner();if(cb)W.append(cb);
   W.append(body());
-  W.append(missingList(),backupBox(),el("p",{class:"hint lk-src",text:`Timeplan fra TP, sist hentet ${fmtTime(LK.tp.hentet)}${LK.tp.sjekket&&LK.tp.sjekket!==LK.tp.hentet?`, sist sjekket ${fmtTime(LK.tp.sjekket)}`:""}. `}));
+  W.append(missingList(),el("p",{class:"hint lk-src",text:`Timeplan fra TP, sist hentet ${fmtTime(LK.tp.hentet)}${LK.tp.sjekket&&LK.tp.sjekket!==LK.tp.hentet?`, sist sjekket ${fmtTime(LK.tp.sjekket)}`:""}. `}));
   if(keepScroll)window.scrollTo(0,y);else if(!LK.pin)window.scrollTo(0,0);else pinTabs();
 }
 function rerender(){richHintHide();autoFlush();autoEd=null;tblBarHide();renderLek(true)}
@@ -1746,7 +1746,7 @@ function renderStikk(lines){
 /* ---------- rik tekst (WYSIWYG) ----------
    Notater lagres som sanitert HTML i sum/stikk med flagg f:1. Eldre notater
    (ren tekst med mini-markup) vises som før og konverteres ved redigering.
-   Synk, sikkerhetskopi og sletting er uendret (samme felt, fletting på t).
+   Synk og sletting er uendret (samme felt, fletting på t).
    Streng hviteliste ved både lagring og visning: ingen script, bilder eller lenker. */
 const ISMAC=/Mac|iPhone|iPad|iPod/.test((navigator.platform||"")+" "+(navigator.userAgent||""));
 const MOD=ISMAC?"Cmd":"Ctrl";
@@ -2816,23 +2816,6 @@ function missingList(){
     hid.forEach(it=>h.append(el("div",{class:"lk-hrow"},el("span",{text:`${dayLab(it.d)} ${hm(it.s)} · ${it.t}`}),el("button",{class:"link",onclick:()=>{const s=ST.skip;delete s[it.id];ST.skip=s;rerender()},text:"Vis igjen"}))));out.append(h)}
   const lg=el("button",{class:"link",style:"padding:0;margin:4px 0",onclick:()=>{LK.showLog=true;ST.view=ST.view;rerender()},text:"Se alle endringer i timeplanen"});out.append(lg);
   return out}
-
-/* ---------- sikkerhetskopi ---------- */
-function backupBox(){
-  const msg=el("p",{class:"hint",style:"margin:6px 0 0"});
-  const fi=el("input",{type:"file",accept:".json,application/json",hidden:true,onchange:async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d||d.app!=="medisinoving-med6-progresjon")throw 0;
-      const c=ST.checks;Object.entries(d.checks||{}).forEach(([k,v])=>{if(!c[k]||Math.abs(v)>Math.abs(c[k]))c[k]=v});ST.checks=c;const s=ST.skip;Object.assign(s,d.skip||{});ST.skip=s;if(ST.mg==null&&d.mg!=null)ST.mg=d.mg;
-      for(const [id,u] of Object.entries(d.imgs||{})){if(!LK.imgs[id]){LK.imgs[id]=u;await dbPut("imgs",id,u)}}
-      for(const [k,n] of Object.entries(d.notes||{})){const m=LK.notes[k];if(!m||(n.t||0)>(m.t||0)){LK.notes[k]=n;await dbPut("notes",k,n)}}
-      changed();toast("Sikkerhetskopien er hentet");rerender()}catch(err){msg.textContent="Fila ser ikke ut som en sikkerhetskopi fra Medisinøving."}}});
-  const dl=()=>{const used=new Set(Object.values(LK.notes).flatMap(n=>n.img||[]));const imgs={};used.forEach(id=>{if(LK.imgs[id])imgs[id]=LK.imgs[id]});
-    const data={app:"medisinoving-med6-progresjon",v:1,laget:new Date().toISOString(),checks:ST.checks,skip:ST.skip,mg:ST.mg,notes:LK.notes,imgs};
-    const a=el("a",{href:URL.createObjectURL(new Blob([JSON.stringify(data)],{type:"application/json"})),download:`medisinoving-MED6-progresjon-${ymd(new Date())}.json`});document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
-  const d=el("details",{class:"moreopts lk-miss lk-backup"});
-  d.append(el("summary",{},el("b",{text:"Sikkerhetskopi av avkrysning og notater"})),
-    el("p",{class:"hint",text:"Alt du krysser av og skriver lagres bare i denne nettleseren. Last ned en sikkerhetskopi av og til, eller for å flytte til en annen enhet. Når du henter en kopi, slås den sammen med det du har (nyeste notat vinner)."}),
-    el("div",{class:"row"},el("button",{class:"small",onclick:dl,text:"Last ned sikkerhetskopi"}),el("button",{class:"small",onclick:()=>fi.click(),text:"Hent fra sikkerhetskopi"}),fi),msg);
-  return d}
 
 /* ---------- automatisk oppdatering ---------- */
 async function poll(){if(Date.now()-LK.lastFetch<60e3)return;try{const ch=await loadData(true);if(ch&&document.querySelector(".lk")&&!LK.editing)rerender()}catch(e){}}

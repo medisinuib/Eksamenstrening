@@ -2,6 +2,13 @@
  {
   "d": null,
   "k": null,
+  "p": "Mål: en ryddigere side under Min progresjon.",
+  "e": "Delen «Sikkerhetskopi av avkrysning og notater» er fjernet. Logg inn med Google for å ha notatene på flere enheter.",
+  "f": 0
+ },
+ {
+  "d": null,
+  "k": null,
   "p": "Mål: angre skal virke for alt du legger inn i notatene.",
   "e": "Cmd+Z (Ctrl+Z) angrer nå også tabeller og toggler. Cmd+Shift+Z eller Ctrl+Y gjør om.",
   "f": 1
