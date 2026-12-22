@@ -2,6 +2,13 @@
  {
   "d": null,
   "k": null,
+  "p": "Mål: totalprosenten skal vise nivået i hele pensum, ikke bare i temaet du øvde på sist.",
+  "e": "Totalen i MED6 bygger nå på de 20 siste nye oppgavene i hvert tema. Temaer med mange tidligere eksamensoppgaver teller mest, og prosenten vises når 5 temaer teller.",
+  "f": 0
+ },
+ {
+  "d": null,
+  "k": null,
   "p": "Mål: se raskt hvor godt du kan hver forelesning.",
   "e": "Under «Oppgaver» har hver forelesning i MED6 fått en liten sirkel med andel riktige.",
   "f": 0
