@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. */
-(function(){var V='16755a4260f9',rort=false;function B(){return window.BANKV||''}
+(function(){var V='f016aa111e08',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -1881,8 +1881,13 @@ async function markDeletionComplete(u){
   batch.set(identityRef(gid),{status:"deleted",at},{merge:true});await batch.commit();
 }
 async function removeDeletionMarkers(u){
-  const gid=providerKey(u),docs=await ownDeletionMarkers(gid),batch=F.sdk.writeBatch(F.db);
-  docs.forEach(d=>batch.delete(d.ref));batch.delete(identityRef(gid));await batch.commit();
+  const gid=providerKey(u),snap=await F.sdk.getDoc(identityRef(gid)),docs=await ownDeletionMarkers(gid);
+  if(!snap.exists()&&!docs.length)return;
+  const batch=F.sdk.writeBatch(F.db);docs.forEach(d=>batch.delete(d.ref));if(snap.exists())batch.delete(identityRef(gid));await batch.commit();
+}
+async function markersCleared(u){
+  const gid=providerKey(u),status=await deletionStatus(),docs=await ownDeletionMarkers(gid);
+  return !status.marked&&docs.length===0;
 }
 
 /* ---------- synk ---------- */
@@ -1984,9 +1989,12 @@ async function showDeletionStatus(u,s){F.user=u;F.gone=true;clearTimeout(F.t);F.
   kids.push(el("button",{text:"Ikke nå",onclick:async()=>{F.gone=true;await F.sdk.signOut(F.auth);F.user=null;F.gone=false;F.st="out";paint()}}));
   dialog(deleting?"Sletting pågår":"Kontoen er slettet",kids)}
 async function startFresh(u){F.gone=true;try{
-  await wipeLocal();await removeDeletionMarkers(u);
-  lsSet("fbuid",u.uid);F.gone=false;F.user=u;F.st="on";paint();sync()}catch(e){F.gone=true;dialog("Kunne ikke starte på nytt",[
+  await wipeLocal();
+  try{await removeDeletionMarkers(u)}catch(e){if(!await markersCleared(u))throw e}
+  if(!await markersCleared(u))throw new Error("Slettemarkører finnes fortsatt");
+  closeDialogs();lsSet("fbuid",u.uid);F.gone=false;F.user=u;F.st="on";paint();sync()}catch(e){F.gone=true;dialog("Kunne ikke starte på nytt",[
     el("p",{text:"Slettingen eller den lokale oppryddingen ble ikke fullført. Ingen data er synkronisert."}),
+    el("p",{class:"hint",text:"Feilkode: "+(e&&e.code||"ukjent")}),
     el("button",{text:"Prøv igjen",onclick:()=>startFresh(u)}),
     el("button",{text:"Logg inn på nytt",onclick:()=>toGoogle()})])}}
 async function login(){if(DEMO)return dialog("Logg inn med Google",[el("p",{text:"I forhåndsvisningen er innloggingen slått av. Den kan prøves på testsiden."})]);
@@ -2003,6 +2011,7 @@ async function wipeLocal(){F.applying=true;try{
 async function wipeNotes(){if(window.LEKSYNC){const r=await LEKSYNC.clear();if(r===false)throw new Error("IndexedDB-sletting feilet");return}await new Promise((resolve,reject)=>{let done=false;const finish=e=>{if(done)return;done=true;clearTimeout(timer);e?reject(e):resolve()};const timer=setTimeout(()=>finish(new Error("Tidsavbrudd ved sletting av IndexedDB")),10000);try{const q=indexedDB.deleteDatabase("medisinoving-med6");q.onsuccess=()=>finish();q.onerror=()=>finish(q.error||new Error("IndexedDB-sletting feilet"));q.onblocked=()=>{}}catch(e){finish(e)}})}
 
 /* ---------- utseende ---------- */
+function closeDialogs(){document.querySelectorAll(".fbbg").forEach(e=>e.remove())}
 function dialog(title,kids,onclose){const bg=el("div",{class:"fbbg"});const done=()=>{bg.remove();document.removeEventListener("keydown",esc);if(onclose)onclose()};const esc=e=>{if(e.key==="Escape")done()};
   const box=el("div",{class:"fbdlg",role:"dialog","aria-modal":"true","aria-label":title},el("div",{class:"fbh"},el("h2",{text:title}),el("button",{class:"ghost","aria-label":"Lukk",onclick:done,text:"✕"})),kids);
   bg.append(box);bg.addEventListener("click",e=>{if(e.target===bg)done()});document.addEventListener("keydown",esc);document.body.append(bg);const b=box.querySelector("button");if(b)b.focus();return {close:done,box}}
