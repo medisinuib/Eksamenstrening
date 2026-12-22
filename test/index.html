@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. */
-(function(){var V='7fabb3b3e0c0',rort=false;function B(){return window.BANKV||''}
+(function(){var V='a65ac81d09a9',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -584,10 +584,10 @@ function bolkOf(t){t=t||"";return /^Samfunnsmedisin/.test(t)?0:/^Farmakologi/.te
 function bolkScore(list,k=30){const g={};for(const q of list)(g[q.tema]=g[q.tema]||[]).push(q);let sw=0,sa=0,tv=0,n=0;const tn=Object.keys(g).length;for(const l of Object.values(g)){const f=firstScore(l,k);n+=f.n;if(f.n<5)continue;const w=Math.max(1,l.filter(q=>!q.c).length);sw+=w;sa+=w*f.avg;tv++}return {n,tv,tn,avg:sw?sa/sw:null}}
 function firstScore(list,k=30){const a=[];for(const q of list){const v=qhist[q.id];if(!v)continue;const f=typeof v.f==="number";a.push([f?v.ft:(v.t||0),f?v.f:v.last])}a.sort((x,y)=>y[0]-x[0]);const r=a.slice(0,k);return {n:a.length,avg:r.length?r.reduce((s,x)=>s+x[1],0)/r.length:null}}
 function pstats(list){const d=list.filter(b=>qhist[b.id]);const conf=Math.min(1,d.length/Math.max(5,Math.min(50,0.3*list.length)));const avg=d.length?d.reduce((s,b)=>s+qhist[b.id].last,0)/d.length:null;return {n:list.length,done:d.length,avg,conf,nye:list.filter(b=>!qhist[b.id]),feil:list.filter(b=>qhist[b.id]&&qhist[b.id].last<.7)}}
-/* Fast 15 oppgaver: 3 tidligere feil + resten nye, totalt ca. 6 kortsvar + 9 flervalg (ca. 60 % kortsvar i poeng) (tilfeldig utvalg), resten nye; mangler det av en type fylles det med den andre */
+/* Fast 15 oppgaver: 5 tidligere feil + resten nye, totalt ca. 6 kortsvar + 9 flervalg (ca. 60 % kortsvar i poeng) (tilfeldig utvalg), resten nye; mangler det av en type fylles det med den andre */
 function ovN(){const n=Math.round(+store.get("ovN",15));return n===-1||(n>=1&&n<=2000)?n:15}
-/* Øv-sett: ca. 20 % tidligere feil (3 av 15), resten nye; ca. 40 % kortsvar etter antall (≈60 % kortsvar i poeng) */
-function mixSet(s,N){N=N||ovN();if(N<0)N=s.feil.length+s.nye.length;const NF=Math.round(N*MIXF),NSA=Math.round(N*.4),isMc=q=>q.type==="Flervalg";
+/* Øv-sett: ca. en tredel tidligere feil (5 av 15), resten nye; ca. 40 % kortsvar etter antall (≈60 % kortsvar i poeng) */
+function mixSet(s,N,NF){N=N||ovN();if(N<0)N=s.feil.length+s.nye.length;if(NF==null)NF=Math.round(N*MIXF);const NSA=Math.round(N*.4),isMc=q=>q.type==="Flervalg";
   const f=shuffle(s.feil),pf=f.slice(0,NF),fmc=pf.filter(isMc).length;
   const nsa=shuffle(s.nye.filter(q=>!isMc(q))),nmc=shuffle(s.nye.filter(isMc));
   const tsa=Math.min(nsa.length,NSA-(pf.length-fmc)),tmc=Math.min(nmc.length,N-NSA-fmc);
@@ -597,7 +597,8 @@ function mixSet(s,N){N=N||ovN();if(N<0)N=s.feil.length+s.nye.length;const NF=Mat
 function mixTotal(bset,N){N=N||ovN();if(N<0)N=bset.reduce((a,x)=>a+x.l.length,0);const ws=bset.map(x=>x.w),sw=ws.reduce((a,b)=>a+b,0)||1;
   const want=ws.map(w=>Math.floor(N*w/sw));let r=N-want.reduce((a,b)=>a+b,0);
   const ord=ws.map((w,i)=>[N*w/sw-want[i],i]).sort((a,b)=>b[0]-a[0]);for(let k=0;k<r;k++)want[ord[k%ord.length][1]]++;
-  const parts=bset.map((x,i)=>mixSet(pstats(x.l),want[i]));let out=parts.flat();
+  let cum=0;/* løpende avrunding, så hele settet får riktig andel tidligere feil */
+  const parts=bset.map((x,i)=>{const a=Math.round(cum*MIXF);cum+=want[i];return want[i]?mixSet(pstats(x.l),want[i],Math.round(cum*MIXF)-a):[]});let out=parts.flat();
   if(out.length<N){const used=new Set(out.map(q=>q.id));const extra=mixSet(pstats(bset.flatMap(x=>x.l).filter(q=>!used.has(q.id))),N-out.length);out=out.concat(extra)}
   return out.slice(0,N)}
 /* Hvor stor del av eksamensoppgavene hvert tema har */
@@ -612,8 +613,8 @@ function totSets(pool){
 /* ---------- menyen ⋮ inne i et øvingssett ----------
    Q.scope = hvor oppgavene kan hentes fra: {all} | {t:[temaer],d:{tema:[deler]},q:"søk"} | {dn:[forelesninger]} | {ids}
    Q.f = valgene settet er laget med, Q.fd = valgene man holder på å endre (gjelder først ved «Oppdater settet») */
-const MIXF=1/5; /* andel tidligere feil i «Anbefalt blanding» */
-const MIXTXT="Mest nye, og omtrent hver femte er en du har bommet på.";
+const MIXF=1/3; /* andel tidligere feil i «Anbefalt blanding» */
+const MIXTXT="Mest nye, og omtrent hver tredje er en du har bommet på.";
 function newFlt(o={}){const R=yRange();return {type:"begge",onlyG:false,mode:"alle",count:15,src:"begge",y0:R?R[0]:null,y1:R?R[1]:null,skip7:false,skip8:false,skipUs:false,noOpts:!!S.noOpts,...o}}
 function setupOpt(count){const q=sWords().join(" "),t=[...S.themes],d={};for(const k of Object.keys(S.delsBy))if(S.delsBy[k].size)d[k]=[...S.delsBy[k]];
   return {scope:{t:q?null:t,d,q},f:newFlt({type:S.type,onlyG:!!S.onlyG,mode:S.auto?"auto":S.onlyNew?"nye":S.onlyMissed?"bommet":"alle",count,src:S.src,y0:S.y0,y1:S.y1,skip7:!!S.skip7,skip8:!!S.skip8,skipUs:!!S.skipUs})}}
