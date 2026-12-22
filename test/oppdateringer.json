@@ -2,6 +2,13 @@
  {
   "d": null,
   "k": null,
+  "p": "Øv på ord og egne kort med flashkort.",
+  "e": "Den nye fanen «Flashkort» har kort fra ordlista, sortert etter tema. Kort du ikke kunne, kommer igjen tidligere enn kort du kunne. Du kan lage egne kort eller importere en tekstfil fra Anki, og se hvor mange kort du har gjort hver dag. Egne kort ligger bare i nettleseren din.",
+  "f": 0
+ },
+ {
+  "d": null,
+  "k": null,
   "p": "Penere fullskjerm for notatene.",
   "e": "Oppsummering og Stikkord ligger i hver sin boks med lik høyde, og lagreknappene ligger øverst til høyre.",
   "f": 0

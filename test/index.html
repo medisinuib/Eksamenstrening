@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. */
-(function(){var V='8ab6cfa3b0ba',rort=false;function B(){return window.BANKV||''}
+(function(){var V='52f05c8cbf8b',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -443,14 +443,14 @@ function yearPick(mo,F,cb){const R=yRange();if(!R||F.src==="forelesning"||R[1]<=
     a1.addEventListener("input",()=>{F.y1=Math.max(+a1.value,F.y0);a1.value=F.y1;paint()});
     for(const x of [a0,a1])x.addEventListener("change",cb);
     const segEl=mo.lastElementChild;const yrEl=el("div",{class:"yr"},el("div",{class:"yrtrack"},fill),a0,a1);mo.append(el("h3",{class:"yrh",text:"Eksamensår"}),yrEl,lab);paint();requestAnimationFrame(()=>{const w=segEl&&segEl.getBoundingClientRect().width;if(w)yrEl.style.width=(w-8)+"px"})}
-let HOME="tema";function goHome(){HOME==="prog"?renderProgress():renderSetup()}
+let HOME="tema";function goHome(){if(HOME==="flash"&&window.FLASH)return FLASH.render();HOME==="prog"?renderProgress():renderSetup()}
 function pageTop(A,oldBody,act){HOME=act;
   A.append(el("div",{class:"toprow"},el("h1",{text:"Medisinøving"}),emneSwitch()),el("p",{class:"sub",text:"Øv på tidligere UiB-eksamener og oppgaver laget ut fra forelesningene og læringsmålene. Velg tema og start."}));
   A.append(el("p",{class:"hint cloudst",text:cloudText()}));
   if(!oldBody)A.append(el("p",{class:"hint updl"},"Siden forbedres hele tiden, ofte etter tilbakemeldinger. ",el("button",{class:"link",onclick:()=>renderUpdates(),text:"Se nyeste oppdateringer"})));
   if(!oldBody&&!window.SHOW_NOTION&&!/github\.io$/.test(location.hostname)&&!sessionStorage.getItem(PFX+"movedx")){const NY="https://medisinuib.github.io/Eksamenstrening/";const tip=el("div",{class:"movedtip"},el("span",{},"💡 Tips: På den nye nettadressen huskes fremdriften din automatisk: ",el("a",{href:NY,target:"_blank",rel:"noopener",text:"medisinuib.github.io/Eksamenstrening"})),el("button",{class:"ghost","aria-label":"Lukk tipset",onclick:()=>{try{sessionStorage.setItem(PFX+"movedx","1")}catch(e){}tip.remove()},text:"✕"}));A.append(tip)}
   {let hid=false;try{hid=!!localStorage.getItem("disclHidden")}catch(e){}if(!hid){const dp=el("div",{class:"hint disclaimer discl"},el("span",{text:"Laget av en medstudent, ikke offisielt fra UiB. Oppgavene fra forelesningene og alle forklaringene er skrevet med hjelp av KI og kan inneholde feil. Ser du noe rart, si fra med 💬-knappen nede til høyre."}),el("button",{class:"ghost","aria-label":"Skjul (teksten står alltid nederst på siden)",title:"Skjul. Teksten står alltid nederst på siden.",onclick:()=>{try{localStorage.setItem("disclHidden","1")}catch(e){}dp.remove()},text:"✕"}));A.append(dp)}}
-  if(!oldBody)A.append(el("div",{class:"seg navtabs",role:"tablist","aria-label":"Side"},[["tema","Lag oppgavesett"],["prog","Min progresjon"]].map(([k,l])=>el("button",{role:"tab","aria-selected":act===k?"true":"false","aria-pressed":act===k?"true":"false",onclick:()=>{if(act===k)return;k==="prog"?renderProgress():renderSetup()},text:l}))));
+  if(!oldBody)A.append(el("div",{class:"seg navtabs",role:"tablist","aria-label":"Side"},[["tema","Lag oppgavesett"],["prog","Min progresjon"],...(window.FLASH?[["flash","Flashkort"]]:[])].map(([k,l])=>el("button",{role:"tab","aria-selected":act===k?"true":"false","aria-pressed":act===k?"true":"false",onclick:()=>{if(act===k)return;k==="flash"?FLASH.render():k==="prog"?renderProgress():renderSetup()},text:l}))));
 }
 /* Endringsloggen ligger i oppdateringer.json. Nye rader legges øverst; uten dato vises de under «Kommer snart». */
 async function renderUpdates(){
@@ -1144,7 +1144,7 @@ async function cloudInit(){
   if(!snap.exists||!remoteSame)await cloudPush();
   if(CLOUD.state!=="on")return;
   cloudPaint();
-  if(JSON.stringify([qhist,shist])!==before){if(document.getElementById("setupBody")&&!Q)renderSetup();else if(document.querySelector(".cloudst")&&!document.getElementById("setupBody"))renderProgress()}
+  if(JSON.stringify([qhist,shist])!==before){if(document.getElementById("setupBody")&&!Q)renderSetup();else if(document.querySelector(".cloudst")&&!document.querySelector(".fk")&&!document.getElementById("setupBody"))renderProgress()}
 }
 window.addEventListener("pagehide",()=>{if(CLOUD.t&&CLOUD.ref){clearTimeout(CLOUD.t);cloudPush()}});
 
@@ -3463,6 +3463,326 @@ gear();tick();later();
 
 </script>
 <script>
+/* Flashkort. Egen, selvstendig del som settes inn av build_split.py (MED5 og MED6).
+   Bruker appens globale: el, app, pageTop, setFab, toast, shuffle, GLOS, GROUPS, EMNE, BANKV.
+   Kort fra ordlista: flashkort.json (tema -> ord, laget av flashtema.py ved bygging) og forklaringene i GLOS.
+   Alt brukeren lager eller svarer, ligger bare lokalt i IndexedDB "medisinoving-flashkort":
+     stokker {id,navn,emne,t}   kort {id,s:stokk-id,f:forside,b:bakside,g:Anki-id,t} (ren tekst)
+     rep {id,box,due,d}  (id = "o:<ord>" eller "k:<kort-id>", due og d er dagnummer)   logg {d:"2026-12-23",n,k}
+   Synkes ikke med kontoen. FLASH.clear() brukes av sync.js når data i nettleseren skal slettes.
+   Til widgets: await FLASH.load(), så FLASH.today(), FLASH.history() og FLASH.stats(). */
+(function(){
+"use strict";
+const STEG=[1,3,7,16,35,90,180],PER=15; /* dager til kortet kommer igjen; antall kort per økt */
+const D={ready:null,db:null,stokker:new Map(),kort:new Map(),rep:new Map(),logg:new Map(),tema:[],ordOK:false};
+const V={sub:"ord",page:"main",deck:null};
+let R=null; /* økten som pågår */
+
+/* ---------- lagring ---------- */
+const STORES=["stokker","kort","rep","logg"];
+const openDB=()=>new Promise(ok=>{try{const r=indexedDB.open("medisinoving-flashkort",1);
+  r.onupgradeneeded=()=>{for(const s of STORES)r.result.createObjectStore(s,{keyPath:s==="logg"?"d":"id"})};
+  r.onsuccess=()=>{D.db=r.result;D.db.onversionchange=()=>{D.db.close();D.db=null};ok()};r.onerror=()=>ok()}catch(e){ok()}});
+const all=s=>new Promise(ok=>{if(!D.db)return ok([]);try{const q=D.db.transaction(s).objectStore(s).getAll();q.onsuccess=()=>ok(q.result);q.onerror=()=>ok([])}catch(e){ok([])}});
+/* ops: [[lager,"put"|"delete",verdi]]. Gir false hvis nettleseren ikke lagret. */
+const write=ops=>new Promise(ok=>{if(!D.db)return ok(false);try{const tx=D.db.transaction([...new Set(ops.map(o=>o[0]))],"readwrite");
+  for(const[s,m,v]of ops)tx.objectStore(s)[m](v);tx.oncomplete=()=>ok(true);tx.onerror=tx.onabort=()=>ok(false)}catch(e){ok(false)}});
+async function save(ops){const ok=await write(ops);if(!ok)toast("Nettleseren fikk ikke lagret kortene");return ok}
+/* leses og skrives i samme transaksjon, så to åpne faner ikke overskriver hverandre */
+function logAdd(d,n,k){const v=D.logg.get(d)||{d,n:0,k:0};D.logg.set(d,{d,n:v.n+n,k:v.k+k});if(!D.db)return;
+  try{const st=D.db.transaction("logg","readwrite").objectStore("logg"),q=st.get(d);q.onsuccess=()=>{const x=q.result||{d,n:0,k:0};x.n+=n;x.k+=k;st.put(x);D.logg.set(d,x)}}catch(e){}}
+function load(){return D.ready||(D.ready=(async()=>{await openDB();const [s,k,r,l]=await Promise.all(STORES.map(all));
+  s.forEach(x=>D.stokker.set(x.id,x));k.forEach(x=>D.kort.set(x.id,x));r.forEach(x=>D.rep.set(x.id,x));l.forEach(x=>D.logg.set(x.d,x));await loadWords()})())}
+async function loadWords(){if(D.ordOK)return;try{const r=await fetch("flashkort.json?b="+(window.BANKV||""));if(!r.ok)throw 0;const J=(await r.json())[EMNE]||[];
+    const G={};for(const[k,f]of Object.entries(window.GLOS||{}))(G[f]=G[f]||[]).push(k); /* ord med samme forklaring er ett kort */
+    D.tema=J.map(([navn,ord])=>({navn,kort:ord.filter(k=>GLOS[k]).map(k=>{const sett=new Set(),like=G[GLOS[k]].filter(x=>{const l=x.toLowerCase();return !sett.has(l)&&sett.add(l)});
+      return {id:"o:"+k.toLowerCase(),f:[k,...like.filter(x=>x.toLowerCase()!==k.toLowerCase())].slice(0,3).join(" / "),b:GLOS[k],fra:navn}})}));D.ordOK=true}catch(e){D.tema=[]}}
+async function clear(){await load();if(D.db){const ok=await new Promise(res=>{const tx=D.db.transaction(STORES,"readwrite");STORES.forEach(s=>tx.objectStore(s).clear());tx.oncomplete=()=>res(true);tx.onerror=tx.onabort=()=>res(false)});if(!ok)throw new Error("Flashkort kunne ikke slettes")}
+  D.stokker.clear();D.kort.clear();D.rep.clear();D.logg.clear();R=null}
+
+/* ---------- repetisjon ---------- */
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const dayNo=(d=new Date())=>Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
+const repId=c=>c.id;
+const own=k=>({id:"k:"+k.id,f:k.f,b:k.b,fra:(D.stokker.get(k.s)||{}).navn||"Egne kort"});
+const ownCards=s=>[...D.kort.values()].filter(k=>!s||k.s===s).sort((a,b)=>a.t-b.t).map(own);
+const uniq=l=>{const m=new Map();l.forEach(c=>m.has(c.id)||m.set(c.id,c));return [...m.values()]};
+const words=()=>uniq(D.tema.flatMap(t=>t.kort));
+const isDue=c=>{const r=D.rep.get(repId(c));return !!r&&r.due<=dayNo()};
+const isNew=c=>!D.rep.has(repId(c));
+const dueAll=()=>uniq([...ownCards(),...words()]).filter(isDue);
+/* neste steg etter et svar */
+function plan(r,kunne){const t=dayNo();if(!kunne)return {box:-1,due:t};
+  if(!r)return {box:1,due:t+STEG[1]};
+  if(r.due>t)return {box:r.box,due:r.due}; /* øvd før tiden: beholder datoen */
+  const box=Math.min(r.box+1,STEG.length-1);return {box,due:t+STEG[box]}}
+/* de som skal repeteres først, så nye. Er ingen klare, tas de som kommer først. */
+function pick(cards){const by=(a,b)=>D.rep.get(a.id).due-D.rep.get(b.id).due,due=shuffle(cards.filter(isDue)).sort(by),L=[...due,...cards.filter(isNew)].slice(0,PER);
+  return L.length?L:cards.slice().sort(by).slice(0,PER)}
+function start(title,get){const L=pick(get());if(!L.length)return;R={title,get,cards:L,queue:shuffle(L),done:0,miss:new Map(),first:new Map(),open:false,undo:null};session()}
+function answer(kunne){const c=R.queue[0],id=c.id,r=D.rep.get(id),t=dayNo(),today=iso(new Date()),ny=!r||r.d!==t;
+  R.undo={queue:R.queue.slice(),done:R.done,rep:r?{...r}:null,id,day:ny?today:null,k:kunne?1:0,first:new Map(R.first),miss:new Map(R.miss)};
+  const n={id,...plan(r,kunne),d:t};D.rep.set(id,n);save([["rep","put",n]]);
+  if(ny)logAdd(today,1,kunne?1:0); /* bare første svar på et kort hver dag teller i historikken */
+  if(!R.first.has(id))R.first.set(id,kunne);
+  R.queue.shift();if(kunne)R.done++;else{R.miss.set(id,c);R.queue.splice(Math.min(4,R.queue.length),0,c)}
+  R.open=false;R.queue.length?session():result()}
+function undo(){const u=R.undo;if(!u)return;u.rep?D.rep.set(u.id,u.rep):D.rep.delete(u.id);save([["rep",u.rep?"put":"delete",u.rep||u.id]]);if(u.day)logAdd(u.day,-1,-u.k);
+  Object.assign(R,{queue:u.queue,done:u.done,first:u.first,miss:u.miss,undo:null,open:true});session()}
+
+/* ---------- småting ---------- */
+const nk=n=>n===1?"1 kort":`${n} kort`;
+const om=d=>d<=0?"om litt":d===1?"i morgen":`om ${d} dager`;
+const link=(t,f,c)=>el("button",{class:"link"+(c?" "+c:""),onclick:f,text:t});
+const top=()=>scrollTo(0,0);
+const back=(t,f)=>el("button",{class:"link fk-back",onclick:f,text:"← "+t});
+const input=(id,label,a)=>[el("label",{class:"f",for:id,text:label}),el(a.rows?"textarea":"input",{id,...a})];
+
+/* ---------- økt ---------- */
+function session(){const c=R.queue[0],n=R.cards.length,r=D.rep.get(c.id);
+  setFab("Flashkort: "+(c.id[0]==="o"?c.f:"egne kort"),"Annet",false,"Gi tilbakemelding");
+  const card=el("div",{class:"card fk-card"+(R.open?" open":""),tabindex:"-1"},el("div",{class:"hint fk-fra",text:c.fra===R.title?"":c.fra}),
+    el("div",{class:"fk-f"+(c.f.length>90?" lang":""),text:c.f}),R.open?el("div",{class:"fk-b"+(c.b.length>260?" lang":""),text:c.b}):"");
+  if(!R.open)card.addEventListener("click",flip);
+  const p=k=>om(plan(r,k).due-dayNo());
+  const act=R.open?el("div",{class:"fk-act"},
+      el("button",{class:"fk-no",onclick:()=>answer(false)},el("b",{text:"Kunne ikke"}),el("span",{text:p(false)})),
+      el("button",{class:"fk-yes",onclick:()=>answer(true)},el("b",{text:"Kunne"}),el("span",{text:p(true)})))
+    :el("div",{class:"fk-act en"},el("button",{class:"fk-flip",onclick:flip},el("b",{text:"Vis svaret"})));
+  app.replaceChildren(el("div",{class:"fk fk-okt"},
+    el("div",{class:"fk-top"},link("← Avslutt",()=>R.first.size?result():leave()),el("span",{class:"hint",text:R.title}),R.undo?link("Angre",undo):el("span")),
+    el("div",{class:"bar",role:"progressbar","aria-label":"Kort ferdig","aria-valuemin":"0","aria-valuemax":String(n),"aria-valuenow":String(R.done)},el("i",{style:`width:${100*R.done/n}%`})),
+    el("p",{class:"hint fk-n",text:`${R.done} av ${n} ferdig`}),card,act,
+    el("p",{class:"hint kbtip fk-tast",text:R.open?"Tastatur: 1 = kunne ikke, 2 = kunne":"Tastatur: mellomrom viser svaret"})));
+  (R.open?card:act.firstChild).focus({preventScroll:true})}
+function flip(){R.open=true;session()}
+document.addEventListener("keydown",e=>{if(!R||e.repeat||e.ctrlKey||e.metaKey||e.altKey||!document.querySelector(".fk-okt")||document.querySelector(".fbbg,.tv-bg"))return;
+  const a=document.activeElement,fri=!a||a===document.body||a.classList.contains("fk-card");
+  if(!R.open){if((e.key===" "||e.key==="Enter")&&fri){e.preventDefault();flip()}return}
+  if(e.key==="1"||e.key==="ArrowLeft"){e.preventDefault();answer(false)}
+  else if(e.key==="2"||e.key==="ArrowRight"){e.preventDefault();answer(true)}
+  else if(e.key===" "&&fri)e.preventDefault()});
+function leave(){R=null;render();top()}
+function result(){const n=R.first.size,k=[...R.first.values()].filter(Boolean).length,m=[...R.miss.values()],T=R.title,G=R.get,rest=G().filter(c=>isDue(c)||isNew(c)).length;
+  setFab("Flashkort","Annet",false,"Gi tilbakemelding");
+  app.replaceChildren(el("div",{class:"fk"},el("div",{class:"card"},el("div",{class:"hint",text:T}),el("h1",{text:`Du kunne ${k} av ${n}`}),
+    el("p",{class:"hint",text:m.length?"Kortene du ikke kunne, kommer igjen først. De andre kommer igjen om noen dager.":"Kortene kommer igjen om noen dager, så du husker dem lenge."}),
+    el("div",{class:"row fk-knapper"},rest?el("button",{class:"fk-hoved",onclick:()=>{start(T,G);top()},text:rest>=PER?`${PER} kort til`:`Fortsett med ${nk(rest)}`}):"",el("button",{onclick:leave,text:"Ferdig"}))),
+    m.length?[el("h2",{text:"Disse kunne du ikke"}),list(m)]:""));top()}
+const list=L=>el("div",{class:"fk-list"},L.map(c=>el("div",{class:"fk-li"},el("b",{text:c.f}),el("span",{text:c.b}))));
+
+/* ---------- hovedside ---------- */
+let body=null,topBox=null;
+function render(){V.page="main";V.deck=null;R=null;setFab("Flashkort","Annet",false,"Gi tilbakemelding");
+  app.replaceChildren();pageTop(app,false,"flash");
+  const W=el("div",{class:"fk"});app.append(W);
+  if(!render.ok){W.append(el("p",{class:"hint",text:"Henter flashkortene …"}));load().then(()=>{render.ok=true;if(W.isConnected)fill(W)});return}
+  fill(W)}
+function fill(W){topBox=el("div",{},today());body=el("div",{class:"fk-body"});
+  const tabs=el("div",{class:"fk-sub",role:"tablist","aria-label":"Flashkort"},[["ord","Ordlista"],["egne","Egne kort"],["hist","Historikk"]].map(([k,l])=>el("button",{role:"tab","data-k":k,onclick:()=>{V.sub=k;paint()},text:l})));
+  W.replaceChildren(topBox,tabs,body);W._tabs=tabs;paint();
+  function paint(){tabs.querySelectorAll("button").forEach(b=>b.setAttribute("aria-selected",b.dataset.k===V.sub?"true":"false"));
+    body.replaceChildren(V.sub==="ord"?wordTab():V.sub==="egne"?ownTab():history())}}
+function today(){const n=dueAll().length,l=D.logg.get(iso(new Date())),gjort=l&&l.n>0,ny=!D.rep.size;
+  return el("div",{class:"card fk-idag"},el("div",{},el("b",{class:"fk-stor",text:n?`${nk(n)} å repetere i dag`:ny?"Lær ordene med flashkort":"Ingen kort å repetere nå"}),
+    el("div",{class:"hint",text:gjort?`I dag har du gjort ${nk(l.n)} og kunne ${l.k}.`:ny?"Kort du ikke kunne, kommer igjen i samme økt og dagen etter. Kort du kunne, kommer igjen etter 3 dager, så 7, 16 og 35.":n?"Kortene du er i ferd med å glemme, kommer først.":"Velg noe under for å lære nye kort."})),
+    n?el("button",{class:"primary",onclick:()=>{start("Repetisjon",dueAll);top()},text:n>PER?`Repeter ${PER}`:"Repeter"}):"")}
+function row(navn,cards,get,open){const gj=cards.filter(c=>!isNew(c)).length,due=cards.filter(isDue).length;
+  return el("div",{class:"fk-row"},el("button",{class:"fk-go",disabled:!cards.length,title:cards.length?"Øv på disse kortene":null,onclick:()=>{start(navn,get);top()}},
+      el("span",{class:"fk-navn",text:navn}),el("span",{class:"hint",text:cards.length?`${gj} av ${cards.length} øvd på`+(due?` · ${due} å repetere`:""):"Ingen kort ennå"}),
+      el("span",{class:"pbar sm"},el("i",{style:`width:${cards.length?100*gj/cards.length:0}%`}))),
+    open?el("button",{class:"link fk-se","aria-label":"Se kortene i "+navn,onclick:open,text:"Se kortene"}):"")}
+function wordTab(){const B=el("div");
+  if(!D.tema.length)return el("div",{class:"card"},el("p",{text:"Fikk ikke hentet ordlista. Sjekk nettforbindelsen."}),el("button",{onclick:async()=>{await loadWords();render()},text:"Prøv igjen"}));
+  B.append(el("p",{class:"hint",text:"Ord og forkortelser fra oppgavene, sortert etter tema. Trykk på et tema for å øve på 15 kort."}));
+  const num=t=>parseInt((t.match(/\d+/)||[999])[0]);
+  const one=t=>row(t.navn,t.kort,()=>t.kort,()=>deck({navn:t.navn,cards:()=>t.kort}));
+  B.append(el("div",{class:"fk-rows"},row("Alle temaer",words(),words)));
+  for(const g of GROUPS){const L=D.tema.filter(t=>g.match(t.navn)).sort((a,b)=>num(a.navn)-num(b.navn)||a.navn.localeCompare(b.navn,"no"));if(!L.length)continue;
+    if(GROUPS.length>1)B.append(el("h2",{text:g.name}));B.append(el("div",{class:"fk-rows"},L.map(one)))}
+  return B}
+function ownTab(){const S=[...D.stokker.values()].sort((a,b)=>a.navn.localeCompare(b.navn,"no",{numeric:true})),B=el("div");
+  B.append(el("p",{class:"hint",text:"Bare du ser disse kortene. De ligger i denne nettleseren og følger ikke med til andre enheter ennå."}));
+  if(S.length)B.append(el("div",{class:"fk-rows"},S.length>1?row("Alle egne kort",ownCards(),()=>ownCards()):"",S.map(s=>row(s.navn,ownCards(s.id),()=>ownCards(s.id),()=>deck({id:s.id})))));
+  B.append(el("div",{class:"row fk-knapper"},el("button",{onclick:()=>cardForm(),text:"Lag et kort"}),el("button",{onclick:importPage,text:"Importer fra Anki"})));
+  return B}
+
+/* ---------- se kortene i et tema eller en egen stokk ---------- */
+function page(kids){app.replaceChildren(el("div",{class:"fk"},kids));top()}
+function toOwn(){V.sub="egne";render()}
+function deck(d){const s=d.id&&D.stokker.get(d.id);if(d.id&&!s)return toOwn();V.page="deck";
+  const navn=s?s.navn:d.navn,get=s?()=>ownCards(s.id):d.cards,L=get();let q="",vis=50;setFab("Flashkort: "+(s?"egne kort":navn),"Annet",false,"Gi tilbakemelding");
+  const box=el("div",{class:"fk-list"}),mer=el("div");
+  const paint=()=>{const w=q.toLowerCase().split(/\s+/).filter(Boolean),F=L.filter(c=>w.every(x=>(c.f+" "+c.b).toLowerCase().includes(x)));
+    box.replaceChildren(...F.slice(0,vis).map(c=>s?el("button",{class:"fk-li",title:"Endre kortet",onclick:()=>cardForm(D.kort.get(c.id.slice(2)))},el("b",{text:c.f}),el("span",{text:c.b})):el("div",{class:"fk-li"},el("b",{text:c.f}),el("span",{text:c.b}))));
+    if(!F.length)box.append(el("p",{class:"hint",text:L.length?"Ingen kort passer.":"Ingen kort ennå."}));
+    mer.replaceChildren(F.length>vis?el("button",{onclick:()=>{vis+=200;paint()},text:`Vis flere (${F.length-vis} til)`}):"")};
+  page([back("Flashkort",()=>{render();top()}),el("h1",{text:navn}),
+    el("div",{class:"row fk-knapper"},L.length?el("button",{class:"primary",onclick:()=>{start(navn,get);top()},text:"Øv"}):"",s?el("button",{onclick:()=>cardForm(null,s.id),text:"Lag et kort"}):"",s?deckMenu(s):""),
+    L.length>8?el("input",{type:"search",class:"fk-inp",placeholder:`Søk i ${nk(L.length)}`,"aria-label":"Søk i kortene",oninput:e=>{q=e.target.value;vis=50;paint()}}):"",box,mer]);paint()}
+function deckMenu(s){const inn=el("input",{class:"fk-inp",value:s.navn,"aria-label":"Navn på kortstokken",maxlength:"120"});
+  const del=el("button",{class:"fk-slett",text:"Slett kortstokken"});let sikker=false;
+  del.onclick=async()=>{const K=[...D.kort.values()].filter(k=>k.s===s.id);if(!sikker){sikker=true;del.textContent=`Trykk igjen for å slette ${nk(K.length)}. Det kan ikke angres.`;return}
+    if(!await save([["stokker","delete",s.id],...K.flatMap(k=>[["kort","delete",k.id],["rep","delete","k:"+k.id]])]))return;
+    D.stokker.delete(s.id);K.forEach(k=>{D.kort.delete(k.id);D.rep.delete("k:"+k.id)});toast("Kortstokken er slettet");toOwn()};
+  return el("details",{class:"fk-mer"},el("summary",{text:"Flere valg"}),el("div",{class:"card"},el("label",{class:"f",text:"Navn"}),el("div",{class:"row"},inn,el("button",{onclick:async()=>{const n=inn.value.trim();if(!n)return;
+      if([...D.stokker.values()].some(x=>x.id!==s.id&&x.navn.toLowerCase()===n.toLowerCase()))return toast("Du har allerede en kortstokk med dette navnet");
+      const x={...s,navn:n};if(!await save([["stokker","put",x]]))return;D.stokker.set(s.id,x);deck({id:s.id})},text:"Lagre navnet"})),
+    el("button",{onclick:()=>download([s]),text:"Last ned en kopi (.txt)"}),el("p",{class:"hint",text:"Kopien kan åpnes i Anki eller importeres her på en annen enhet."}),del))}
+
+/* ---------- lage og endre egne kort ---------- */
+const uid=()=>Array.from(crypto.getRandomValues(new Uint8Array(9)),b=>b.toString(36).padStart(2,"0")).join("");
+function stokkFor(navn,ops,lagt){navn=navn.trim().slice(0,120)||"Mine kort";const f=x=>x.navn.toLowerCase()===navn.toLowerCase();let s=[...D.stokker.values()].find(f)||lagt.find(f);
+  if(!s){s={id:uid(),navn,emne:EMNE,t:Date.now()};lagt.push(s);ops.push(["stokker","put",s])}return s}
+function cardForm(k,sid){V.page="form";const sist=sid||(k&&k.s)||cardForm.sist,navn=(D.stokker.get(sist)||{}).navn||([...D.stokker.values()][0]||{}).navn||"Mine kort";
+  const dl=el("datalist",{id:"fkdl"},[...D.stokker.values()].map(s=>el("option",{value:s.navn})));
+  const [l1,f]=input("fkf","Forside",{class:"fk-inp",rows:"2"}),[l2,b]=input("fkb","Bakside",{rows:"4"}),[l3,st]=input("fks","Kortstokk",{class:"fk-inp",list:"fkdl",value:navn,maxlength:"120",autocomplete:"off"});
+  if(k){f.value=k.f;b.value=k.b}const msg=el("p",{class:"hint",role:"status"});
+  const tilbake=()=>{const s=D.stokker.get(k?k.s:sid);s?deck({id:s.id}):toOwn()};
+  const lagre=async()=>{const F=f.value.trim(),B=b.value.trim();if(!F||!B){msg.textContent="Skriv noe på både forsiden og baksiden.";(F?b:f).focus();return}
+    const ops=[],lagt=[],s=stokkFor(st.value,ops,lagt),x={...(k||{id:uid(),t:Date.now()}),s:s.id,f:F,b:B};ops.push(["kort","put",x]);
+    if(!await save(ops))return;lagt.forEach(y=>D.stokker.set(y.id,y));D.kort.set(x.id,x);cardForm.sist=s.id;
+    if(k){toast("Lagret");deck({id:s.id})}else{f.value=b.value="";msg.textContent=`Lagret i «${s.navn}». Du kan skrive neste kort.`;f.focus()}};
+  let sikker=false;const del=k?el("button",{class:"fk-slett",onclick:async()=>{if(!sikker){sikker=true;del.textContent="Trykk igjen for å slette";return}
+    if(!await save([["kort","delete",k.id],["rep","delete","k:"+k.id]]))return;D.kort.delete(k.id);D.rep.delete("k:"+k.id);toast("Kortet er slettet");tilbake()},text:"Slett kortet"}):"";
+  page([back("Tilbake",tilbake),el("h1",{text:k?"Endre kortet":"Lag et kort"}),el("div",{class:"card fk-form"},l1,f,l2,b,l3,st,dl,
+    el("div",{class:"row fk-knapper"},el("button",{class:"fk-hoved",onclick:lagre,text:k?"Lagre":"Lagre og lag neste"}),del),msg,el("p",{class:"hint",text:"Ikke skriv pasientopplysninger på kortene."}))]);
+  setFab("Flashkort: egne kort","Annet",false,"Gi tilbakemelding");f.focus({preventScroll:true})}
+
+/* ---------- import og kopi ---------- */
+const SUP={0:"⁰",1:"¹",2:"²",3:"³",4:"⁴",5:"⁵",6:"⁶",7:"⁷",8:"⁸",9:"⁹","+":"⁺","-":"⁻","−":"⁻"},SUB={0:"₀",1:"₁",2:"₂",3:"₃",4:"₄",5:"₅",6:"₆",7:"₇",8:"₈",9:"₉","+":"₊","-":"₋","−":"₋"};
+const BLOCK=/^(DIV|P|LI|UL|OL|TR|TABLE|H[1-6]|HR|BLOCKQUOTE|DT|DD|PRE|SECTION)$/;
+const tidy=s=>s.replace(/\u00a0/g," ").replace(/[ \t]+/g," ").replace(/ *\n */g,"\n").replace(/\n{3,}/g,"\n\n").trim();
+/* HTML fra Anki blir ren tekst. DOMParser kjører ikke skript og henter ikke bilder. */
+function toText(h){const d=new DOMParser().parseFromString(h,"text/html");let o="";
+  (function go(n){for(const c of n.childNodes){if(c.nodeType===3){o+=c.nodeValue.replace(/\s*\n\s*/g," ");continue}if(c.nodeType!==1)continue;const t=c.tagName;
+    if(t==="STYLE"||t==="SCRIPT")continue;if(t==="BR"){o+="\n";continue}
+    if(t==="SUP"||t==="SUB"){const M=t==="SUP"?SUP:SUB,x=c.textContent.trim();o+=[...x].every(y=>M[y])?[...x].map(y=>M[y]).join(""):(t==="SUP"&&x?"^":"")+x;continue}
+    const bl=BLOCK.test(t);if(bl&&o&&!o.endsWith("\n"))o+="\n";if(t==="LI")o+="• ";go(c);if(t==="TD"||t==="TH")o+="  ";if(bl&&!o.endsWith("\n"))o+="\n"}})(d.body);
+  return tidy(o)}
+function parseRows(s,sep){const R=[];let r=[],f="",i=0,q=false,st=true;const end=()=>{r.push(f);f="";st=true};
+  for(;i<s.length;i++){const c=s[i];if(q){if(c==='"'){if(s[i+1]==='"'){f+='"';i++}else q=false}else f+=c;continue}
+    if(c==='"'&&st){q=true;st=false;continue}if(s.startsWith(sep,i)){end();i+=sep.length-1;continue}
+    if(c==="\n"){end();if(r.some(x=>x.trim()))R.push(r);r=[];continue}f+=c;st=false}
+  end();if(r.some(x=>x.trim()))R.push(r);return R}
+const SEP={tab:"\t",comma:",",semicolon:";",space:" ",pipe:"|",colon:":"};
+/* Leser tekstfil fra Anki (med #-linjer øverst), Quizlet eller vanlig CSV. Gir {kort:[{stokk,f,b,g}],media,tomme}. */
+function parseText(s){s=s.replace(/^\ufeff/,"").replace(/\r\n?/g,"\n");const H={};let m;
+  while((m=s.match(/^#([^\n:]*):?([^\n]*)(?:\n|$)/))){H[m[1].trim().toLowerCase()]=m[2]==="\t"?m[2]:m[2].trim();s=s.slice(m[0].length)}
+  const L=s.split("\n").filter(x=>x.trim()).slice(0,50),ofte=c=>L.filter(x=>x.includes(c)).length>=L.length*.6;
+  const hs=H.separator,sep=hs?SEP[hs.toLowerCase()]||hs:ofte("\t")?"\t":ofte(";")?";":ofte(",")?",":"\t";
+  const col=k=>(parseInt(H[k+" column"])||0)-1,cg=col("guid"),cd=col("deck"),cn=col("notetype"),ct=col("tags"),skip=new Set([cg,cd,cn,ct]);
+  const html=H.html?H.html.toLowerCase()==="true":/<\/?(br|div|b|i|u|p|span|img|ul|li|strong|em|sub|sup)\b[^>]*>|&(nbsp|lt|gt|amp|quot);/i.test(s);
+  const T=x=>html?toText(x):tidy(x),ut=[];let media=0,tomme=0;const MED=/<img\b|\[sound:|<audio\b|<video\b/i;
+  for(const r of parseRows(s,sep)){if(r[0].startsWith("#")&&r.length===1)continue;
+    let F=r.filter((_,i)=>!skip.has(i));const raw=F.join(" ");if(/image-occlusion:/.test(raw)){tomme++;continue}if(MED.test(raw))media++;
+    F=F.map(x=>x.replace(/\[sound:[^\]]*\]/g,"").replace(/^[\s\S]*<hr id=["']?answer["']?\s*\/?>/i,""));
+    const stokk=((cd>=0?r[cd]:H.deck)||"").trim().split("::").map(x=>x.trim()).filter(Boolean).join(" › "),g=cg>=0?(r[cg]||"").trim():"";
+    const ci=F.findIndex(x=>/\{\{c\d+::/.test(x));
+    if(ci>=0){const rest=F.filter((_,i)=>i!==ci).map(T).filter(Boolean),nr=[...new Set([...F[ci].matchAll(/\{\{c(\d+)::/g)].map(x=>+x[1]))].sort((a,b)=>a-b);
+      for(const n of nr){const cl=skjul=>{let x=F[ci],p;const re=/\{\{c(\d+)::((?:(?!\{\{c\d+::)[\s\S])*?)(?:::((?:(?!\{\{c\d+::)[\s\S])*?))?\}\}/g;do{p=x;x=x.replace(re,(_,k,t,h)=>skjul&&+k===n?`[${h||"…"}]`:t)}while(x!==p);return T(x)};
+        const f=cl(true),b=[cl(false),...rest].join("\n\n");f&&f!==b?ut.push({stokk,f,b,g:g&&g+"#"+n}):tomme++}continue}
+    const f=T(F[0]||""),b=F.slice(1).map(T).filter(Boolean).join("\n\n");f&&b?ut.push({stokk,f,b,g}):tomme++}
+  return {kort:ut,media,tomme}}
+async function readFile(f){const a=new Uint8Array(await f.arrayBuffer());if(a[0]===0xff&&a[1]===0xfe)return new TextDecoder("utf-16le").decode(a);
+  try{return new TextDecoder("utf-8",{fatal:true}).decode(a)}catch(e){return new TextDecoder("windows-1252").decode(a)}}
+function importPage(){V.page="import";const ut=el("div",{role:"status"});
+  const vis=(tekst,navn)=>{let P;try{P=parseText(tekst)}catch(e){P={kort:[]}}
+    if(!P.kort.length)return ut.replaceChildren(el("div",{class:"err",text:"Fant ingen kort. Hvert kort må ha en forside og en bakside. Velg «Notes in Plain Text (.txt)» når du eksporterer fra Anki."}));
+    const S=new Set(P.kort.map(k=>k.stokk).filter(Boolean)),uten=P.kort.some(k=>!k.stokk),[l,inn]=input("fkin","Kortstokk",{class:"fk-inp",value:navn,maxlength:"120"});
+    ut.replaceChildren(el("div",{class:"card fk-form"},el("b",{class:"fk-stor",text:`Fant ${nk(P.kort.length)}${S.size>1?` i ${S.size} kortstokker`:""}`}),
+      P.media?el("p",{class:"hint",text:`${nk(P.media)} har bilde eller lyd. Teksten blir med, men ikke bildet eller lyden.`}):"",P.tomme?el("p",{class:"hint",text:`${P.tomme} hoppes over, fordi forsiden eller baksiden mangler tekst.`}):"",
+      el("p",{class:"hint",text:"Slik blir de første kortene:"}),list(P.kort.slice(0,3)),uten?[l,inn]:S.size===1?el("p",{class:"hint",text:`Legges i «${[...S][0]}».`}):"",
+      el("div",{class:"row fk-knapper"},el("button",{class:"fk-hoved",onclick:async e=>{e.target.disabled=true;const r=await addCards(P.kort,inn.value);if(!r){e.target.disabled=false;return}
+        toOwn();top();toast(r.nye?`${nk(r.nye)} lagt til`:r.endret?`${nk(r.endret)} oppdatert`:"Du hadde alle kortene fra før")},text:`Legg til ${nk(P.kort.length)}`}))))};
+  const ta=async f=>{if(!f)return;if(/\.(apkg|colpkg)$/i.test(f.name))return ut.replaceChildren(el("div",{class:"err",text:"Denne filtypen (.apkg) kan ikke leses her ennå. Eksporter på nytt fra Anki og velg «Notes in Plain Text (.txt)»."}));
+    vis(await readFile(f),f.name.replace(/\.[^.]+$/,"").replace(/__+/g," › ").replace(/_/g," "))};
+  const fil=el("input",{type:"file",id:"fkfil",accept:".txt,.csv,.tsv,.apkg,.colpkg,text/plain",onchange:e=>{ta(e.target.files[0]);e.target.value=""}});
+  const drop=el("label",{class:"fk-drop",for:"fkfil"},el("b",{text:"Velg en fil"}),el("span",{class:"hint kbtip",text:"eller dra den hit"}),fil);
+  for(const t of ["dragover","dragleave","drop"])drop.addEventListener(t,e=>{e.preventDefault();drop.classList.toggle("over",t==="dragover");if(t==="drop")ta(e.dataTransfer.files[0])});
+  const lim=el("textarea",{"aria-label":"Lim inn kort",placeholder:"forside, tabulator eller semikolon, bakside. Ett kort per linje."});
+  page([back("Tilbake",()=>{toOwn();top()}),el("h1",{text:"Importer fra Anki"}),
+    el("ol",{class:"fk-ol"},["Åpne Anki på PC-en og velg File → Export.","Velg «Notes in Plain Text (.txt)» øverst, og kortstokken du vil ha med.","Kryss av for «Include deck name» og «Include unique identifier». Da kan du importere på nytt senere uten å få doble kort.","Velg filen her."].map(t=>el("li",{text:t}))),drop,
+    el("details",{class:"fk-lim"},el("summary",{text:"Lim inn tekst i stedet, for eksempel fra Quizlet"}),lim,el("button",{onclick:()=>vis(lim.value,"Importerte kort"),text:"Les kortene"})),ut]);
+  setFab("Flashkort: import","Annet",false,"Gi tilbakemelding")}
+/* Kort som finnes fra før (samme Anki-id, eller samme forside i samme stokk), oppdateres og beholder repetisjonen. */
+async function addCards(K,navn){const ops=[],lagt=[],nyK=[],G=new Map(),F=new Map();for(const k of D.kort.values()){if(k.g)G.set(k.g,k);G.set(k.id,k);F.set(k.s+"\n"+k.f,k)}
+  let nye=0,endret=0,t=Date.now();for(const k of K){const s=stokkFor(k.stokk||navn||"",ops,lagt),old=(k.g&&G.get(k.g))||F.get(s.id+"\n"+k.f);
+    if(old){if(old.f===k.f&&old.b===k.b)continue;const x={...old,f:k.f,b:k.b};if(k.g&&k.g!==old.id)x.g=k.g;ops.push(["kort","put",x]);nyK.push(x);G.set(x.id,x);if(x.g)G.set(x.g,x);F.set(x.s+"\n"+x.f,x);endret++;continue}
+    const x={id:uid(),s:s.id,f:k.f,b:k.b,t:t++};if(k.g)x.g=k.g;ops.push(["kort","put",x]);nyK.push(x);if(k.g)G.set(k.g,x);F.set(s.id+"\n"+k.f,x);nye++}
+  if(ops.length&&!await save(ops))return null;lagt.forEach(s=>D.stokker.set(s.id,s));nyK.forEach(k=>D.kort.set(k.id,k));return {nye,endret}}
+function exportText(S){const h=x=>x.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/\n/g,"<br>"),c=x=>/["\t]|^#/.test(x)?'"'+x.replace(/"/g,'""')+'"':x;
+  return "#separator:tab\n#html:true\n#guid column:1\n#deck column:2\n"+S.flatMap(s=>[...D.kort.values()].filter(k=>k.s===s.id).sort((a,b)=>a.t-b.t).map(k=>[k.g||k.id,s.navn.split(" › ").join("::"),h(k.f),h(k.b)].map(c).join("\t"))).join("\n")+"\n"}
+function download(S){const a=el("a",{href:URL.createObjectURL(new Blob([exportText(S)],{type:"text/plain;charset=utf-8"})),download:(S.length===1?S[0].navn.replace(/[^\wæøåÆØÅ -]+/g," ").trim()||"flashkort":"flashkort")+".txt"});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)}
+
+/* ---------- historikk ---------- */
+function history(){const N=30,dager=[];for(let i=N-1;i>=0;i--){const d=new Date();d.setHours(12);d.setDate(d.getDate()-i);const v=D.logg.get(iso(d));dager.push({d,n:v?v.n:0,k:v?v.k:0})}
+  const sum=dager.reduce((a,x)=>({n:a.n+x.n,k:a.k+x.k,d:a.d+(x.n?1:0)}),{n:0,k:0,d:0}),tot=[...D.logg.values()].reduce((a,x)=>a+x.n,0);
+  if(!tot)return el("div",{class:"card"},el("b",{text:"Ingen historikk ennå"}),el("p",{class:"hint",text:"Når du har øvd, ser du hvor mange kort du har gjort hver dag, og hvor mange du kunne."}));
+  const maks=Math.max(...dager.map(x=>x.n),4),trinn=[1,2,5,10,20,25,50,100,200,250,500,1000].find(s=>s*4>=maks)||Math.ceil(maks/4),topp=trinn*Math.ceil(maks/trinn);
+  const dl=d=>d.toLocaleDateString("no",{day:"numeric",month:"short"}),tip=el("div",{class:"fctip",hidden:true});
+  const plot=el("div",{class:"fk-plot"});for(let v=0;v<=topp;v+=trinn)plot.append(el("div",{class:"fk-gl",style:`bottom:${100*v/topp}%`},el("span",{text:String(v)})));
+  const kol=el("div",{class:"fk-kol"},dager.map((x,i)=>{const t=x.n?`${dl(x.d)}: ${nk(x.n)}, kunne ${x.k}`:`${dl(x.d)}: ingen kort`,vis=()=>{tip.textContent=t;tip.hidden=false;tip.style.left=Math.min(82,Math.max(18,100*(i+.5)/N))+"%";tip.style.top=(100-100*x.n/topp)+"%"};
+    return el("div",{class:"fk-k",onmouseenter:vis,onclick:vis,onmouseleave:()=>{tip.hidden=true}},x.n>x.k?el("i",{class:"nei",style:`height:${100*(x.n-x.k)/topp}%`}):"",x.k?el("i",{class:"ja",style:`height:${100*x.k/topp}%`}):"")}));
+  plot.append(kol,tip);
+  return el("div",{class:"card"},el("b",{class:"fk-stor",text:sum.n?`${nk(sum.n)} siste ${N} dager`:`Ingen kort siste ${N} dager`}),
+    el("div",{class:"hint",text:(sum.n?`Du kunne ${pct(sum.k,sum.n)} %, og øvde ${sum.d===1?"én dag":sum.d+" dager"}. `:"")+`Totalt ${nk(tot)} siden du startet.`}),
+    el("div",{class:"fk-leg"},el("span",{},el("i",{class:"ja"}),"Kunne"),el("span",{},el("i",{class:"nei"}),"Kunne ikke")),
+    el("div",{class:"fk-graf",role:"img","aria-label":`Antall kort per dag siste ${N} dager`},plot,el("div",{class:"fk-x"},[0,10,20,N-1].map(i=>el("span",{style:`left:${100*(i+.5)/N}%`,text:i===N-1?"i dag":dl(dager[i].d)})))),
+    el("p",{class:"hint",style:"font-size:12px",text:"Hvert kort teller én gang per dag, med det første svaret ditt."}),
+    el("details",{class:"fk-tab"},el("summary",{text:"Vis som tabell"}),el("table",{class:"mdt"},el("thead",{},el("tr",{},["Dag","Kort","Kunne"].map(t=>el("th",{text:t})))),el("tbody",{},[...D.logg.values()].filter(x=>x.n>0).sort((a,b)=>a.d<b.d?1:-1).slice(0,60).map(x=>el("tr",{},el("td",{text:new Date(x.d+"T12:00").toLocaleDateString("no",{day:"numeric",month:"long"})}),el("td",{class:"n",text:String(x.n)}),el("td",{class:"n",text:`${x.k} (${pct(x.k,x.n)} %)`})))))))}
+
+/* ---------- stil ---------- */
+document.head.append(el("style",{text:`
+.fk h2{margin:20px 0 8px}.fk .hint{margin-top:2px}.fk-stor{font-size:1.15rem}
+.fk-idag{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}.fk-idag>div{flex:1;min-width:220px}
+.fk-sub{display:flex;gap:20px;margin:0 0 12px;border-bottom:1px solid var(--line)}
+.fk-sub button{background:none;border:none;border-radius:0;padding:8px 2px;min-height:40px;color:var(--muted);font-weight:600;border-bottom:2.5px solid transparent;margin-bottom:-1px}
+.fk-sub button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
+.fk-body{min-height:60vh}
+.fk-rows{display:grid;gap:8px;margin:8px 0}
+.fk-row{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px}.fk-row:hover{border-color:#bdb5d2}
+.fk-go{display:block;width:100%;text-align:left;background:none;border:none;padding:10px 120px 10px 14px;border-radius:14px}.fk-go:disabled{cursor:default}
+.fk-go>span{display:block}.fk-navn{font-weight:600;overflow-wrap:anywhere}.fk-go .pbar i{background:#8b84a3;opacity:1}
+.fk-se{position:absolute;right:8px;top:50%;transform:translateY(-50%);color:var(--muted);opacity:0;transition:opacity .12s}.fk-row:hover .fk-se,.fk-se:focus-visible{opacity:1}.fk-se:hover{text-decoration:underline}
+@media (hover:none),(pointer:coarse){.fk-se{opacity:1}}
+.fk-knapper{margin:14px 0 6px}.fk-back{padding:0;margin-bottom:4px}
+.fk-top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin-bottom:8px}.fk-top>:first-child{justify-self:start;padding-left:0}.fk-top>:last-child{justify-self:end}.fk-top .hint{text-align:center;margin:0}
+.fk-n{margin:6px 0 10px;text-align:center}
+.fk-card{min-height:300px;padding:44px 26px 30px;position:relative;display:flex;flex-direction:column;justify-content:center;gap:22px;text-align:center;cursor:pointer;outline:none}.fk-card.open{cursor:auto}
+.fk-fra{position:absolute;top:14px;left:20px;right:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fk-f{font-size:1.7rem;font-weight:700;line-height:1.25;white-space:pre-line;overflow-wrap:anywhere}.fk-f.lang{font-size:1.15rem;font-weight:600;line-height:1.45}
+.fk-b{font-size:1.12rem;line-height:1.55;border-top:1px solid var(--line);padding-top:22px;white-space:pre-line;overflow-wrap:anywhere}.fk-b.lang{font-size:1rem;text-align:left}
+.fk-act{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.fk-act.en{grid-template-columns:1fr}
+.fk-act button{min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.3}.fk-act button span{font-size:.82rem;color:var(--muted)}
+.fk-no{border-color:#f3a9b5;background:#fff7f8}.fk-no:hover{background:var(--bad-soft)}.fk-yes{border-color:#8fd9b5;background:#f5fdf9}.fk-yes:hover{background:var(--ok-soft)}
+.fk-tast{text-align:center;margin-top:10px}
+.fk-list{display:grid;margin:10px 0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.fk-li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:4px 16px;padding:10px 14px;text-align:left;border:none;border-radius:0;min-height:0;background:none;white-space:pre-line;overflow-wrap:anywhere;align-items:start}.fk-li+.fk-li{border-top:1px solid var(--line)}button.fk-li:hover{background:#f8f7fb}.fk-list>p{padding:10px 14px;margin:0}
+.fk-inp{width:100%;min-height:42px;font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:inherit}.fk-form textarea.fk-inp{min-height:64px;background:var(--bg)}
+.fk-form label.f:first-child{margin-top:0}.fk-mer{flex-basis:100%}.fk-mer summary,.fk-lim summary,.fk-tab summary{cursor:pointer;padding:8px 0;color:var(--muted);font-weight:600}.fk-mer .card>button{margin-top:14px}.fk-mer .row{flex-wrap:nowrap}.fk-mer .row button{flex:none}
+.fk-hoved{background:#3b3650;border-color:#3b3650;color:#fff;font-weight:600}.fk-hoved:disabled{opacity:.6}
+.fk-slett{color:#b3261e;border-color:#ecc9c6}
+.fk-ol{padding-left:22px;line-height:1.55}.fk-ol li{margin:4px 0}
+.fk-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:110px;border:2px dashed #c9c3d9;border-radius:14px;background:var(--card);cursor:pointer;position:relative}.fk-drop:hover,.fk-drop.over,.fk-drop:focus-within{border-color:#8b84a3;background:#f8f7fb}.fk-drop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.fk-lim{margin:10px 0}.fk-lim button{margin-top:8px}
+.fk-leg{display:flex;gap:16px;font-size:.85rem;margin:14px 0 4px}.fk-leg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px}.fk .ja{background:#12a663}.fk .nei{background:#c9c3d9}
+.fk-graf{padding:14px 0 24px 34px;position:relative}.fk-plot{position:relative;height:190px}.fk-gl{position:absolute;left:0;right:0;border-top:1px solid #e9e7ef}.fk-gl span{position:absolute;right:100%;margin-right:8px;top:-9px;font-size:11px;color:var(--muted)}
+.fk-kol{position:absolute;inset:0;display:flex}.fk-k{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;padding:0 1.5px}.fk-k:hover{background:rgba(80,70,120,.06)}.fk-k i{display:block;width:100%;max-width:18px;margin:0 auto;min-height:2px}.fk-k i:first-child{border-radius:4px 4px 0 0}
+.fk-x{position:relative;height:0}.fk-x span{position:absolute;top:6px;transform:translateX(-50%);font-size:11px;color:var(--muted);white-space:nowrap}
+.fk-tab table{width:100%;margin-top:6px}
+@media (max-width:560px){.fk-li{grid-template-columns:1fr}.fk-go{padding-right:104px}.fk-card{min-height:260px;padding:44px 18px 24px}.fk-f{font-size:1.4rem}.navtabs{display:flex}.navtabs button{flex:1 1 auto;min-width:0;padding:0 6px;font-size:.92rem}}
+@media (max-width:640px){.fk-okt{padding-bottom:70px}}
+`}));
+
+window.FLASH={render,clear,load,today,history,parseText,exportText,
+  redraw(){if(V.page==="main"&&!R&&document.querySelector(".fk-body")){const y=scrollY;render();scrollTo(0,y)}},
+  stats(){return {forfalt:dueAll().length,idag:D.logg.get(iso(new Date()))||{n:0,k:0},logg:[...D.logg.values()]}},
+  async hasOwn(){await load();return D.kort.size>0},_D:D};
+})();
+
+</script>
+<script>
 window.FBCFG={"apiKey": "AIzaSyDrTpAwoiGrEGoxIPH5Z06KOuwUX4LSRxU", "authDomain": "medisinoving.firebaseapp.com", "projectId": "medisinoving", "storageBucket": "medisinoving.firebasestorage.app", "messagingSenderId": "243203299704", "appId": "1:243203299704:web:88b906ef85c57acee0908d", "clientId": "243203299704-i1f9h28ne07edk61kut56q2mujct28j8.apps.googleusercontent.com", "site": "https://medisinuib.github.io/Eksamenstrening/"};window.FBSDKV="6c9795125d";
 /* Valgfri Google-innlogging. Vi ber Google bare om ID-nummeret (scope openid), aldri e-post eller navn. Alt lagres først lokalt, og slås sammen med kontoen når brukeren er innlogget.
    Data: users/{uid}/emner/{med5|med6} = {v:1, z:<gzip+base64 av JSON>, at:<ms>}. Settes inn av build_split.py. */
@@ -3577,6 +3897,7 @@ async function sync(){
 }
 function redraw(){if(typeof Q!=="undefined"&&Q&&!document.querySelector(".navtabs"))return;
   if(document.getElementById("setupBody"))renderSetup();
+  else if(document.querySelector(".fk")){if(window.FLASH)FLASH.redraw()}
   else if(document.querySelector(".lk")){if(window.LEKSYNC)LEKSYNC.redraw()}
   else if(document.querySelector(".navtabs")){const y=scrollY;renderProgress();scrollTo(0,y)}}
 
@@ -3667,7 +3988,7 @@ function clearAppStorage(storage){for(const k of storageKeys(storage))storage.re
 async function hasLocal(){try{for(const k of storageKeys(localStorage))if(k.startsWith("med5quiz:")||k.startsWith("med6quiz:"))return true}catch(e){}return !!(window.LEKSYNC&&Object.keys(await LEKSYNC.notes()).length)}
 async function wipeLocal(){F.applying=true;try{
   qhist={};shist=[];CLOUD.resetAt=0;if(typeof Q!=="undefined")Q=null;if(typeof EX!=="undefined")EX=null;
-  clearAppStorage(localStorage);clearAppStorage(sessionStorage);await wipeNotes()}finally{F.applying=false}}
+  clearAppStorage(localStorage);clearAppStorage(sessionStorage);if(window.FLASH)await FLASH.clear();await wipeNotes()}finally{F.applying=false}}
 /* notatene ligger i IndexedDB og finnes også når MED5 er valgt */
 async function wipeNotes(){if(window.LEKSYNC){const r=await LEKSYNC.clear();if(r===false)throw new Error("IndexedDB-sletting feilet");return}await new Promise((resolve,reject)=>{let done=false;const finish=e=>{if(done)return;done=true;clearTimeout(timer);e?reject(e):resolve()};const timer=setTimeout(()=>finish(new Error("Tidsavbrudd ved sletting av IndexedDB")),10000);try{const q=indexedDB.deleteDatabase("medisinoving-med6");q.onsuccess=()=>finish();q.onerror=()=>finish(q.error||new Error("IndexedDB-sletting feilet"));q.onblocked=()=>{}}catch(e){finish(e)}})}
 
@@ -3701,7 +4022,7 @@ function account(){
     el("p",{class:"hint",text:F.last?`Sist lagret kl. ${new Date(F.last).toLocaleTimeString("no",{hour:"2-digit",minute:"2-digit"})}. Oppgaver, avkrysning og notater følger med når du logger inn på en annen enhet.`:"Ikke lagret på kontoen ennå."}),
     el("div",{class:"fbbtn"},
       el("button",{onclick:async()=>{await sync();await F.sdk.signOut(F.auth);d.close();toast("Du er logget ut")},text:"Logg ut"}),
-      el("button",{onclick:async()=>{await sync();if(F.st!=="on"){msg.textContent="Fikk ikke lagret på kontoen, så ingenting er fjernet. Prøv igjen når du er på nett.";return}F.gone=true;await F.sdk.signOut(F.auth);await wipeLocal();lsSet("fbuid",null);location.reload()},text:"Logg ut og fjern fra denne enheten"})),
+      el("button",{onclick:async()=>{await sync();if(F.st!=="on"){msg.textContent="Fikk ikke lagret på kontoen, så ingenting er fjernet. Prøv igjen når du er på nett.";return}if(window.FLASH&&!F.fkOK&&await FLASH.hasOwn()){F.fkOK=true;msg.textContent="Flashkortene du har laget eller importert, ligger bare i denne nettleseren og blir slettet. Last ned en kopi under Flashkort først, eller trykk en gang til for å fortsette.";return}F.gone=true;await F.sdk.signOut(F.auth);await wipeLocal();lsSet("fbuid",null);location.reload()},text:"Logg ut og fjern fra denne enheten"})),
     msg,privacy(),
     el("button",{class:"link fbdel",onclick:e=>{e.target.replaceWith(delBox(msg))},text:"Slett alt om meg"})])}
 function delBox(msg){return el("div",{class:"fbdelbox"},el("p",{text:"Du sendes til Google for å bekrefte. Når du velger kontoen din der, slettes Medisinøving-kontoen din og dataene som er lagret i Firebase (Skylagring), samt alle data som ligger lokalt i denne nettleseren. Google-kontoen din slettes ikke. Data på andre enheter må fjernes der. Slettingen kan ikke angres."}),
