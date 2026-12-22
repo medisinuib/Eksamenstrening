@@ -2,6 +2,13 @@
  {
   "d": null,
   "k": null,
+  "p": "Mål: kunne velge oppgaver uten å gå ut av settet.",
+  "e": "De tre prikkene øverst i et oppgavesett har nå de samme valgene som «Lag oppgavesett», for eksempel bare nye, bare de du har bommet på og bare gjengangere. Oppgaver du har svart på, blir stående.",
+  "f": 0
+ },
+ {
+  "d": null,
+  "k": null,
   "p": "Mål: en ryddigere side under Min progresjon.",
   "e": "Delen «Sikkerhetskopi av avkrysning og notater» er fjernet. Logg inn med Google for å ha notatene på flere enheter.",
   "f": 0
