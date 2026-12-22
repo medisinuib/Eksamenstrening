@@ -2,6 +2,13 @@
  {
   "d": null,
   "k": null,
+  "p": "Mål: ta notater uten forstyrrelser.",
+  "e": "Notatene kan åpnes i fullskjerm med pilen øverst til høyre. På PC ligger Oppsummering og Stikkord side om side, og linjen mellom dem kan dras.",
+  "f": 0
+ },
+ {
+  "d": null,
+  "k": null,
   "p": "Kunne velge oppgaver uten å gå ut av settet.",
   "e": "De tre prikkene øverst i et oppgavesett har nå de samme valgene som «Lag oppgavesett», for eksempel bare nye, bare de du har bommet på og bare gjengangere. Oppgaver du har svart på, blir stående.",
   "f": 0
