@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. */
-(function(){var V='9036aae32e10',rort=false;function B(){return window.BANKV||''}
+(function(){var V='15bb922ceca6',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -3083,6 +3083,10 @@ const css=mk("style",{id:"tv-css"});css.textContent=`
 .tv-lid{opacity:0;animation:tv-lid 5s infinite}.tv-eye{animation:tv-eye 5s infinite}
 .tv-tail{animation:tv-tail 2.8s steps(1) infinite}
 .tv-pet:hover .tv-tail{animation-duration:.6s}.tv-pet:hover .tv-body{animation:tv-hop .6s ease-in-out}
+/* gange: hopper i takt */
+.tv-gaar .tv-dyrsvg{animation:tv-step .32s steps(1) infinite}.tv-gaar .tv-tail{animation-duration:.5s}
+@keyframes tv-step{50%{transform:translateY(-2px)}}
+html.tv-dyr .navtabs{margin-top:22px}
 @keyframes tv-lid{0%,94%,100%{opacity:0}95%,98%{opacity:1}}
 @keyframes tv-eye{0%,94%,100%{opacity:1}95%,98%{opacity:0}}
 @keyframes tv-tail{0%,100%{transform:translateY(0)}50%{transform:translateY(-1px)}}
@@ -3187,36 +3191,39 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick()});
 /* ---------- motivasjonsdyr på kanten av en boks ---------- */
 const SAY=["Du er god nok","Du er bra","Stå på!","Husk å ta pauser","Drikk vann","Ett steg om gangen","Du lærer mer enn du tror","Feil er også læring","Fint at du er her","Strekk litt på deg","Du trenger ikke kunne alt i dag","Vær snill med deg selv","Litt hver dag holder lenge","Det er lov å synes det er vanskelig","Nysgjerrig er bra nok","Pust med magen","Dette får du til","Søvn er også lesing","Så fint at du prøver","Heia deg!","Ta det i ditt tempo","Husk å spise noe","Godt jobbet så langt","Du kan spørre om hjelp","Hvile er lov","Liten økt teller også","Se litt ut av vinduet","Du har lært noe nytt i dag","Vanskelig nå, lettere senere","Smil litt, det går bra","Jeg heier på deg"];
 let pet=null,petKey="",bubble=null,bubbleT=0,said=-1;
-function hidePet(){if(pet){pet.remove();pet=null}hideBubble();petKey=""}
+function hidePet(){clearTimeout(walkT);walk=null;if(pet){pet.remove();pet=null}hideBubble();petKey=""}
 function hideBubble(){clearTimeout(bubbleT);if(bubble){bubble.remove();bubble=null}}
-function speak(){if(!pet)return;let i;do i=Math.floor(Math.random()*SAY.length);while(i===said);said=i;hideBubble();
+function speak(){if(!pet)return;stopWalk();let i;do i=Math.floor(Math.random()*SAY.length);while(i===said);said=i;hideBubble();
   bubble=mk("div",{class:"tv-bubble",role:"status",text:SAY[i]});document.body.append(bubble);
   const r=pet.getBoundingClientRect(),w=bubble.offsetWidth;
   bubble.style.left=Math.max(8,Math.min(r.left+r.width/2-w/2,document.documentElement.clientWidth-w-8))+scrollX+"px";
   bubble.style.top=Math.max(4,r.top+scrollY-bubble.offsetHeight-6)+"px";
   bubbleT=setTimeout(hideBubble,4500)}
-/* rektangler for tekst og knapper, så dyret aldri dekker noe */
-function blockers(){const out=[],w=document.createTreeWalker(app,NodeFilter.SHOW_TEXT),g=document.createRange();let n;
-  while((n=w.nextNode())){if(!n.nodeValue.trim())continue;g.selectNodeContents(n);out.push(...g.getClientRects())}
-  app.querySelectorAll("button,input,select,textarea,img,svg,a,summary,label,[role=tablist],.seg,.chip,.pbar").forEach(e=>out.push(e.getBoundingClientRect()));
-  return out.filter(r=>r.width&&r.height)}
+/* Dyret har én fast plass: oppå fanene «Lag oppgavesett / Min progresjon». Da flytter det seg ikke når man bytter side. */
 function placePet(){
-  if(!C.dyr||inExam()){hidePet();return}
-  const W=42,H=28,boxes=[...app.querySelectorAll(".card,.pcard,.excard,.sticky")].filter(e=>e.offsetParent&&!e.classList.contains("sticky")&&e.offsetWidth>160);
-  if(!boxes.length){hidePet();return}
-  let bl=null,spot=null;
-  for(const c of boxes.slice(0,8)){const r=c.getBoundingClientRect();if(r.top+scrollY<H)continue;bl=bl||blockers();
-    for(const fx of [.93,.82,.68,.5,.32,.07]){const x=r.left+(r.width-W)*fx,y=r.top-H+1;
-      if(bl.some(q=>q.left<x+W+2&&q.right>x-2&&q.top<y+H-2&&q.bottom>y-2))continue;spot=[Math.round(x+scrollX),Math.round(y+scrollY)];break}
-    if(spot)break}
-  if(!spot){hidePet();return}
+  document.documentElement.classList.toggle("tv-dyr",!!C.dyr);
+  const tabs=C.dyr&&!inExam()&&app.querySelector(".navtabs");
+  if(!tabs){hidePet();return}
+  const r=tabs.getBoundingClientRect(),spot=[Math.round(r.right+scrollX-52),Math.floor(r.top+scrollY-28)];
   const key=C.art+spot.join(",");if(key===petKey&&pet)return;
+  stopWalk();
   if(!pet||pet.dataset.art!==C.art){if(pet)pet.remove();pet=mk("button",{class:"tv-pet","aria-label":ART[C.art].navn+": trykk for en hilsen","data-tvkeep":"",onclick:speak,onmouseenter:()=>{if(!bubble)speak()}},animal(C.art,2));pet.dataset.art=C.art;document.body.append(pet)}
   hideBubble();petKey=key;pet.style.left=spot[0]+"px";pet.style.top=spot[1]+"px"}
+/* En liten tur langs fanene og tilbake. Det er eneste gangen dyret flytter seg. */
+let walk=null,walkT=0;
+function stopWalk(){clearTimeout(walkT);if(walk){walk.cancel();walk=null}if(pet)pet.classList.remove("tv-gaar")}
+function stroll(){const tabs=app.querySelector(".navtabs");if(!pet||!tabs||still.matches||!pet.animate||bubble||busy()||(walk&&walk.playState==="running"))return false;
+  const p=pet.getBoundingClientRect(),t=tabs.getBoundingClientRect();if(p.top<0||p.bottom>innerHeight)return false;
+  const d=-Math.round(p.left-t.left-6);if(d>-40)return false;
+  const ms=-d*70;pet.classList.add("tv-gaar");
+  walk=pet.animate([{transform:"translateX(0) scaleX(-1)"},{transform:`translateX(${d}px) scaleX(-1)`,offset:.42},{transform:`translateX(${d}px) scaleX(-1)`,offset:.57},{transform:`translateX(${d}px)`,offset:.58},{transform:"translateX(0)"}],{duration:ms});
+  walkT=setTimeout(()=>{if(pet)pet.classList.remove("tv-gaar")},ms);return true}
 /* av seg selv: sjelden, og aldri mens man svarer, skriver notater eller har eksamen */
 const busy=()=>inExam()||brk||dlg||document.hidden||!!app.querySelector(".qnav,.opts,textarea,[contenteditable=true]")||/^(TEXTAREA|INPUT)$/.test((document.activeElement||{}).tagName);
 let nextSay=Date.now()+90e3;
 setInterval(()=>{if(!pet||Date.now()<nextSay)return;const r=pet.getBoundingClientRect();if(busy()||r.top<50||r.bottom>innerHeight)return;speak();nextSay=Date.now()+(6+Math.random()*6)*MIN},5e3);
+let nextWalk=Date.now()+15e3;
+setInterval(()=>{if(!pet||Date.now()<nextWalk)return;if(stroll())nextWalk=Date.now()+(25+Math.random()*35)*1000},3e3);
 let placeT=0;const later=()=>{clearTimeout(placeT);placeT=setTimeout(()=>{gear();placePet()},120)};
 
 /* ---------- knapp øverst, og fra «Konto» ---------- */
