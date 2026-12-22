@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. */
-(function(){var V='f12fcad16abc',rort=false;function B(){return window.BANKV||''}
+(function(){var V='1e3af02dcdac',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -3037,12 +3037,17 @@ const ART={
   t:null}
 };
 const SVG="http://www.w3.org/2000/svg";
+/* vinger (bare synlige når dyret flyr) */
+const WCOL={o:"#4a4560",f:"#ffffff"};
+const WUP=["oo....","ofoo..","offfo.","offffo",".offfo","..offo","...oo.","......","......"];
+const WDOWN=["......","......","......","....oo","..offo",".offfo","offffo","offoo.","ooo..."];
 function svgEl(tag,a){const e=document.createElementNS(SVG,tag);for(const k in a)e.setAttribute(k,a[k]);return e}
 function pixels(g,col,dx,dy,parent){g.forEach((row,y)=>{for(let x=0;x<row.length;x++){const c=row[x];if(!col[c])continue;
   if(c==="e"){parent.append(svgEl("rect",{x:x+dx,y:y+dy,width:1.03,height:1.03,fill:col.f}));const lukk=svgEl("rect",{x:x+dx,y:y+dy,width:1.03,height:1.03,class:"tv-lid",fill:col.o});const aapen=svgEl("rect",{x:x+dx,y:y+dy,width:1.03,height:1.03,class:"tv-eye",fill:col.e});
     parent.append(aapen);if((g[y-1]||"")[x]==="e")parent.append(lukk);if((g[y-1]||"")[x]!=="e"&&row[x-1]!=="e")parent.append(svgEl("rect",{x:x+dx+.15,y:y+dy+.12,width:.5,height:.5,class:"tv-eye",fill:"#fff"}));}
   else parent.append(svgEl("rect",{x:x+dx,y:y+dy,width:1.03,height:1.03,fill:col[c]}))}})}
 function animal(art,px){const a=ART[art]||ART.katt;const s=svgEl("svg",{viewBox:"0 0 21 14",width:21*px,height:14*px,"shape-rendering":"crispEdges","aria-hidden":"true",class:"tv-dyrsvg","data-tvkeep":""});
+  for(const [kl,g] of [["tv-v1",WUP],["tv-v2",WDOWN]]){const w=svgEl("g",{class:"tv-wing "+kl});pixels(g,WCOL,-5,1,w);pixels(g.map(r=>[...r].reverse().join("")),WCOL,15,1,w);s.append(w)}
   if(a.t){const t=svgEl("g",{class:"tv-tail"});pixels(a.t.g,a.col,a.t.x,a.t.y,t);s.append(t)}
   const b=svgEl("g",{class:"tv-body"});pixels(a.g,a.col,0,0,b);s.append(b);return s}
 
@@ -3086,6 +3091,9 @@ const css=mk("style",{id:"tv-css"});css.textContent=`
 /* gange: hopper i takt */
 .tv-gaar .tv-dyrsvg{animation:tv-step .32s steps(1) infinite}.tv-gaar .tv-tail{animation-duration:.5s}
 @keyframes tv-step{50%{transform:translateY(-2px)}}
+.tv-dyrsvg{overflow:visible}.tv-wing{opacity:0}
+.tv-flyr .tv-v1{animation:tv-v1 .24s steps(1) infinite}.tv-flyr .tv-v2{animation:tv-v2 .24s steps(1) infinite}
+@keyframes tv-v1{0%{opacity:1}50%{opacity:0}}@keyframes tv-v2{0%{opacity:0}50%{opacity:1}}
 @keyframes tv-lid{0%,94%,100%{opacity:0}95%,98%{opacity:1}}
 @keyframes tv-eye{0%,94%,100%{opacity:1}95%,98%{opacity:0}}
 @keyframes tv-tail{0%,100%{transform:translateY(0)}50%{transform:translateY(-1px)}}
@@ -3190,36 +3198,72 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick()});
 /* ---------- motivasjonsdyr på kanten av en boks ---------- */
 const SAY=["Du er god nok","Du er bra","Stå på!","Husk å ta pauser","Drikk vann","Ett steg om gangen","Du lærer mer enn du tror","Feil er også læring","Fint at du er her","Strekk litt på deg","Du trenger ikke kunne alt i dag","Vær snill med deg selv","Litt hver dag holder lenge","Det er lov å synes det er vanskelig","Nysgjerrig er bra nok","Pust med magen","Dette får du til","Søvn er også lesing","Så fint at du prøver","Heia deg!","Ta det i ditt tempo","Husk å spise noe","Godt jobbet så langt","Du kan spørre om hjelp","Hvile er lov","Liten økt teller også","Se litt ut av vinduet","Du har lært noe nytt i dag","Vanskelig nå, lettere senere","Smil litt, det går bra","Jeg heier på deg"];
 let pet=null,petKey="",bubble=null,bubbleT=0,said=-1;
-function hidePet(){clearTimeout(walkT);walk=null;if(pet){pet.remove();pet=null}hideBubble();petKey=""}
-function hideBubble(){clearTimeout(bubbleT);if(bubble){bubble.remove();bubble=null}}
-function speak(){if(!pet)return;stopWalk();let i;do i=Math.floor(Math.random()*SAY.length);while(i===said);said=i;hideBubble();
+function hidePet(){walk=null;petPos=null;petPage="";lost=0;if(pet){pet.remove();pet=null}hideBubble();petKey=""}
+function hideBubble(){clearTimeout(bubbleT);if(bubble){bubble.remove();bubble=null}
+  if(walk&&walk.playState==="paused"){walk.play();if(pet)pet.classList.add("tv-gaar")}}
+function speak(){if(!pet)return;let i;do i=Math.floor(Math.random()*SAY.length);while(i===said);said=i;clearTimeout(bubbleT);if(bubble)bubble.remove();
+  /* stopp der dyret står mens det snakker; turen fortsetter etterpå */
+  if(walk&&pet.classList.contains("tv-gaar")){walk.pause();pet.classList.remove("tv-gaar")}
   bubble=mk("div",{class:"tv-bubble",role:"status",text:SAY[i]});document.body.append(bubble);
   const r=pet.getBoundingClientRect(),w=bubble.offsetWidth;
   bubble.style.left=Math.max(8,Math.min(r.left+r.width/2-w/2,document.documentElement.clientWidth-w-8))+scrollX+"px";
   const over=r.top-bubble.offsetHeight-6;/* øverst på siden er det ikke plass over dyret */
   bubble.style.top=(over<4?r.bottom+6:over)+scrollY+"px";
   bubbleT=setTimeout(hideBubble,4500)}
-/* Dyret har én fast plass: helt øverst, midt på skjermen. Samme punkt på begge sidene, også når innholdet blir bredere. */
+/* Dyret sitter oppå den første store boksen til høyre. Bytter man side, faller det ned (til Min progresjon)
+   eller flyr opp med vinger (til Lag oppgavesett). */
+const free=(bl,x,y)=>!bl.some(q=>q.left<x+42+2&&q.right>x-2&&q.top<y+28-2&&q.bottom>y-2);
+/* rektangler for tekst og knapper, så dyret aldri dekker noe */
+function blockers(){const out=[],w=document.createTreeWalker(app,NodeFilter.SHOW_TEXT),g=document.createRange();let n;
+  while((n=w.nextNode())){if(!n.nodeValue.trim())continue;g.selectNodeContents(n);out.push(...g.getClientRects())}
+  app.querySelectorAll("button,input,select,textarea,img,svg,a,summary,label,[role=tablist],.seg,.chip,.pbar").forEach(e=>out.push(e.getBoundingClientRect()));
+  return out.filter(r=>r.width&&r.height)}
+function findSpot(){
+  const W=42,H=28,vw=document.documentElement.clientWidth,x0=vw/2+Math.min(760,vw)/2-32-W;
+  const boxes=[...app.querySelectorAll(".card,.pcard,.excard")].filter(e=>e.offsetParent&&e.offsetWidth>160).slice(0,14);
+  let bl=null;
+  for(const fx of [null,.82,.68,.5,.32,.07])for(const c of boxes){const r=c.getBoundingClientRect(),x=fx==null?x0:r.left+(r.width-W)*fx,y=r.top-H+1;
+    if(r.top+scrollY<H||r.left>x-4||r.right<x+W+4)continue;bl=bl||blockers();
+    if(free(bl,x,y))return {x:Math.round(x+scrollX),y:Math.floor(y+scrollY),card:c}}
+  /* ingen ledig boks (smal skjerm): stå ved tittelen */
+  const h=app.querySelector(".toprow h1"),g=document.createRange();g.selectNodeContents(h);const t=g.getBoundingClientRect();
+  return {x:Math.round(Math.max(vw/2-21,t.right+4)+scrollX),y:Math.round(t.top+scrollY+(t.height-H)/2),card:null}}
+let petCard=null,petPos=null,petPage="",lost=0;
 function placePet(){
-  const h=C.dyr&&!inExam()&&app.querySelector(".toprow h1");
-  if(!h){hidePet();return}
-  const r=h.getBoundingClientRect(),g=document.createRange();g.selectNodeContents(h);
-  const spot=[Math.round(Math.max(document.documentElement.clientWidth/2-21,g.getBoundingClientRect().right+4)+scrollX),Math.round(r.top+scrollY+(r.height-28)/2)];
-  const key=C.art+spot.join(",");if(key===petKey&&pet)return;
-  stopWalk();
+  const tab=app.querySelector(".navtabs [aria-selected=true]");
+  if(!C.dyr||inExam()||!app.querySelector(".toprow h1")){hidePet();return}
+  const page=tab&&tab===tab.parentNode.firstElementChild?"lag":"prog";
+  /* siden kan være under lasting: vent til boksene er der før dyret flytter seg */
+  const loading=!app.querySelector(".card,.pcard,.excard");
+  if(loading&&pet&&Date.now()-lost<1500){later();return}
+  if(loading&&pet&&!lost){lost=Date.now();later();return}
+  lost=0;
+  const s=findSpot(),key=C.art+s.x+","+s.y;petCard=s.card;
+  if(key===petKey&&pet){petPage=page;return}
+  const from=pet&&pet.dataset.art===C.art?petPos:null;stopWalk();
   if(!pet||pet.dataset.art!==C.art){if(pet)pet.remove();pet=mk("button",{class:"tv-pet","aria-label":ART[C.art].navn+": trykk for en hilsen","data-tvkeep":"",onclick:speak,onmouseenter:()=>{if(!bubble)speak()}},animal(C.art,2));pet.dataset.art=C.art;document.body.append(pet)}
-  hideBubble();petKey=key;pet.style.left=spot[0]+"px";pet.style.top=spot[1]+"px"}
-/* En liten tur bortover øverst og tilbake, bare i det ledige feltet mellom tittelen og knappene. */
-let walk=null,walkT=0;
-function stopWalk(){clearTimeout(walkT);if(walk){walk.cancel();walk=null}if(pet)pet.classList.remove("tv-gaar")}
-function stroll(){const h=app.querySelector(".toprow h1"),knapp=app.querySelector(".tv-gear");if(!pet||!h||!knapp||still.matches||!pet.animate||bubble||busy()||(walk&&walk.playState==="running"))return false;
-  const p=pet.getBoundingClientRect(),g=document.createRange();g.selectNodeContents(h);if(p.top<0||p.bottom>innerHeight)return false;
-  const v=Math.min(0,g.getBoundingClientRect().right+10-p.left),o=Math.max(0,knapp.getBoundingClientRect().left-10-p.right);
-  const d=Math.round(Math.max(-110,Math.min(110,-v>o?v:o)));if(Math.abs(d)<30)return false;
+  hideBubble();petKey=key;petPos=s;pet.style.left=s.x+"px";pet.style.top=s.y+"px";
+  if(from){const changed=petPage&&page!==petPage;if(changed&&page==="lag")fly(from.x-s.x,from.y-s.y);else if(changed||s.y>from.y)fall(from.x-s.x,from.y-s.y);else fly(from.x-s.x,from.y-s.y)}
+  petPage=page}
+const canMove=()=>pet&&pet.animate&&!still.matches;
+function done(a,cls){a.onfinish=()=>{if(walk!==a)return;walk=null;if(pet)pet.classList.remove(cls)}}
+function fall(dx,dy){if(!canMove()||Math.hypot(dx,dy)<3)return;const t=(x,y,s)=>`translate(${x}px,${y}px) ${s||""}`;
+  pet.classList.add("tv-faller");
+  walk=pet.animate([{transform:t(dx,dy),easing:"ease-out"},{transform:t(dx*.9,dy-18,"rotate(-12deg)"),offset:.2,easing:"cubic-bezier(.55,0,1,.6)"},{transform:t(0,0,"scale(1.35,.6)"),offset:.72},{transform:t(0,-9,"scale(.92,1.1)"),offset:.85},{transform:t(0,0)}],{duration:800});done(walk,"tv-faller")}
+function fly(dx,dy){if(!canMove()||Math.hypot(dx,dy)<3)return;const t=(x,y,s)=>`translate(${x}px,${y}px) ${s||""}`;
+  pet.classList.add("tv-flyr");
+  walk=pet.animate([{transform:t(dx,dy)},{transform:t(dx,dy+4,"scale(1.15,.82)"),offset:.12,easing:"ease-in-out"},{transform:t(dx*.6+12,dy*.55,"rotate(8deg)"),offset:.45,easing:"ease-in-out"},{transform:t(dx*.2-10,-22,"rotate(-6deg)"),offset:.78,easing:"ease-in"},{transform:t(0,0)}],{duration:1400});done(walk,"tv-flyr")}
+/* En liten tur langs kanten av boksen og tilbake, bare der det er ledig hele veien. */
+let walk=null;
+function stopWalk(){if(walk){const a=walk;walk=null;a.cancel()}if(pet)pet.classList.remove("tv-gaar","tv-faller","tv-flyr")}
+function stroll(){if(!canMove()||!petCard||!petCard.isConnected||bubble||busy()||walk)return false;
+  const p=pet.getBoundingClientRect(),c=petCard.getBoundingClientRect(),bl=blockers();if(p.top<0||p.bottom>innerHeight)return false;
+  const reach=dir=>{let d=0;for(let k=12;k<=120;k+=12){const x=p.left+dir*k;if(x<c.left+4||x+42>c.right-4||!free(bl,x,p.top))break;d=dir*k}return d};
+  const l=reach(-1),r=reach(1),d=-l>r?l:r;if(Math.abs(d)<30)return false;
   const ut=d<0?" scaleX(-1)":"",hjem=d<0?"":" scaleX(-1)";
   const ms=Math.abs(d)*70;pet.classList.add("tv-gaar");
   walk=pet.animate([{transform:"translateX(0)"+ut},{transform:`translateX(${d}px)${ut}`,offset:.42},{transform:`translateX(${d}px)${ut}`,offset:.57},{transform:`translateX(${d}px)${hjem}`,offset:.58},{transform:"translateX(0)"+hjem}],{duration:ms});
-  walkT=setTimeout(()=>{if(pet)pet.classList.remove("tv-gaar")},ms);return true}
+  done(walk,"tv-gaar");return true}
 /* av seg selv: sjelden, og aldri mens man svarer, skriver notater eller har eksamen */
 const busy=()=>inExam()||brk||dlg||document.hidden||!!app.querySelector(".qnav,.opts,textarea,[contenteditable=true]")||/^(TEXTAREA|INPUT)$/.test((document.activeElement||{}).tagName);
 let nextSay=Date.now()+90e3;
