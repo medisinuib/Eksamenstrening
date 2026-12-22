@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. */
-(function(){var V='44b951227073',rort=false;function B(){return window.BANKV||''}
+(function(){var V='30fb23fffce4',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -2912,6 +2912,272 @@ new MutationObserver(()=>{document.body.classList.toggle("lkwide",!!document.que
 
 </script>
 <script>
+/* Trivsel: pausetimer, temafarge og motivasjonsdyr. Settes inn av build_split.py (MED5 og MED6).
+   Alt lagres bare i denne nettleseren (localStorage "trivsel" og "trivselTimer"). Uten valg ser siden ut som før. */
+(function(){
+"use strict";
+const CFGK="trivsel",TK="trivselTimer",MIN=60e3,LONG=15,EVERY=4;
+const read=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||"null");return v&&typeof v==="object"?Object.assign({},d,v):Object.assign({},d)}catch(e){return Object.assign({},d)}};
+const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const DEF={farge:"lilla",dyr:false,art:"katt",klokke:false,work:45,brk:15};
+const TDEF={ph:"idle",end:0,left:0,n:0,last:0,due:false,lang:false};
+let C=read(CFGK,DEF),T=read(TK,TDEF);
+const app=document.getElementById("app");
+const still=matchMedia("(prefers-reduced-motion:reduce)");
+const inExam=()=>document.body.classList.contains("exam");
+const mk=(tag,attrs,...kids)=>{const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs||{})){if(k==="class")e.className=v;else if(k==="text")e.textContent=v;else if(k.startsWith("on"))e[k]=v;else e.setAttribute(k,v)}e.append(...kids.flat().filter(x=>x!=null&&x!==""));return e};
+
+/* ---------- temafarge ----------
+   Lilla farger byttes ut med en annen fargetone med SAMME luminans, så kontrasten blir lik som i lilla.
+   Grønt, oransje, rødt og blått har andre fargetoner og røres ikke. */
+const THEMES=[["lilla","Lilla",null,1,"#7c4dff"],["bla","Blå",214,1,"#1d6fe0"],["turkis","Turkis",187,.9,"#0e7f91"],["gronn","Grønn",150,.7,"#218456"],["rosa","Rosa",327,.85,"#c4327f"],["gra","Grafitt",230,.14,"#5f6475"]];
+const lin=c=>{c/=255;return c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4)};
+const lum=(r,g,b)=>.2126*lin(r)+.7152*lin(g)+.0722*lin(b);
+function hsl(r,g,b){r/=255;g/=255;b/=255;const M=Math.max(r,g,b),m=Math.min(r,g,b),d=M-m,l=(M+m)/2;if(!d)return [0,0,l];const s=d/(1-Math.abs(2*l-1));let h=M===r?((g-b)/d)%6:M===g?(b-r)/d+2:(r-g)/d+4;h*=60;return [(h+360)%360,s,l]}
+function rgb(h,s,l){const a=s*Math.min(l,1-l),f=n=>{const k=(n+h/30)%12;return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1))))};return [f(0),f(8),f(4)]}
+const cache=new Map();
+function shift(r,g,b){const th=THEMES.find(t=>t[0]===C.farge);if(!th||th[2]==null)return null;
+  const key=r+","+g+","+b+C.farge;if(cache.has(key))return cache.get(key);
+  const [h,s]=hsl(r,g,b);let out=null;
+  if(h>=236&&h<=290&&s>.08){const Y=lum(r,g,b),ns=Math.min(1,s*th[3]*(Y>.55&&th[3]>.5?.55:1));let lo=0,hi=1;for(let i=0;i<20;i++){const m=(lo+hi)/2;lum(...rgb(th[2],ns,m))<Y?lo=m:hi=m}out=rgb(th[2],ns,(lo+hi)/2)}
+  cache.set(key,out);return out}
+const RE=/#([0-9a-f]{6}|[0-9a-f]{3})(?![0-9a-z_-])|rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)/gi;
+const recolor=str=>str.replace(RE,(m,hex,r,g,b)=>{
+  if(hex){const x=hex.length===3?[...hex].map(c=>c+c).join(""):hex,n=shift(parseInt(x.slice(0,2),16),parseInt(x.slice(2,4),16),parseInt(x.slice(4),16));return n?"#"+n.map(v=>v.toString(16).padStart(2,"0")).join(""):m}
+  const n=shift(+r,+g,+b);if(!n)return m;return m.slice(0,m.indexOf("(")+1)+(m.includes(",")?n.join(","):n.join(" "))});
+const orig=new WeakMap();/* node -> {attr:[original, satt]} */
+function paintVal(node,key,cur,set){let o=orig.get(node);if(!o)orig.set(node,o={});const p=o[key];
+  const base=p&&cur===p[1]?p[0]:cur,next=recolor(base);if(next===base&&!p)return;
+  if(next!==cur)set(next);o[key]=[base,next]}
+function paintNode(n){if(n.nodeType!==1||n.closest("[data-tvkeep]"))return;
+  if(n.tagName==="STYLE"){paintVal(n,"css",n.textContent,v=>n.textContent=v);return}
+  for(const a of ["style","fill","stroke","stop-color"]){const cur=n.getAttribute(a);if(cur){paintVal(n,a,cur,v=>n.setAttribute(a,v));const p=orig.get(n)&&orig.get(n)[a];if(p)p[1]=n.getAttribute(a)}}}
+function paintTree(root){if(root.nodeType===3){if(root.parentNode&&root.parentNode.tagName==="STYLE")paintNode(root.parentNode);return}if(root.nodeType!==1)return;paintNode(root);root.querySelectorAll("style,[style],[fill],[stroke],[stop-color]").forEach(paintNode)}
+let themeObs=null;
+function applyTheme(){
+  if(themeObs){themeObs.disconnect();themeObs=null}
+  paintTree(document.documentElement);/* lilla: recolor() gir originalen tilbake */
+  const meta=document.querySelector('meta[name="theme-color"]'),th=THEMES.find(t=>t[0]===C.farge)||THEMES[0];
+  if(meta){if(!meta.dataset.o)meta.dataset.o=meta.content;meta.content=th[2]==null?meta.dataset.o:th[4]}
+  if(th[2]==null)return;
+  themeObs=new MutationObserver(ms=>{for(const m of ms){if(m.type==="attributes")paintNode(m.target);else m.addedNodes.forEach(paintTree)}});
+  themeObs.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:["style","fill","stroke","stop-color"]})}
+
+/* ---------- dyr: egne pikseltegninger i felles stil ---------- */
+/* o = omriss, f = pels, l = lys pels, e = øye, n = nese/nebb, p = kinn, s = pigg, . = tomt. h (hale/vinge) tegnes for seg så den kan bevege seg. */
+const ART={
+ katt:{navn:"Katt",col:{o:"#3b2a22",f:"#f4a259",l:"#fff1df",e:"#22150f",n:"#e8677f",p:"#f7a8a0",s:"#d97f36"},
+  g:["..oo........oo..","..ofo......ofo..","..offooooooffo..","..offfssssfffo..",".offffffffffffo.",".ofeefffffeeffo.",".ofeefffffeeffo.",".opflllnnlllfpo.",".offlllllllllfo.","..offlllllllfo..","...oooooooooo...","...offllllffo...","...ofolllloffo..","...ooo.oo.ooo..."],
+  t:{x:15,y:6,g:["..oo",".osfo",".ofo.",".oso.","ofo..","oo..."]}},
+ rev:{navn:"Rev",col:{o:"#3a221b",f:"#ee6c2b",l:"#fff6ec",e:"#1d100b",n:"#2b1a14",p:"#f9b08a",s:"#c94f17"},
+  g:[".oo..........oo.",".oso........oso.",".offo......offo.",".offfooooooffffo",".offffffffffffo.",".offeeffffeeffo.",".offeeffffeeffo.",".ollllffffllllo.","..olllllnnllllo.","...olllllllllo..","....ooooooooo...","....offllffo....","....offllffo....","....ooo..ooo...."],
+  t:{x:14,y:8,g:["..ooo.",".offfo","offlll","offllo",".offo.","..oo.."]}},
+ ugle:{navn:"Ugle",col:{o:"#2f2a4a",f:"#8a6f56",l:"#efdcc0",e:"#1a1420",n:"#f2a93b",p:"#e9a7a0",s:"#6d5543"},
+  g:["..oo........oo..","..ofoooooooofo..","..offfffffffffo.",".ofllllffllllfo.",".ofleelffleelfo.",".ofleelffleelfo.",".ofllllnnllllfo.",".offfffnnfffffo.",".ofssllllllssfo.",".ofsllsllsllsfo.",".ofsllllllllsfo.","..offllllllffo..","...oooooooooo...","....nn....nn...."],
+  t:{x:14,y:7,g:["oo.","oso","oso","osso",".oo"]}},
+ pinnsvin:{navn:"Pinnsvin",col:{o:"#33241c",f:"#e8c39a",l:"#fbe9d2",e:"#1b110c",n:"#3a2318",p:"#f2a09a",s:"#7a543d"},
+  g:["....o.o.o.o.....","...osososososo..","..ososssssssso..",".osssssssssssso.",".osssfffffssssso","ossffffffffsssso","osfeefffeefssso.","osfeefffeefsssso",".opffflllffpsso.",".offllnnllfssso.","..oflllllfsssoo.","...oooooooooo...","...offo..offo...","....oo....oo...."],
+  t:null}
+};
+const SVG="http://www.w3.org/2000/svg";
+function svgEl(tag,a){const e=document.createElementNS(SVG,tag);for(const k in a)e.setAttribute(k,a[k]);return e}
+function pixels(g,col,dx,dy,parent){g.forEach((row,y)=>{for(let x=0;x<row.length;x++){const c=row[x];if(!col[c])continue;
+  if(c==="e"){parent.append(svgEl("rect",{x:x+dx,y:y+dy,width:1.03,height:1.03,fill:col.f}));const lukk=svgEl("rect",{x:x+dx,y:y+dy,width:1.03,height:1.03,class:"tv-lid",fill:col.o});const aapen=svgEl("rect",{x:x+dx,y:y+dy,width:1.03,height:1.03,class:"tv-eye",fill:col.e});
+    parent.append(aapen);if((g[y-1]||"")[x]==="e")parent.append(lukk);if((g[y-1]||"")[x]!=="e"&&row[x-1]!=="e")parent.append(svgEl("rect",{x:x+dx+.15,y:y+dy+.12,width:.5,height:.5,class:"tv-eye",fill:"#fff"}));}
+  else parent.append(svgEl("rect",{x:x+dx,y:y+dy,width:1.03,height:1.03,fill:col[c]}))}})}
+function animal(art,px){const a=ART[art]||ART.katt;const s=svgEl("svg",{viewBox:"0 0 21 14",width:21*px,height:14*px,"shape-rendering":"crispEdges","aria-hidden":"true",class:"tv-dyrsvg","data-tvkeep":""});
+  if(a.t){const t=svgEl("g",{class:"tv-tail"});pixels(a.t.g,a.col,a.t.x,a.t.y,t);s.append(t)}
+  const b=svgEl("g",{class:"tv-body"});pixels(a.g,a.col,0,0,b);s.append(b);return s}
+
+/* ---------- stil ---------- */
+const css=mk("style",{id:"tv-css"});css.textContent=`
+.tv-gear{margin-left:auto;margin-top:6px;flex:none;min-height:40px;width:40px;padding:0;border-radius:12px;display:inline-grid;place-items:center;color:var(--muted)}
+.toprow .tv-gear+.emnemenu{margin-left:0}
+.tv-bg{position:fixed;inset:0;background:rgba(30,25,50,.45);z-index:9500;display:flex;align-items:center;justify-content:center;padding:16px}
+.tv-dlg{background:var(--card);border-radius:18px;padding:18px 20px;width:100%;max-width:440px;max-height:calc(100dvh - 32px);overflow:auto;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+.tv-dlg h2{margin:0;font-size:1.2rem}.tv-dlg h3{margin:18px 0 6px;font-size:.95rem}
+.tv-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.tv-head button,.tv-x{border:0;background:none;min-width:44px;color:var(--muted)}
+.tv-sw{display:flex;flex-wrap:wrap;gap:8px}
+.tv-sw button{display:flex;align-items:center;gap:7px;padding:0 12px 0 8px}
+.tv-sw i{width:22px;height:22px;border-radius:50%;display:block}
+.tv-sw button[aria-pressed=true],.tv-arts button[aria-pressed=true]{border:2px solid var(--acc);font-weight:600}
+.tv-arts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.tv-arts button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 2px;font-size:.82rem}
+.tv-nums{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px}
+.tv-nums label{display:flex;flex-direction:column;font-size:.85rem;color:var(--muted);gap:4px}
+.tv-nums input{width:92px;min-height:42px;font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--card)}
+.tv-clock{position:fixed;top:12px;right:14px;z-index:30;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.tv-clock[hidden]{display:none}
+.tv-pill{display:flex;align-items:center;gap:6px;border-radius:999px;background:var(--card);box-shadow:0 4px 14px rgba(0,0,0,.12);font-weight:700;font-variant-numeric:tabular-nums}
+.tv-menu{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.16);padding:8px;display:flex;flex-direction:column;gap:6px;min-width:190px}
+.tv-menu[hidden]{display:none}
+@media (max-width:980px){.tv-clock{top:auto;right:auto;left:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));flex-direction:column-reverse;align-items:flex-start}.tv-clock.raised{bottom:calc(92px + env(safe-area-inset-bottom,0px))}}
+.tv-break{position:fixed;inset:0;z-index:100000;overflow:auto;background:radial-gradient(circle at 20% 15%,#ffe9c9 0,transparent 45%),radial-gradient(circle at 85% 80%,#ffd6e8 0,transparent 45%),#f1ebff;display:flex;text-align:center;padding:24px}
+.tv-bin{margin:auto;max-width:560px;width:100%}
+.tv-break h2{font-size:clamp(3rem,12vw,5.5rem);margin:6px 0 0;letter-spacing:.02em;line-height:1.1;color:#241f33}
+.tv-time{font-size:2rem;font-weight:700;font-variant-numeric:tabular-nums;color:#5b34d6}
+.tv-tip{background:#fff;border-radius:20px;padding:22px 20px;margin:20px 0 14px;font-size:clamp(1.3rem,4.5vw,1.8rem);font-weight:700;line-height:1.35;box-shadow:0 8px 30px rgb(80 50 160 / .12);color:#241f33;min-height:96px;display:grid;place-items:center}
+.tv-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.tv-break .tv-x{position:fixed;top:12px;right:14px;font-size:1.4rem;opacity:.7}
+.tv-hop{animation:tv-hop 2.4s ease-in-out infinite}
+.tv-pet{position:absolute;z-index:15;cursor:pointer;line-height:0;background:none;border:0;padding:0;min-height:0;border-radius:6px}
+.tv-bubble{position:absolute;z-index:16;background:#241f33;color:#fff;font-size:.88rem;font-weight:600;border-radius:12px;padding:7px 12px;pointer-events:none;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.tv-lid{opacity:0;animation:tv-lid 5s infinite}.tv-eye{animation:tv-eye 5s infinite}
+.tv-tail{animation:tv-tail 2.8s steps(1) infinite}
+.tv-pet:hover .tv-tail{animation-duration:.6s}.tv-pet:hover .tv-body{animation:tv-hop .6s ease-in-out}
+@keyframes tv-lid{0%,94%,100%{opacity:0}95%,98%{opacity:1}}
+@keyframes tv-eye{0%,94%,100%{opacity:1}95%,98%{opacity:0}}
+@keyframes tv-tail{0%,100%{transform:translateY(0)}50%{transform:translateY(-1px)}}
+@keyframes tv-hop{50%{transform:translateY(-1px)}}`;
+document.head.append(css);
+
+/* ---------- innstillinger ---------- */
+let dlg=null;
+function setCfg(p){C=Object.assign(read(CFGK,DEF),p);write(CFGK,C);refresh()}
+function refresh(){applyTheme();tick();petKey="";placePet()}
+function toggle(label,on,fn){const i=mk("input",{type:"checkbox"});i.checked=on;i.onchange=()=>fn(i.checked);return mk("label",{class:"toggle"},i,mk("span",{text:label}))}
+function num(label,key,max){const i=mk("input",{type:"number",min:"1",max:String(max),inputmode:"numeric"});i.value=C[key];i.onchange=()=>{const v=Math.min(max,Math.max(1,Math.round(+i.value)||DEF[key]));i.value=v;setCfg({[key]:v})};return mk("label",{},label,i)}
+function settings(){
+  if(dlg)return;const back=document.activeElement;
+  const box=mk("div",{class:"tv-dlg",role:"dialog","aria-modal":"true","aria-label":"Innstillinger"});
+  const close=()=>{dlg.remove();dlg=null;document.removeEventListener("keydown",esc,true);if(back&&back.isConnected)back.focus()};
+  const esc=e=>{if(e.key==="Escape"&&!brk){e.stopPropagation();close()}};
+  const draw=()=>{const f=box.scrollTop;box.replaceChildren(
+    mk("div",{class:"tv-head"},mk("h2",{text:"Innstillinger"}),mk("button",{"aria-label":"Lukk",text:"✕",onclick:close})),
+    mk("h3",{text:"Pausetimer"}),
+    toggle("Vis pausetimer i hjørnet",C.klokke,v=>{setCfg({klokke:v});draw()}),
+    mk("div",{class:"tv-nums"},num("Arbeid (minutter)","work",180),num("Pause (minutter)","brk",60)),
+    mk("p",{class:"hint",text:"Du starter hver økt selv. Faste pauser gjør det lettere å holde konsentrasjonen."}),
+    mk("h3",{text:"Temafarge"}),
+    mk("div",{class:"tv-sw","data-tvkeep":""},THEMES.map(t=>mk("button",{"aria-pressed":String(C.farge===t[0]),"data-farge":t[0],onclick:()=>{setCfg({farge:t[0]});draw()}},mk("i",{style:"background:"+t[4]}),t[1]))),
+    mk("h3",{text:"Motivasjonsdyr"}),
+    toggle("La et dyr holde deg med selskap",C.dyr,v=>{setCfg({dyr:v});draw()}),
+    C.dyr?mk("div",{class:"tv-arts"},Object.entries(ART).map(([k,a])=>mk("button",{"aria-pressed":String(C.art===k),"data-art":k,onclick:()=>{setCfg({art:k});draw()}},animal(k,3),a.navn))):"",
+    mk("p",{class:"hint",text:"Valgene gjelder både MED5 og MED6, og lagres bare på denne enheten."}));box.scrollTop=f};
+  draw();dlg=mk("div",{class:"tv-bg",onclick:e=>{if(e.target===dlg)close()}},box);document.body.append(dlg);document.addEventListener("keydown",esc,true);box.querySelector("button").focus()}
+
+/* ---------- pausetimer ---------- */
+const TIPS=["Gå deg en tur","Snakk med en venn","Syng favorittsangen din","Send melding til noen du er glad i","Snurr på stolen","Se ut av vinduet og finn noe langt unna","Drikk et stort glass vann","Åpne vinduet og pust inn frisk luft","Strekk armene mot taket","Gå opp og ned en trapp","Dans til én hel sang","Lag deg en kopp te eller kaffe","Spis en frukt","Rull med skuldrene ti ganger","Ta ti knebøy","Gå ut og kjenn hva slags vær det er","Lukk øynene i to minutter","Pust rolig: fire sekunder inn, seks ut","Vann en plante","Ring noen hjemme","Rydd bare pulten din","Legg deg på gulvet og strekk ryggen","Si noe hyggelig til noen i nærheten","Gå en runde uten mobilen","Tegn en liten krusedull","Klapp et dyr, om du finner et","Tenk på tre ting du fikk til i dag","Vask ansiktet med kaldt vann","Stå på ett bein og se hvor lenge du klarer det","Hent post eller bær ut søpla"];
+let tip=Math.floor(Math.random()*TIPS.length);
+const nextTip=()=>{tip=(tip+1+Math.floor(Math.random()*(TIPS.length-1)))%TIPS.length;return TIPS[tip]};
+const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+const save=()=>write(TK,T);
+function start(){const now=Date.now();T=read(TK,TDEF);if(now-T.last>2*3600e3)T.n=0;Object.assign(T,{ph:"work",end:now+C.work*MIN,left:0,due:false,lang:false});save();menuOpen=false;tick()}
+function hold(){T=read(TK,TDEF);if(T.ph!=="work")return;Object.assign(T,{ph:"held",left:Math.max(0,T.end-Date.now())});save();tick()}
+function resume(){T=read(TK,TDEF);if(T.ph!=="held")return;Object.assign(T,{ph:"work",end:Date.now()+T.left});save();tick()}
+function stop(){T=read(TK,TDEF);Object.assign(T,{ph:"idle",due:false,lang:false});save();tick()}
+/* Alt regnes ut fra klokkeslett, så bakgrunnsfaner, omlasting og flere faner gir samme resultat. */
+function advance(){const now=Date.now();T=read(TK,TDEF);C=read(CFGK,DEF);
+  if(T.ph==="work"&&now>=T.end){
+    if(inExam()){if(!T.due){T.due=true;save()}return}
+    const end=(T.due?now:T.end)+C.brk*MIN;T.n+=1;T.last=now;T.due=false;T.lang=false;
+    if(now<end){T.ph="brk";T.end=end}else T.ph="idle";save()}
+  if(T.ph==="brk"&&now>=T.end){T.ph=now-T.end<30*MIN?"done":"idle";save()}
+  else if(T.ph==="done"&&now-T.end>=30*MIN){T.ph="idle";save()}}
+
+let brk=null,back=null;
+function closeBreak(){if(!brk)return;brk.remove();brk=null;document.documentElement.style.overflow="";if(back&&back.isConnected)back.focus({preventScroll:true});back=null}
+function showBreak(){
+  if(!brk){back=document.activeElement;if(back&&back.blur)back.blur();
+    const t=mk("div",{class:"tv-tip","aria-live":"polite",text:nextTip()});
+    brk=mk("div",{class:"tv-break",role:"dialog","aria-modal":"true","aria-label":"Pause"},
+      mk("button",{class:"tv-x","aria-label":"Gå ut av pausen",title:"Gå ut av pausen (Esc)",text:"✕",onclick:stop}),
+      mk("div",{class:"tv-bin"},mk("div",{class:"tv-hop"},animal(C.art,8)),mk("h2",{}),mk("div",{class:"tv-time"}),mk("p",{class:"tv-sub"}),t,mk("div",{class:"tv-btns"})));
+    brk.tipEl=t;document.body.append(brk);document.documentElement.style.overflow="hidden"}
+  const done=T.ph==="done",mode=T.ph+(T.lang?"L":"")+T.n;
+  brk.querySelector(".tv-time").textContent=done?"":fmt(T.end-Date.now());
+  if(brk.mode===mode)return;brk.mode=mode;
+  const offer=!done&&!T.lang&&T.n>0&&T.n%EVERY===0,btns=brk.querySelector(".tv-btns");
+  brk.querySelector("h2").textContent=done?"Klar igjen?":"Pause";
+  brk.querySelector(".tv-sub").textContent=done?"Pausen er ferdig. Start neste økt når du vil.":offer?`Du har fullført ${T.n} økter. Nå passer det med en lengre pause.`:"Godt jobbet. Legg fra deg lesingen en stund.";
+  brk.tipEl.hidden=done;
+  btns.replaceChildren(...(done?[mk("button",{class:"primary",text:`Start ny økt (${C.work} min)`,onclick:start}),mk("button",{text:"Lukk",onclick:stop})]
+    :[mk("button",{class:"primary",text:"Flere forslag",onclick:()=>{brk.tipEl.textContent=nextTip()}}),offer?mk("button",{text:`Ta ${LONG} minutter ekstra`,onclick:()=>{T=read(TK,TDEF);if(T.ph!=="brk"||T.lang)return;T.end+=LONG*MIN;T.lang=true;save();tick()}}):""]).filter(Boolean));
+  const f=btns.querySelector("button");if(f)f.focus()}
+/* mens pausen vises skal ingen hurtigtaster nå siden bak */
+addEventListener("keydown",e=>{if(!brk)return;e.stopPropagation();if(e.key==="Escape"){e.preventDefault();stop();return}
+  if(e.key==="Tab"){const L=[...brk.querySelectorAll("button")],i=L.indexOf(document.activeElement);e.preventDefault();L[(i+(e.shiftKey?-1:1)+L.length)%L.length].focus()}
+  else if(!brk.contains(e.target))e.preventDefault()},true);
+addEventListener("focusin",e=>{if(brk&&!brk.contains(e.target)){const f=brk.querySelector("button.primary,button");if(f)f.focus()}});
+
+let clock=null,menuOpen=false,shown="";
+function paintClock(){
+  const running=T.ph==="work"||T.ph==="held";
+  const vis=C.klokke&&!inExam();
+  if(!vis){if(clock){clock.remove();clock=null;shown=""}return}
+  if(!clock){clock=mk("div",{class:"tv-clock"},mk("button",{class:"tv-pill","aria-haspopup":"true",onclick:()=>{menuOpen=!menuOpen;shown="";paintClock()}}),mk("div",{class:"tv-menu",hidden:""}));document.body.append(clock)}
+  clock.classList.toggle("raised",!!app.querySelector(".sticky"));
+  const pill=clock.firstChild,left=T.ph==="work"?T.end-Date.now():T.left;
+  const txt=running?(T.ph==="held"?"⏸ ":"⏱ ")+fmt(left):"⏱";
+  if(pill.textContent!==txt)pill.textContent=txt;
+  pill.setAttribute("aria-label",running?"Pausetimer, "+fmt(left)+" igjen":"Pausetimer");pill.setAttribute("aria-expanded",String(menuOpen));
+  const key=T.ph+menuOpen+C.work;if(key===shown)return;shown=key;
+  const m=clock.lastChild;m.hidden=!menuOpen;
+  const b=(t,f,c)=>mk("button",{text:t,class:c||"",onclick:f});
+  m.replaceChildren(...[running?(T.ph==="work"?b("Sett på pause",hold,"primary"):b("Fortsett",resume,"primary")):b(`Start ${C.work} minutter`,start,"primary"),
+    running?b("Stopp",stop):null,b("Skjul klokka",()=>{menuOpen=false;setCfg({klokke:false});if(typeof toast==="function")toast("Skjult. Slå den på igjen i Innstillinger.")}),b("Innstillinger",()=>{menuOpen=false;shown="";paintClock();settings()})].filter(Boolean))}
+addEventListener("pointerdown",e=>{if(menuOpen&&clock&&!clock.contains(e.target)){menuOpen=false;paintClock()}},true);
+
+const title=document.title;
+function tick(){advance();
+  if((T.ph==="brk"||T.ph==="done")&&!inExam()){showBreak();document.title=T.ph==="brk"?"Pause – "+title:title}else{closeBreak();document.title=title}
+  paintClock()}
+setInterval(tick,500);
+addEventListener("storage",e=>{if(e.key===TK)tick();else if(e.key===CFGK){C=read(CFGK,DEF);refresh()}else if(e.key===null){C=read(CFGK,DEF);T=read(TK,TDEF);refresh()}});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick()});
+
+/* ---------- motivasjonsdyr på kanten av en boks ---------- */
+const SAY=["Du er god nok","Du er bra","Stå på!","Husk å ta pauser","Drikk vann","Ett steg om gangen","Du lærer mer enn du tror","Feil er også læring","Fint at du er her","Strekk litt på deg","Du trenger ikke kunne alt i dag","Vær snill med deg selv","Litt hver dag holder lenge","Det er lov å synes det er vanskelig","Nysgjerrig er bra nok","Pust med magen","Dette får du til","Søvn er også lesing","Så fint at du prøver","Heia deg!","Ta det i ditt tempo","Husk å spise noe","Godt jobbet så langt","Du kan spørre om hjelp","Hvile er lov","Liten økt teller også","Se litt ut av vinduet","Du har lært noe nytt i dag","Vanskelig nå, lettere senere","Smil litt, det går bra","Jeg heier på deg"];
+let pet=null,petKey="",bubble=null,bubbleT=0,said=-1;
+function hidePet(){if(pet){pet.remove();pet=null}hideBubble();petKey=""}
+function hideBubble(){clearTimeout(bubbleT);if(bubble){bubble.remove();bubble=null}}
+function speak(){if(!pet)return;let i;do i=Math.floor(Math.random()*SAY.length);while(i===said);said=i;hideBubble();
+  bubble=mk("div",{class:"tv-bubble",role:"status",text:SAY[i]});document.body.append(bubble);
+  const r=pet.getBoundingClientRect(),w=bubble.offsetWidth;
+  bubble.style.left=Math.max(8,Math.min(r.left+r.width/2-w/2,document.documentElement.clientWidth-w-8))+scrollX+"px";
+  bubble.style.top=Math.max(4,r.top+scrollY-bubble.offsetHeight-6)+"px";
+  bubbleT=setTimeout(hideBubble,4500)}
+/* rektangler for tekst og knapper, så dyret aldri dekker noe */
+function blockers(){const out=[],w=document.createTreeWalker(app,NodeFilter.SHOW_TEXT),g=document.createRange();let n;
+  while((n=w.nextNode())){if(!n.nodeValue.trim())continue;g.selectNodeContents(n);out.push(...g.getClientRects())}
+  app.querySelectorAll("button,input,select,textarea,img,svg,a,summary,label,[role=tablist],.seg,.chip,.pbar").forEach(e=>out.push(e.getBoundingClientRect()));
+  return out.filter(r=>r.width&&r.height)}
+function placePet(){
+  if(!C.dyr||inExam()){hidePet();return}
+  const W=42,H=28,boxes=[...app.querySelectorAll(".card,.pcard,.excard,.sticky")].filter(e=>e.offsetParent&&!e.classList.contains("sticky")&&e.offsetWidth>160);
+  if(!boxes.length){hidePet();return}
+  let bl=null,spot=null;
+  for(const c of boxes.slice(0,8)){const r=c.getBoundingClientRect();if(r.top+scrollY<H)continue;bl=bl||blockers();
+    for(const fx of [.93,.82,.68,.5,.32,.07]){const x=r.left+(r.width-W)*fx,y=r.top-H+1;
+      if(bl.some(q=>q.left<x+W+2&&q.right>x-2&&q.top<y+H-2&&q.bottom>y-2))continue;spot=[Math.round(x+scrollX),Math.round(y+scrollY)];break}
+    if(spot)break}
+  if(!spot){hidePet();return}
+  const key=C.art+spot.join(",");if(key===petKey&&pet)return;
+  if(!pet||pet.dataset.art!==C.art){if(pet)pet.remove();pet=mk("button",{class:"tv-pet","aria-label":ART[C.art].navn+": trykk for en hilsen","data-tvkeep":"",onclick:speak,onmouseenter:()=>{if(!bubble)speak()}},animal(C.art,2));pet.dataset.art=C.art;document.body.append(pet)}
+  hideBubble();petKey=key;pet.style.left=spot[0]+"px";pet.style.top=spot[1]+"px"}
+/* av seg selv: sjelden, og aldri mens man svarer, skriver notater eller har eksamen */
+const busy=()=>inExam()||brk||dlg||document.hidden||!!app.querySelector(".qnav,.opts,textarea,[contenteditable=true]")||/^(TEXTAREA|INPUT)$/.test((document.activeElement||{}).tagName);
+let nextSay=Date.now()+90e3;
+setInterval(()=>{if(!pet||Date.now()<nextSay)return;const r=pet.getBoundingClientRect();if(busy()||r.top<50||r.bottom>innerHeight)return;speak();nextSay=Date.now()+(6+Math.random()*6)*MIN},5e3);
+let placeT=0;const later=()=>{clearTimeout(placeT);placeT=setTimeout(()=>{gear();placePet()},120)};
+
+/* ---------- knapp øverst, og fra «Konto» ---------- */
+const GEAR='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>';
+function gear(){const row=app.querySelector(".toprow");if(!row||row.querySelector(".tv-gear"))return;
+  const b=mk("button",{class:"tv-gear","aria-label":"Innstillinger",title:"Innstillinger: pausetimer, farge og dyr",onclick:settings});b.innerHTML=GEAR;
+  const m=row.querySelector(".emnemenu");m?row.insertBefore(b,m):row.append(b)}
+new MutationObserver(()=>{gear();later()}).observe(app,{childList:true,subtree:true,attributes:true,attributeFilter:["open","hidden"]});
+new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1&&n.classList.contains("fbbg")){const d=n.querySelector('.fbdlg[aria-label="Konto"]');if(d)d.querySelector(".fbh").after(mk("button",{class:"link",text:"Innstillinger: pausetimer, farge og dyr",onclick:()=>{d.querySelector(".fbh button").click();settings()}}))}}).observe(document.body,{childList:true});
+new MutationObserver(()=>{tick();later()}).observe(document.body,{attributes:true,attributeFilter:["class"]});
+addEventListener("resize",later);addEventListener("load",later);
+if(window.ResizeObserver)new ResizeObserver(later).observe(app);
+if(C.farge!=="lilla")applyTheme();
+gear();tick();later();
+})();
+
+</script>
+<script>
 window.FBCFG={"apiKey": "AIzaSyDrTpAwoiGrEGoxIPH5Z06KOuwUX4LSRxU", "authDomain": "medisinoving.firebaseapp.com", "projectId": "medisinoving", "storageBucket": "medisinoving.firebasestorage.app", "messagingSenderId": "243203299704", "appId": "1:243203299704:web:88b906ef85c57acee0908d", "clientId": "243203299704-i1f9h28ne07edk61kut56q2mujct28j8.apps.googleusercontent.com", "site": "https://medisinuib.github.io/Eksamenstrening/"};window.FBSDKV="6c9795125d";
 /* Valgfri Google-innlogging. Vi ber Google bare om ID-nummeret (scope openid), aldri e-post eller navn. Alt lagres først lokalt, og slås sammen med kontoen når brukeren er innlogget.
    Data: users/{uid}/emner/{med5|med6} = {v:1, z:<gzip+base64 av JSON>, at:<ms>}. Settes inn av build_split.py. */
@@ -3109,7 +3375,7 @@ async function startFresh(u){F.gone=true;try{
     el("button",{text:"Logg inn på nytt",onclick:()=>toGoogle()})])}}
 async function login(){if(DEMO)return dialog("Logg inn med Google",[el("p",{text:"I forhåndsvisningen er innloggingen slått av. Den kan prøves på testsiden."})]);
   try{await toGoogle()}catch(e){dialog("Innlogging",[el("p",{text:TIPS})])}}
-const LOCAL_GLOBAL_KEYS=["emne","noOpts","skipHi","skip7","skip8","disclHidden","fbuid","fblogin"];
+const LOCAL_GLOBAL_KEYS=["emne","noOpts","skipHi","skip7","skip8","disclHidden","fbuid","fblogin","trivsel","trivselTimer"];
 const isAppKey=k=>k&&(k.startsWith("med5quiz:")||k.startsWith("med6quiz:")||LOCAL_GLOBAL_KEYS.includes(k));
 function storageKeys(storage){const keys=[];for(let i=0;i<storage.length;i++){const k=storage.key(i);if(isAppKey(k))keys.push(k)}return keys}
 function clearAppStorage(storage){for(const k of storageKeys(storage))storage.removeItem(k);const left=storageKeys(storage);if(left.length)throw new Error("Lokale nøkler kunne ikke fjernes: "+left.join(", "))}

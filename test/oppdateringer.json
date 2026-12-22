@@ -2,6 +2,20 @@
  {
   "d": null,
   "k": null,
+  "p": "Mål: gode pauser uten å måtte passe på klokka.",
+  "e": "Pausetimer (45 minutter arbeid og 15 minutter pause, kan endres) med pauseside og forslag til hva du kan gjøre. Slås på under Innstillinger.",
+  "f": 0
+ },
+ {
+  "d": null,
+  "k": null,
+  "p": "Mål: et lekent og hyggelig sted å øve.",
+  "e": "Du kan velge temafarge, og få et lite dyr som sier noe oppmuntrende. Slås på under Innstillinger.",
+  "f": 0
+ },
+ {
+  "d": null,
+  "k": null,
   "p": "Mål: samme side skal kunne brukes videre i studiet.",
   "e": "MED6 er lagt til. Du velger emne øverst til høyre, og fremdriften holdes adskilt.",
   "f": 0
