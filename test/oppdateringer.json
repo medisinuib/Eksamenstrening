@@ -2,6 +2,13 @@
  {
   "d": null,
   "k": null,
+  "p": "Mål: angre skal virke for alt du legger inn i notatene.",
+  "e": "Cmd+Z (Ctrl+Z) angrer nå også tabeller og toggler. Cmd+Shift+Z eller Ctrl+Y gjør om.",
+  "f": 1
+ },
+ {
+  "d": null,
+  "k": null,
   "p": "Mål: ingen skal miste fremgangen sin. Nettleseren kan slette den, for eksempel Safari etter omtrent en uke uten besøk.",
   "e": "En boks øverst forteller at man kan logge inn for å lagre fremgangen i skyen. Det er frivillig, og boksen kan lukkes for godt.",
   "f": 0
