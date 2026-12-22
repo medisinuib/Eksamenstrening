@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. */
-(function(){var V='4e94b2d216e8',rort=false;function B(){return window.BANKV||''}
+(function(){var V='8ab6cfa3b0ba',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -3253,7 +3253,11 @@ const css=mk("style",{id:"tv-css"});css.textContent=`
 .tv-tip{background:#fff;border-radius:20px;padding:22px 20px;margin:20px 0 14px;font-size:clamp(1.3rem,4.5vw,1.8rem);font-weight:700;line-height:1.35;box-shadow:0 8px 30px rgb(80 50 160 / .12);color:#241f33;min-height:96px;display:grid;place-items:center}
 .tv-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .tv-break .tv-x{position:fixed;top:12px;right:14px;font-size:1.4rem;opacity:.7}
-.tv-hop{animation:tv-hop 2.4s ease-in-out infinite}
+.tv-rad{display:flex;justify-content:center;align-items:center}
+/* lite, sovende dyr ved siden av nedtellingen; nedtellingen blir stående midt på */
+.tv-rad{position:relative}.tv-sover{position:absolute;left:calc(50% + 62px);line-height:0;display:flex;align-items:flex-start}
+.tv-sover span{line-height:1;font-size:.85rem;font-weight:700;color:#6e6886;margin-left:-6px;margin-top:-4px}
+.tv-sover .tv-lid{opacity:1;animation:none}.tv-sover .tv-eye{opacity:0;animation:none}.tv-sover .tv-tail{animation:none}
 .tv-pet{position:absolute;z-index:15;cursor:pointer;line-height:0;background:none;border:0;padding:0;min-height:0;border-radius:6px}
 .tv-bubble{position:absolute;z-index:16;background:#241f33;color:#fff;font-size:.88rem;font-weight:600;border-radius:12px;padding:7px 12px;pointer-events:none;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.2)}
 .tv-lid{opacity:0;animation:tv-lid 5s infinite}.tv-eye{animation:tv-eye 5s infinite}
@@ -3322,7 +3326,7 @@ function showBreak(){
     const t=mk("div",{class:"tv-tip","aria-live":"polite",text:nextTip()});
     brk=mk("div",{class:"tv-break",role:"dialog","aria-modal":"true","aria-label":"Pause"},
       mk("button",{class:"tv-x","aria-label":"Gå ut av pausen",title:"Gå ut av pausen (Esc)",text:"✕",onclick:stop}),
-      mk("div",{class:"tv-bin"},C.dyr?mk("div",{class:"tv-hop"},animal(C.art,8)):"",mk("h2",{}),mk("div",{class:"tv-time"}),mk("p",{class:"tv-sub"}),t,mk("div",{class:"tv-btns"})));
+      mk("div",{class:"tv-bin"},mk("h2",{}),mk("div",{class:"tv-rad"},mk("div",{class:"tv-time"}),C.dyr?mk("div",{class:"tv-sover","aria-hidden":"true"},animal(C.art,3),mk("span",{text:"z z"})):""),mk("p",{class:"tv-sub"}),t,mk("div",{class:"tv-btns"})));
     brk.tipEl=t;document.body.append(brk);document.documentElement.style.overflow="hidden"}
   const done=T.ph==="done",mode=T.ph+(T.lang?"L":"")+T.n;
   brk.querySelector(".tv-time").textContent=done?"":fmt(T.end-Date.now());
