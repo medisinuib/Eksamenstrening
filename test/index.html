@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. */
-(function(){var V='747969680640',rort=false;function B(){return window.BANKV||''}
+(function(){var V='36cebf778320',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -427,7 +427,7 @@ function skipMed(b,F=S){const k=b.kilde||"";if(/MED[56]/.test(k))return false;co
 function yRange(){const ys=BANK.filter(b=>!b.c).map(yearOf).filter(Boolean);return ys.length?[Math.min(...ys),Math.max(...ys)]:null}
 function yHit(b,F=S){if(b.c||F.y0==null)return true;const y=yearOf(b);return y==null||(y>=F.y0&&y<=F.y1)}
 /* Samme filterregel for «Lag oppgavesett» (S) og menyen inne i et sett (Q.f) */
-function fltOK(b,F){return (F.type==="begge"||b.type===(F.type==="flervalg"?"Flervalg":"Kortsvar"))&&(!F.onlyG||b.g)&&(!F.skipUs||!b.us)&&(F.src==="begge"||(F.src==="forelesning"?b.c:!b.c))&&yHit(b,F)&&!skipMed(b,F)&&(!F.onlyMissed||(qhist[b.id]&&qhist[b.id].last<.7))&&(!F.onlyNew||!qhist[b.id])}
+function fltOK(b,F){return (F.type==="begge"||b.type===(F.type==="flervalg"?"Flervalg":"Kortsvar"))&&(!F.onlyG||b.g)&&(!F.skipUs||!b.us)&&(F.src==="begge"||(F.src==="forelesning"?b.c:!b.c))&&yHit(b,F)&&!skipMed(b,F)&&(!F.onlyMissed||(qhist[b.id]&&qhist[b.id].last<.7))&&(!F.onlyNew||!qhist[b.id])&&(!F.auto||!qhist[b.id]||qhist[b.id].last<.7)}
 function available(){
   const anyT=sWords().length>0;
   return BANK.filter(b=>(anyT||S.themes.has(b.tema))&&delOK(b)&&sHit(b)&&(!S.skipU||!b.u)&&fltOK(b,S));
@@ -519,8 +519,8 @@ function renderSetup(){
    if(custom)inp.classList.add("on");
    rAnt=row("Antall",el("div",{class:"cntrow"},el("div",{class:"seg",role:"group"},[...opts.map(n=>[n,String(n)]),[av.length,`Alle (${av.length})`]].map(([n,l])=>el("button",{"aria-pressed":sel===n?"true":"false",onclick:()=>{S.count=n;renderSetup()},text:l}))),inp))}
   box.append(el("h2",{class:"pickh p2",text:"2. Velg oppgaver"}));
-  const mode=S.onlyNew?"nye":S.onlyMissed?"bommet":"alle",ms=[["alle","Alle"],["nye","Bare nye"]];if(Object.keys(qhist).length||S.onlyMissed)ms.push(["bommet","Bare feil"]);
-  box.append(row("Utvalg",el("div",{class:"seg",role:"group","aria-label":"Utvalg"},ms.map(([k,l])=>el("button",{"aria-pressed":mode===k?"true":"false",onclick:()=>{S.onlyNew=k==="nye";S.onlyMissed=k==="bommet";renderSetup()},text:l})))),
+  const mode=S.auto?"auto":S.onlyNew?"nye":S.onlyMissed?"bommet":"alle",ms=[["alle","Alle"],["auto","Anbefalt blanding"],["nye","Bare nye"]];if(Object.keys(qhist).length||S.onlyMissed)ms.push(["bommet","Bare feil"]);
+  box.append(row("Utvalg",el("div",{class:"seg",role:"group","aria-label":"Utvalg"},ms.map(([k,l])=>el("button",{"aria-pressed":mode===k?"true":"false",onclick:()=>{S.auto=k==="auto";S.onlyNew=k==="nye";S.onlyMissed=k==="bommet";renderSetup()},text:l}))),S.auto?el("p",{class:"hint",text:MIXTXT}):""),
     row("Type",el("div",{class:"seg",role:"group","aria-label":"Oppgavetype"},[["begge","Begge"],["flervalg","Flervalg"],["kortsvar","Kortsvar"],["skriv","Skriv selv"]].map(([k,l])=>el("button",{"aria-pressed":(k==="skriv"?!!S.noOpts:(!S.noOpts&&S.type===k))?"true":"false",onclick:()=>{if(k==="skriv"){S.noOpts=true;if(S.type==="kortsvar")S.type="begge"}else{S.noOpts=false;S.type=k}try{localStorage.setItem("noOpts",S.noOpts?"1":"")}catch(_){}renderSetup()},text:l}))),S.noOpts?el("p",{class:"hint",text:"Flervalg vises uten alternativer."}):""),rAnt);
   const srcN={eksamen:"Bare eksamen",forelesning:"Bare forelesning og læringsmål",begge:"Begge kilder"}[S.src]||"Begge kilder";
   const nOn=[S.onlyG,S.skip7,S.skip8].filter(Boolean).length;
@@ -538,7 +538,7 @@ function renderSetup(){
   if(MODE==="notion"&&isOwner&&db)body.append(shareCard());
   setFab("Forsiden","Mangler tema",true,"Mangler et tema, noe som ikke er pensum, eller annet? Si fra her.");
   const n=Math.min(S.count,av.length);
-  const start=el("button",{class:"primary",disabled:n===0,onclick:()=>startSession(shuffle(av).slice(0,n),setupOpt(n===av.length?-1:n)),text:n?`Start ${n} oppgaver`:(sWords().length?"Ingen treff":"Velg minst ett tema")});
+  const start=el("button",{class:"primary",disabled:n===0,onclick:()=>startSession(S.auto?shuffle(mixSet(pstats(av),n)):shuffle(av).slice(0,n),setupOpt(n===av.length?-1:n)),text:n?`Start ${n} oppgaver`:(sWords().length?"Ingen treff":"Velg minst ett tema")});
   body.append(el("div",{class:"sticky"},el("span",{class:"hint",text:sWords().length?`Søk «${S.q.trim()}» · ${av.length} treff`:S.themes.size?`${S.themes.size} tema valgt · ${av.length} tilgjengelige`:"Ingen tema valgt"}),start));
   store.set("setup",{themes:[...S.themes],type:S.type,count:S.count,onlyG:S.onlyG,skipU:S.skipU,skipUs:S.skipUs,src:S.src,y0:S.y0,y1:S.y1});
 }
@@ -587,7 +587,7 @@ function pstats(list){const d=list.filter(b=>qhist[b.id]);const conf=Math.min(1,
 /* Fast 15 oppgaver: 3 tidligere feil + resten nye, totalt ca. 6 kortsvar + 9 flervalg (ca. 60 % kortsvar i poeng) (tilfeldig utvalg), resten nye; mangler det av en type fylles det med den andre */
 function ovN(){const n=Math.round(+store.get("ovN",15));return n===-1||(n>=1&&n<=2000)?n:15}
 /* Øv-sett: ca. 20 % tidligere feil (3 av 15), resten nye; ca. 40 % kortsvar etter antall (≈60 % kortsvar i poeng) */
-function mixSet(s,N){N=N||ovN();if(N<0)N=s.feil.length+s.nye.length;const NF=Math.round(N/5),NSA=Math.round(N*.4),isMc=q=>q.type==="Flervalg";
+function mixSet(s,N){N=N||ovN();if(N<0)N=s.feil.length+s.nye.length;const NF=Math.round(N*MIXF),NSA=Math.round(N*.4),isMc=q=>q.type==="Flervalg";
   const f=shuffle(s.feil),pf=f.slice(0,NF),fmc=pf.filter(isMc).length;
   const nsa=shuffle(s.nye.filter(q=>!isMc(q))),nmc=shuffle(s.nye.filter(isMc));
   const tsa=Math.min(nsa.length,NSA-(pf.length-fmc)),tmc=Math.min(nmc.length,N-NSA-fmc);
@@ -612,9 +612,11 @@ function totSets(pool){
 /* ---------- menyen ⋮ inne i et øvingssett ----------
    Q.scope = hvor oppgavene kan hentes fra: {all} | {t:[temaer],d:{tema:[deler]},q:"søk"} | {dn:[forelesninger]} | {ids}
    Q.f = valgene settet er laget med, Q.fd = valgene man holder på å endre (gjelder først ved «Oppdater settet») */
+const MIXF=1/5; /* andel tidligere feil i «Anbefalt blanding» */
+const MIXTXT="Mest nye, og omtrent hver femte er en du har bommet på.";
 function newFlt(o={}){const R=yRange();return {type:"begge",onlyG:false,mode:"alle",count:15,src:"begge",y0:R?R[0]:null,y1:R?R[1]:null,skip7:false,skip8:false,skipUs:false,noOpts:!!S.noOpts,...o}}
 function setupOpt(count){const q=sWords().join(" "),t=[...S.themes],d={};for(const k of Object.keys(S.delsBy))if(S.delsBy[k].size)d[k]=[...S.delsBy[k]];
-  return {scope:{t:q?null:t,d,q},f:newFlt({type:S.type,onlyG:!!S.onlyG,mode:S.onlyNew?"nye":S.onlyMissed?"bommet":"alle",count,src:S.src,y0:S.y0,y1:S.y1,skip7:!!S.skip7,skip8:!!S.skip8,skipUs:!!S.skipUs})}}
+  return {scope:{t:q?null:t,d,q},f:newFlt({type:S.type,onlyG:!!S.onlyG,mode:S.auto?"auto":S.onlyNew?"nye":S.onlyMissed?"bommet":"alle",count,src:S.src,y0:S.y0,y1:S.y1,skip7:!!S.skip7,skip8:!!S.skip8,skipUs:!!S.skipUs})}}
 function scopeOf(list){const ts=new Set(list.map(b=>b.tema)),n=BANK.filter(b=>ts.has(b.tema)&&(!S.skipU||!b.u)).length;return n===list.length?{t:[...ts]}:{ids:list.map(b=>b.id)}}
 function scopePool(){const s=Q.scope||{all:1},ids=s.ids&&new Set(s.ids);
   return BANK.filter(b=>(!S.skipU||!b.u)&&(ids?ids.has(b.id):s.dn?s.dn.includes(b.d):s.all||((!s.t||s.t.includes(b.tema))&&(!s.d||!s.d[b.tema]||s.d[b.tema].includes(b.d))&&(!s.q||sHit(b,s.q)))))}
@@ -647,7 +649,7 @@ function ovInfo(){
     const cs=seg("Antall oppgaver",[...cnts.map(n=>[n,String(n)]),[-1,`Alle (${total})`]],v=>v<0?all:!all&&F.count===v,v=>set({count:v}));
     inp.addEventListener("input",()=>{const v=Math.round(+inp.value);if(v>=1){F.count=v;inp.classList.add("on");cs.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed","false"));foot()}});
     inp.addEventListener("keydown",e=>{if(e.key==="Enter"&&!go.disabled)go.click()});
-    const utv=[...(Q.ov?[["auto","Anbefalt blanding"]]:[]),["alle","Alle"],["nye","Bare nye"],...(Object.keys(qhist).length?[["bommet","Bare feil"]]:[])];
+    const utv=[...(Q.ov?[["auto","Anbefalt blanding"],["alle","Alle"]]:[["alle","Alle"],["auto","Anbefalt blanding"]]),["nye","Bare nye"],...(Object.keys(qhist).length?[["bommet","Bare feil"]]:[])];
     const mo=el("details",{class:"moreopts"});if(Q.ovMore)mo.open=true;mo.addEventListener("toggle",()=>{const was=!!Q.ovMore;Q.ovMore=mo.open;if(mo.open&&!was)paint()});
     const R=yRange(),yOn=R&&F.src!=="forelesning"&&(F.y0!==R[0]||F.y1!==R[1]),nOn=[F.onlyG,F.src!=="begge",yOn,F.skip7,F.skip8,F.skipUs].filter(Boolean).length;
     mo.append(el("summary",{"data-k":"mer"},el("b",{text:"Flere valg"}),el("span",{class:"hint",text:nOn?` · ${nOn} på`:" · gjengangere, kilde, eksamensår"})),tg("onlyG","Bare gjengangere"),
@@ -656,7 +658,7 @@ function ovInfo(){
     for(const n of [7,8]){const nH=pool.filter(b=>{const k=b.kilde||"";return new RegExp("MED"+n).test(k)&&!/MED[56]/.test(k)}).length;if(nH)mo.append(tg("skip"+n,`Hopp over oppgaver fra MED${n} (${nH})`))}
     if(EMNE!=="med5"){const nU=pool.filter(b=>b.us).length;if(nU)mo.append(tg("skipUs",`Hopp over oppgaver merket «Usikkert pensum» (${nU})`))}
     d.replaceChildren(el("div",{class:"ovhead"},el("b",{text:"Velg oppgaver"}),el("button",{class:"ghost ovx","aria-label":"Lukk",onclick:()=>{Q.ovOpen=false;Q.fd=null;d.remove();const b=app.querySelector(".ovdots");if(b){b.setAttribute("aria-expanded","false");b.focus()}},text:"✕"})),
-      row("Utvalg",seg("Utvalg",utv,v=>F.mode===v,v=>set({mode:v}),"ovutv"),F.mode==="auto"?el("p",{class:"hint",text:"Mest nye, og omtrent hver femte er en du har bommet på."}):""),
+      row("Utvalg",seg("Utvalg",utv,v=>F.mode===v,v=>set({mode:v}),"ovutv"),F.mode==="auto"?el("p",{class:"hint",text:MIXTXT}):""),
       row("Type",seg("Oppgavetype",[["begge","Begge"],["flervalg","Flervalg"],["kortsvar","Kortsvar"],["skriv","Skriv selv"]],v=>v==="skriv"?F.noOpts:!F.noOpts&&F.type===v,v=>set(v==="skriv"?{noOpts:true,type:F.type==="kortsvar"?"begge":F.type}:{noOpts:false,type:v})),F.noOpts?el("p",{class:"hint",text:"Flervalg vises uten alternativer."}):""),
       row("Antall",el("div",{class:"cntrow"},cs,inp)),mo,el("div",{class:"ovfoot"},st,go));
     foot();
