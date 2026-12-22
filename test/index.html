@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. */
-(function(){var V='15bb922ceca6',rort=false;function B(){return window.BANKV||''}
+(function(){var V='8dc3423f5508',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -2864,7 +2864,7 @@ button.lk-tag{cursor:pointer;font:inherit;font-size:.76rem;text-decoration:under
 .lk-note textarea{width:100%;font:inherit;font-size:.92rem;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:2px 0 8px;resize:vertical}
 .lk-lab{display:block;font-weight:600;font-size:.85rem}
 .lk-sec{margin:2px 0 6px}.lk-sechead{display:flex;justify-content:space-between;align-items:center;gap:4px 10px;flex-wrap:wrap}
-.lk-sec .lk-secbtn{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:2px 6px 2px 0;border:none;border-radius:6px;background:none;color:var(--ink);font:inherit;font-weight:650;font-size:.92rem;cursor:pointer;box-shadow:none}
+.lk-sec .lk-secbtn{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:2px 6px 2px 0;border:none;border-radius:6px;background:none;color:var(--ink);font:inherit;font-weight:700;font-size:1.1rem;cursor:pointer;box-shadow:none}
 .lk-secbtn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .lk-secar{display:inline-block;width:14px;color:var(--muted);transition:transform .12s}.lk-secbtn[aria-expanded="true"] .lk-secar{transform:rotate(90deg)}
 .lk-purpose{margin:0 0 4px 20px;font-size:.76rem;color:var(--muted)}
