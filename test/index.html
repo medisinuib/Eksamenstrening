@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. */
-(function(){var V='30fb23fffce4',rort=false;function B(){return window.BANKV||''}
+(function(){var V='9036aae32e10',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -1828,7 +1828,7 @@ function richSaveSel(ed){
   if(s.rangeCount&&s.anchorNode&&ed.contains(s.anchorNode)){richSel=s.getRangeAt(0).cloneRange();richEd=ed}
 }
 function richRestore(){
-  if(!richEd)return false;
+  if(!richEd||!richEd.isConnected||richEd.closest("[hidden]"))return false;
   const s=window.getSelection();
   try{
     if(richSel&&richEd.contains(richSel.startContainer)){s.removeAllRanges();s.addRange(richSel)}
@@ -2123,6 +2123,21 @@ function tblShowAt(table,cell){
   place(tblAddColBtn,t.right+8,r.top+r.height/2-15,26,30);
   place(tblAddRowBtn,c.left+c.width/2-15,t.bottom+8,30,26);
   tblUI.style.display="block";
+  tblNear();
+}
+/* Med mus vises bare knappen pekeren er nær (én kant om gangen), ikke alle fire.
+   Uten mus (berøringsskjerm) vises alle når markøren står i tabellen, som før. */
+let tblPtr=null;
+function tblNear(){
+  if(!tblUI||!tblTable||!tblCell)return;
+  const touch=window.matchMedia&&matchMedia("(hover: none)").matches;
+  const t=tblTable.getBoundingClientRect(),r=tblCell.parentElement.getBoundingClientRect(),c=tblCell.getBoundingClientRect();
+  const near=(x1,x2,y1,y2)=>touch||(!!tblPtr&&tblPtr.x>=x1&&tblPtr.x<=x2&&tblPtr.y>=y1&&tblPtr.y<=y2);
+  const set=(b,on)=>b.classList.toggle("off",!on&&!(tblMenu&&tblMenuCell===tblCell));
+  set(tblRowHandle,near(t.left-44,t.left+22,r.top,r.bottom));
+  set(tblColHandle,near(c.left,c.right,t.top-44,t.top+16));
+  set(tblAddColBtn,near(t.right-22,t.right+48,t.top,t.bottom));
+  set(tblAddRowBtn,near(t.left,t.right,t.bottom-16,t.bottom+48));
 }
 function tblCellFromPoint(table,x,y){
   const rows=[...table.querySelectorAll("tr")];if(!rows.length)return null;
@@ -2196,6 +2211,7 @@ document.addEventListener("selectionchange",()=>{
   if(cell&&autoEd.some(ed=>ed.contains(cell)))tblShowAt(cell.closest("table"),cell);else tblControlsHide();
 });
 document.addEventListener("pointermove",e=>{
+  tblPtr={x:e.clientX,y:e.clientY};
   if(!LK.editing||!autoEd){tblBarHide();return}
   if((tblUI&&tblUI.contains(e.target))||(tblMenu&&tblMenu.contains(e.target))||tblMenu)return;
   const tables=autoEd.flatMap(ed=>[...ed.querySelectorAll("table")]),pad=42;
@@ -2654,6 +2670,38 @@ function migrateOldDrafts(){
   return any;
 }
 
+/* «Oppsummering» og «Stikkord» kan lukkes. Valget er felles for alle notater og lagres lokalt
+   (store «lsec»), aldri i notatet. Overskriften ligger utenfor det redigerbare feltet. */
+const NOTE_PURPOSE="Kort og konsis oppsummering til repetisjon senere, ikke et sted for alle notatene.";
+let secN=0;
+function secOpen(k){const o=store.get("lsec",null);return !(o&&o[k]===false)}
+function noteSection(k,title,nodes,side,hint){
+  const id="lk-sec"+(++secN),open=secOpen(k);
+  const body=el("div",{class:"lk-secbody",id:id},...nodes);body.hidden=!open;
+  const btn=el("button",{type:"button",class:"lk-secbtn","aria-expanded":open?"true":"false","aria-controls":id,
+    onmousedown:e=>e.preventDefault(),
+    onclick:()=>{
+      const show=body.hidden;
+      if(!show)secLeave(body);
+      body.hidden=!show;btn.setAttribute("aria-expanded",show?"true":"false");
+      store.set("lsec",Object.assign({},store.get("lsec",null)||{},{[k]:show}));
+    }},el("span",{class:"lk-secar","aria-hidden":"true",text:"▸"}),el("span",{text:title}));
+  return el("div",{class:"lk-sec","data-sec":k},
+    el("div",{class:"lk-sechead"},btn,side?el("span",{class:"lk-nsrc lk-secside",text:side}):""),
+    hint?el("p",{class:"lk-purpose",text:hint}):"",body);
+}
+/* Feltet lukkes: lagre, lukk menyer og tabellkontroller, og slipp markøren. */
+function secLeave(body){
+  autoFlush();richHintHide();
+  if(typeof slashClose==="function")slashClose();
+  tblBarHide();
+  for(const c of palPopCtls)c.pop.style.display="none";
+  const s=window.getSelection();
+  if(s.anchorNode&&body.contains(s.anchorNode))s.removeAllRanges();
+  if(body.contains(document.activeElement))document.activeElement.blur();
+  if(richEd&&body.contains(richEd)){richEd=null;richSel=null}
+}
+
 function noteBox(it){
   const base=baseNote(it),mine=LK.notes[it.key],box=el("div",{class:"lk-note"});
   const hasMine=!!(mine&&(mine.sum||mine.stikk));
@@ -2667,7 +2715,7 @@ function noteBox(it){
     editTitle=it.t;
     const ed1=richEditor(sumInit,"Oppsummering","Skriv oppsummering … — / for kommandoer");
     const ed2=richEditor(stikkInit,"Stikkord","Skriv stikkord … — / for kommandoer");
-    autoEd=[ed1,ed2];autoDirty=false;
+    autoEd=[ed1,ed2];autoDirty=false;richEd=null;richSel=null;
     const markDirty=()=>{autoDirty=true};
     for(const e of [ed1,ed2])new MutationObserver(markDirty).observe(e,{childList:true,subtree:true,characterData:true,attributes:true});
     const save=async()=>{
@@ -2695,27 +2743,29 @@ function noteBox(it){
     const stText=el("span",{id:"lk-draftst"});
     stText.textContent=lastAuto?("Lagret automatisk kl. "+new Date(lastAuto).toLocaleTimeString("no",{hour:"2-digit",minute:"2-digit"})):"Endringer lagres automatisk mens du skriver";
     box.append(richToolbar(),
-      el("label",{class:"lk-lab",text:"Oppsummering"}),ed1,
-      el("label",{class:"lk-lab",text:"Stikkord"}),ed2,
+      noteSection("sum","Oppsummering",[ed1],"",NOTE_PURPOSE),
+      noteSection("stikk","Stikkord",[ed2]),
       el("div",{class:"lk-nbtn"},
         el("button",{class:"small",title:"Lagre nå — endringer lagres uansett automatisk",onclick:save,text:"Lagre"}),
         el("button",{class:"small ghost",title:"Forkast endringer gjort i denne redigeringsøkten",onclick:cancel,text:"Avbryt"})),
       el("p",{class:"hint lk-draftst"},stText));
   }else{
     const n=hasMine?mine:base;
-    const top=el("div",{class:"lk-nh"},el("b",{text:"Oppsummering"}),el("span",{class:"lk-nsrc",text:hasMine?`Din versjon, sist endret ${fmtTime(new Date(mine.t).toISOString())}`:base?(base.kilde?"Utgangspunkt: "+base.kilde:"Utgangspunkt"):""}));
-    box.append(top);
+    const side=hasMine?`Din versjon, sist endret ${fmtTime(new Date(mine.t).toISOString())}`:base?(base.kilde?"Utgangspunkt: "+base.kilde:"Utgangspunkt"):"";
+    const sum=[],stk=[];
     if(n){
       if(hasMine&&mine.f){
-        if(mine.sum)box.append(richView(mine.sum));
-        if(mine.stikk){box.append(el("b",{class:"lk-sh",text:"Stikkord"}));box.append(richView(mine.stikk))}
+        if(mine.sum)sum.push(richView(mine.sum));
+        if(mine.stikk)stk.push(richView(mine.stikk));
       }else{
-        if(n.sum)box.append(renderNote(n.sum));
-        const sl=Array.isArray(n.stikk)?n.stikk:String(n.stikk||"").split("\n"),items=sl.map(s=>String(s).trim()).filter(Boolean);
-        if(items.length){box.append(el("b",{class:"lk-sh",text:"Stikkord"}));box.append(renderStikk(items))}
+        if(n.sum)sum.push(renderNote(n.sum));
+        const sl=Array.isArray(n.stikk)?n.stikk:String(n.stikk||"").split("\n"),items=sl.map(x=>String(x).trim()).filter(Boolean);
+        if(items.length)stk.push(renderStikk(items));
       }
-      if(!hasMine&&base&&base.merk)box.append(el("p",{class:"hint lk-merk",text:base.merk}));
-    }else box.append(el("p",{class:"hint",text:"Ingen oppsummering ennå. Lysbildene fra denne økta mangler. Du kan skrive din egen."}));
+      if(!hasMine&&base&&base.merk)sum.push(el("p",{class:"hint lk-merk",text:base.merk}));
+    }else sum.push(el("p",{class:"hint",text:"Ingen oppsummering ennå. Lysbildene fra denne økta mangler. Du kan skrive din egen."}));
+    box.append(noteSection("sum","Oppsummering",sum,side,NOTE_PURPOSE));
+    if(stk.length)box.append(noteSection("stikk","Stikkord",stk));
     const gal=el("div",{class:"lk-gal"});
     ((mine&&mine.img)||[]).forEach(id=>{const src=LK.imgs[id];if(!src)return;gal.append(el("div",{class:"lk-im"},el("img",{src,alt:"Bilde i notatet",onclick:()=>openImg(src)}),el("button",{class:"lk-imx","aria-label":"Fjern bildet",onclick:async()=>{const m=LK.notes[it.key];m.img=m.img.filter(x=>x!==id);await dbPut("notes",it.key,m);delete LK.imgs[id];await dbPut("imgs",id,null);rerender()},text:"✕"})))});
     if(gal.childElementCount)box.append(gal); /* bilder fra tidligere versjon; nye kan ikke legges til (21. des) */
@@ -2813,8 +2863,14 @@ button.lk-tag{cursor:pointer;font:inherit;font-size:.76rem;text-decoration:under
 .lk-sumt{margin:4px 0 8px}.lk-sh{display:block;font-size:.88rem}.lk-note ul{margin:4px 0 8px 18px;padding:0}.lk-merk{font-size:12px;margin:0 0 8px}
 .lk-note textarea{width:100%;font:inherit;font-size:.92rem;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:2px 0 8px;resize:vertical}
 .lk-lab{display:block;font-weight:600;font-size:.85rem}
+.lk-sec{margin:2px 0 6px}.lk-sechead{display:flex;justify-content:space-between;align-items:center;gap:4px 10px;flex-wrap:wrap}
+.lk-sec .lk-secbtn{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:2px 6px 2px 0;border:none;border-radius:6px;background:none;color:var(--ink);font:inherit;font-weight:650;font-size:.92rem;cursor:pointer;box-shadow:none}
+.lk-secbtn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.lk-secar{display:inline-block;width:14px;color:var(--muted);transition:transform .12s}.lk-secbtn[aria-expanded="true"] .lk-secar{transform:rotate(90deg)}
+.lk-purpose{margin:0 0 4px 20px;font-size:.76rem;color:var(--muted)}
+@media (max-width:640px){.lk-sechead .lk-secside{order:2;flex-basis:100%;margin-left:20px}.lk-sechead{margin-bottom:2px}}
 .lk-ntool{display:flex;gap:6px;flex-wrap:wrap;margin:3px 0 4px;align-items:center}
-.lk-ntool-top{padding:2px 0 8px;border:none;background:none;margin-bottom:4px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
+.lk-ntool-top{position:sticky;top:0;z-index:5;padding:6px 0 8px;border:none;background:#fff;margin-bottom:4px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
 .lk-rich-hint{position:fixed;z-index:9700;pointer-events:none;color:#9b95a3;font-size:11px;font-weight:400;line-height:1.35;width:max-content;max-width:min(360px,calc(100vw - 16px));text-align:center;text-shadow:0 1px 0 rgba(255,255,255,.95)}
 .lk-ntool .lk-tool{min-height:34px;font-size:.85rem;padding:0 10px;border-radius:8px;font-weight:700}
 .lk-tool.lk-ibtn{min-width:36px;padding:0 7px;display:inline-flex;align-items:center;justify-content:center}
@@ -2852,6 +2908,7 @@ button.lk-tag{cursor:pointer;font:inherit;font-size:.76rem;text-decoration:under
 .lk-palrow .lk-swatch{width:24px;height:24px;min-width:24px;min-height:24px}
 .lk-tblui{position:fixed;inset:0;z-index:9550;pointer-events:none}
 .lk-tblui button{position:fixed;pointer-events:auto;display:flex;align-items:center;justify-content:center;padding:0;background:#fff;color:#73707c;border:1px solid #e3e1e8;box-shadow:0 1px 4px rgba(30,25,50,.12);cursor:pointer}
+.lk-tblui button.off{visibility:hidden;pointer-events:none}
 .lk-tblui .lk-tblplus{width:26px;height:30px;min-width:26px;min-height:30px;border-radius:7px;font-size:18px;font-weight:400;line-height:1}
 .lk-tblui .lk-tblplusrow{width:30px;height:26px;min-width:30px;min-height:26px}
 .lk-tblui .lk-tblhandle{width:22px;height:22px;min-width:22px;min-height:22px;border-radius:5px}
