@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. */
-(function(){var V='9ee638bcc0fd',rort=false;function B(){return window.BANKV||''}
+(function(){var V='9e6c614f66d7',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -3508,18 +3508,21 @@ function askKeep(){return new Promise(res=>{let v=null;const d=dialog("Du bruker
   el("p",{text:"Denne nettleseren har allerede fremdrift fra en annen konto. Vil du legge den til på kontoen du logget inn med nå?"}),
   el("div",{class:"fbbtn"},el("button",{onclick:()=>{v=false;d.close()},text:"Nei, bruk bare det som ligger på kontoen"}),el("button",{onclick:()=>{v=true;d.close()},text:"Ja, legg den til"})),
   el("p",{class:"hint",text:"Velger du nei, fjernes den andre fremdriften fra denne nettleseren."})],()=>res(v))})}
-function privacy(){return el("details",{class:"fbpriv"},el("summary",{text:"Personvern: hva som lagres"}),el("ul",{},[
-  "Innlogging med Google er frivillig. Uten innlogging lagres alt bare i nettleseren din.",
-  "Jeg ber ikke om e-postadressen eller navnet ditt. Jeg får et unikt ID-nummer som brukes til å kjenne deg igjen på dine egne enheter. Det er ikke navnet eller e-posten din.",
-  "Fremgang, avkryssing, M-gruppe og notater lagres slik at du kan bruke samme konto på PC og mobil. Andre studenter kan ikke lese dataene dine.",
-  "Selve oppgave- og notatdataene lagres hos Google i Stockholm.",
-  "Innlogging og sletting går gjennom Google. Google kan behandle tekniske opplysninger i USA eller andre land. Dette kan være nettlesertype, feillogger og IP-adresse – et nummer som kobler deg til internett. Det brukes til sikkerhet og feilsøking.",
-  "Nettsiden drives alene av meg, en medstudent. Jeg kan teknisk sett se det som er lagret. Innloggingen ber ikke om navn eller e-post, og dataene kobles til det unike ID-nummeret ditt.",
-  "Under «Konto» kan du slette Medisinøving-kontoen, aktive skydata og dataene i nettleseren du bruker. Google-kontoen din slettes ikke. Data på andre enheter må fjernes der.",
-  "Etter sletting beholdes en liten teknisk sperre med ID-numre og tidspunkt. Den hindrer at gamle data kommer tilbake. Sperren fjernes når du velger «Slett lokale data og start på nytt».",
-  "Google oppgir at innloggingsdata fjernes fra aktive systemer og sikkerhetskopier innen 180 dager. Enkelte sikkerhetslogger med IP-adresse beholdes i noen uker.",
-  "Har du andre spørsmål om hva som lagres, eller om sletting, er det bare å ta kontakt med meg på mail: injoh5493@uib.no, eller på Messenger :)",
-  "Ikke skriv pasientopplysninger, navnet ditt eller annet privat i notatene."].map(t=>el("li",{text:t}))))}
+const PRIV=[
+  ["Du velger selv","Innlogging med Google er frivillig. Uten innlogging lagres alt bare i nettleseren din."],
+  ["Hva siden får vite om deg","Siden ber verken om navn eller e-postadresse. Den får bare et unikt ID-nummer, som kjenner deg igjen på enhetene dine."],
+  ["Hva som lagres","Fremgang, avkryssinger, M-gruppe og notater, slik at du får det samme på PC og mobil. Andre studenter kan ikke lese dataene dine."],
+  ["Hvor det lagres","Oppgave- og notatdataene lagres hos Google i Stockholm. Innlogging og sletting går gjennom Google, som kan behandle tekniske opplysninger i USA eller andre land. Det kan være nettlesertype, feillogger og IP-adresse (nummeret som kobler deg til internett), og det brukes til sikkerhet og feilsøking."],
+  ["Hvem som driver siden","Nettsiden drives av én medstudent, som teknisk sett kan se det som er lagret. Det er knyttet til ID-nummeret ditt, ikke til navn eller e-post."],
+  ["Sletting","Under «Konto» kan du slette Medisinøving-kontoen, dataene i skyen og dataene i nettleseren du bruker. Google-kontoen din slettes ikke, og data på andre enheter må slettes der.",[
+    "En liten teknisk sperre med ID-nummer og tidspunkt blir liggende, så gamle data ikke kommer tilbake. Den fjernes med «Slett lokale data og start på nytt».",
+    "Google oppgir at innloggingsdata fjernes fra aktive systemer og sikkerhetskopier innen 180 dager. Enkelte sikkerhetslogger med IP-adresse beholdes i noen uker."]]];
+const PRIV_TITLE="Innlogging og personvern";
+function privacyText(){return el("div",{class:"fbprivt"},
+  PRIV.map(([h,t,li])=>[el("h3",{text:h}),el("p",{text:t}),li?el("ul",{},li.map(x=>el("li",{text:x}))):[]]).flat(),
+  el("h3",{text:"Spørsmål?"}),el("p",{},"Send e-post til ",el("a",{href:"mailto:injoh5493@uib.no",text:"injoh5493@uib.no"})," eller en melding på Messenger :)"),
+  el("p",{},el("b",{text:"Viktig:"})," Ikke skriv pasientopplysninger, navnet ditt eller annet privat i notatene."))}
+function privacy(){return el("details",{class:"fbpriv"},el("summary",{text:PRIV_TITLE}),privacyText())}
 function account(){
   const msg=el("p",{class:"hint"});const d=dialog("Konto",[
     el("p",{text:"Du er innlogget med Google. Siden vet ikke hvem du er, bare ID-nummeret ditt."}),
@@ -3538,7 +3541,7 @@ function paint(){document.querySelectorAll(".cloudst").forEach(e=>{e.hidden=fals
   if(F.hold)e.replaceChildren("Sletting ble ikke fullført. Synk er stoppet. ",link("Gjenopprett sletting",holdDialog));
   else if(s==="on")e.replaceChildren("Du er innlogget. Fremdriften lagres på kontoen din. ",link("Konto",account));
   else if(s==="err")e.replaceChildren("Får ikke kontakt med kontoen din akkurat nå. Alt lagres i nettleseren og sendes når det virker igjen. ",link("Konto",account));
-  else if(s==="out"||s==="demo")e.replaceChildren("Fremdriften lagres i denne nettleseren. ",link("Logg inn med Google",login)," for å ha den på alle enheter. ",link("Hva lagres?",()=>{const p=privacy();p.open=true;dialog("Lagring og personvern",[p])}));
+  else if(s==="out"||s==="demo")e.replaceChildren("Fremdriften lagres i denne nettleseren. ",link("Logg inn med Google",login)," for å ha den på alle enheter. ",link("Hva lagres?",()=>dialog(PRIV_TITLE,[privacyText()])));
   else e.replaceChildren("Fremdriften lagres i denne nettleseren.")});
   document.body.classList.toggle("fbon",FBSYNC.on())}
 cloudPaint=paint;
@@ -3547,7 +3550,7 @@ const css=document.createElement("style");css.textContent=`.fblink{padding:0;min
 .fbbg{position:fixed;inset:0;background:rgba(30,25,50,.45);z-index:9000;display:flex;align-items:center;justify-content:center;padding:16px}
 .fbdlg{background:#fff;border-radius:16px;padding:18px 20px;width:100%;max-width:480px;max-height:calc(100dvh - 32px);overflow:auto;box-shadow:0 12px 40px rgba(0,0,0,.25)}
 .fbh{display:flex;justify-content:space-between;align-items:center;gap:12px}.fbh h2{margin:0;font-size:1.15rem}
-.fbdlg p{margin:10px 0}.fbbtn{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.fbpriv{margin:14px 0}.fbpriv summary{cursor:pointer;font-weight:600}.fbpriv ul{padding-left:20px;margin:8px 0;font-size:.9rem}.fbpriv li{margin:5px 0}
+.fbdlg p{margin:10px 0}.fbbtn{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.fbpriv{margin:14px 0}.fbpriv summary{cursor:pointer;font-weight:600}.fbprivt{font-size:.92rem;line-height:1.5}.fbprivt h3{font-size:.95rem;margin:14px 0 2px}.fbprivt p{margin:2px 0 8px}.fbprivt ul{padding-left:20px;margin:4px 0 8px}.fbprivt li{margin:5px 0}
 .fbdel{color:#b3261e;padding:0}.fbdelbox{border-top:1px solid #e6e2f0;margin-top:12px}.fbdanger{background:#b3261e;color:#fff;border-color:#b3261e}
 .fbon .lk-backup{display:none}`;document.head.append(css);
 

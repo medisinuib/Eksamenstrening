@@ -2,6 +2,13 @@
  {
   "d": null,
   "k": null,
+  "p": "Mål: det skal være lett å forstå hva som lagres når man logger inn.",
+  "e": "Teksten om innlogging og personvern er kortere og delt opp med overskrifter.",
+  "f": 0
+ },
+ {
+  "d": null,
+  "k": null,
   "p": "Mål: kortere og tydeligere tekst under temaene.",
   "e": "Forelesningslisten under et tema heter nå «Snitt per forelesning».",
   "f": 0
