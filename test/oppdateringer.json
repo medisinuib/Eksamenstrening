@@ -2,6 +2,13 @@
  {
   "d": null,
   "k": null,
+  "p": "Mål: det skal være tydelig hva tallene under et tema betyr.",
+  "e": "Forelesningslisten under et tema heter nå «Snittscore per forelesning».",
+  "f": 0
+ },
+ {
+  "d": null,
+  "k": null,
   "p": "Mål: det skal være tydelig hva hver prosent betyr, og hvor sikker den er.",
   "e": "Temaene i MED6 er merket «Kan nå» (siste forsøk) og totalen «Nye oppgaver». Temasirkelen er lys og merket «foreløpig» til du har gjort 20 oppgaver. Forelesningene viser nå også siste forsøk.",
   "f": 0
