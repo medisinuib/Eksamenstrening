@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. */
-(function(){var V='36cebf778320',rort=false;function B(){return window.BANKV||''}
+(function(){var V='7fabb3b3e0c0',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -461,7 +461,7 @@ async function renderUpdates(){
   const paint=()=>{const K=R.filter(x=>!x.d),F=R.filter(x=>x.d),V=all?F:F.slice(0,15);
     box.replaceChildren(...[K.length?el("h2",{text:"Kommer snart"}):"",K.length?tab(K):"",el("h2",{text:"Gjort"}),tab(V),F.length>V.length?el("button",{style:"margin-top:12px",onclick:()=>{all=true;paint()},text:`Vis alle (${F.length})`}):""].filter(Boolean))};
   app.replaceChildren(el("button",{class:"link",onclick:()=>goHome(),text:"← Tilbake"}),el("h1",{text:"Nyeste oppdateringer"}),
-    el("p",{text:"Her er en oversikt over de viktigste endringene på siden. Siden lages av en medstudent og blir bedre av tilbakemeldinger fra dere som bruker den. Ser du noe som er feil, eller savner du noe, så si fra med 💬-knappen. Forslaget ditt kan bli en ekte endring og havne på denne lista."}),
+    el("p",{text:"Her er en oversikt over de viktigste endringene på siden. Siden lages av en medstudent og blir bedre av tilbakemeldinger fra oss som bruker den. Ser du noe som er feil, eller savner du noe, så si fra med 💬-knappen nede til høyre. Plutselig havner forslaget ditt her!"}),
     el("p",{class:"hint"},"Vil du se hvordan siden er laget? ",el("a",{href:"https://github.com/medisinuib/Eksamenstrening",target:"_blank",rel:"noopener",text:"All koden ligger åpent på GitHub"}),", også hver enkelt endring."),box);
   paint();scrollTo(0,0)}
 function renderSetup(){

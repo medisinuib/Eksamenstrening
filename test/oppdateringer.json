@@ -2,6 +2,13 @@
  {
   "d": null,
   "k": null,
+  "p": "Tydeligere kortsvar i MED6: du ser hva som forventes, og hva som gir poeng.",
+  "e": "Kortsvaroppgavene laget av Claude sier nå hvor mange ting du skal nevne, og fasiten har én rad per poeng. Når flere svar er riktige, står det hvor mange du må ha med og hvor mye hvert gir. Fremgangen din er beholdt.",
+  "f": 0
+ },
+ {
+  "d": null,
+  "k": null,
   "p": "Ryddigere «Lag oppgavesett», med de samme valgene som inne i et sett.",
   "e": "Utvalg, type og antall står samlet under «2. Velg oppgaver». «Bare nye» og «Bare feil» er synlige med en gang. «Anbefalt blanding» er nytt og gir både nye oppgaver og noen du har bommet på.",
   "f": 0
