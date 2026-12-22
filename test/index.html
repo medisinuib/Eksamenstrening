@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. */
-(function(){var V='27b67769e5d9',rort=false;function B(){return window.BANKV||''}
+(function(){var V='36ed7779ac0e',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -2752,36 +2752,12 @@ function migrateOldDrafts(){
   return any;
 }
 
-/* «Oppsummering» og «Stikkord» kan lukkes. Valget er felles for alle notater og lagres lokalt
-   (store «lsec»), aldri i notatet. Overskriften ligger utenfor det redigerbare feltet. */
-const NOTE_PURPOSE="Kort og konsis oppsummering til repetisjon senere, ikke et sted for alle notatene.";
-let secN=0;
-function secOpen(k){const o=store.get("lsec",null);return !(o&&o[k]===false)}
+/* «Oppsummering» og «Stikkord» har faste overskrifter, utenfor det redigerbare feltet. */
+const NOTE_PURPOSE="Kort og konsis oppsummering til repetisjon senere.";
 function noteSection(k,title,nodes,side,hint){
-  const id="lk-sec"+(++secN),open=secOpen(k);
-  const body=el("div",{class:"lk-secbody",id:id},...nodes);body.hidden=!open;
-  const btn=el("button",{type:"button",class:"lk-secbtn","aria-expanded":open?"true":"false","aria-controls":id,
-    onmousedown:e=>e.preventDefault(),
-    onclick:()=>{
-      const show=body.hidden;
-      if(!show)secLeave(body);
-      body.hidden=!show;btn.setAttribute("aria-expanded",show?"true":"false");
-      store.set("lsec",Object.assign({},store.get("lsec",null)||{},{[k]:show}));
-    }},el("span",{class:"lk-secar","aria-hidden":"true",text:"▸"}),el("span",{text:title}));
   return el("div",{class:"lk-sec","data-sec":k},
-    el("div",{class:"lk-sechead"},btn,side?el("span",{class:"lk-nsrc lk-secside",text:side}):""),
-    hint?el("p",{class:"lk-purpose",text:hint}):"",body);
-}
-/* Feltet lukkes: lagre, lukk menyer og tabellkontroller, og slipp markøren. */
-function secLeave(body){
-  autoFlush();richHintHide();
-  if(typeof slashClose==="function")slashClose();
-  tblBarHide();
-  for(const c of palPopCtls)c.pop.style.display="none";
-  const s=window.getSelection();
-  if(s.anchorNode&&body.contains(s.anchorNode))s.removeAllRanges();
-  if(body.contains(document.activeElement))document.activeElement.blur();
-  if(richEd&&body.contains(richEd)){richEd=null;richSel=null}
+    el("div",{class:"lk-sechead"},el("div",{class:"lk-sech",role:"heading","aria-level":"3",text:title}),side?el("span",{class:"lk-nsrc lk-secside",text:side}):""),
+    hint?el("p",{class:"lk-purpose",text:hint}):"",el("div",{class:"lk-secbody"},...nodes));
 }
 
 /* ---------- fullskjerm ---------- */
@@ -3002,11 +2978,9 @@ body:has(.lk-note.lk-full) .toast{z-index:9300}
 .lk-split:hover:before,.lk-split:focus-visible:before,.lk-split.drag:before{width:4px;background:#9b95a3}
 }
 .lk-sec{margin:2px 0 6px;min-width:0}.lk-sechead{display:flex;justify-content:space-between;align-items:center;gap:4px 10px;flex-wrap:wrap}
-.lk-sec .lk-secbtn{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:2px 6px 2px 0;border:none;border-radius:6px;background:none;color:var(--ink);font:inherit;font-weight:700;font-size:1.1rem;cursor:pointer;box-shadow:none}
-.lk-secbtn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.lk-secar{display:inline-block;width:14px;color:var(--muted);transition:transform .12s}.lk-secbtn[aria-expanded="true"] .lk-secar{transform:rotate(90deg)}
-.lk-purpose{margin:0 0 4px 20px;font-size:.76rem;color:var(--muted)}
-@media (max-width:640px){.lk-sechead .lk-secside{order:2;flex-basis:100%;margin-left:20px}.lk-sechead{margin-bottom:2px}}
+.lk-sech{color:var(--ink);font-weight:700;font-size:1.1rem;padding:5px 0}
+.lk-purpose{margin:0 0 4px;font-size:.76rem;color:var(--muted)}
+@media (max-width:640px){.lk-sechead .lk-secside{order:2;flex-basis:100%}.lk-sechead{margin-bottom:2px}}
 .lk-ntool{display:flex;gap:6px;flex-wrap:wrap;margin:3px 0 4px;align-items:center}
 .lk-ntool-top{position:sticky;top:0;z-index:5;padding:6px 0 8px;border:none;background:#fff;margin-bottom:4px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
 .lk-rich-hint{position:fixed;z-index:9700;pointer-events:none;color:#9b95a3;font-size:11px;font-weight:400;line-height:1.35;width:max-content;max-width:min(360px,calc(100vw - 16px));text-align:center;text-shadow:0 1px 0 rgba(255,255,255,.95)}
