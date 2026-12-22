@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. */
-(function(){var V='f016aa111e08',rort=false;function B(){return window.BANKV||''}
+(function(){var V='44b951227073',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -236,7 +236,7 @@ body{position:relative;min-height:100vh;box-sizing:border-box;padding-bottom:48p
 .moreopts{margin-top:22px;border-top:1px solid var(--line,#e7e3f3);padding-top:14px}.moreopts>summary{cursor:pointer;list-style:none;padding:6px 0;font-size:1.02rem}.moreopts>summary::-webkit-details-marker{display:none}.moreopts>summary::before{content:"▸ ";color:#5b3fd6}.moreopts[open]>summary::before{content:"▾ "}.moh{font-size:.95rem;margin:16px 0 8px}
 @media (hover:none),(pointer:coarse){.kbtip{display:none}}
 @media (max-width:640px){body{padding-bottom:76px}.fab{width:48px;height:48px;min-height:48px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:1.25rem}.fab .fabt{display:none}}
-.fctip{position:absolute;transform:translate(-50%,calc(-100% - 12px));background:#1f1d2b;color:#fff;font-size:12px;padding:5px 9px;border-radius:6px;white-space:nowrap;pointer-events:none;z-index:5}.fctip[hidden]{display:none}.bolkwrap{flex:1;min-width:0}.ptop .pact{min-width:150px}.bolks{display:grid;grid-template-columns:1fr 1fr;gap:14px}.bolkg{background:#efe9fc;border-radius:14px;padding:10px 10px 12px;min-width:0}.bolkg>.bolkw{text-align:center;margin:0 0 8px;font-weight:600;color:#5b4b8a}.bolkp{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bolk{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;min-width:0;cursor:pointer;border-radius:12px;padding:10px 6px 8px;background:#fff;border:1px solid #e2daf7;box-shadow:0 1px 3px rgba(60,40,120,.08);transition:border-color .15s,box-shadow .15s,transform .15s}.bolk:hover,.bolk:focus-visible{border-color:#a78bfa;box-shadow:0 4px 12px rgba(109,74,255,.15);transform:translateY(-1px);outline:none}.bolkn{font-weight:700;font-size:.95rem;line-height:1.2;min-height:2.4em;display:flex;align-items:center;justify-content:center;max-width:100%}.ptop .bolkwrap{flex:1 1 100%}.ptop .pact{flex:1 1 100%;flex-direction:row}.ptop .pact button{flex:1;white-space:normal}@media (max-width:700px){.ptop .pact{flex-direction:column}}.bolkgo{font-size:12px;color:#7c5cd6;font-weight:600;opacity:.75}.bolk:hover .bolkgo{opacity:1}.bolkw{white-space:nowrap}.bolkw{margin:0 0 4px;font-size:12px}@media (max-width:700px){.bolks{grid-template-columns:1fr}}.exans{white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#faf9fd;min-height:3em;line-height:1.5;margin-bottom:10px}.prow2{display:grid;grid-template-columns:230px minmax(0,1fr);gap:16px;margin-bottom:18px;align-items:stretch}.prow2 .fcard{display:flex;flex-direction:column}.prow2 .fcw{margin:auto 0}.prow2.solo{grid-template-columns:230px}.prow2>.card{margin-bottom:0!important}.ptot{cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .15s}.ptot:hover,.ptot:focus-visible{border-color:#a78bfa;box-shadow:0 4px 12px rgba(109,74,255,.15);transform:translateY(-1px);outline:none}.ptot:hover .bolkgo{opacity:1}.ptot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}.ptot .exwh{align-self:stretch;text-align:left}@media (max-width:700px){.prow2,.prow2.solo{grid-template-columns:1fr}}.ovpick{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:0 0 10px;flex-wrap:wrap}.ovpick .seg button{min-width:44px}.cntrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.cnum{width:84px;min-height:44px;box-sizing:border-box;font:inherit;padding:6px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--card,#fff);color:var(--ink)}.cnum.on{border-color:var(--acc);background:var(--acc-soft);font-weight:600}.ovinfo{padding:12px 16px;margin-bottom:12px}.ovhead{display:flex;justify-content:space-between;align-items:center;color:var(--acc)}.ovx{padding:2px 8px;min-height:0}.ovdots{font-size:20px;font-weight:700;line-height:1;padding:4px 10px;min-height:0;color:var(--acc)}.ovinfo p{margin:8px 0;font-size:.92rem;line-height:1.5}.ovinfo .ovpick{justify-content:flex-start;margin:10px 0 2px}.fagsplit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin:6px 0 14px}.faglist,.delcol{display:flex;flex-direction:column;gap:10px}.fagrow,.delchip{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;width:100%;padding:12px 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--card,#fff);color:var(--ink);font:inherit;cursor:pointer}.fagrow[aria-pressed=true],.delchip[aria-pressed=true]{border-color:var(--acc);background:var(--acc-soft);font-weight:600}.fagrow.focus{box-shadow:0 0 0 2px var(--acc-soft)}.delpanel{padding:4px 0 4px 18px;border-left:3px solid #e2daf7}@media (max-width:700px){.fagsplit{grid-template-columns:1fr}.delpanel{border-left:0;padding:8px 0 0 0;border-top:3px solid #e2daf7}}.fagflow{gap:12px 10px;align-items:center}.delgrp{display:inline-flex;flex-wrap:wrap;gap:6px;padding:6px 10px 6px 12px;margin:0 2px 0 8px;border-left:2px solid #c9b8fb;background:#f6f5f9;border-radius:0 10px 10px 0}.discl{position:relative;padding-right:34px!important}.discl .ghost{position:absolute;top:6px;right:8px;border:0;background:transparent;cursor:pointer;font-size:14px;line-height:1;color:inherit;opacity:.7;padding:4px 6px}.discl .ghost:hover{opacity:1}.toprow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:18px}.toprow h1{margin-right:auto}.emnemenu{position:relative;flex:none;margin-top:6px}.emnebtn{display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card,#fff);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}.emnebtn .car{font-size:11px;opacity:.7}.emnelist{position:absolute;right:0;top:calc(100% + 6px);min-width:170px;background:var(--card,#fff);border:1.5px solid var(--line);border-radius:12px;padding:8px;box-shadow:0 8px 24px rgba(0,0,0,.12);z-index:20;display:flex;flex-direction:column;gap:4px}.emnelist[hidden]{display:none}.emnelist .hint{margin:2px 6px 4px;font-size:12px}.emneitem{text-align:left;padding:10px 12px;border-radius:8px;border:0;background:transparent;font:inherit;color:var(--ink);cursor:pointer}.emneitem:hover{background:#f1f1f6}.emneitem.cur{font-weight:700}.chipwrap{display:inline-flex;gap:2px;align-items:center}.chipx{padding:4px 10px;min-width:0}.chipx .car{display:inline-block;font-size:1.25rem;line-height:1;color:var(--muted);transition:transform .15s}.chipx[aria-expanded=true] .car{transform:rotate(90deg)}.skrivhint{margin:6px 0 0;font-size:.82rem}.chip.sm{text-align:left}@media (max-width:520px){.typeseg{display:grid;grid-template-columns:1fr 1fr;width:100%}.typeseg button{white-space:nowrap}.mainpick .delgrp{margin-left:0;padding:6px 8px}}.delrow{margin:2px 0 10px 6px;padding-left:10px;border-left:3px solid #ddd}.chip.sm{font-size:13px}</style>
+.fctip{position:absolute;transform:translate(-50%,calc(-100% - 12px));background:#1f1d2b;color:#fff;font-size:12px;padding:5px 9px;border-radius:6px;white-space:nowrap;pointer-events:none;z-index:5}.fctip[hidden]{display:none}.bolkwrap{flex:1;min-width:0}.ptop .pact{min-width:150px}.bolks{display:grid;grid-template-columns:1fr 1fr;gap:14px}.bolkg{background:#efe9fc;border-radius:14px;padding:10px 10px 12px;min-width:0}.bolkg>.bolkw{text-align:center;margin:0 0 8px;font-weight:600;color:#5b4b8a}.bolkp{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bolk{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;min-width:0;cursor:pointer;border-radius:12px;padding:10px 6px 8px;background:#fff;border:1px solid #e2daf7;box-shadow:0 1px 3px rgba(60,40,120,.08);transition:border-color .15s,box-shadow .15s,transform .15s}.bolk:hover,.bolk:focus-visible{border-color:#a78bfa;box-shadow:0 4px 12px rgba(109,74,255,.15);transform:translateY(-1px);outline:none}.bolkn{font-weight:700;font-size:.95rem;line-height:1.2;min-height:2.4em;display:flex;align-items:center;justify-content:center;max-width:100%}.ptop .bolkwrap{flex:1 1 100%}.ptop .pact{flex:1 1 100%;flex-direction:row}.ptop .pact button{flex:1;white-space:normal}@media (max-width:700px){.ptop .pact{flex-direction:column}}.bolkgo{font-size:12px;color:#7c5cd6;font-weight:600;opacity:.75}.bolk:hover .bolkgo{opacity:1}.bolkw{white-space:nowrap}.bolkw{margin:0 0 4px;font-size:12px}@media (max-width:700px){.bolks{grid-template-columns:1fr}}.exans{white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#faf9fd;min-height:3em;line-height:1.5;margin-bottom:10px}.prow2{display:grid;grid-template-columns:230px minmax(0,1fr);gap:16px;margin-bottom:18px;align-items:stretch}.prow2 .fcard{display:flex;flex-direction:column}.prow2 .fcw{margin:auto 0}.prow2.solo{grid-template-columns:230px}.prow2>.card{margin-bottom:0!important}.ptot{cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .15s}.ptot:hover,.ptot:focus-visible{border-color:#a78bfa;box-shadow:0 4px 12px rgba(109,74,255,.15);transform:translateY(-1px);outline:none}.ptot:hover .bolkgo{opacity:1}.ptot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}.ptot .exwh{align-self:stretch;text-align:left}@media (max-width:700px){.prow2,.prow2.solo{grid-template-columns:1fr}}.ovpick{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:0 0 10px;flex-wrap:wrap}.ovpick .seg button{min-width:44px}.cntrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.cnum{width:84px;min-height:44px;box-sizing:border-box;font:inherit;padding:6px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--card,#fff);color:var(--ink)}.cnum.on{border-color:var(--acc);background:var(--acc-soft);font-weight:600}.ovinfo{padding:12px 16px;margin-bottom:12px}.ovhead{display:flex;justify-content:space-between;align-items:center;color:var(--acc)}.ovx{padding:2px 8px;min-height:0}.ovdots{font-size:20px;font-weight:700;line-height:1;padding:4px 10px;min-height:0;color:var(--acc)}.ovinfo p{margin:8px 0;font-size:.92rem;line-height:1.5}.ovinfo .ovpick{justify-content:flex-start;margin:10px 0 2px}.fagsplit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin:6px 0 14px}.faglist,.delcol{display:flex;flex-direction:column;gap:10px}.fagrow,.delchip{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;width:100%;padding:12px 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--card,#fff);color:var(--ink);font:inherit;cursor:pointer}.fagrow[aria-pressed=true],.delchip[aria-pressed=true]{border-color:var(--acc);background:var(--acc-soft);font-weight:600}.fagrow.focus{box-shadow:0 0 0 2px var(--acc-soft)}.delpanel{padding:4px 0 4px 18px;border-left:3px solid #e2daf7}@media (max-width:700px){.fagsplit{grid-template-columns:1fr}.delpanel{border-left:0;padding:8px 0 0 0;border-top:3px solid #e2daf7}}.fagflow{gap:12px 10px;align-items:center}.delgrp{display:inline-flex;flex-wrap:wrap;gap:6px;padding:6px 10px 6px 12px;margin:0 2px 0 8px;border-left:2px solid #c9b8fb;background:#f6f5f9;border-radius:0 10px 10px 0}.discl{position:relative;padding-right:34px!important}.discl .ghost{position:absolute;top:6px;right:8px;border:0;background:transparent;cursor:pointer;font-size:14px;line-height:1;color:inherit;opacity:.7;padding:4px 6px}.discl .ghost:hover{opacity:1}.toprow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:18px}.toprow h1{margin-right:auto}.emnemenu{position:relative;flex:none;margin-top:6px}.emnebtn{display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card,#fff);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}.emnebtn .car{font-size:11px;opacity:.7}.emnelist{position:absolute;right:0;top:calc(100% + 6px);min-width:170px;background:var(--card,#fff);border:1.5px solid var(--line);border-radius:12px;padding:8px;box-shadow:0 8px 24px rgba(0,0,0,.12);z-index:20;display:flex;flex-direction:column;gap:4px}.emnelist[hidden]{display:none}.emnelist .hint{margin:2px 6px 4px;font-size:12px}.emneitem{text-align:left;padding:10px 12px;border-radius:8px;border:0;background:transparent;font:inherit;color:var(--ink);cursor:pointer}.emneitem:hover{background:#f1f1f6}.emneitem.cur{font-weight:700}.chipwrap{display:inline-flex;gap:2px;align-items:center}.chipx{padding:4px 10px;min-width:0}.chipx .car{display:inline-block;font-size:1.25rem;line-height:1;color:var(--muted);transition:transform .15s}.chipx[aria-expanded=true] .car{transform:rotate(90deg)}.skrivhint{margin:6px 0 0;font-size:.82rem}.chip.sm{text-align:left}@media (max-width:520px){.typeseg{display:grid;grid-template-columns:1fr 1fr;width:100%}.typeseg button{white-space:nowrap}.mainpick .delgrp{margin-left:0;padding:6px 8px}}.updl{margin-top:-6px}.updl .link{padding:0;min-height:0;font-size:inherit}.updf{margin:14px 0 4px}.updt{width:100%;border-collapse:collapse;background:var(--card);font-size:.92rem}.updt th{text-align:left;font-size:12px;color:var(--muted);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line)}.updt td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.45}.updt td:nth-child(2){width:42%}.updn{white-space:nowrap;color:var(--muted);font-size:.85rem}.updn span{display:block}.updk{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:2px}.updk.tb{color:#0f7a4d}@media (max-width:640px){.updt thead{display:none}.updt tr{display:block;border-bottom:1px solid var(--line);padding:10px 12px}.updt td,.updt td:nth-child(2){display:block;width:auto;border:0;padding:3px 0}.updn span{display:inline;margin-left:6px}}.pwrap{background:var(--card);border:1px solid var(--line);border-radius:14px;align-self:start}.pwrap .pcard{border:0;background:none}.plek{border-top:1px solid var(--line);padding:0 12px}.plek summary{cursor:pointer;padding:9px 0;font-size:.85rem;color:var(--muted)}.plek[open]{padding-bottom:8px}.plekr{display:flex;align-items:center;gap:8px;width:100%;min-height:0;padding:7px 6px;border:0;border-top:1px solid #f0edf6;border-radius:0;background:none;font:inherit;font-size:.85rem;text-align:left;color:var(--ink);cursor:pointer}.plekr:hover{background:#f5f4f8}.plekn{flex:1;min-width:0}.plekt{color:var(--muted);font-size:12px;white-space:nowrap}.plekr b{width:44px;text-align:right}.plek0{color:var(--muted);font-weight:400}.delrow{margin:2px 0 10px 6px;padding-left:10px;border-left:3px solid #ddd}.chip.sm{font-size:13px}</style>
 </head>
 <body><div style="background:#2f2942;color:#fff;font:14px system-ui,sans-serif;text-align:center;padding:6px 12px">Testside. Den vanlige siden ligger <a href="../" style="color:#fff">her</a>.</div>
 <main id="app"><div class="loading"><div><div class="spin"></div>Laster eksamensbanken …</div></div></main>
@@ -434,10 +434,25 @@ let HOME="tema";function goHome(){HOME==="prog"?renderProgress():renderSetup()}
 function pageTop(A,oldBody,act){HOME=act;
   A.append(el("div",{class:"toprow"},el("h1",{text:"Medisinøving"}),emneSwitch()),el("p",{class:"sub",text:"Øv på tidligere UiB-eksamener og oppgaver laget ut fra forelesningene og læringsmålene. Velg tema og start."}));
   A.append(el("p",{class:"hint cloudst",text:cloudText()}));
+  if(!oldBody)A.append(el("p",{class:"hint updl"},"Siden forbedres hele tiden, ofte etter tilbakemeldinger. ",el("button",{class:"link",onclick:()=>renderUpdates(),text:"Se nyeste oppdateringer"})));
   if(!oldBody&&!window.SHOW_NOTION&&!/github\.io$/.test(location.hostname)&&!sessionStorage.getItem(PFX+"movedx")){const NY="https://medisinuib.github.io/Eksamenstrening/";const tip=el("div",{class:"movedtip"},el("span",{},"💡 Tips: På den nye nettadressen huskes fremdriften din automatisk: ",el("a",{href:NY,target:"_blank",rel:"noopener",text:"medisinuib.github.io/Eksamenstrening"})),el("button",{class:"ghost","aria-label":"Lukk tipset",onclick:()=>{try{sessionStorage.setItem(PFX+"movedx","1")}catch(e){}tip.remove()},text:"✕"}));A.append(tip)}
   {let hid=false;try{hid=!!localStorage.getItem("disclHidden")}catch(e){}if(!hid){const dp=el("div",{class:"hint disclaimer discl"},el("span",{text:"Laget av en medstudent, ikke offisielt fra UiB. Oppgavene fra forelesningene og alle forklaringene er skrevet med hjelp av KI og kan inneholde feil. Ser du noe rart, si fra med 💬-knappen nede til høyre."}),el("button",{class:"ghost","aria-label":"Skjul (teksten står alltid nederst på siden)",title:"Skjul. Teksten står alltid nederst på siden.",onclick:()=>{try{localStorage.setItem("disclHidden","1")}catch(e){}dp.remove()},text:"✕"}));A.append(dp)}}
   if(!oldBody)A.append(el("div",{class:"seg navtabs",role:"tablist","aria-label":"Side"},[["tema","Lag oppgavesett"],["prog","Min progresjon"]].map(([k,l])=>el("button",{role:"tab","aria-selected":act===k?"true":"false","aria-pressed":act===k?"true":"false",onclick:()=>{if(act===k)return;k==="prog"?renderProgress():renderSetup()},text:l}))));
 }
+/* Endringsloggen ligger i oppdateringer.json. Nye rader legges øverst; uten dato vises de under «Kommer snart». */
+async function renderUpdates(){
+  let R;try{const x=await fetch("oppdateringer.json?t="+Date.now());if(!x.ok)throw 0;R=await x.json()}catch(e){return toast("Fikk ikke hentet oppdateringene. Sjekk nettet og prøv igjen.")}
+  let only=false,all=false;setFab("Oppdateringer","Annet",false,"Gi tilbakemelding");
+  const box=el("div"),dato=d=>new Date(d+"T12:00").toLocaleDateString("no",{day:"numeric",month:"long",year:"numeric"}),uf=p=>p.replace(/^(Tilbakemelding|Mål): (.)/,(m,a,b)=>b.toUpperCase());
+  const tab=L=>el("table",{class:"updt"},el("thead",{},el("tr",{},["Når","Problem, mål eller tilbakemelding","Endring"].map(t=>el("th",{scope:"col",text:t})))),
+    el("tbody",{},L.map(x=>el("tr",{},el("td",{class:"updn"},x.d?dato(x.d):"Kommer",x.k?el("span",{text:"kl. "+x.k.replace(":",".")}):""),el("td",{},el("span",{class:"updk"+(x.f?" tb":""),text:x.f?"Tilbakemelding":"Mål"}),uf(x.p)),el("td",{text:x.e})))));
+  const paint=()=>{const L=R.filter(x=>!only||x.f),K=L.filter(x=>!x.d),F=L.filter(x=>x.d),V=all?F:F.slice(0,15);
+    box.replaceChildren(...[K.length?el("h2",{text:"Kommer snart"}):"",K.length?tab(K):"",el("h2",{text:"Gjort"}),tab(V),F.length>V.length?el("button",{style:"margin-top:12px",onclick:()=>{all=true;paint()},text:`Vis alle (${F.length})`}):""].filter(Boolean))};
+  const seg=el("div",{class:"seg updf",role:"group","aria-label":"Vis"},[["Alle",false],["Etter tilbakemelding",true]].map(([t,v])=>el("button",{"aria-pressed":v===only?"true":"false",onclick:e=>{only=v;seg.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b===e.currentTarget?"true":"false"));paint()},text:t})));
+  app.replaceChildren(el("button",{class:"link",onclick:()=>goHome(),text:"← Tilbake"}),el("h1",{text:"Nyeste oppdateringer"}),
+    el("p",{text:"Her er en oversikt over de viktigste endringene på siden. Siden lages av en medstudent og blir bedre av tilbakemeldinger fra dere som bruker den. Ser du noe som er feil, eller savner du noe, så si fra med 💬-knappen. Forslaget ditt kan bli en ekte endring og havne på denne lista."}),
+    el("p",{class:"hint"},"Vil du se hvordan siden er laget? ",el("a",{href:"https://github.com/medisinuib/Eksamenstrening",target:"_blank",rel:"noopener",text:"All koden ligger åpent på GitHub"}),", også hver enkelt endring."),seg,box);
+  paint();scrollTo(0,0)}
 function renderSetup(){
   const saved=store.get("setup",null);
   if(saved&&!renderSetup._init){(saved.themes||[]).forEach(t=>BANK.some(b=>b.tema===t)&&S.themes.add(t));Object.assign(S,{type:saved.type||"begge",count:saved.count||10,onlyG:!!saved.onlyG,skipU:saved.skipU!==false,skipUs:!!saved.skipUs,src:saved.src||"begge"});if(saved.y0)S.y0=saved.y0;if(saved.y1)S.y1=saved.y1;renderSetup._init=1}renderSetup._init=1;
@@ -592,8 +607,9 @@ function mixTotal(bset,N){N=N||ovN();if(N<0)N=bset.reduce((a,x)=>a+x.l.length,0)
 function startOv(ov){const l=ov.make(15);if(!l.length)return;startSession(shuffle(l));Q.ov=ov;Q.ovN=15;showQ()}
 function ovInfo(){const ov=Q.ov;if(!ov)return null;const L=Q.list.map(x=>(shared.get&&shared.get(x.id))||x);
   const isMc=q=>q.type==="Flervalg",pts=L.reduce((a,q)=>a+exPts(q),0)||1,saP=L.filter(q=>!isMc(q)).reduce((a,q)=>a+exPts(q),0),nf=L.filter(q=>{const v=qhist[q.id];return v&&v.last<.7}).length;
-  const scope=ov.kind==="total"?"Fordeling som på eksamen: ca. 15 % samfunnsmedisin, 15 % farmakologi og 70 % propedeutikk og grunnkurs klinikk.":`Alle oppgavene er fra ${ov.label}.`;
-  const by=ov.kind==="total"?" Dette settet: "+[0,1,2,3].map(k=>`${L.filter(q=>bolkOf(q.tema)===k).length} ${["samfunnsmedisin","farmakologi","propedeutikk","grunnkurs klinikk"][k]}`).join(", ")+".":"";
+  const m6=EMNE!=="med5";
+  const scope=ov.kind==="total"?m6?"Oppgavene er fordelt på alle temaene, mest fra temaer med mange tidligere eksamensoppgaver.":"Fordeling som på eksamen: ca. 15 % samfunnsmedisin, 15 % farmakologi og 70 % propedeutikk og grunnkurs klinikk.":`Alle oppgavene er fra ${ov.label}.`;
+  const by=ov.kind==="total"&&!m6?" Dette settet: "+[0,1,2,3].map(k=>`${L.filter(q=>bolkOf(q.tema)===k).length} ${["samfunnsmedisin","farmakologi","propedeutikk","grunnkurs klinikk"][k]}`).join(", ")+".":"";
   const fresh=!!ov.make&&!Q.res.length&&!Object.keys(Q.draft||{}).some(k=>(Q.draft[k]||"").trim());
   const cur=Q.ovN||15,N=Q.list.length;
   const pick=el("div",{class:"ovpick"},el("span",{class:"hint",style:"margin:0",text:"Antall oppgaver:"}));
@@ -620,38 +636,49 @@ function renderProgress(){
   const top=el("div",{class:"card ptop"});
   const bset=[0,1,2,3].map(k=>({k,l:pool.filter(q=>bolkOf(q.tema)===k)}));
   {const ex=pool.filter(q=>!q.c),n2=ex.filter(q=>bolkOf(q.tema)===2).length,n3=ex.filter(q=>bolkOf(q.tema)===3).length||1;bset[0].w=15;bset[1].w=15;bset[2].w=Math.round(70*n2/(n2+n3));bset[3].w=70-bset[2].w}
+  const M6=EMNE!=="med5",ANDEL=t=>{const l=pool.filter(b=>!b.c);return l.length?l.filter(b=>b.tema===t).length/l.length:0};
+  /* MED6 har ikke MED5-bolkene: hvert tema teller etter hvor mange tidligere eksamensoppgaver det har */
+  if(M6)bset.splice(0,4,...[...new Set(pool.map(b=>b.tema))].map(t=>({k:t,l:pool.filter(b=>b.tema===t),w:Math.max(.01,ANDEL(t))})));
   const btile=x=>{const f=bolkScore(x.l),few=!f.tv,ps=pstats(x.l),go=()=>startOv({kind:"bolk",label:["samfunnsmedisin","farmakologi","propedeutikk","grunnkurs klinikk"][x.k],make:N=>mixSet(pstats(x.l),N),size:()=>x.l.length});
     return el("div",{class:"bolk",role:"button",tabindex:"0",title:"Øv på denne bolken: feil først, så nye",onclick:go,onkeydown:e=>{if(e.key==="Enter")go()}},el("div",{class:"bolkn",text:["Samfunnsmedisin","Farmakologi","Propedeutikk","Grunnkurs klinikk"][x.k]}),
       (few?ring(0,null,100,"–"):ring(f.avg||0,f.avg,100,`${Math.round(100*f.avg)}%`)),
       el("div",{class:"hint",style:"margin:0",text:`${f.n} av ${x.l.length} gjort`}),el("div",{class:"pbar sm",style:"width:100%;margin:2px 0 0",title:`Du har gjort ${f.n} av ${x.l.length} oppgaver i bolken`},el("i",{style:`width:${100*f.n/x.l.length}%`})),el("div",{class:"hint",style:"margin:4px 0 0;font-size:12px"+(f.tn>1?"":";visibility:hidden"),title:"Temaer med minst 5 nye oppgaver gjort teller med i prosenten",text:`${f.tv} av ${f.tn} temaer vurdert`}),el("div",{class:"bolkgo",text:"Øv →"}))};
-  const btiles=el("div",{class:"bolks"},...[[0,1,"30 % av eksamen"],[2,3,"70 % av eksamen"]].map(([i,j,t])=>el("div",{class:"bolkg"},el("div",{class:"hint bolkw",text:t}),el("div",{class:"bolkp"},btile(bset[i]),btile(bset[j])))));
-  top.append(el("div",{class:"bolkwrap"},btiles,el("p",{class:"hint",style:"font-size:12px;margin:10px 0 0",text:"Prosent = andel riktig på nye oppgaver, i temaer med minst 5 gjort. Strek = for få oppgaver ennå."})));
+  const btiles=M6?"":el("div",{class:"bolks"},...[[0,1,"30 % av eksamen"],[2,3,"70 % av eksamen"]].map(([i,j,t])=>el("div",{class:"bolkg"},el("div",{class:"hint bolkw",text:t}),el("div",{class:"bolkp"},btile(bset[i]),btile(bset[j])))));
+  if(!M6)top.append(el("div",{class:"bolkwrap"},btiles,el("p",{class:"hint",style:"font-size:12px;margin:10px 0 0",text:"Prosent = andel riktig på nye oppgaver, i temaer med minst 5 gjort. Strek = for få oppgaver ennå."})));
+  let row6=null;
   {const fc=firstChart(),ts=bolkScore(pool);{let sw=0,sa=0;for(const x of bset){const f=bolkScore(x.l);if(f.tv){sw+=x.w;sa+=x.w*f.avg}}ts.avg=sw?sa/sw:null}const tfew=!ts.tv;
     const tgo=()=>startOv({kind:"total",label:"alle temaer",make:N=>mixTotal(bset,N),size:()=>pool.length});const tc=el("div",{class:"card ptot",role:"button",tabindex:"0",title:"Øv på alle temaer: feil først, så nye",onclick:tgo,onkeydown:e=>{if(e.key==="Enter")tgo()}},el("div",{class:"exwh",text:"Totalt"}),
       (tfew?ring(0,null,130,"–"):ring(ts.avg||0,ts.avg,130,`${Math.round(100*ts.avg)}%`)),
       el("div",{class:"hint",style:"margin:0",text:`${ts.n} av ${pool.length} oppgaver gjort`}),
       el("div",{class:"pbar sm",style:"width:100%;margin:2px 0 0",title:`Du har gjort ${ts.n} av ${pool.length} oppgaver`},el("i",{style:`width:${100*ts.n/pool.length}%`})),
       el("div",{class:"hint",style:"margin:4px 0 0;font-size:12px",title:"Temaer med minst 5 nye oppgaver gjort teller med i prosenten",text:`${ts.tv} av ${ts.tn} temaer vurdert`}),el("div",{class:"bolkgo",text:"Øv →"}));
-    app.append(el("div",{class:"prow2"+(fc?"":" solo")},tc,fc||""),top)}
+    if(M6){row6=el("div",{class:"prow2"},tc);app.append(row6);if(fc)app.append(el("div",{style:"margin-bottom:18px"},fc))}
+    else app.append(el("div",{class:"prow2"+(fc?"":" solo")},tc,fc||""),top)}
   {const th=[...new Set(pool.map(b=>b.tema))].map(t=>{const l=pool.filter(b=>b.tema===t);return {t,l,s:pstats(l)}}).filter(x=>!(x.s.done>=3&&x.s.avg>=.85));
     {const ex=pool.filter(b=>!b.c),oth=ex.filter(b=>!/^(Samfunnsmedisin|Farmakologi)/.test(b.tema)).length||1;
-     th.forEach(x=>{const ne=x.l.filter(b=>!b.c).length;x.w=/^(Samfunnsmedisin|Farmakologi)/.test(x.t)?.15:.7*ne/oth;
+     th.forEach(x=>{const ne=x.l.filter(b=>!b.c).length;x.w=M6?Math.max(.01,ANDEL(x.t)):/^(Samfunnsmedisin|Farmakologi)/.test(x.t)?.15:.7*ne/oth;
       const k=Math.min(x.s.done,3)/3;x.gap=k*(1-(x.s.avg??.5))+(1-k)*.5;x.pri=x.gap*x.w})}
     th.sort((a,b)=>b.pri-a.pri);
     const box=el("div",{class:"card prec"});
-    if(!th.length)box.append(el("div",{class:"precl",text:"Anbefalt nå"}),el("p",{class:"hint",style:"margin:4px 0 0",text:"Du scorer høyt på alle temaene. Prøv en prøveeksamen."}));
+    if(!th.length)box.append(el("div",{class:"precl",text:"Anbefalt nå"}),el("p",{class:"hint",style:"margin:4px 0 0",text:M6?"Du scorer høyt på alle temaene. Øv på alle temaer for å holde det ved like.":"Du scorer høyt på alle temaene. Prøv en prøveeksamen."}));
     else{const r=th[0],sh=t=>t.replace(/^Tema [\d–-]+: /,"");const go=x=>startOv({kind:"tema",label:`temaet ${x.t}`,make:N=>mixSet(pstats(x.l),N),size:()=>x.l.length});
       box.append(el("div",{class:"precrow"},el("div",{style:"min-width:0"},el("div",{class:"precl",text:"Anbefalt nå"}),el("div",{class:"prect",text:sh(r.t)}),
           el("div",{class:"hint",style:"margin:2px 0 0"},...(r.s.done?[...(r.s.done<5?[`${r.s.done} oppgaver gjort, for få til å vurdere · `]:[el("span",{style:`color:${pcol(r.s.avg)};font-weight:700`,text:`${Math.round(100*r.s.avg)} % snittscore`}),` på ${r.s.done} oppgaver · `])]:[el("b",{text:"Ikke startet"})," · "]),`${r.l.length} oppgaver i temaet`)),
         el("button",{class:"primary",onclick:()=>go(r),text:"Øv på dette"})),
         th.length>1?el("div",{class:"precnext"},el("span",{class:"hint",text:"Deretter: "}),...th.slice(1,3).map(x=>el("button",{class:"link",onclick:()=>go(x),text:`${sh(x.t)} (${!x.s.done?"ikke startet":x.s.done<5?"få oppgaver":Math.round(100*x.s.avg)+" %"})`}))):"",
-        el("p",{class:"hint",style:"margin:8px 0 0;font-size:12px",text:"Valgt ut fra hvor mye temaet teller på eksamen og hvor godt du kan det. Temaer du ikke har startet på er også med."}))}
-    app.append(box)}
+        el("p",{class:"hint",style:"margin:8px 0 0;font-size:12px",text:M6?"Valgt ut fra hvor mange tidligere eksamensoppgaver temaet har, og hvor godt du kan det. Temaer du ikke har startet på er også med.":"Valgt ut fra hvor mye temaet teller på eksamen og hvor godt du kan det. Temaer du ikke har startet på er også med."}))}
+    (row6||app).append(box)}
   app.append(examSection());
   requestAnimationFrame(()=>{const a=app.querySelector(".pact button:not(#exbtn)"),b=document.getElementById("exbtn");if(a&&b){b.style.width=a.offsetWidth+"px";b.style.minHeight=a.offsetHeight+"px";b.style.minWidth="0"}});
   const themes=[...new Set(pool.map(b=>b.tema))];
   const st={};themes.forEach(t=>st[t]=pstats(pool.filter(b=>b.tema===t)));
-  const tcard=t=>{const s=st[t];
+  /* MED6: åpne et tema og se hver forelesning */
+  const lekBox=t=>{const g={};for(const b of pool)if(b.tema===t&&b.d)(g[b.d]=g[b.d]||[]).push(b);const E=Object.entries(g);if(E.length<2)return "";
+    const o=renderProgress._lek=renderProgress._lek||{};const d=el("details",{class:"plek"},el("summary",{text:`Per forelesning (${E.length})`}));if(o[t])d.open=true;d.addEventListener("toggle",()=>{o[t]=d.open});
+    d.append(...E.sort((a,b)=>a[0].localeCompare(b[0],"no",{numeric:true})).map(([n,l])=>{const f=firstScore(l);return el("button",{class:"plekr",title:"Øv på denne forelesningen",onclick:()=>startOv({kind:"tema",label:`forelesningen ${n}`,make:N=>mixSet(pstats(l),N),size:()=>l.length})},
+      el("span",{class:"plekn",text:n}),el("span",{class:"plekt",text:`${f.n} av ${l.length} gjort`}),el("b",f.n>=5?{style:`color:${pcol(f.avg)}`,text:`${Math.round(100*f.avg)} %`}:{class:"plek0",text:"–"}))}));return d};
+  const tcard=t=>{const c=tcard0(t);if(!M6)return c;return el("div",{class:"pwrap"},c,lekBox(t))};
+  const tcard0=t=>{const s=st[t];
     if(!s.done)return el("div",{class:"pcard idle"},ring(0,null,54,"–"),
       el("div",{class:"pinfo"},el("b",{text:t}),el("div",{class:"hint",text:`Ikke startet · ${s.n} oppgaver`}),
         el("div",{class:"pbtns"},el("button",{class:"small",onclick:()=>startFrom(s.nye),text:"Start"}))));
@@ -668,16 +695,17 @@ function renderProgress(){
     app.append(el("p",{class:"hint",text:"Tema der du har gjort minst 3 oppgaver, med lavest snitt først."}));
     if(ws.length)app.append(el("div",{class:"pgrid"},ws.map(tcard)));else app.append(el("p",{class:"empty",text:"Gjør minst 3 oppgaver i et tema for å se det her."}));
   }else{
-    const show=PF==="ny"?themes.filter(t=>!st[t].done):PF==="alle"?themes.filter(t=>st[t].done):themes;
+    const show=PF==="ny"?themes.filter(t=>!st[t].done):PF==="alle"&&!M6?themes.filter(t=>st[t].done):themes;
     if(PF==="ny")app.append(el("p",{class:"hint",text:"Tema der du ikke har gjort noen oppgaver ennå."}));
     if(!show.length&&PF==="ny")app.append(el("p",{class:"empty",text:"Du har begynt på alle temaene."}));
     if(!show.length&&PF==="alle")app.append(el("p",{class:"empty",text:"Du har ikke startet på noen temaer ennå."}));
-    for(const g of GROUPS){
+    if(M6){if(show.length)app.append(el("div",{class:"pgrid"},[...show].sort(gsort).map(tcard)))}
+    else for(const g of GROUPS){
       const ts=show.filter(g.match).sort(gsort);
       if(!ts.length)continue;
       app.append(el("h2",{text:g.name}),el("div",{class:"pgrid"},ts.map(tcard)));
     }
-    if(PF==="alle"){const idle=themes.filter(t=>!st[t].done);if(idle.length){const d=el("details",{class:"moreopts pidle"});if(renderProgress._idle)d.open=true;d.addEventListener("toggle",()=>{renderProgress._idle=d.open});
+    if(PF==="alle"&&!M6){const idle=themes.filter(t=>!st[t].done);if(idle.length){const d=el("details",{class:"moreopts pidle"});if(renderProgress._idle)d.open=true;d.addEventListener("toggle",()=>{renderProgress._idle=d.open});
       d.append(el("summary",{},el("b",{text:`Ikke startet (${idle.length} temaer)`})));
       for(const g of GROUPS){const ts=idle.filter(g.match).sort(gsort);if(!ts.length)continue;d.append(el("h3",{class:"moh",text:g.name}),el("div",{class:"pgrid"},ts.map(tcard)))}
       app.append(d)}}
@@ -1372,7 +1400,6 @@ function moveUI(){
   try{[all,gl]=await Promise.all([J(BF+qb),J("glossary.json"+q)])}
   catch(e){if(EMNE!=="med5"){app.replaceChildren(el("div",{class:"toprow"},el("h1",{text:"Medisinøving"}),emneSwitch()),el("div",{class:"card"},el("p",{text:EMNELAB+" er ikke klart ennå. Velg et annet emne over."})));return}return fail("Fikk ikke hentet oppgavene. Sjekk nettforbindelsen og prøv igjen.")}
   window.GLOS=gl;
-  window.MOVE='test';
   all.forEach(v=>{if(v&&v.id&&v.tema)shared.set(v.id,v)});
   BANK=[...shared.values()].map(v=>({id:v.id,title:v.title,tema:v.tema,type:v.type,kilde:v.kilde,g:!!v.g,u:!!v.utenfor,us:!!v.usikker,c:!!v.claude,d:v.d||""}));
   const so=document.getElementById("sistoppd");if(so&&ver.t)so.textContent="Sist oppdatert "+ver.t;
@@ -1387,10 +1414,20 @@ function moveUI(){
    Egen fil som bygges inn i index.html av build_split.py (rett før </body>).
    Bruker appens globale: EMNE, PFX, store, el, BANK, qhist, pstats, mixSet, startOv, pageTop, setFab, app, toast, renderProgress.
    Data: tp_med6.json (timeplan fra TP + endringslogg, oppdateres av GitHub-jobb), lek_med6.json (koblinger + notatgrunnlag).
-   Personlige data (avkrysning, gruppe, visning, notater, bilder) lagres bare lokalt i nettleseren. */
+   Personlige data (avkrysning, gruppe, visning, notater, bilder) lagres bare lokalt i nettleseren.
+   Notater redigeres i en WYSIWYG-editor (én verktøylinje øverst som virker på
+   feltet markøren står i) og lagres som sanitert HTML i sum/stikk (flagg f:1).
+   Eldre notater i ren tekst/mini-markup vises som før og konverteres ved redigering.
+   Synk, sikkerhetskopi og sletting er uendret (samme felt og tidsstempel som før).
+   Endringer lagres automatisk direkte i notatet hvert 5. sekund og ved navigasjon
+   (som i Notion); «Avbryt» gjenoppretter redigeringsøktens utgangspunkt. Gamle
+   separate utkast migreres inn i notatene ved lasting (engangskjøring).
+   Ingen bildeopplasting; bilder og lenker filtreres bort av saniteringen. */
 (function(){
 if(typeof EMNE==="undefined"||EMNE!=="med6")return;
 const LK={tp:null,lek:null,loading:null,sub:store.get("lsub","lek"),wk:null,all:false,open:{},editing:null,notes:{},imgs:{},dbok:false,lastFetch:0};
+let autoEd=null,autoDirty=false,editSnap=null,editTitle="",lastAuto=0,palPopCtls=[]; /* automatisk lagring (se eget avsnitt under) */
+let richHintEl=null,richHintOwner=null;
 const _origProgress=renderProgress;
 
 /* ---------- lagring ---------- */
@@ -1478,11 +1515,13 @@ document.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.clos
 document.addEventListener("click",()=>{if(!LK.pin)return;pinTabs();requestAnimationFrame(()=>{pinTabs();if(!LK.pinWait)LK.pin=null;app.style.minHeight=""})});
 function subTabs(act){return el("div",{class:"lk-sub",role:"tablist","aria-label":"Min progresjon"},[["lek","Forelesninger"],["oppg","Oppgaver"]].map(([k,l])=>el("button",{role:"tab","aria-selected":act===k?"true":"false",class:act===k?"on":"",onclick:()=>{if(act===k)return;LK.sub=k;store.set("lsub",k);renderProgress()},text:l})))}
 renderProgress=function(){
+  richHintHide();autoFlush();autoEd=null;tblBarHide();
   if(LK.sub==="oppg"){_origProgress();const nt=app.querySelector(".navtabs");if(nt)nt.after(subTabs("oppg"));return}
   renderLek()};
 window.renderProgress=renderProgress;
 
 async function renderLek(keepScroll){
+  richHintHide();
   const pin0=LK.pin;
   setFab("Min progresjon – forelesninger","Annet",false,"Gi tilbakemelding");
   const y=window.scrollY;
@@ -1492,6 +1531,7 @@ async function renderLek(keepScroll){
     if(!LK.items){LK.pinWait=0;LK.pin=null;app.append(el("div",{class:"card"},el("p",{text:"Fikk ikke hentet timeplanen. Sjekk nettforbindelsen og prøv igjen."})));return}
     LK.pinWait=0;LK.pin=pin0;const r=renderLek();LK.pin=null;return r}
   if(!LK.dbok)await notesLoad();
+  if(!LK.migrated){LK.migrated=true;migrateOldDrafts()}
   if(LK.builtN!==BANK.length)build();
   const W=el("div",{class:"lk"});app.append(W);
   if(ST.mg==null){W.append(groupPrompt());}
@@ -1502,7 +1542,7 @@ async function renderLek(keepScroll){
   W.append(missingList(),backupBox(),el("p",{class:"hint lk-src",text:`Timeplan fra TP, sist hentet ${fmtTime(LK.tp.hentet)}${LK.tp.sjekket&&LK.tp.sjekket!==LK.tp.hentet?`, sist sjekket ${fmtTime(LK.tp.sjekket)}`:""}. `}));
   if(keepScroll)window.scrollTo(0,y);else if(!LK.pin)window.scrollTo(0,0);else pinTabs();
 }
-function rerender(){renderLek(true)}
+function rerender(){richHintHide();autoFlush();autoEd=null;tblBarHide();renderLek(true)}
 const fmtTime=iso=>{if(!iso)return "–";const d=new Date(iso);return `${d.getDate()}. ${MS[d.getMonth()]} kl. ${String(d.getHours()).padStart(2,"0")}.${String(d.getMinutes()).padStart(2,"0")}`};
 
 function groupPrompt(){
@@ -1660,28 +1700,1027 @@ function card(it,compact){
 /* ---------- notater ---------- */
 const hasNote=it=>{const n=LK.notes[it.key];return !!(n&&(n.sum||n.stikk||(n.img&&n.img.length)))};
 function baseNote(it){const N=(LK.lek&&LK.lek.notes)||{};for(const d of it.ds)if(N[d])return N[d];return N[it.key]||null}
+
+/* Mini-markup: alt escapes først, deretter hvitelistes kun **fet**, *kursiv*.
+   noteBlocks er ren funksjon (testbar uten DOM); renderNote bygger DOM av den. */
+function noteEsc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function noteInline(s){
+  return noteEsc(s)
+    .replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>")
+    .replace(/\*([^*\n]+)\*/g,"<i>$1</i>");
+}
+function noteBlocks(text){
+  const lines=String(text==null?"":text).replace(/\r\n?/g,"\n").split("\n"),out=[];
+  let para=[],cur=null;
+  const flushP=()=>{if(para.length){out.push({t:"p",lines:para});para=[]}};
+  for(const raw of lines){
+    const line=raw.replace(/\s+$/,"");
+    if(!line.trim()){flushP();cur=null;continue}
+    let m;
+    if(m=line.match(/^(#{1,2})\s+(.+)$/)){flushP();cur=null;out.push({t:"h"+m[1].length,lines:[m[2]]})}
+    else if(m=line.match(/^-\s+(.+)$/)){flushP();if(!cur){cur={t:"ul",lines:[]};out.push(cur)}cur.lines.push(m[1])}
+    else{cur=null;para.push(line)}
+  }
+  flushP();return out;
+}
+function noteHtml(tag,cls,inner){const e=el(tag,cls?{class:cls}:{});e.innerHTML=inner;return e}
+function renderNote(text){
+  const w=el("div",{class:"lk-rtext"});
+  for(const b of noteBlocks(text)){
+    if(b.t==="p")w.append(noteHtml("p","lk-pt",b.lines.map(noteInline).join("<br>")));
+    else if(b.t==="ul"){const ul=el("ul");b.lines.forEach(l=>ul.append(noteHtml("li","",noteInline(l))));w.append(ul)}
+    else w.append(noteHtml(b.t==="h1"?"h3":"h4","lk-nh"+b.t.slice(1),noteInline(b.lines[0])));
+  }
+  return w;
+}
+/* Stikkord: én linje per punkt (som før), med inline-formatering; «- » fjernes. */
+function renderStikk(lines){
+  const ul=el("ul");
+  for(const s of lines){const t=String(s).replace(/^-\s+/,"").trim();if(t)ul.append(noteHtml("li","",noteInline(t)))}
+  return ul;
+}
+
+/* ---------- rik tekst (WYSIWYG) ----------
+   Notater lagres som sanitert HTML i sum/stikk med flagg f:1. Eldre notater
+   (ren tekst med mini-markup) vises som før og konverteres ved redigering.
+   Synk, sikkerhetskopi og sletting er uendret (samme felt, fletting på t).
+   Streng hviteliste ved både lagring og visning: ingen script, bilder eller lenker. */
+const ISMAC=/Mac|iPhone|iPad|iPod/.test((navigator.platform||"")+" "+(navigator.userAgent||""));
+const MOD=ISMAC?"Cmd":"Ctrl";
+const RICH_TAGS={P:1,BR:1,B:1,STRONG:1,I:1,EM:1,U:1,S:1,SPAN:1,H1:1,H2:1,H3:1,H4:1,UL:1,OL:1,LI:1,DIV:1,DETAILS:1,SUMMARY:1,TABLE:1,THEAD:1,TBODY:1,TR:1,TH:1,TD:1};
+const RICH_DROP={SCRIPT:1,STYLE:1,IFRAME:1,OBJECT:1,EMBED:1,LINK:1,META:1,INPUT:1,BUTTON:1,TEXTAREA:1,SELECT:1,FORM:1};
+const RICH_STYLE={color:1,"background-color":1,"font-weight":1,"font-style":1,"text-decoration":1};
+function safeColor(v){return /^(#[0-9a-fA-F]{3,8}|rgba?\(\s*[\d\s.,%]+\s*\)|[a-zA-Z]{3,20})$/.test(String(v).trim())}
+function cleanStyle(style){
+  const out=[];
+  for(const decl of String(style||"").split(";")){
+    const i=decl.indexOf(":");if(i<0)continue;
+    const prop=decl.slice(0,i).trim().toLowerCase(),val=decl.slice(i+1).trim();
+    if(!RICH_STYLE[prop]||!val)continue;
+    if((prop==="color"||prop==="background-color")&&!safeColor(val))continue;
+    if(prop==="font-weight"&&!/^(bold|[1-9]00)$/.test(val))continue;
+    if(prop==="font-style"&&val!=="italic")continue;
+    if(prop==="text-decoration"&&!/^(underline|line-through)([ ,](underline|line-through))*$/.test(val))continue;
+    out.push(prop+": "+val);
+  }
+  return out.join("; ");
+}
+function sanitizeHtml(html){
+  const tpl=document.createElement("template");
+  tpl.innerHTML=String(html==null?"":html);
+  const root=document.createElement("div");
+  const walk=(src,dst)=>{
+    for(const child of src.childNodes){
+      if(child.nodeType===3){dst.append(document.createTextNode(child.textContent));continue}
+      if(child.nodeType!==1)continue;
+      const tag=child.tagName;
+      if(RICH_DROP[tag])continue;
+      if(!RICH_TAGS[tag]){walk(child,dst);continue} /* ukjent tag: behold bare teksten */
+      const e=document.createElement(tag.toLowerCase());
+      if(tag==="SPAN"||tag==="B"||tag==="STRONG"||tag==="I"||tag==="EM"||tag==="U"||tag==="S"){const st=cleanStyle(child.getAttribute("style"));if(st)e.setAttribute("style",st)}
+      else if(tag==="DETAILS"&&child.hasAttribute("open"))e.setAttribute("open","");
+      walk(child,e);dst.append(e);
+    }
+  };
+  walk(tpl.content,root);
+  return root.innerHTML;
+}
+function richView(html){const d=el("div",{class:"lk-rtext"});d.innerHTML=sanitizeHtml(html);return d}
+function htmlEmpty(html){
+  const d=document.createElement("div");d.innerHTML=sanitizeHtml(html);
+  return !d.textContent.replace(/\s/g,"");
+}
+/* Gamle notater (ren tekst/mini-markup) → HTML for editoren. Rene funksjoner. */
+function legacySumHtml(text){
+  return noteBlocks(text).map(b=>{
+    if(b.t==="p")return "<p>"+b.lines.map(noteInline).join("<br>")+"</p>";
+    if(b.t==="ul")return "<ul>"+b.lines.map(l=>"<li>"+noteInline(l)+"</li>").join("")+"</ul>";
+    const tag=b.t==="h1"?"h1":"h2";
+    return "<"+tag+">"+noteInline(b.lines[0])+"</"+tag+">";
+  }).join("");
+}
+function legacyStikkHtml(stikk){
+  const lines=Array.isArray(stikk)?stikk:String(stikk==null?"":stikk).split("\n");
+  const items=lines.map(s=>String(s).replace(/^-\s+/,"").trim()).filter(Boolean);
+  return items.length?"<ul>"+items.map(s=>"<li>"+noteInline(s)+"</li>").join("")+"</ul>":"";
+}
+/* Notion-stil snarveier mens man skriver (rene funksjoner, testes uten DOM) */
+function blockMark(text){
+  const t=String(text||"").trim();
+  if(t==="#")return"h1";if(t==="##")return"h2";if(t==="###")return"h3";
+  if(t==="-"||t==="*")return"ul";if(t==="1.")return"ol";if(t===">")return"toggle";
+  return null;
+}
+function inlineMark(upto){
+  const s=String(upto||"");
+  let m=s.match(/\*\*([^*\s](?:[^*\n]*[^*\s])?)\*\*$/);
+  if(m)return{start:s.length-m[0].length,inner:m[1],tag:"b"};
+  m=s.match(/(^|[^*])\*([^*\s](?:[^*\n]*[^*\s])?)\*$/);
+  if(m)return{start:s.length-m[0].length+m[1].length,inner:m[2],tag:"i"};
+  return null;
+}
+
+/* Én verktøylinje øverst; virker på feltet markøren står i (Oppsummering/Stikkord). */
+let richSel=null,richEd=null;
+function richSaveSel(ed){
+  if(!ed)return;
+  const s=window.getSelection();
+  if(s.rangeCount&&s.anchorNode&&ed.contains(s.anchorNode)){richSel=s.getRangeAt(0).cloneRange();richEd=ed}
+}
+function richRestore(){
+  if(!richEd)return false;
+  const s=window.getSelection();
+  try{
+    if(richSel&&richEd.contains(richSel.startContainer)){s.removeAllRanges();s.addRange(richSel)}
+    else{const r=document.createRange();r.selectNodeContents(richEd);r.collapse(false);s.removeAllRanges();s.addRange(r)}
+    richEd.focus();
+    return true;
+  }catch(e){return false}
+}
+function richEditor(html,label,ph){
+  const ed=el("div",{class:"lk-rich",contenteditable:"true",role:"textbox","aria-multiline":"true","aria-label":label,"data-ph":ph||""});
+  ed.innerHTML=sanitizeHtml(html);
+  ed.addEventListener("keyup",()=>richSaveSel(ed));
+  ed.addEventListener("mouseup",()=>richSaveSel(ed));
+  ed.addEventListener("input",e=>{if(e.isComposing)return;if(/^delete/.test(e.inputType||""))richReset(ed);richInline(ed);slashCheck(ed)});
+  /* lim inn: saniter HTML først, ellers ren tekst — hindrer at farlig HTML havner levende i editoren */
+  ed.addEventListener("paste",e=>{
+    e.preventDefault();
+    const cd=e.clipboardData;
+    if(!cd)return;
+    const html=cd.getData("text/html"),text=cd.getData("text/plain");
+    if(html)document.execCommand("insertHTML",false,sanitizeHtml(html));
+    else if(text)document.execCommand("insertText",false,text);
+  });
+  return ed;
+}
+/* Sletter man alt, blir en tom toggle/liste/overskrift ellers liggende igjen */
+function richReset(ed){
+  if(ed.textContent.trim()||ed.querySelector("table")||!ed.querySelector("details,ul,ol,h1,h2,h3"))return;
+  const p=document.createElement("p");p.appendChild(document.createElement("br"));
+  ed.replaceChildren(p);richCaretIn(p,true);richSaveSel(ed);
+}
+function richBlockShortcut(ed,e){
+  const sel=window.getSelection();
+  if(!sel.rangeCount||!sel.isCollapsed)return;
+  const node=sel.anchorNode;
+  if(!node||node.nodeType!==3||!ed.contains(node))return;
+  if(sel.anchorOffset!==node.textContent.length)return;
+  const mark=blockMark(node.textContent);
+  if(!mark)return;
+  let block=node.parentElement;
+  while(block&&block!==ed&&!/^(P|DIV|H1|H2|H3|H4|LI)$/.test(block.tagName))block=block.parentElement;
+  if(!block||block.tagName==="LI")return; /* allerede i en liste: ingen blokk-snarvei */
+  /* blokken må bare inneholde denne teksten (og evt. <br>) */
+  const onlyTextAndBr=b=>[...b.childNodes].every(c=>c===node||!c.textContent);
+  if(!onlyTextAndBr(block))return;
+  e.preventDefault();
+  if(block===ed)[...ed.childNodes].forEach(c=>{if(c!==node&&c.nodeType===1&&c.tagName==="BR")c.remove()});
+  /* tomme blokker får <br> (Chromes eget mønster) slik at de kan skrives i */
+  const fresh=document.createElement("br");
+  if(mark==="toggle"){
+    const d=document.createElement("details");d.open=true;
+    const s=document.createElement("summary");s.appendChild(fresh);
+    const p=document.createElement("p");p.appendChild(document.createElement("br"));
+    d.append(s,p);
+    (block===ed?node:block).replaceWith(d);
+    const r=document.createRange();r.setStart(s,0);r.collapse(true);
+    sel.removeAllRanges();sel.addRange(r);richSaveSel(ed);
+    return;
+  }
+  let holder;
+  if(mark==="ul"||mark==="ol"){
+    const list=document.createElement(mark),li=document.createElement("li");
+    li.appendChild(fresh);list.appendChild(li);holder=li;
+    (block===ed?node:block).replaceWith(list);
+  }else{
+    const h=document.createElement(mark);
+    h.appendChild(fresh);holder=h;
+    (block===ed?node:block).replaceWith(h);
+  }
+  const r=document.createRange();r.setStart(holder,0);r.collapse(true);
+  sel.removeAllRanges();sel.addRange(r);
+  richSaveSel(ed);
+}
+function richInline(ed){
+  const sel=window.getSelection();
+  if(!sel.rangeCount||!sel.isCollapsed)return;
+  const node=sel.anchorNode;
+  if(!node||node.nodeType!==3||!ed.contains(node))return;
+  const t=node.textContent,off=sel.anchorOffset;
+  const mark=inlineMark(t.slice(0,off));
+  if(!mark)return;
+  const before=t.slice(0,mark.start),after=t.slice(off),parent=node.parentNode;
+  const b=document.createElement(mark.tag);b.textContent=mark.inner;
+  if(before)parent.insertBefore(document.createTextNode(before),node);
+  parent.insertBefore(b,node);
+  const afterNode=document.createTextNode(after);
+  parent.replaceChild(afterNode,node);
+  const r=document.createRange();
+  if(after)r.setStart(afterNode,0);else r.setStartAfter(b);
+  r.collapse(true);
+  sel.removeAllRanges();sel.addRange(r);
+  const c=mark.tag==="b"?"bold":"italic";
+  if(!after&&document.queryCommandState(c))document.execCommand(c,false,null); /* skriv videre uten formatering */
+  richSaveSel(ed);
+}
+/* Setter inn en blokk (toggle/tabell) etter blokken markøren står i. */
+function richInsertBlock(ed,node,placeCaret,after){
+  if(!richRestore())return;
+  const sel=window.getSelection();
+  if(!sel.rangeCount||!sel.anchorNode||!ed.contains(sel.anchorNode))return;
+  let top=sel.anchorNode.nodeType===1?sel.anchorNode:sel.anchorNode.parentElement;
+  /* gå opp til blokken rett under editoren — aldri over editoren selv (tomt felt: anchorNode===ed) */
+  while(top&&top!==ed&&top.parentElement!==ed)top=top.parentElement;
+  if(!top)return;
+  if(top===ed){ed.append(node);if(after)ed.append(after)}
+  else{ed.insertBefore(node,top.nextSibling);if(after)ed.insertBefore(after,node.nextSibling)}
+  if(placeCaret)placeCaret(node,sel);
+  richSaveSel(ed);
+}
+function richInsertToggle(ed){
+  const d=document.createElement("details");d.open=true;
+  const s=document.createElement("summary");s.textContent="Overskrift";
+  const p=document.createElement("p");p.appendChild(document.createElement("br"));
+  d.append(s,p);
+  const after=document.createElement("p");after.appendChild(document.createElement("br"));
+  richInsertBlock(ed,d,(node,sel)=>{
+    const r=document.createRange();r.selectNodeContents(node.querySelector("summary"));
+    sel.removeAllRanges();sel.addRange(r);
+  },after);
+}
+function richInsertTable(ed,n){
+  n=n||3;
+  const t=document.createElement("table"),tb=document.createElement("tbody");
+  for(let r=0;r<n;r++){
+    const tr=document.createElement("tr");
+    for(let c=0;c<n;c++){
+      const cell=document.createElement(r===0?"th":"td");
+      cell.appendChild(document.createElement("br"));
+      tr.appendChild(cell);
+    }
+    tb.appendChild(tr);
+  }
+  t.append(tb);
+  const after=document.createElement("p");after.appendChild(document.createElement("br"));
+  richInsertBlock(ed,t,(node,sel)=>{richCaretIn(node.querySelector("th"),true)},after);
+}
+
+/* ---------- Notion-lignende tabellkontroller ----------
+   Store verktøylinjer er erstattet av diskrete kontroller utenfor notatinnholdet:
+   + ved høyre/nedre kant, radhåndtak til venstre og kolonnehåndtak over tabellen.
+   Trykk på et håndtak for overskrift, sett inn, dupliser, tøm og slett. */
+let tblUI=null,tblMenu=null,tblCell=null,tblTable=null,tblMenuKind=null,tblMenuCell=null;
+let tblAddRowBtn=null,tblAddColBtn=null,tblRowHandle=null,tblColHandle=null;
+const TBL_GRIP='<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="5" cy="3.5" r="1.25"/><circle cx="11" cy="3.5" r="1.25"/><circle cx="5" cy="8" r="1.25"/><circle cx="11" cy="8" r="1.25"/><circle cx="5" cy="12.5" r="1.25"/><circle cx="11" cy="12.5" r="1.25"/></svg>';
+function tblMenuClose(){if(tblMenu){tblMenu.remove();tblMenu=null}tblMenuKind=null;tblMenuCell=null}
+function tblControlsHide(){if(tblUI)tblUI.style.display="none";tblCell=null;tblTable=null}
+function tblBarHide(){
+  tblMenuClose();
+  if(tblUI){tblUI.remove();tblUI=null}
+  tblAddRowBtn=tblAddColBtn=tblRowHandle=tblColHandle=null;
+  tblCell=null;tblTable=null;
+}
+function tblCurrentCell(){
+  const s=window.getSelection();
+  if(!s.rangeCount||!s.anchorNode)return null;
+  let n=s.anchorNode.nodeType===1?s.anchorNode:s.anchorNode.parentElement;
+  while(n&&n.tagName!=="TD"&&n.tagName!=="TH"&&n.tagName!=="TABLE")n=n.parentElement;
+  return n&&(n.tagName==="TD"||n.tagName==="TH")?n:null;
+}
+function tblTouch(ed){
+  if(!ed||!autoEd||!autoEd.includes(ed))return;
+  autoDirty=true;
+  autoSave(); /* tabellhandlinger skal ikke kunne gå tapt mellom de periodiske lagringene */
+}
+function tblCaretAfterTable(table){
+  const ed=table.closest(".lk-rich");
+  let after=table.nextElementSibling;
+  if(!after||!/^(P|DIV)$/.test(after.tagName)){
+    after=document.createElement("p");after.appendChild(document.createElement("br"));
+    table.parentElement.insertBefore(after,table.nextSibling);
+  }
+  table.remove();
+  richCaretIn(after,true);
+  tblTouch(ed);
+  return null;
+}
+function tblAddRow(cell,before){
+  const ed=cell.closest(".lk-rich"),row=cell.parentElement,colIdx=[...row.children].indexOf(cell);
+  const newRow=document.createElement("tr");
+  for(let j=0;j<row.children.length;j++){const c=document.createElement("td");c.appendChild(document.createElement("br"));newRow.appendChild(c)}
+  row.parentElement.insertBefore(newRow,before?row:row.nextSibling);
+  const next=newRow.children[Math.min(colIdx,newRow.children.length-1)];
+  richCaretIn(next,true);tblTouch(ed);return next;
+}
+function tblAddCol(cell,before){
+  const ed=cell.closest(".lk-rich"),table=cell.closest("table"),row=cell.parentElement,colIdx=[...row.children].indexOf(cell);
+  [...table.querySelectorAll("tr")].forEach(r=>{
+    const cs=[...r.children],ref=cs[colIdx]||null;
+    const c=document.createElement(ref&&ref.tagName==="TH"?"TH":"TD");c.appendChild(document.createElement("br"));
+    r.insertBefore(c,before?ref:(ref?ref.nextSibling:null));
+  });
+  const next=row.children[before?colIdx:colIdx+1];
+  richCaretIn(next,true);tblTouch(ed);return next;
+}
+function tblDelRow(cell){
+  const ed=cell.closest(".lk-rich"),table=cell.closest("table"),row=cell.parentElement;
+  const rows=[...table.querySelectorAll("tr")],idx=rows.indexOf(row),colIdx=[...row.children].indexOf(cell);
+  if(rows.length<=1)return tblCaretAfterTable(table);
+  row.remove();
+  const rows2=[...table.querySelectorAll("tr")],target=rows2[Math.min(idx,rows2.length-1)];
+  const next=target.children[Math.min(colIdx,target.children.length-1)];
+  richCaretIn(next,true);tblTouch(ed);return next;
+}
+function tblDelCol(cell){
+  const ed=cell.closest(".lk-rich"),table=cell.closest("table"),row=cell.parentElement,colIdx=[...row.children].indexOf(cell);
+  if(row.children.length<=1)return tblCaretAfterTable(table);
+  [...table.querySelectorAll("tr")].forEach(r=>{const cs=[...r.children];if(cs[colIdx])cs[colIdx].remove()});
+  const next=row.children[Math.min(colIdx,row.children.length-1)];
+  richCaretIn(next,true);tblTouch(ed);return next;
+}
+function tblSetCellTag(c,tag){
+  if(c.tagName===tag)return c;
+  const n=document.createElement(tag);
+  while(c.firstChild)n.appendChild(c.firstChild);
+  c.replaceWith(n);return n;
+}
+function tblHeaderRow(cell,force){
+  const ed=cell.closest(".lk-rich"),row=cell.parentElement,idx=[...row.children].indexOf(cell);
+  const make=typeof force==="boolean"?force:![...row.children].every(c=>c.tagName==="TH");
+  [...row.children].forEach(c=>tblSetCellTag(c,make?"TH":"TD"));
+  const next=row.children[idx];richCaretIn(next,true);tblTouch(ed);return next;
+}
+function tblHeaderCol(cell,force){
+  const ed=cell.closest(".lk-rich"),table=cell.closest("table"),row=cell.parentElement,colIdx=[...row.children].indexOf(cell);
+  const cells=[...table.querySelectorAll("tr")].map(r=>r.children[colIdx]).filter(Boolean);
+  const make=typeof force==="boolean"?force:!cells.every(c=>c.tagName==="TH");
+  let next=null;
+  [...table.querySelectorAll("tr")].forEach(r=>{
+    const old=r.children[colIdx];if(!old)return;
+    const n=tblSetCellTag(old,make?"TH":"TD");if(r===row)next=n;
+  });
+  if(next){richCaretIn(next,true);tblTouch(ed)}
+  return next;
+}
+function tblDuplicateRow(cell){
+  const ed=cell.closest(".lk-rich"),row=cell.parentElement,colIdx=[...row.children].indexOf(cell);
+  const copy=row.cloneNode(true);row.parentElement.insertBefore(copy,row.nextSibling);
+  const next=copy.children[Math.min(colIdx,copy.children.length-1)];
+  richCaretIn(next,true);tblTouch(ed);return next;
+}
+function tblDuplicateCol(cell){
+  const ed=cell.closest(".lk-rich"),table=cell.closest("table"),row=cell.parentElement,colIdx=[...row.children].indexOf(cell);
+  let next=null;
+  [...table.querySelectorAll("tr")].forEach(r=>{
+    const old=r.children[colIdx];if(!old)return;
+    const copy=old.cloneNode(true);old.parentElement.insertBefore(copy,old.nextSibling);if(r===row)next=copy;
+  });
+  if(next){richCaretIn(next,true);tblTouch(ed)}
+  return next;
+}
+function tblClearRow(cell){
+  const ed=cell.closest(".lk-rich"),row=cell.parentElement,colIdx=[...row.children].indexOf(cell);
+  [...row.children].forEach(c=>c.replaceChildren(document.createElement("br")));
+  const next=row.children[colIdx];richCaretIn(next,true);tblTouch(ed);return next;
+}
+function tblClearCol(cell){
+  const ed=cell.closest(".lk-rich"),table=cell.closest("table"),row=cell.parentElement,colIdx=[...row.children].indexOf(cell);
+  [...table.querySelectorAll("tr")].forEach(r=>{const c=r.children[colIdx];if(c)c.replaceChildren(document.createElement("br"))});
+  const next=row.children[colIdx];richCaretIn(next,true);tblTouch(ed);return next;
+}
+function tblClamp(v,a,b){return Math.max(a,Math.min(v,b))}
+function tblEnsureUI(){
+  if(tblUI)return;
+  tblUI=el("div",{class:"lk-tblui"});
+  const button=(cls,label,title,fn,text)=>{
+    const b=el("button",{type:"button",class:cls,title:title,"aria-label":label,onclick:fn});
+    if(text)b.textContent=text;return b;
+  };
+  tblAddRowBtn=button("lk-tblplus lk-tblplusrow","Legg til rad under","Sett inn en rad under den markerte raden",()=>tblRun(c=>tblAddRow(c,false),false),"+");
+  tblAddColBtn=button("lk-tblplus lk-tblpluscol","Legg til kolonne til høyre","Sett inn en kolonne til høyre for den markerte kolonnen",()=>tblRun(c=>tblAddCol(c,false),false),"+");
+  tblRowHandle=button("lk-tblhandle lk-tblrowhandle","Valg for rad","Radvalg: overskrift, sett inn, dupliser, tøm eller slett",()=>{
+    if(!tblCell)return;
+    if(tblMenu&&tblMenuKind==="row"&&tblMenuCell===tblCell)tblMenuClose();else tblMenuOpen(tblCell,"row",tblRowHandle);
+  });
+  tblColHandle=button("lk-tblhandle lk-tblcolhandle","Valg for kolonne","Kolonnevalg: overskrift, sett inn, dupliser, tøm eller slett",()=>{
+    if(!tblCell)return;
+    if(tblMenu&&tblMenuKind==="col"&&tblMenuCell===tblCell)tblMenuClose();else tblMenuOpen(tblCell,"col",tblColHandle);
+  });
+  tblRowHandle.innerHTML=TBL_GRIP;tblColHandle.innerHTML=TBL_GRIP;
+  tblUI.append(tblAddRowBtn,tblAddColBtn,tblRowHandle,tblColHandle);
+  tblUI.addEventListener("mousedown",e=>e.preventDefault());
+  document.body.append(tblUI);
+}
+function tblShowAt(table,cell){
+  if(!table||!cell||!table.contains(cell)||!LK.editing||!autoEd||!autoEd.some(ed=>ed.contains(cell)))return;
+  tblEnsureUI();
+  tblTable=table;tblCell=cell;
+  const t=table.getBoundingClientRect(),r=cell.parentElement.getBoundingClientRect(),c=cell.getBoundingClientRect();
+  const place=(b,x,y,w,h)=>{b.style.left=tblClamp(x,4,window.innerWidth-w-4)+"px";b.style.top=tblClamp(y,4,window.innerHeight-h-4)+"px"};
+  place(tblRowHandle,t.left-30,r.top+r.height/2-11,22,22);
+  place(tblColHandle,c.left+c.width/2-11,t.top-30,22,22);
+  place(tblAddColBtn,t.right+8,r.top+r.height/2-15,26,30);
+  place(tblAddRowBtn,c.left+c.width/2-15,t.bottom+8,30,26);
+  tblUI.style.display="block";
+}
+function tblCellFromPoint(table,x,y){
+  const rows=[...table.querySelectorAll("tr")];if(!rows.length)return null;
+  const dist=(r,horizontal)=>{
+    const b=r.getBoundingClientRect();
+    const dx=horizontal?(x<b.left?b.left-x:x>b.right?x-b.right:0):0;
+    const dy=horizontal?0:(y<b.top?b.top-y:y>b.bottom?y-b.bottom:0);
+    return dx+dy;
+  };
+  const row=rows.find(r=>{const b=r.getBoundingClientRect();return y>=b.top&&y<=b.bottom})||rows.reduce((a,b)=>dist(a,false)<=dist(b,false)?a:b);
+  const cells=[...row.children];if(!cells.length)return null;
+  return cells.find(c=>{const b=c.getBoundingClientRect();return x>=b.left&&x<=b.right})||cells.reduce((a,b)=>dist(a,true)<=dist(b,true)?a:b);
+}
+function tblRun(fn,keepMenu){
+  const c=tblCell;if(!c)return;
+  const kind=tblMenuKind,result=fn(c),next=result===undefined?c:result;
+  tblMenuClose();
+  const ed=next&&next.closest?next.closest(".lk-rich"):null;
+  if(next&&next.isConnected&&ed){
+    tblShowAt(next.closest("table"),next);richSaveSel(ed);
+    if(keepMenu)tblMenuOpen(next,kind==="col"?"col":"row",kind==="col"?tblColHandle:tblRowHandle);
+  }else tblControlsHide();
+}
+function tblMenuOpen(cell,kind,anchor){
+  if(!cell||!anchor)return;
+  tblMenuClose();tblCell=cell;tblTable=cell.closest("table");tblMenuKind=kind;tblMenuCell=cell;
+  const menu=el("div",{class:"lk-tblmenu",role:"menu","aria-label":kind==="row"?"Valg for rad":"Valg for kolonne"});
+  tblMenu=menu;
+  const add=(label,icon,fn,opts)=>{
+    opts=opts||{};
+    const b=el("button",{type:"button",class:"lk-tblmenuitem",role:opts.toggle?"menuitemcheckbox":"menuitem",title:label});
+    if(opts.toggle)b.setAttribute("aria-checked",opts.checked?"true":"false");
+    b.append(el("span",{class:"lk-tblmenuic",text:icon}),el("span",{text:label}));
+    if(opts.toggle)b.append(el("span",{class:"lk-tgl"+(opts.checked?" on":""),"aria-hidden":"true"}));
+    b.addEventListener("mousedown",e=>e.preventDefault());
+    b.addEventListener("click",()=>tblRun(fn,!!opts.keep));
+    menu.append(b);return b;
+  };
+  if(kind==="row"){
+    const checked=[...cell.parentElement.children].every(c=>c.tagName==="TH");
+    add("Overskriftsrad","▦",c=>tblHeaderRow(c),{toggle:true,checked:checked,keep:true});
+    add("Sett inn rad over","↑",c=>tblAddRow(c,true));
+    add("Sett inn rad under","↓",c=>tblAddRow(c,false));
+    add("Dupliser rad","⧉",tblDuplicateRow);
+    menu.append(el("div",{class:"lk-tblmenusep"}));
+    add("Tøm raden","⊘",tblClearRow);
+    add("Slett rad","×",tblDelRow);
+  }else{
+    const colIdx=[...cell.parentElement.children].indexOf(cell);
+    const cells=[...cell.closest("table").querySelectorAll("tr")].map(r=>r.children[colIdx]).filter(Boolean);
+    const checked=cells.every(c=>c.tagName==="TH");
+    add("Overskriftskolonne","▦",c=>tblHeaderCol(c),{toggle:true,checked:checked,keep:true});
+    add("Sett inn kolonne til venstre","←",c=>tblAddCol(c,true));
+    add("Sett inn kolonne til høyre","→",c=>tblAddCol(c,false));
+    add("Dupliser kolonne","⧉",tblDuplicateCol);
+    menu.append(el("div",{class:"lk-tblmenusep"}));
+    add("Tøm kolonnen","⊘",tblClearCol);
+    add("Slett kolonne","×",tblDelCol);
+  }
+  menu.addEventListener("mousedown",e=>e.preventDefault());
+  document.body.append(menu);
+  const a=anchor.getBoundingClientRect(),m=menu.getBoundingClientRect();
+  const left=kind==="row"?a.right+6:a.left,top=kind==="row"?a.top:a.bottom+6;
+  menu.style.left=tblClamp(left,8,window.innerWidth-m.width-8)+"px";
+  menu.style.top=tblClamp(top,8,window.innerHeight-m.height-8)+"px";
+}
+document.addEventListener("selectionchange",()=>{
+  if(!LK.editing||!autoEd){tblBarHide();return}
+  if(tblMenu)return;
+  const cell=tblCurrentCell();
+  if(cell&&autoEd.some(ed=>ed.contains(cell)))tblShowAt(cell.closest("table"),cell);else tblControlsHide();
+});
+document.addEventListener("pointermove",e=>{
+  if(!LK.editing||!autoEd){tblBarHide();return}
+  if((tblUI&&tblUI.contains(e.target))||(tblMenu&&tblMenu.contains(e.target))||tblMenu)return;
+  const tables=autoEd.flatMap(ed=>[...ed.querySelectorAll("table")]),pad=42;
+  let table=null;
+  for(const t of tables){const r=t.getBoundingClientRect();if(e.clientX>=r.left-pad&&e.clientX<=r.right+pad&&e.clientY>=r.top-pad&&e.clientY<=r.bottom+pad){table=t;break}}
+  if(!table){tblControlsHide();return}
+  let cell=e.target.closest?e.target.closest("td,th"):null;
+  if(!cell||!table.contains(cell))cell=tblCellFromPoint(table,e.clientX,e.clientY);
+  if(cell)tblShowAt(table,cell);
+});
+document.addEventListener("mousedown",e=>{
+  if(!tblMenu)return;
+  if(tblMenu.contains(e.target)||(tblUI&&tblUI.contains(e.target)))return;
+  tblMenuClose();
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&tblMenu)tblMenuClose()});
+document.addEventListener("scroll",()=>{
+  if(!tblUI)return;
+  if(tblMenu)tblMenuClose();
+  if(tblTable&&tblCell&&tblCell.isConnected){
+    const r=tblTable.getBoundingClientRect();
+    if(r.bottom<0||r.top>window.innerHeight)tblControlsHide();else tblShowAt(tblTable,tblCell);
+  }
+},true);
+addEventListener("resize",()=>{if(tblTable&&tblCell&&tblCell.isConnected)tblShowAt(tblTable,tblCell);else tblBarHide()});
+function richCaretIn(cell,toStart){
+  const sel=window.getSelection(),r=document.createRange();
+  if(cell.textContent.length===0){
+    /* tom blokk: Chromes eget mønster er <br> + markør på elementet (tomme tekstnoder ignoreres av Chrome) */
+    if(!cell.querySelector("br"))cell.appendChild(document.createElement("br"));
+    r.setStart(cell,0);
+  }else{
+    /* finn første/siste tekstnode i blokken */
+    const w=document.createTreeWalker(cell,NodeFilter.SHOW_TEXT);
+    let t=null,n;
+    if(toStart){t=w.nextNode()}else{while((n=w.nextNode()))t=n}
+    if(!t){t=document.createTextNode("");cell.appendChild(t)}
+    r.setStart(t,toStart?0:t.textContent.length);
+  }
+  r.collapse(true);
+  sel.removeAllRanges();sel.addRange(r);
+}
+
+/* ---------- ikoner (Word-kjente, enkle SVG) ---------- */
+const ICON={
+  ul:'<svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="2.6" cy="3.4" r="1.5"/><circle cx="2.6" cy="8" r="1.5"/><circle cx="2.6" cy="12.6" r="1.5"/><rect x="6.2" y="2.6" width="8.3" height="1.7" rx=".85"/><rect x="6.2" y="7.2" width="8.3" height="1.7" rx=".85"/><rect x="6.2" y="11.8" width="8.3" height="1.7" rx=".85"/></svg>',
+  ol:'<svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><text x="0.6" y="5.6" font-size="5.6">1</text><text x="0.6" y="10.6" font-size="5.6">2</text><text x="0.6" y="15.6" font-size="5.6">3</text><rect x="6.2" y="2.6" width="8.3" height="1.7" rx=".85"/><rect x="6.2" y="7.2" width="8.3" height="1.7" rx=".85"/><rect x="6.2" y="11.8" width="8.3" height="1.7" rx=".85"/></svg>',
+  table:'<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="1.6" y="2.6" width="12.8" height="10.8" rx="1.4"/><path d="M1.6 6.2h12.8M1.6 9.8h12.8M6.1 2.6v10.8M10 2.6v10.8"/></svg>',
+  toggle:'<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5L10.5 8L6 12.5"/></svg>',
+  color:'<svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><text x="2.2" y="11.6" font-size="11.5" font-weight="700" fill="currentColor">A</text><rect x="1.6" y="13.4" width="12.8" height="2.1" rx="1" fill="#b3261e"/></svg>',
+  marker:'<svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M9.8 2.2l4 4-7.2 7.2H2.4v-4.2z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M8.2 3.8l4 4" stroke="currentColor" stroke-width="1.3"/><rect x="1.8" y="13.6" width="12.4" height="1.9" rx=".95" fill="#ffe58a"/></svg>',
+  h1:'<span style="font-weight:800;font-size:12px">H1</span>',
+  h2:'<span style="font-weight:700;font-size:11px">H2</span>',
+  h3:'<span style="font-weight:600;font-size:10.5px">H3</span>',
+  p:'<span style="font-size:12px">¶</span>',
+  chev:'<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6L8 10.5L12.5 6"/></svg>'
+};
+
+/* ---------- slash-meny (Notion-stil): skriv / for å søke og sette inn ---------- */
+const SLASH_ITEMS=[
+  {label:"Tabell 2×2",hint:"2 kolonner og 2 rader",keys:["tabell 2","tabell 2x2","tabell 2×2","2x2","2×2"],icon:"table",run:ed=>richInsertTable(ed,2)},
+  {label:"Tabell 3×3",hint:"3 kolonner og 3 rader — Tab lager ny rad",keys:["tabell","tabell 3","tabell 3x3","tabell 3×3","3x3","3×3","table"],icon:"table",run:ed=>richInsertTable(ed,3)},
+  {label:"Tabell 4×4",hint:"4 kolonner og 4 rader",keys:["tabell 4","tabell 4x4","tabell 4×4","4x4","4×4"],icon:"table",run:ed=>richInsertTable(ed,4)},
+  {label:"Toggle — sammenleggbar blokk",hint:"Fold ut og skjul innhold med ▸",keys:["toggle","sammenleggbar","fold","skjul"],icon:"toggle",run:ed=>richInsertToggle(ed)},
+  {label:"Punktliste",hint:"Punkter med kulepunkt — Tab lager underpunkt",keys:["punktliste","punkt","liste","kulepunkt"],icon:"ul",run:ed=>richSlashCmd(ed,"insertUnorderedList")},
+  {label:"Nummerert liste",hint:"1, 2, 3 — Tab lager underpunkt (a, b, c)",keys:["nummerert","nummer","1, 2, 3"],icon:"ol",run:ed=>richSlashCmd(ed,"insertOrderedList")},
+  {label:"Overskrift 1",hint:"Stor overskrift",keys:["overskrift 1","overskrift","h1"],icon:"h1",run:ed=>richSlashCmd(ed,"formatBlock","<h1>")},
+  {label:"Overskrift 2",hint:"Mellomstor overskrift",keys:["overskrift 2","h2"],icon:"h2",run:ed=>richSlashCmd(ed,"formatBlock","<h2>")},
+  {label:"Overskrift 3",hint:"Liten overskrift",keys:["overskrift 3","h3"],icon:"h3",run:ed=>richSlashCmd(ed,"formatBlock","<h3>")},
+  {label:"Normal tekst",hint:"Vanlig avsnitt",keys:["normal","tekst","avsnitt"],icon:"p",run:ed=>richSlashCmd(ed,"formatBlock","<p>")}
+];
+let slash=null;
+function richSlashCmd(ed,name,val){
+  if(!richRestore())return;
+  document.execCommand(name,false,val===undefined?null:val);
+  richSaveSel(ed);
+}
+function slashClose(){if(slash&&slash.menu)slash.menu.remove();slash=null}
+function slashMatches(q){
+  const s=String(q||"").trim().toLowerCase();
+  if(!s)return SLASH_ITEMS;
+  return SLASH_ITEMS.filter(it=>it.keys.some(k=>k.includes(s))||it.label.toLowerCase().includes(s));
+}
+function slashRender(){
+  if(!slash)return;
+  const items=slashMatches(slash.query);
+  if(slash.idx>=items.length)slash.idx=Math.max(0,items.length-1);
+  slash.items=items;
+  slash.menu.replaceChildren(...items.map((it,i)=>{
+    const b=el("button",{type:"button",class:"lk-slash-item"+(i===slash.idx?" on":""),onmousedown:e=>e.preventDefault(),onclick:()=>slashRun(it)});
+    b.innerHTML='<span class="lk-slash-ic">'+(ICON[it.icon]||"")+'</span><span><b>'+it.label+"</b>"+(it.hint?'<span class="lk-slash-hint">'+it.hint+"</span>":"")+"</span>";
+    b.addEventListener("mouseenter",()=>{
+      if(!slash||slash.idx===i)return;
+      slash.idx=i;
+      /* Ikke bygg menyen på nytt under pekeren — da forsvinner klikkmålet. */
+      [...slash.menu.querySelectorAll(".lk-slash-item")].forEach((x,j)=>x.classList.toggle("on",j===i));
+    });
+    return b;
+  }));
+  if(!items.length)slash.menu.append(el("div",{class:"lk-slash-empty",text:"Ingen treff — prøv «tabell», «toggle» eller «liste»"}));
+}
+function slashOpen(ed,node,start,query){
+  if(!slash){
+    slash={ed:ed,menu:el("div",{class:"lk-slash",role:"listbox","aria-label":"Sett inn"}),idx:0,items:[]};
+    document.body.append(slash.menu);
+    slash.menu.addEventListener("mousedown",e=>e.preventDefault());
+  }
+  slash.ed=ed;slash.node=node;slash.start=start;slash.query=query;
+  slashRender();
+  const sel=window.getSelection();
+  if(sel.rangeCount){
+    const rect=sel.getRangeAt(0).getBoundingClientRect(),w=300;
+    slash.menu.style.left=Math.max(8,Math.min(rect.left,window.innerWidth-w-8))+"px";
+    slash.menu.style.top=Math.max(8,Math.min(rect.bottom+6,window.innerHeight-340))+"px";
+  }
+}
+function slashCheck(ed){
+  const sel=window.getSelection();
+  const close=()=>{if(slash&&slash.ed===ed)slashClose()};
+  if(!sel.rangeCount||!sel.isCollapsed){close();return}
+  const node=sel.anchorNode;
+  if(!node||node.nodeType!==3||!ed.contains(node)){close();return}
+  const upto=node.textContent.slice(0,sel.anchorOffset);
+  /* bare først på linja eller etter mellomrom, så «mmol/l» og «og/eller» ikke åpner menyen */
+  const m=upto.match(/(?:^|\s)\/((?:[a-zA-ZæøåÆØÅ0-9×][a-zA-ZæøåÆØÅ0-9× ,-]*)?)$/);
+  if(!m||(m[1]&&!slashMatches(m[1]).length)){close();return}
+  slashOpen(ed,node,upto.length-m[1].length-1,m[1]);
+}
+function slashRun(item){
+  if(!slash)return;
+  const ed=slash.ed,node=slash.node,start=slash.start,sel=window.getSelection();
+  slashClose();
+  /* fjern «/query» fra teksten og sett markøren der før kommandoen kjører */
+  try{
+    const r=document.createRange();
+    r.setStart(node,start);
+    r.setEnd(node,Math.min(sel.anchorOffset,node.textContent.length));
+    r.deleteContents();r.collapse(true);
+    sel.removeAllRanges();sel.addRange(r);
+    /* blokken er tom igjen? gi den <br> slik at den kan skrives i */
+    const block=node.parentElement;
+    if(block&&block.textContent===""&&!block.querySelector("br"))block.appendChild(document.createElement("br"));
+  }catch(e){}
+  richSaveSel(ed);
+  ed.focus();
+  item.run(ed);
+}
+document.addEventListener("mousedown",e=>{if(slash&&slash.menu&&!slash.menu.contains(e.target))slashClose()});
+function wireRich(ed,save){
+  ed.addEventListener("keydown",e=>{
+    const mod=e.metaKey||e.ctrlKey,k=(e.key||"").toLowerCase();
+    /* slash-meny åpen: piltaster velger, Enter/TAB kjører, Escape lukker */
+    if(slash&&slash.ed===ed){
+      if(e.key==="Escape"){e.preventDefault();slashClose();return}
+      if(e.key==="ArrowDown"||e.key==="ArrowUp"){
+        e.preventDefault();
+        const n=slash.items?slash.items.length:0;
+        if(n){slash.idx=(slash.idx+(e.key==="ArrowDown"?1:n-1))%n;slashRender()}
+        return;
+      }
+      if(e.key==="Enter"||e.key==="Tab"){
+        e.preventDefault();
+        const it=slash.items&&slash.items[slash.idx];
+        if(it)slashRun(it);else slashClose();
+        return;
+      }
+    }
+    /* Enter-oppførsel som i Notion */
+    if(e.key==="Enter"&&!e.shiftKey&&!mod){
+      const sel=window.getSelection();
+      if(sel.rangeCount&&sel.isCollapsed&&sel.anchorNode&&ed.contains(sel.anchorNode)){
+        const n=sel.anchorNode.nodeType===1?sel.anchorNode:sel.anchorNode.parentElement;
+        /* Enter i toggle-overskrift -> markøren hopper inni toggelen */
+        const summ=n?n.closest("summary"):null;
+        if(summ&&ed.contains(summ)){
+          const det=summ.parentElement;
+          if(det&&det.tagName==="DETAILS"){
+            e.preventDefault();
+            det.open=true;
+            const kids=[...det.children].filter(c=>c.tagName!=="SUMMARY");
+            let target=kids.length?kids[kids.length-1]:null;
+            if(!target||target.textContent.trim()!==""){
+              target=document.createElement("p");target.appendChild(document.createElement("br"));det.appendChild(target);
+            }
+            richCaretIn(target,true);richSaveSel(ed);
+            return;
+          }
+        }
+        /* Enter på tom linje inni en toggle -> hopp ut av toggelen */
+        const det=n?n.closest("details"):null;
+        if(det&&ed.contains(det)&&!(n&&n.closest("summary"))){
+          const block=n?n.closest("p,div,li"):null;
+          if(block&&block!==det&&block.textContent.trim()===""){
+            e.preventDefault();
+            let after=det.nextElementSibling;
+            if(!after||!/^(P|DIV)$/.test(after.tagName)){
+              after=document.createElement("p");after.appendChild(document.createElement("br"));
+              det.parentElement.insertBefore(after,det.nextSibling);
+            }
+            richCaretIn(after,true);richSaveSel(ed);
+            return;
+          }
+        }
+        /* Enter på slutten av en overskrift -> nytt vanlig avsnitt (ikke ny overskrift) */
+        const h=n?n.closest("h1,h2,h3"):null;
+        if(h&&ed.contains(h)){
+          const r2=document.createRange();
+          r2.setStart(sel.anchorNode,sel.anchorOffset);
+          r2.setEnd(h,h.childNodes.length);
+          if(r2.toString().trim()===""){
+            e.preventDefault();
+            const p=document.createElement("p");p.appendChild(document.createElement("br"));
+            h.parentElement.insertBefore(p,h.nextSibling);
+            richCaretIn(p,true);richSaveSel(ed);
+            return;
+          }
+        }
+      }
+    }
+    if(e.key==="Tab"&&!mod){
+      const sel=window.getSelection();
+      let n=sel.rangeCount&&sel.anchorNode?(sel.anchorNode.nodeType===1?sel.anchorNode:sel.anchorNode.parentElement):null;
+      while(n&&n!==ed&&n.tagName!=="LI")n=n.parentElement;
+      if(n&&n!==ed&&n.tagName==="LI"){e.preventDefault();document.execCommand(e.shiftKey?"outdent":"indent",false,null);richSaveSel(ed);return}
+      /* Tab i tabell: hopp til neste celle; i siste celle lages en ny rad */
+      let cell=sel.rangeCount&&sel.anchorNode?(sel.anchorNode.nodeType===1?sel.anchorNode:sel.anchorNode.parentElement):null;
+      while(cell&&cell!==ed&&cell.tagName!=="TD"&&cell.tagName!=="TH")cell=cell.parentElement;
+      if(cell&&cell!==ed&&(cell.tagName==="TD"||cell.tagName==="TH")){
+        e.preventDefault();
+        const table=cell.closest("table");
+        if(!table)return;
+        const cells=[...table.querySelectorAll("th,td")];
+        const i=cells.indexOf(cell);
+        if(e.shiftKey){if(i>0)richCaretIn(cells[i-1],false)}
+        else if(i<cells.length-1)richCaretIn(cells[i+1],true);
+        else{
+          const row=cell.parentElement,newRow=document.createElement("tr");
+          for(let j=0;j<row.children.length;j++){const c=document.createElement("td");c.appendChild(document.createElement("br"));newRow.appendChild(c)}
+          row.parentElement.append(newRow);
+          richCaretIn(newRow.children[0],true);
+          tblTouch(ed);
+        }
+        richSaveSel(ed);
+      }
+      return;
+    }
+    if(mod&&!e.altKey&&!e.shiftKey){
+      if(k==="b"){e.preventDefault();document.execCommand("bold",false,null)}
+      else if(k==="i"){e.preventDefault();document.execCommand("italic",false,null)}
+      else if(k==="u"){e.preventDefault();document.execCommand("underline",false,null)}
+      else if(k==="s"){e.preventDefault();save()}
+    }else if(mod&&e.altKey&&/^Digit[123]$/.test(e.code||"")){
+      e.preventDefault();document.execCommand("formatBlock",false,"<h"+e.code.slice(5)+">");
+    }else if(e.key===" "&&!mod){
+      richBlockShortcut(ed,e);
+    }
+  });
+}
+const PALETTES={
+  graa:{navn:"Svart, grå og rød",text:[["#111827","Svart"],["#6b7280","Grå"],["#dc2626","Rød"]],
+    mark:[["#f3f4f6","Lys grå"],["#e5e7eb","Grå"],["#fee2e2","Lys rød"]]},
+  varm:{navn:"Varme farger",text:[["#dc2626","Rød"],["#ea580c","Oransje"],["#ca8a04","Gul"]],
+    mark:[["#fee2e2","Lys rød"],["#ffedd5","Fersken"],["#fef9c3","Lys gul"]]},
+  kald:{navn:"Kalde farger",text:[["#2563eb","Blå"],["#0891b2","Cyan"],["#16a34a","Grønn"]],
+    mark:[["#dbeafe","Lys blå"],["#cffafe","Lys cyan"],["#dcfce7","Lys grønn"]]},
+  lilla:{navn:"Lilla og rosa",text:[["#7c3aed","Lilla"],["#a855f7","Fiolett"],["#ec4899","Rosa"]],
+    mark:[["#ede9fe","Lys lilla"],["#fae8ff","Lys fiolett"],["#fce7f3","Lys rosa"]]},
+  jord:{navn:"Jordtoner",text:[["#92400e","Brun"],["#4d7c0f","Oliven"],["#0f766e","Teal"]],
+    mark:[["#e7e5e4","Varm grå"],["#ecfccb","Lys oliven"],["#ccfbf1","Lys teal"]]}
+};
+/* Dempet hjelpetekst for verktøylinjen. Den ligger utenfor editoren og
+   påvirker verken lagret HTML eller verktøylinjens høyde. */
+function richHintHide(){
+  if(richHintEl){richHintEl.remove();richHintEl=null}
+  if(richHintOwner){richHintOwner.removeAttribute("aria-describedby");richHintOwner=null}
+}
+function richHintShow(btn){
+  if(!btn||!btn.isConnected)return;
+  const text=btn.getAttribute("data-rich-hint");
+  if(!text)return;
+  if(richHintOwner===btn&&richHintEl)return;
+  richHintHide();
+  const tip=el("div",{class:"lk-rich-hint",id:"lk-rich-hint",role:"tooltip",text:text});
+  document.body.append(tip);
+  richHintEl=tip;richHintOwner=btn;
+  btn.setAttribute("aria-describedby","lk-rich-hint");
+  const r=btn.getBoundingClientRect(),t=tip.getBoundingClientRect();
+  const left=Math.max(8,Math.min(r.left+r.width/2-t.width/2,window.innerWidth-t.width-8));
+  let top=r.bottom+5;
+  if(top+t.height>window.innerHeight-8)top=r.top-t.height-5;
+  tip.style.left=left+"px";tip.style.top=Math.max(8,top)+"px";
+}
+function richToolbar(){
+  document.execCommand("styleWithCSS",false,false);
+  const withHint=(b,text)=>{b.setAttribute("data-rich-hint",text||b.getAttribute("aria-label")||"");b.removeAttribute("title");return b};
+  const btn=(label,title,fn,cls,hintText)=>withHint(el("button",{type:"button",class:"small ghost lk-tool"+(cls?" "+cls:""),"aria-label":title,onmousedown:e=>e.preventDefault(),onclick:fn,text:label}),hintText||title);
+  const cmd=name=>()=>{if(richRestore())document.execCommand(name,false,null)};
+  const colorCmd=(name,val)=>()=>{if(!richRestore())return;document.execCommand("styleWithCSS",false,true);document.execCommand(name,false,val);document.execCommand("styleWithCSS",false,false)};
+  const swatch=(color,title,fn)=>withHint(el("button",{type:"button",class:"lk-swatch","aria-label":title,style:"background:"+color,onmousedown:e=>e.preventDefault(),onclick:fn}),title);
+  const ibtn=(icon,title,fn,hintText)=>{const b=withHint(el("button",{type:"button",class:"small ghost lk-tool lk-ibtn","aria-label":title,onmousedown:e=>e.preventDefault(),onclick:fn}),hintText||title);b.innerHTML=ICON[icon]||"";return b};
+  const HL=(document.queryCommandSupported&&document.queryCommandSupported("hiliteColor"))?"hiliteColor":"backColor";
+  const hsel=el("select",{class:"lk-sel lk-hsel",title:"Overskrifttype — eller skriv # + mellomrom","aria-label":"Overskrifttype",onchange:e=>{if(richRestore())document.execCommand("formatBlock",false,"<"+e.target.value+">")}},
+    el("option",{value:"p",text:"Normal tekst"}),
+    el("option",{value:"h1",text:"Overskrift 1"}),
+    el("option",{value:"h2",text:"Overskrift 2"}),
+    el("option",{value:"h3",text:"Overskrift 3"}));
+  withHint(hsel,"Overskrift — # + mellomrom");
+  /* Farger: 3 prikker + ˇ for tekstfarge, 3 prikker + ˇ for markering.
+     Hver ˇ åpner en popup med 5 palett-forslag vist KUN som farger (ingen tekstnavn).
+     Klikk på en farge bruker den på merket tekst og gjør paletten aktiv (prikkene oppdateres). */
+  const dotsT=el("span",{class:"lk-swgroup lk-dots lk-dotsT"}),dotsM=el("span",{class:"lk-swgroup lk-dots lk-dotsM"});
+  const popT=el("div",{class:"lk-palpop lk-palpopT",role:"dialog","aria-label":"Tekstfarger"});
+  const popM=el("div",{class:"lk-palpop lk-palpopM",role:"dialog","aria-label":"Markeringsfarger"});
+  const buildPop=(pop,kind,activeKey)=>{
+    const key=kind==="T"?"lkpalT":"lkpalM";
+    pop.replaceChildren(...Object.entries(PALETTES).map(([k,p])=>{
+      const colors=kind==="T"?p.text:p.mark;
+      const row=el("div",{class:"lk-palrow"+(k===activeKey?" on":""),role:"button",tabindex:"0","aria-label":"Velg fargepalett",onclick:()=>{store.set(key,k);fill()}});
+      row.append(...colors.map(([c,t])=>swatch(c,(kind==="T"?"Tekstfarge: ":"Markering: ")+t,e=>{
+        e.stopPropagation();
+        store.set(key,k);
+        colorCmd(kind==="T"?"foreColor":HL,c)();
+        fill();
+      })));
+      return row;
+    }));
+  };
+  const fill=()=>{
+    const KT=store.get("lkpalT","graa"),KM=store.get("lkpalM","graa");
+    const PT=PALETTES[KT]||PALETTES.graa,PM=PALETTES[KM]||PALETTES.graa;
+    dotsT.replaceChildren(...PT.text.slice(0,3).map(([c,t])=>swatch(c,"Tekstfarge: "+t,colorCmd("foreColor",c))));
+    dotsM.replaceChildren(...PM.mark.slice(0,3).map(([c,t])=>swatch(c,"Markering: "+t,colorCmd(HL,c))));
+    buildPop(popT,"T",PALETTES[KT]?KT:"graa");
+    buildPop(popM,"M",PALETTES[KM]?KM:"graa");
+  };
+  fill();
+  popT.style.display="none";popM.style.display="none";
+  popT.addEventListener("mousedown",e=>e.preventDefault());
+  popM.addEventListener("mousedown",e=>e.preventDefault());
+  const togglePop=(pop,btn)=>{
+    const show=pop.style.display==="none";
+    for(const c of palPopCtls)if(c.pop!==pop)c.pop.style.display="none";
+    if(show){
+      const r=btn.getBoundingClientRect();
+      pop.style.left=Math.max(8,Math.min(r.left,window.innerWidth-370))+"px";
+      pop.style.top=Math.max(8,Math.min(r.bottom+6,window.innerHeight-440))+"px";
+    }
+    pop.style.display=show?"block":"none";
+  };
+  const chevT=el("button",{type:"button",class:"small ghost lk-tool lk-ibtn",title:"Flere tekstfarger — velg mellom 5 paletter","aria-label":"Flere tekstfarger",onmousedown:e=>e.preventDefault(),onclick:()=>togglePop(popT,chevT)});
+  chevT.innerHTML=ICON.chev;
+  withHint(chevT,"Flere tekstfarger — 5 paletter");
+  const chevM=el("button",{type:"button",class:"small ghost lk-tool lk-ibtn",title:"Flere markeringer — velg mellom 5 paletter","aria-label":"Flere markeringer",onmousedown:e=>e.preventDefault(),onclick:()=>togglePop(popM,chevM)});
+  chevM.innerHTML=ICON.chev;
+  withHint(chevM,"Flere markeringer — 5 paletter");
+  const sep=()=>el("span",{class:"lk-sep"});
+  const bar=el("div",{class:"lk-ntool lk-ntool-top"},
+    btn("B","Fet — "+MOD+"+B",cmd("bold"),"lk-b"),
+    btn("I","Kursiv — "+MOD+"+I",cmd("italic"),"lk-i"),
+    btn("U","Understreking — "+MOD+"+U",cmd("underline"),"lk-u"),
+    hsel,
+    ibtn("ul","Punktliste — eller skriv / punktliste. Tab i et punkt lager underpunkt.",cmd("insertUnorderedList"),"Punktliste — /punktliste · Tab = underpunkt"),
+    ibtn("ol","Nummerert liste — eller skriv / nummerert. Tab lager underpunkt (a, b, c …).",cmd("insertOrderedList"),"Nummerert liste — /nummerert"),
+    ibtn("table","Tabell (3×3) — skriv / tabell for å velge størrelse (2×2, 3×3, 4×4). Tab hopper mellom celler og lager ny rad i siste celle.",()=>{if(richEd)richInsertTable(richEd,3)},"Tabell — /tabell (2×2, 3×3, 4×4)"),
+    ibtn("toggle","Toggle (sammenleggbar blokk) — skriv / toggle eller > + mellomrom. Enter i overskriften tar deg inni toggelen.",()=>{if(richEd)richInsertToggle(richEd)},"Toggle — /toggle eller > + mellomrom"),
+    btn("Tx","Fjern formatering på merket tekst",cmd("removeFormat")),
+    sep(),dotsT,chevT,sep(),dotsM,chevM,popT,popM);
+  const hintTarget=e=>{const b=e.target&&e.target.closest?e.target.closest("[data-rich-hint]"):null;return b&&bar.contains(b)?b:null};
+  bar.addEventListener("pointerover",e=>{const b=hintTarget(e);if(b)richHintShow(b)});
+  bar.addEventListener("pointerout",e=>{
+    const b=hintTarget(e);if(!b||richHintOwner!==b)return;
+    if(e.relatedTarget&&b.contains(e.relatedTarget))return;
+    richHintHide();
+  });
+  bar.addEventListener("focusin",e=>{const b=hintTarget(e);if(b)richHintShow(b)});
+  bar.addEventListener("focusout",e=>{
+    const b=hintTarget(e);if(!b||richHintOwner!==b)return;
+    if(e.relatedTarget&&b.contains(e.relatedTarget))return;
+    richHintHide();
+  });
+  bar.addEventListener("scroll",richHintHide);
+  palPopCtls=[{pop:popT,btn:chevT},{pop:popM,btn:chevM}];
+  return bar;
+}
+/* Hjelpeteksten skal ikke henge igjen etter klikk, scrolling eller Escape. */
+document.addEventListener("pointerdown",()=>richHintHide(),true);
+document.addEventListener("scroll",()=>richHintHide(),true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")richHintHide()});
+/* lukk farge-popups ved klikk utenfor eller Escape */
+document.addEventListener("mousedown",e=>{
+  for(const c of palPopCtls){
+    if(c.pop.style.display==="none")continue;
+    if(c.pop.contains(e.target)||c.btn.contains(e.target))continue;
+    c.pop.style.display="none";
+  }
+});
+document.addEventListener("keydown",e=>{
+  if(e.key!=="Escape")return;
+  for(const c of palPopCtls)c.pop.style.display="none";
+});
+
+/* ---------- automatisk lagring ----------
+   Endringer lagres DIREKTE i notatet hvert 5. sekund mens du skriver, og ved
+   navigasjon, fane-bytte og faner som lukkes — som i Notion finnes ingen
+   separat ulagret tilstand. «Avbryt» gjenoppretter notatet slik det var da
+   redigeringsøkten startet (snapshot). Lagring skjer lokalt og synkes som vanlig. */
+function autoSave(){
+  if(!LK.editing||!autoEd)return;
+  const key=LK.editing;
+  const sum=htmlEmpty(autoEd[0].innerHTML)?"":sanitizeHtml(autoEd[0].innerHTML);
+  const stikk=htmlEmpty(autoEd[1].innerHTML)?"":sanitizeHtml(autoEd[1].innerHTML);
+  const prev=LK.notes[key];
+  if(prev&&prev.sum===sum&&prev.stikk===stikk){autoDirty=false;return}
+  const n=Object.assign({},prev||{},{sum:sum,stikk:stikk,t:Date.now(),title:(prev&&prev.title)||editTitle,f:1});
+  LK.notes[key]=n;
+  dbPut("notes",key,n);
+  changed();
+  autoDirty=false;
+  lastAuto=Date.now();
+  autoPaint();
+}
+function autoFlush(){if(autoDirty)autoSave()}
+function autoPaint(){
+  const e=document.getElementById("lk-draftst");
+  if(!e||!LK.editing)return;
+  e.textContent=lastAuto?("Lagret automatisk kl. "+new Date(lastAuto).toLocaleTimeString("no",{hour:"2-digit",minute:"2-digit"})):"Endringer lagres automatisk mens du skriver";
+}
+setInterval(()=>{if(LK.editing&&autoDirty)autoSave()},5000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")autoFlush()});
+addEventListener("pagehide",()=>autoFlush());
+addEventListener("beforeunload",()=>autoFlush());
+/* klikk utenfor notatboksen mens du redigerer: lagre før siden byttes */
+document.addEventListener("click",e=>{
+  if(!LK.editing||!autoDirty)return;
+  const t=e.target;
+  if(!(t&&t.closest&&t.closest(".lk-note")))autoFlush();
+},true);
+/* Engangsmigrering: gamle separate utkast (nøkkel «lkdraft») skrives inn i notatene,
+   slik at innhold som bare fantes som utkast blir synlig i visningen igjen. */
+function migrateOldDrafts(){
+  const d=store.get("lkdraft",null);
+  if(!d||typeof d!=="object")return false;
+  let any=false;
+  for(const k of Object.keys(d)){
+    const v=d[k];
+    if(!v||typeof v!=="object")continue;
+    const cur=LK.notes[k];
+    if(!cur||(v.t||0)>(cur.t||0)){
+      LK.notes[k]=Object.assign({},cur||{},{sum:v.sum||"",stikk:v.stikk||"",t:v.t||Date.now(),f:1});
+      dbPut("notes",k,LK.notes[k]);
+      any=true;
+    }
+  }
+  try{localStorage.removeItem(PFX+"lkdraft")}catch(e){}
+  if(any)lastAuto=Date.now();
+  return any;
+}
+
 function noteBox(it){
   const base=baseNote(it),mine=LK.notes[it.key],box=el("div",{class:"lk-note"});
+  const hasMine=!!(mine&&(mine.sum||mine.stikk));
   if(LK.editing===it.key){
-    const cur=mine||{sum:base?base.sum:"",stikk:base?(base.stikk||[]).join("\n"):""};
-    const ta1=el("textarea",{rows:"4","aria-label":"Oppsummering"});ta1.value=cur.sum||"";
-    const ta2=el("textarea",{rows:"6","aria-label":"Stikkord, ett per linje"});ta2.value=cur.stikk||"";
-    box.append(el("label",{class:"lk-lab",text:"Oppsummering"}),ta1,el("label",{class:"lk-lab",text:"Stikkord (ett per linje)"}),ta2,
-      el("div",{class:"lk-nbtn"},el("button",{class:"small",onclick:async()=>{const n=Object.assign({},LK.notes[it.key]||{},{sum:ta1.value.trim(),stikk:ta2.value.trim(),t:Date.now(),title:it.t});LK.notes[it.key]=n;await dbPut("notes",it.key,n);LK.editing=null;changed();toast("Notatet er lagret");rerender()},text:"Lagre"}),
-        el("button",{class:"small ghost",onclick:()=>{LK.editing=null;rerender()},text:"Avbryt"})));
+    let sumInit="",stikkInit="";
+    if(hasMine&&mine.f){sumInit=mine.sum||"";stikkInit=mine.stikk||""}
+    else if(hasMine){sumInit=legacySumHtml(mine.sum);stikkInit=legacyStikkHtml(mine.stikk)}
+    else if(base){sumInit=legacySumHtml(base.sum);stikkInit=legacyStikkHtml(base.stikk)}
+    /* snapshot for «Avbryt» — tas bare én gang per redigeringsøkt */
+    if(!editSnap||editSnap.key!==it.key)editSnap={key:it.key,note:mine?JSON.parse(JSON.stringify(mine)):null};
+    editTitle=it.t;
+    const ed1=richEditor(sumInit,"Oppsummering","Skriv oppsummering … — / for kommandoer");
+    const ed2=richEditor(stikkInit,"Stikkord","Skriv stikkord … — / for kommandoer");
+    autoEd=[ed1,ed2];autoDirty=false;
+    const markDirty=()=>{autoDirty=true};
+    for(const e of [ed1,ed2])new MutationObserver(markDirty).observe(e,{childList:true,subtree:true,characterData:true,attributes:true});
+    const save=async()=>{
+      const sum=htmlEmpty(ed1.innerHTML)?"":sanitizeHtml(ed1.innerHTML);
+      const stikk=htmlEmpty(ed2.innerHTML)?"":sanitizeHtml(ed2.innerHTML);
+      const n=Object.assign({},LK.notes[it.key]||{},{sum:sum,stikk:stikk,t:Date.now(),title:it.t,f:1});
+      LK.notes[it.key]=n;await dbPut("notes",it.key,n);
+      editSnap=null;autoDirty=false;autoEd=null;tblBarHide();lastAuto=Date.now();
+      LK.editing=null;changed();toast("Notatet er lagret");rerender();
+    };
+    const cancel=async()=>{
+      /* gjenopprett notatet slik det var da redigeringen startet */
+      if(editSnap&&editSnap.key===it.key){
+        /* ny tid, ellers henter synk tilbake det som ble autolagret og avbrutt */
+        const now=LK.notes[it.key],old=editSnap.note;
+        if((now&&now.t)!==(old&&old.t)){
+          const n=Object.assign({},old||{sum:"",stikk:"",title:it.t},{t:Date.now()});
+          LK.notes[it.key]=n;await dbPut("notes",it.key,n);
+          changed();
+        }
+      }
+      editSnap=null;autoDirty=false;autoEd=null;tblBarHide();LK.editing=null;rerender();
+    };
+    wireRich(ed1,save);wireRich(ed2,save);
+    const stText=el("span",{id:"lk-draftst"});
+    stText.textContent=lastAuto?("Lagret automatisk kl. "+new Date(lastAuto).toLocaleTimeString("no",{hour:"2-digit",minute:"2-digit"})):"Endringer lagres automatisk mens du skriver";
+    box.append(richToolbar(),
+      el("label",{class:"lk-lab",text:"Oppsummering"}),ed1,
+      el("label",{class:"lk-lab",text:"Stikkord"}),ed2,
+      el("div",{class:"lk-nbtn"},
+        el("button",{class:"small",title:"Lagre nå — endringer lagres uansett automatisk",onclick:save,text:"Lagre"}),
+        el("button",{class:"small ghost",title:"Forkast endringer gjort i denne redigeringsøkten",onclick:cancel,text:"Avbryt"})),
+      el("p",{class:"hint lk-draftst"},stText));
   }else{
-    const n=mine&&(mine.sum||mine.stikk)?{sum:mine.sum,stikk:String(mine.stikk||"").split("\n").filter(Boolean)}:base;
-    const top=el("div",{class:"lk-nh"},el("b",{text:"Oppsummering"}),el("span",{class:"lk-nsrc",text:mine&&(mine.sum||mine.stikk)?`Din versjon, sist endret ${fmtTime(new Date(mine.t).toISOString())}`:base?(base.kilde?"Utgangspunkt: "+base.kilde:"Utgangspunkt"):""}));
+    const n=hasMine?mine:base;
+    const top=el("div",{class:"lk-nh"},el("b",{text:"Oppsummering"}),el("span",{class:"lk-nsrc",text:hasMine?`Din versjon, sist endret ${fmtTime(new Date(mine.t).toISOString())}`:base?(base.kilde?"Utgangspunkt: "+base.kilde:"Utgangspunkt"):""}));
     box.append(top);
-    if(n){if(n.sum)box.append(el("p",{class:"lk-sumt",text:n.sum}));
-      if(n.stikk&&n.stikk.length){box.append(el("b",{class:"lk-sh",text:"Stikkord"}));const ul=el("ul");n.stikk.forEach(s=>ul.append(el("li",{text:s})));box.append(ul)}
-      if(!(mine&&(mine.sum||mine.stikk))&&base&&base.merk)box.append(el("p",{class:"hint lk-merk",text:base.merk}))}
-    else box.append(el("p",{class:"hint",text:"Ingen oppsummering ennå. Lysbildene fra denne økta mangler. Du kan skrive din egen."}));
+    if(n){
+      if(hasMine&&mine.f){
+        if(mine.sum)box.append(richView(mine.sum));
+        if(mine.stikk){box.append(el("b",{class:"lk-sh",text:"Stikkord"}));box.append(richView(mine.stikk))}
+      }else{
+        if(n.sum)box.append(renderNote(n.sum));
+        const sl=Array.isArray(n.stikk)?n.stikk:String(n.stikk||"").split("\n"),items=sl.map(s=>String(s).trim()).filter(Boolean);
+        if(items.length){box.append(el("b",{class:"lk-sh",text:"Stikkord"}));box.append(renderStikk(items))}
+      }
+      if(!hasMine&&base&&base.merk)box.append(el("p",{class:"hint lk-merk",text:base.merk}));
+    }else box.append(el("p",{class:"hint",text:"Ingen oppsummering ennå. Lysbildene fra denne økta mangler. Du kan skrive din egen."}));
     const gal=el("div",{class:"lk-gal"});
     ((mine&&mine.img)||[]).forEach(id=>{const src=LK.imgs[id];if(!src)return;gal.append(el("div",{class:"lk-im"},el("img",{src,alt:"Bilde i notatet",onclick:()=>openImg(src)}),el("button",{class:"lk-imx","aria-label":"Fjern bildet",onclick:async()=>{const m=LK.notes[it.key];m.img=m.img.filter(x=>x!==id);await dbPut("notes",it.key,m);delete LK.imgs[id];await dbPut("imgs",id,null);rerender()},text:"✕"})))});
     if(gal.childElementCount)box.append(gal); /* bilder fra tidligere versjon; nye kan ikke legges til (21. des) */
-    box.append(el("div",{class:"lk-nbtn"},el("button",{class:"small",onclick:()=>{LK.editing=it.key;rerender()},text:mine&&(mine.sum||mine.stikk)?"Rediger":"Rediger din versjon"}),
-      mine&&(mine.sum||mine.stikk)&&base?el("button",{class:"small ghost",onclick:async()=>{const m=LK.notes[it.key];m.sum="";m.stikk="";m.t=Date.now();await dbPut("notes",it.key,m);changed();toast("Tilbake til utgangspunktet");rerender()},text:"Tilbakestill til utgangspunktet"}):""));
+    box.append(el("div",{class:"lk-nbtn"},el("button",{class:"small",onclick:()=>{LK.editing=it.key;rerender()},text:hasMine?"Rediger":"Rediger din versjon"}),
+      hasMine&&base?el("button",{class:"small ghost",onclick:async()=>{const m=LK.notes[it.key];m.sum="";m.stikk="";m.f=0;m.t=Date.now();await dbPut("notes",it.key,m);changed();toast("Tilbake til utgangspunktet");rerender()},text:"Tilbakestill til utgangspunktet"}):""));
   }
   return box}
 function openImg(src){const o=el("div",{class:"lk-lb",role:"dialog","aria-label":"Bilde",onclick:()=>o.remove()},el("img",{src,alt:""}));document.body.append(o)}
@@ -1774,6 +2813,77 @@ button.lk-tag{cursor:pointer;font:inherit;font-size:.76rem;text-decoration:under
 .lk-sumt{margin:4px 0 8px}.lk-sh{display:block;font-size:.88rem}.lk-note ul{margin:4px 0 8px 18px;padding:0}.lk-merk{font-size:12px;margin:0 0 8px}
 .lk-note textarea{width:100%;font:inherit;font-size:.92rem;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:2px 0 8px;resize:vertical}
 .lk-lab{display:block;font-weight:600;font-size:.85rem}
+.lk-ntool{display:flex;gap:6px;flex-wrap:wrap;margin:3px 0 4px;align-items:center}
+.lk-ntool-top{padding:2px 0 8px;border:none;background:none;margin-bottom:4px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
+.lk-rich-hint{position:fixed;z-index:9700;pointer-events:none;color:#9b95a3;font-size:11px;font-weight:400;line-height:1.35;width:max-content;max-width:min(360px,calc(100vw - 16px));text-align:center;text-shadow:0 1px 0 rgba(255,255,255,.95)}
+.lk-ntool .lk-tool{min-height:34px;font-size:.85rem;padding:0 10px;border-radius:8px;font-weight:700}
+.lk-tool.lk-ibtn{min-width:36px;padding:0 7px;display:inline-flex;align-items:center;justify-content:center}
+.lk-tool.lk-b{font-weight:800}.lk-tool.lk-i{font-style:italic;font-family:Georgia,serif}.lk-tool.lk-u{text-decoration:underline}
+.lk-swatch{width:26px;height:26px;min-height:26px;min-width:26px;padding:0;border-radius:50%;border:1px solid var(--line);cursor:pointer;background:#fff}
+.lk-swatch-txt{width:auto;border-radius:6px;font-size:.75rem;font-weight:700;padding:0 6px}
+.lk-swgroup{display:inline-flex;gap:4px;align-items:center;flex-wrap:wrap}
+.lk-tlab{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--muted);margin-left:6px}
+.lk-tlab svg{opacity:.75;flex:0 0 auto}
+.lk-slash{position:fixed;z-index:9500;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 34px rgba(30,25,50,.22);padding:6px;width:300px;max-height:340px;overflow:auto}
+.lk-slash-item{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:7px 9px;border:none;background:none;border-radius:8px;cursor:pointer;font:inherit;font-size:.88rem;color:var(--ink)}
+.lk-slash-item.on,.lk-slash-item:hover{background:#f3f1f8}
+.lk-slash-ic{width:24px;flex:0 0 24px;display:inline-flex;justify-content:center;color:var(--muted)}
+.lk-slash-hint{display:block;font-size:11px;color:var(--muted);font-weight:400}
+.lk-slash-empty{padding:10px;font-size:.85rem;color:var(--muted)}
+.lk-draftst{font-size:12px;margin:8px 0 0}
+.lk-draftst .link{font-size:12px;padding:0;min-height:0}
+.lk-hsel{min-height:32px;font-size:.82rem;padding:4px 6px;border-radius:8px;width:auto}
+.lk-rich{border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:90px;background:#fff;font-size:.92rem;line-height:1.5;outline:none;margin:2px 0 10px}
+.lk-rich:focus{border-color:#8b8794}
+.lk-rich:empty:before{content:attr(data-ph);color:var(--muted);pointer-events:none}
+.lk-rich h1{font-size:1.25rem;margin:10px 0 4px}.lk-rich h2{font-size:1.1rem;margin:8px 0 4px}.lk-rich h3{font-size:1rem;margin:8px 0 4px}
+.lk-rich p,.lk-rich div{margin:4px 0}.lk-rich ul,.lk-rich ol{margin:4px 0 4px 22px;padding:0}
+.lk-rich li ul,.lk-rich li ol,.lk-rtext li ul,.lk-rtext li ol{margin:2px 0 2px 18px;padding:0}
+.lk-rich ul ul,.lk-rtext ul ul{list-style-type:circle}
+.lk-rich ul ul ul,.lk-rtext ul ul ul{list-style-type:square}
+.lk-rich ol ol,.lk-rtext ol ol{list-style-type:lower-alpha}
+.lk-rich ol ol ol,.lk-rtext ol ol ol{list-style-type:lower-roman}
+.lk-dots{flex:0 0 auto}
+.lk-sep{width:1px;align-self:stretch;background:var(--line);margin:2px 8px;flex:0 0 auto}
+.lk-palpop{position:fixed;z-index:9600;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 34px rgba(30,25,50,.22);padding:8px;width:max-content;max-width:min(380px,calc(100vw - 16px))}
+.lk-palrow{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:2px 0;padding:5px 7px;border-radius:8px;cursor:pointer}
+.lk-palrow:hover{background:#f3f1f8}
+.lk-palrow.on{background:#f1f0f3;box-shadow:inset 0 0 0 1px #c9c5cf}
+.lk-palrow .lk-swatch{width:24px;height:24px;min-width:24px;min-height:24px}
+.lk-tblui{position:fixed;inset:0;z-index:9550;pointer-events:none}
+.lk-tblui button{position:fixed;pointer-events:auto;display:flex;align-items:center;justify-content:center;padding:0;background:#fff;color:#73707c;border:1px solid #e3e1e8;box-shadow:0 1px 4px rgba(30,25,50,.12);cursor:pointer}
+.lk-tblui .lk-tblplus{width:26px;height:30px;min-width:26px;min-height:30px;border-radius:7px;font-size:18px;font-weight:400;line-height:1}
+.lk-tblui .lk-tblplusrow{width:30px;height:26px;min-width:30px;min-height:26px}
+.lk-tblui .lk-tblhandle{width:22px;height:22px;min-width:22px;min-height:22px;border-radius:5px}
+.lk-tblhandle svg{width:14px;height:14px;display:block}
+.lk-tblui button:hover,.lk-tblui button:focus-visible{background:#f1f0f3;color:#17151c;border-color:#c9c5cf;outline:none}
+.lk-tblmenu{position:fixed;z-index:9560;width:min(248px,calc(100vw - 16px));background:#fff;border:1px solid #e3e1e8;border-radius:10px;box-shadow:0 10px 30px rgba(30,25,50,.18);padding:5px}
+.lk-tblmenu .lk-tblmenuitem{display:flex;align-items:center;gap:9px;width:100%;min-height:34px;padding:6px 8px;border:0;background:transparent;border-radius:6px;text-align:left;font:inherit;font-size:.84rem;color:var(--ink);cursor:pointer;white-space:nowrap}
+.lk-tblmenu .lk-tblmenuitem:hover,.lk-tblmenu .lk-tblmenuitem:focus-visible{background:#f3f1f5;outline:none}
+.lk-tblmenuic{width:18px;flex:0 0 18px;text-align:center;color:var(--muted);font-size:15px;line-height:1}
+.lk-tblmenusep{height:1px;background:var(--line);margin:5px 4px}
+.lk-tgl{position:relative;width:30px;height:18px;flex:0 0 30px;margin-left:auto;border-radius:999px;background:#d8d5dc;transition:background .15s}
+.lk-tgl:after{content:"";position:absolute;width:14px;height:14px;left:2px;top:2px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform .15s}
+.lk-tgl.on{background:#55515e}.lk-tgl.on:after{transform:translateX(12px)}
+/* Toggle som i Notion: ingen boks — bare ▸ og tekst, innhold rykkes inn */
+.lk-rich details,.lk-rtext details{margin:2px 0;border:none;background:none;padding:0;border-radius:0}
+.lk-rich summary,.lk-rtext summary{cursor:pointer;padding:2px 0;font-weight:500}
+.lk-rich details[open]>summary,.lk-rtext details[open]>summary{margin-bottom:2px}
+.lk-rich details>:not(summary),.lk-rtext details>:not(summary){margin-left:26px}
+/* Tabell: samme tekststørrelse som brødtekst og romslige celler */
+.lk-rich table,.lk-rtext table{border-collapse:collapse;margin:10px 0;font-size:inherit;max-width:100%}
+.lk-rich th,.lk-rich td,.lk-rtext th,.lk-rtext td{border:1px solid var(--line);padding:8px 12px;min-width:104px;vertical-align:top;line-height:1.5}
+.lk-rich th,.lk-rtext th{background:#f6f5f7;font-weight:600;text-align:left}
+.lk-nhint{font-size:12px;margin:2px 0 8px}
+.lk-rtext{margin:4px 0 8px}
+.lk-rtext p.lk-pt{margin:0 0 8px}
+.lk-rtext p{margin:0 0 8px}
+.lk-rtext h1{font-size:1.15rem;margin:10px 0 4px}
+.lk-rtext h2{font-size:1.05rem;margin:8px 0 4px}
+.lk-rtext h3,.lk-rtext h3.lk-nh1{font-size:.98rem;margin:8px 0 4px}
+.lk-rtext h4,.lk-rtext h4.lk-nh2{font-size:.95rem;margin:8px 0 4px}
+.lk-rtext ul,.lk-rtext ol{margin:4px 0 8px 18px;padding:0}
+.lk-rtext li{margin:2px 0}
 .lk-nbtn{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}.lk-nbtn .small{min-height:32px;font-size:.82rem;padding:0 10px;border-radius:9px}
 .lk-gal{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 8px}
 .lk-im{position:relative}.lk-im img{width:130px;height:88px;object-fit:cover;border-radius:8px;border:1px solid var(--line);cursor:zoom-in;display:block}
