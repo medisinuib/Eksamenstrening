@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. */
-(function(){var V='1941c4a6cb0f',rort=false;function B(){return window.BANKV||''}
+(function(){var V='6ccece254e6d',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -2670,6 +2670,59 @@ function richState(){
 let richStateT=0;
 const richStateSoon=()=>{clearTimeout(richStateT);richStateT=setTimeout(richState,0)};
 for(const ev of ["selectionchange","keydown","keyup","input","click","change","focusin"])document.addEventListener(ev,richStateSoon,true);
+/* Skrifttype for notatfeltene. Ett valg for alle notater, huskes i nettleseren. Bare
+   skrifter som allerede finnes på maskinen, og selve notatet lagres uendret. */
+const FONTS=[["std","Standard",""],["georgia","Georgia",'Georgia,"Times New Roman",serif'],
+  ["palatino","Palatino",'"Palatino Linotype",Palatino,"Book Antiqua","TeX Gyre Pagella",serif'],
+  ["verdana","Verdana",'Verdana,"DejaVu Sans",Geneva,sans-serif'],["mono","Skrivemaskin",'"Courier New",Courier,monospace']];
+const fontKey=()=>{const k=store.get("lfont","std");return FONTS.some(f=>f[0]===k)?k:"std"};
+function applyFont(){
+  const f=FONTS.find(x=>x[0]===fontKey())[2],s=document.documentElement.style;
+  if(f)s.setProperty("--lk-font",f);else s.removeProperty("--lk-font");
+}
+applyFont();
+/* Fjern utheving. Med markert tekst: bare den. Uten markering: hele den uthevede biten
+   markøren står i, eller (helt på slutten av den) bare det man skriver videre.
+   Gjøres direkte i teksten, for nettleserens egen kommando lar fargen stå når hele biten er valgt. */
+const isMarked=e=>{const c=e&&e.style&&e.style.backgroundColor;return !!c&&c!=="transparent"&&c!=="rgba(0, 0, 0, 0)"};
+function textNodes(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),out=[];let x;while((x=w.nextNode()))out.push(x);return out}
+/* tar fargen av akkurat disse tekstnodene; annen tekst i samme uthevede bit beholder den */
+function unmarkNodes(ed,nodes){
+  const pick=new Set(nodes);
+  for(const m of [...ed.querySelectorAll("*")]){
+    if(!isMarked(m))continue;
+    const all=textNodes(m);if(!all.some(t=>pick.has(t)))continue;
+    const col=m.style.backgroundColor;m.style.backgroundColor="";if(!m.getAttribute("style"))m.removeAttribute("style");
+    for(const t of all)if(!pick.has(t)&&t.length){const sp=document.createElement("span");sp.style.backgroundColor=col;t.replaceWith(sp);sp.append(t)}
+  }
+}
+function removeMark(hl){
+  if(!richRestore())return;
+  const ed=richEd,sel=window.getSelection();if(!sel.rangeCount)return;
+  const r=sel.getRangeAt(0),put=(a,i,b,j)=>{const q=document.createRange();q.setStart(a,i);q.setEnd(b,j);sel.removeAllRanges();sel.addRange(q);richSaveSel(ed)};
+  if(sel.isCollapsed){
+    const at=sel.focusNode,off=sel.focusOffset;
+    let n=at.nodeType===1?at:at.parentElement,m=null;
+    for(;n&&n!==ed;n=n.parentElement)if(isMarked(n))m=n;
+    if(m){
+      const rest=document.createRange();rest.selectNodeContents(m);rest.setStart(at,off);
+      if(rest.toString()===""){const z=document.createTextNode("\u200b");m.after(z);put(z,1,z,1)}
+      else{unmarkNodes(ed,textNodes(m));put(at,off,at,off)}
+      return;
+    }
+    document.execCommand("styleWithCSS",false,true);document.execCommand(hl,false,"transparent");document.execCommand("styleWithCSS",false,false);
+    return;
+  }
+  let sc=r.startContainer,so=r.startOffset,ec=r.endContainer,eo=r.endOffset;
+  const picked=textNodes(ed).filter(t=>r.intersectsNode(t)&&!(t===sc&&so>=t.length)&&!(t===ec&&eo===0));
+  if(!picked.length)return;
+  /* del opp ved kantene av markeringen */
+  let last=picked[picked.length-1];if(last===ec&&eo<last.length)last.splitText(eo);
+  if(picked[0]===sc&&so>0){const t=picked[0].splitText(so);if(picked[0]===last)last=t;picked[0]=t}
+  picked[picked.length-1]=last;
+  unmarkNodes(ed,picked);
+  put(last,last.length,last,last.length);
+}
 function richToolbar(){
   document.execCommand("styleWithCSS",false,false);
   const withHint=(b,text)=>{b.setAttribute("data-rich-hint",text||b.getAttribute("aria-label")||"");b.removeAttribute("title");return b};
@@ -2709,7 +2762,9 @@ function richToolbar(){
     const KT=store.get("lkpalT","graa"),KM=store.get("lkpalM","graa");
     const PT=PALETTES[KT]||PALETTES.graa,PM=PALETTES[KM]||PALETTES.graa;
     dotsT.replaceChildren(...PT.text.slice(0,3).map(([c,t])=>{const w=swatch(c,"Tekstfarge: "+t,colorCmd("foreColor",c));if(t==="Svart")w.dataset.def="1";return w}));
-    dotsM.replaceChildren(...PM.mark.slice(0,3).map(([c,t])=>swatch(c,"Markering: "+t,colorCmd(HL,c))));
+    dotsM.replaceChildren(...PM.mark.slice(0,3).map(([c,t])=>{
+      /* trykk på fargen som allerede lyser = fjern den */
+      const w=swatch(c,"Markering: "+t,()=>w.getAttribute("aria-pressed")==="true"?removeMark(HL):colorCmd(HL,c)());return w;}));
     buildPop(popT,"T",PALETTES[KT]?KT:"graa");
     buildPop(popM,"M",PALETTES[KM]?KM:"graa");
   };
@@ -2734,17 +2789,22 @@ function richToolbar(){
   chevM.innerHTML=ICON.chev;
   withHint(chevM,"Flere markeringer — 5 paletter");
   const sep=()=>el("span",{class:"lk-sep"});
+  const nomark=withHint(el("button",{type:"button",class:"lk-swatch lk-nomark","aria-label":"Fjern markering",onmousedown:e=>e.preventDefault(),onclick:()=>removeMark(HL)}),"Fjern markering");
+  const fsel=el("select",{"aria-label":"Skrifttype",onchange:e=>{store.set("lfont",e.target.value);applyFont();richRestore()}},
+    ...FONTS.map(([k,n,f])=>el("option",{value:k,text:n,style:f?"font-family:"+f:""})));
+  fsel.value=fontKey();
+  const fwrap=withHint(el("span",{class:"small ghost lk-tool lk-ibtn lk-font"},el("span",{"aria-hidden":"true",text:"Aa"}),fsel),"Skrifttype");
   const bar=el("div",{class:"lk-ntool lk-ntool-top"},
     btn("B","Fet — "+MOD+"+B",cmd("bold"),"lk-b"),
     btn("I","Kursiv — "+MOD+"+I",cmd("italic"),"lk-i"),
     btn("U","Understreking — "+MOD+"+U",cmd("underline"),"lk-u"),
-    hsel,
+    hsel,fwrap,
     ibtn("ul","Punktliste — eller skriv / punktliste. Tab i et punkt lager underpunkt.",cmd("insertUnorderedList"),"Punktliste — /punktliste · Tab = underpunkt"),
     ibtn("ol","Nummerert liste — eller skriv / nummerert. Tab lager underpunkt (a, b, c …).",cmd("insertOrderedList"),"Nummerert liste — /nummerert"),
     ibtn("table","Tabell (3×3) — skriv / tabell for å velge størrelse (2×2, 3×3, 4×4). Tab hopper mellom celler og lager ny rad i siste celle.",()=>{if(richEd)richInsertTable(richEd,3)},"Tabell — /tabell (2×2, 3×3, 4×4)"),
     ibtn("toggle","Toggle (sammenleggbar blokk) — skriv / toggle eller > + mellomrom. Enter i overskriften tar deg inni toggelen.",()=>{if(richEd)richInsertToggle(richEd)},"Toggle — /toggle eller > + mellomrom"),
     btn("Tx","Fjern formatering på merket tekst",cmd("removeFormat")),
-    sep(),dotsT,chevT,sep(),dotsM,chevM,popT,popM);
+    sep(),dotsT,chevT,sep(),dotsM,nomark,chevM,popT,popM);
   const hintTarget=e=>{const b=e.target&&e.target.closest?e.target.closest("[data-rich-hint]"):null;return b&&bar.contains(b)?b:null};
   bar.addEventListener("pointerover",e=>{const b=hintTarget(e);if(b)richHintShow(b)});
   bar.addEventListener("pointerout",e=>{
@@ -2849,18 +2909,20 @@ function noteSection(k,title,nodes,side,hint){
    boksen uten ny opptegning, så markøren og angre-historikken beholdes. */
 const FULL_ICON=on=>'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(on?"M4 14h6v6M20 10h-6V4M10 14l-7 7M14 10l7-7":"M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7")+'"/></svg>';
 function fullRow(box,it){
-  const btn=el("button",{type:"button",class:"lk-fullbtn",onclick:()=>set(!box.classList.contains("lk-full"))});
-  const set=on=>{
-    LK.full=on?it.key:null;
+  const btn=el("button",{type:"button",class:"lk-fullbtn",onclick:()=>set(!box.classList.contains("lk-full"),true)});
+  /* byClick: bare et trykk eller Esc endrer hva som huskes. Når siden tegnes på nytt, må
+     andre åpne notater ikke nullstille det. */
+  const set=(on,byClick)=>{
+    if(byClick)LK.full=on?it.key:null;
     tblBarHide();richHintHide();slashClose();
     for(const c of palPopCtls)c.pop.style.display="none";
     box.classList.toggle("lk-full",on);
     btn.innerHTML=FULL_ICON(on);
     const t=on?"Lukk fullskjerm (Esc)":"Fullskjerm";
     btn.title=t;btn.setAttribute("aria-label",t);
-    if(!on&&box.isConnected)box.scrollIntoView({block:"nearest"});
+    if(!on&&byClick&&box.isConnected)box.scrollIntoView({block:"nearest"});
   };
-  box._full=set;set(LK.full===it.key);
+  box._full=on=>set(on,true);set(LK.full===it.key);
   return el("div",{class:"lk-fullrow"},el("b",{class:"lk-fulltitle",text:it.t}),btn);
 }
 /* Esc går ut av fullskjerm, men lukker først menyer, fargevalg og pausetimerens vinduer. */
@@ -3043,6 +3105,12 @@ button.lk-tag{cursor:pointer;font:inherit;font-size:.76rem;text-decoration:under
 .lk-note textarea{width:100%;font:inherit;font-size:.92rem;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:2px 0 8px;resize:vertical}
 .lk-lab{display:block;font-weight:600;font-size:.85rem}
 .lk-fullrow{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin:-4px 0 2px}.lk-fulltitle{display:none}
+/* utenfor fullskjerm ligger pilen i hjørnet, uten egen linje */
+.lk-note{position:relative}
+.lk-note:not(.lk-full) .lk-fullrow{position:absolute;top:10px;right:8px;margin:0;z-index:6}
+.lk-note:not(.lk-full) .lk-ntool-top{margin-right:38px}
+.lk-note:not(.lk-full) .lk-cols .lk-sec:first-child .lk-sechead{padding-right:38px}
+.lk-note:not(.lk-full) .lk-ntool-top+.lk-cols .lk-sec:first-child .lk-sechead{padding-right:0}
 .lk-fullrow .lk-fullbtn{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;min-width:34px;min-height:34px;padding:0;border:none;border-radius:8px;background:none;color:var(--muted);cursor:pointer;box-shadow:none}
 .lk-fullbtn:hover,.lk-fullbtn:focus-visible{background:#f1f0f3;color:var(--ink)}
 .lk-note.lk-full{position:fixed;inset:0;z-index:9000;overflow:auto;overscroll-behavior:contain;margin:0;border:none;border-radius:0;font-size:1rem;padding:0;background:#f6f5f9;display:flex;flex-direction:column}
@@ -3088,8 +3156,13 @@ body:has(.lk-note.lk-full) .toast{z-index:9300}
 .lk-rich-hint{position:fixed;z-index:9700;pointer-events:none;color:#9b95a3;font-size:11px;font-weight:400;line-height:1.35;width:max-content;max-width:min(360px,calc(100vw - 16px));text-align:center;text-shadow:0 1px 0 rgba(255,255,255,.95)}
 .lk-ntool .lk-tool{min-height:34px;font-size:.85rem;padding:0 10px;border-radius:8px;font-weight:700}
 .lk-tool.lk-ibtn{min-width:36px;padding:0 7px;display:inline-flex;align-items:center;justify-content:center}
-.lk-ntool .lk-tool[aria-pressed=true],.lk-full .lk-ntool-top>.lk-tool[aria-pressed=true],.lk-ntool .lk-hsel.on{background:#2f2942;color:#fff;border-color:#2f2942}
-.lk-ntool .lk-swatch[aria-pressed=true]{box-shadow:0 0 0 2px #fff,0 0 0 4px #2f2942}
+.lk-ntool .lk-tool[aria-pressed=true],.lk-full .lk-ntool-top>.lk-tool[aria-pressed=true],.lk-ntool .lk-hsel.on{background:#e9e7ee;color:var(--ink);border-color:#e9e7ee}
+.lk-ntool .lk-swatch[aria-pressed=true]{box-shadow:0 0 0 2px #fff,0 0 0 4px #c9c6d2}
+.lk-secbody{font-family:var(--lk-font,inherit)}
+.lk-font{position:relative;min-width:40px;flex:none}.lk-font>span{font-size:.95rem;font-weight:600;font-family:var(--lk-font,inherit)}
+.lk-font select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+.lk-font:focus-within{outline:2px solid #2f2942;outline-offset:1px}
+.lk-swatch.lk-nomark{flex:none;background:linear-gradient(to top left,transparent calc(50% - 1.5px),#dc2626 calc(50% - 1.5px),#dc2626 calc(50% + 1.5px),transparent calc(50% + 1.5px)),#fff;border:1.5px solid #9b95a3 !important}
 .lk-tool.lk-b{font-weight:800}.lk-tool.lk-i{font-style:italic;font-family:Georgia,serif}.lk-tool.lk-u{text-decoration:underline}
 .lk-swatch{width:26px;height:26px;min-height:26px;min-width:26px;padding:0;border-radius:50%;border:1px solid var(--line);cursor:pointer;background:#fff}
 .lk-swatch-txt{width:auto;border-radius:6px;font-size:.75rem;font-weight:700;padding:0 6px}
