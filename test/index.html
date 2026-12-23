@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. */
-(function(){var V='20bb7dc0e7c4',rort=false;function B(){return window.BANKV||''}
+(function(){var V='1a589395e9e8',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -4734,7 +4734,7 @@ window.FANER={repeterLiten,temaer,pool,utenNr,regnRekke,fri:iso=>fri(nr(iso)),ge
 
 </script>
 <script>
-window.GJETTV="38ba6666f7";
+window.GJETTV="3c165a83f1";
 /* «Gjett diagnosen» (MED6): du får en sykehistorie og gjetter diagnosen. Feil svar gir et hint, høyst seks.
    Settes inn av build_split.py etter faner.js og før struktur.js, som viser spillet som fjerde underfane under «Øv».
    Pasientene ligger i gjett_med6.json, som lages av med6/gjett/lag.py (sykehistorier, hint og kildekontroll ligger der).
@@ -4791,7 +4791,10 @@ function start(id,dag){const g=les();g.nu={id,h:0,g:[],...(dag?{dag:1}:{})};skri
 
 /* ---------- pasienten ---------- */
 function topp(nu){return el("div",{class:"hud gj-hud"},el("button",{class:"ghost","aria-label":"Lagre og gå ut",title:"Du kan fortsette senere",onclick:()=>render(),text:"✕"}),el("b",{text:nu.dag?"Dagens pasient":"Gjett diagnosen"}),el("span",{class:"gj-hoyre"},window.OPPSLAG?OPPSLAG.knapp(true):""))}
-function hintListe(c,n,ny){return el("ol",{class:"gj-hint"},c.hint.slice(0,n).map((h,i)=>ny?el("li",{class:i===n-1?"ny":""},h):glossify(el("li",{},h))))}
+/* bildet hører til ett hint. Mens man gjetter, har det bare en nøytral tekst. Forklaringen og kilden vises i svaret, for de kan røpe diagnosen. */
+function bilde(b,ny){return el("figure",{class:"gj-bilde",style:`width:min(100%,${Math.round(Math.min(b.w*1.3,460*b.w/b.y,680))}px)`},el("a",{href:b.f,target:"_blank",rel:"noopener",title:"Åpne bildet i full størrelse"},el("img",{src:b.f,width:b.w,height:b.y,alt:b.t})),
+  ny?el("figcaption",{class:"hint",text:b.t+". Kilden står i svaret."}):el("figcaption",{},glossify(el("span",{},b.x)),el("span",{class:"hint"},"Bildekilde: ",b.l?el("a",{href:b.l,target:"_blank",rel:"noopener",text:b.k}):b.k,b.li?[", ",el("a",{href:b.ll,target:"_blank",rel:"noopener",text:b.li})]:"",".")))}
+function hintListe(c,n,ny){return el("ol",{class:"gj-hint"},c.hint.slice(0,n).map((h,i)=>{const B=(c.bilde||[]).filter(b=>b.h===i+1).map(b=>bilde(b,ny));return ny?el("li",{class:i===n-1?"ny":""},h,B):el("li",{},glossify(el("span",{},h)),B)}))}
 function spill(mld){const g=les(),nu=g.nu,c=nu&&pas(nu.id);if(!c)return render();valgt=c.id;setFab("Gjett diagnosen: "+c.dx,"Annet",false,"Gi tilbakemelding om denne pasienten");
   const igjen=MAKS-nu.h,inp=el("input",{type:"text",id:"gjsvar",autocomplete:"off",autocapitalize:"off",spellcheck:"false",role:"combobox","aria-expanded":"false","aria-controls":"gjliste","aria-autocomplete":"list",placeholder:"Skriv en diagnose"}),liste=el("div",{id:"gjliste",role:"listbox",class:"gj-liste",hidden:true}),status=el("div",{class:"gj-status","aria-live":"polite"});
   let F=[],m=-1;
@@ -4845,6 +4848,7 @@ document.head.append(el("style",{text:`
 .gj-start{font-size:1.15rem;margin:0 0 4px}
 .gj-hint{margin:12px 0 0;padding:0;list-style:none;counter-reset:h}.gj-hint li{counter-increment:h;position:relative;padding:9px 0 9px 38px;border-top:1px solid var(--line)}.gj-hint li::before{content:counter(h);position:absolute;left:0;top:9px;width:25px;height:25px;border-radius:50%;border:1px solid var(--line);font-size:.82rem;display:grid;place-items:center;color:var(--muted)}
 .gj-hint li.ny{animation:gjinn .35s ease-out}@keyframes gjinn{from{opacity:0;transform:translateY(-6px)}}@media (prefers-reduced-motion:reduce){.gj-hint li.ny{animation:none}}
+.gj-bilde{margin:10px 0 4px}.gj-bilde a{display:block}.gj-bilde img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line);background:#fff}.gj-bilde figcaption{font-size:.9rem;margin-top:6px}.gj-bilde figcaption>span{display:block}.gj-bilde figcaption .hint{margin-top:2px}.gj-bilde figcaption a{display:inline}
 .gj-igjen-t{margin:10px 0 0}
 .gj-svar{margin-top:16px}.gj-svar label{display:block;font-weight:700;margin-bottom:6px}.gj-felt{display:flex;gap:8px}.gj-inp{position:relative;flex:1;min-width:0}.gj-inp input{width:100%;min-height:46px;font:inherit;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:inherit}
 .gj-liste{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 4px);background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px rgb(40 30 70 / .16);padding:4px;max-height:290px;overflow:auto}.gj-liste>div{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:9px 10px;border-radius:8px;cursor:pointer}.gj-liste>div:hover,.gj-liste>div[aria-selected=true]{background:#f0eff4}.gj-liste .hint{margin:0;text-align:right}
@@ -4872,7 +4876,7 @@ const M5=EMNE==="med5",LW=window.LEKW;
 if((!M5&&!LW)||!window.FANER||!window.OPPSLAG||!window.FLASH)return;
 const HOVED=[["idag","I dag",'<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>'],["ov","Øv",'<path d="m4 20 1-5L16 4l4 4L9 19z"/>'],
   ["lek","Forelesninger",'<path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/>'],["prog","Min progresjon",'<path d="M5 20v-7M12 20V4M19 20v-10"/>']].filter(([k])=>!M5||k==="ov"||k==="prog");
-const UNDER={ov:[["tema","Oppgaver"],["flash","Flashkort"],["eks","Hele eksamener"],...(!M5&&window.GJETT?[["gjett","Gjett diagnosen"]]:[])],...(M5?{}:{lek:[["lek","Timeplan"],["notat","Mine notater"]]})};
+const UNDER={ov:[["tema","Oppgaver"],["flash","Flashkort"],...(!M5&&window.GJETT?[["gjett","Gjett diagnosen"]]:[]),["eks","Hele eksamener"]],...(M5?{}:{lek:[["lek","Timeplan"],["notat","Mine notater"]]})};
 const hovedfane=side=>(Object.entries(UNDER).find(([,L])=>L.some(([k])=>k===side))||[side])[0];
 const SIDE={idag:()=>FANER.idag(),tema:()=>renderSetup(),flash:()=>FLASH.render(),eks,gjett:()=>GJETT.render(),lek:()=>LW.timeplan(),notat:()=>OPPSLAG.notater(),fl:()=>LW.side(),prog:()=>renderProgress()};
 if(M5)for(const k of ["idag","lek","notat","fl"])SIDE[k]=SIDE.tema;
