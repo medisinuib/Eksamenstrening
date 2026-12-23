@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. */
-(function(){var V='e857e231b809',rort=false;function B(){return window.BANKV||''}
+(function(){var V='f370323ac1f1',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -4732,11 +4732,134 @@ window.FANER={repeterLiten,temaer,pool,utenNr,regnRekke,fri:iso=>fri(nr(iso)),ge
 
 </script>
 <script>
+window.GJETTV="70af970892";
+/* «Gjett diagnosen» (MED6): du får en sykehistorie og gjetter diagnosen. Feil svar gir et hint, høyst seks.
+   Settes inn av build_split.py etter faner.js og før struktur.js, som viser spillet som fjerde underfane under «Øv».
+   Pasientene ligger i gjett_med6.json, som lages av med6/gjett/lag.py (sykehistorier, hint og kildekontroll ligger der).
+   Bruker appens globale: el, app, store, pageTop, setFab, toast, glossify, BANK, startOv, OPPSLAG.
+   Lagres bare i nettleseren, i store "gjett":
+     f {id:{h: antall hint, r: 1 = løst, d: dagnummer}}   nu {id, h, g:[gjettede diagnoser], dag: 1 = dagens pasient} = pasienten som pågår
+   Mens en pasient pågår, har siden klassen .hud, så «Slå opp» ikke viser oppgaver og fasit. */
+(function(){
+"use strict";
+if(EMNE==="med5")return;
+const MAKS=6;let J=null,henter=null,tema="",valgt=null;
+const les=()=>{const g=store.get("gjett",null)||{};return {f:g.f||{},nu:g.nu||null}},skriv=g=>store.set("gjett",g);
+const norm=s=>s.toLowerCase().replace(/[^a-zæøå0-9]+/g,"");
+const nyDato=()=>{const p=new URLSearchParams(location.search).get("idag");return p?new Date(p+"T12:00"):new Date()}; /* ?idag= brukes bare i test, som ellers på siden */
+const dagNr=()=>{const d=nyDato();return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
+const pas=id=>J.kasus.find(c=>c.id===id);
+
+function hent(){return henter||(henter=(async()=>{const r=await fetch("gjett_med6.json?b="+(window.GJETTV||""));if(!r.ok)throw 0;const x=await r.json();
+  x.liste=[...x.kasus.map(c=>[c.dx,...c.al]),...x.ekstra].map(a=>({dx:a[0],n:a.map(t=>({t,k:norm(t)}))})).sort((a,b)=>a.dx.localeCompare(b.dx,"no"));
+  /* fast, blandet rekkefølge for «Dagens pasient»: alle får den samme, og ingen kommer igjen før alle har vært */
+  const h=s=>{let v=7;for(const c of s)v=(v*31+c.charCodeAt(0))%1000003;return v};x.rekke=x.kasus.map(c=>c.id).sort((a,b)=>h(a)-h(b)||(a<b?-1:1));J=x})().catch(e=>{henter=null;throw e}))}
+const dagens=()=>J.rekke[dagNr()%J.rekke.length];
+
+/* ---------- finne diagnosen brukeren mener ---------- */
+function treff(s){const k=norm(s);if(!k)return null;const d=J.liste.find(x=>x.n.some(n=>n.k===k));return d?d.dx:null}
+function avstand(a,b,maks){if(Math.abs(a.length-b.length)>maks)return 99;let r=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const n=[i];for(let j=1;j<=b.length;j++)n[j]=Math.min(r[j]+1,n[j-1]+1,r[j-1]+(a[i-1]===b[j-1]?0:1));r=n}return r[b.length]}
+function forslag(s){const k=norm(s);if(k.length<2)return[];const L=[];
+  for(const x of J.liste){let best=9,via="";for(const n of x.n){const i=n.k.indexOf(k);const p=n.k===k?0:i===0?1:i>0&&k.length>2&&n.t.toLowerCase().split(/[\s-]+/).some(o=>norm(o).startsWith(k))?2:i>0&&k.length>3?3:9;if(p<best){best=p;via=n.t}}if(best<9)L.push({dx:x.dx,via,p:best})}
+  if(!L.length&&k.length>4){const m=k.length>8?3:2;for(const x of J.liste){let b=99,via="";for(const n of x.n){const a=avstand(k,n.k,m);if(a<b){b=a;via=n.t}}if(b<=m)L.push({dx:x.dx,via,p:b})}}
+  return L.sort((a,b)=>a.p-b.p||a.dx.length-b.dx.length).slice(0,6)}
+
+/* ---------- oversikten ---------- */
+const hintTekst=n=>n===0?"uten hint":n===1?"med 1 hint":`med ${n} hint`;
+async function render(){valgt=null;app.replaceChildren();pageTop(app,false,"gjett");setFab("Gjett diagnosen","Annet",false,"Gi tilbakemelding");
+  const boks=el("div",{class:"gj"});app.append(boks);
+  if(!J){boks.append(el("p",{class:"hint",text:"Henter pasientene …"}));try{await hent()}catch(e){if(boks.isConnected)boks.replaceChildren(el("div",{class:"card"},el("p",{text:"Fikk ikke hentet pasientene. Sjekk nettet og prøv igjen."}),el("button",{onclick:render,text:"Prøv igjen"})));return}if(!boks.isConnected)return}
+  tegnOversikt(boks)}
+function tegnOversikt(boks){const g=les(),D=dagens(),fd=g.f[D],pagar=g.nu&&pas(g.nu.id)?g.nu:null,mott=J.kasus.filter(c=>g.f[c.id]),lost=mott.filter(c=>g.f[c.id].r).length;
+  boks.replaceChildren(el("p",{class:"gj-intro",text:"Du får en sykehistorie og gjetter diagnosen. Gjetter du feil, får du et hint. Det finnes seks hint til hver pasient."}));
+  if(pagar&&!(pagar.id===D))boks.append(el("div",{class:"card gj-kort"},el("div",{},el("b",{text:"Fortsett der du slapp"}),el("p",{class:"hint",text:pas(pagar.id).start})),el("button",{class:"primary",onclick:()=>spill(),text:"Fortsett"})));
+  const dagSpilt=fd&&!(pagar&&pagar.id===D),midt=pagar&&pagar.id===D;
+  const dag=el("div",{class:"card gj-kort gj-dag"},el("div",{},el("b",{text:"Dagens pasient"}),el("p",{class:"hint",text:dagSpilt?(fd.r?`Du løste den ${hintTekst(fd.h)}. Det kommer en ny pasient i morgen.`:"Du har sett svaret. Det kommer en ny pasient i morgen."):pas(D).start})),
+    dagSpilt?el("button",{onclick:()=>fasit(D),text:"Se svaret"}):el("button",{class:pagar&&!midt?"":"primary",onclick:()=>midt?spill():start(D,1),text:midt?"Fortsett":"Start"}));
+  const T=[...new Set(J.kasus.map(c=>c.tema))].sort((a,b)=>a.localeCompare(b,"no")),tell=t=>{const L=J.kasus.filter(c=>!t||c.tema===t);return `${L.filter(c=>!g.f[c.id]).length} nye av ${L.length}`};
+  const antall=el("span",{class:"hint",text:tell(tema)}),velg=el("select",{"aria-label":"Tema",onchange:e=>{tema=e.target.value;antall.textContent=tell(tema)}},el("option",{value:"",text:"Alle temaer"}),T.map(t=>el("option",{value:t,selected:t===tema,text:t})));
+  boks.append(dag,el("div",{class:"card gj-kort"},el("div",{},el("b",{text:"Flere pasienter"}),el("div",{class:"gj-velg"},velg,antall)),el("button",{class:dagSpilt&&!pagar?"primary":"",onclick:()=>neste(),text:"Ny pasient"})));
+  if(mott.length){const d=el("details",{class:"gj-mott"},el("summary",{},`Pasienter du har møtt (${mott.length} av ${J.kasus.length}, ${lost} løst)`));
+    d.append(el("ul",{},mott.sort((a,b)=>(g.f[b.id].d||0)-(g.f[a.id].d||0)||a.dx.localeCompare(b.dx,"no")).map(c=>el("li",{},el("button",{class:"link",onclick:()=>fasit(c.id),text:c.dx}),el("span",{class:"hint",text:g.f[c.id].r?"løst "+hintTekst(g.f[c.id].h):"så svaret"}),el("button",{class:"link gj-igjen",onclick:()=>start(c.id),text:"Prøv igjen"})))));boks.append(d)}
+}
+/* ny pasient: først de du ikke har møtt, så de du ikke løste, så resten. Dagens pasient spares til kortet sitt. */
+function neste(){const g=les(),D=dagens(),L=J.kasus.filter(c=>(!tema||c.tema===tema)&&c.id!==D&&c.id!==valgt&&!(g.nu&&g.nu.id===c.id)),A=[L.filter(c=>!g.f[c.id]),L.filter(c=>g.f[c.id]&&!g.f[c.id].r),L].find(x=>x.length);
+  if(!A)return toast("Det er ingen flere pasienter i dette temaet");if(A!==L&&L.every(c=>g.f[c.id]))toast("Du har møtt alle. Nå kommer de du ikke løste.");start(A[Math.floor(Math.random()*A.length)].id)}
+function start(id,dag){const g=les();g.nu={id,h:0,g:[],...(dag?{dag:1}:{})};skriv(g);spill();scrollTo(0,0)}
+
+/* ---------- pasienten ---------- */
+function topp(nu){return el("div",{class:"hud gj-hud"},el("button",{class:"ghost","aria-label":"Lagre og gå ut",title:"Du kan fortsette senere",onclick:()=>render(),text:"✕"}),el("b",{text:nu.dag?"Dagens pasient":"Gjett diagnosen"}),el("span",{class:"gj-hoyre"},window.OPPSLAG?OPPSLAG.knapp(true):""))}
+function hintListe(c,n,ny){return el("ol",{class:"gj-hint"},c.hint.slice(0,n).map((h,i)=>glossify(el("li",{class:ny&&i===n-1?"ny":""},h))))}
+function spill(mld){const g=les(),nu=g.nu,c=nu&&pas(nu.id);if(!c)return render();valgt=c.id;setFab("Gjett diagnosen: "+c.dx,"Annet",false,"Gi tilbakemelding om denne pasienten");
+  const igjen=MAKS-nu.h,inp=el("input",{type:"text",id:"gjsvar",autocomplete:"off",autocapitalize:"off",spellcheck:"false",role:"combobox","aria-expanded":"false","aria-controls":"gjliste","aria-autocomplete":"list",placeholder:"Skriv en diagnose"}),liste=el("div",{id:"gjliste",role:"listbox",class:"gj-liste",hidden:true}),status=el("div",{class:"gj-status","aria-live":"polite"});
+  let F=[],m=-1;
+  const lukk=()=>{liste.hidden=true;m=-1;inp.setAttribute("aria-expanded","false");inp.removeAttribute("aria-activedescendant")};
+  const merk=i=>{m=i;[...liste.children].forEach((e,j)=>e.setAttribute("aria-selected",String(j===m)));if(m>=0)inp.setAttribute("aria-activedescendant","gjo"+m);else inp.removeAttribute("aria-activedescendant")};
+  const vis=()=>{F=forslag(inp.value);liste.replaceChildren(...F.map((f,i)=>el("div",{role:"option",id:"gjo"+i,"aria-selected":"false",onmousedown:e=>e.preventDefault(),onclick:()=>{inp.value=f.dx;lukk();inp.focus()}},f.dx,norm(f.via)!==norm(f.dx)?el("span",{class:"hint",text:f.via}):"")));liste.hidden=!F.length;inp.setAttribute("aria-expanded",String(!!F.length));merk(-1)};
+  const gjett=()=>{const s=inp.value.trim();if(!s){inp.focus();return}const dx=treff(s);if(!dx){vis();
+      status.replaceChildren(el("p",{class:"gj-info"},F.length?"Velg diagnosen fra listen.":`Fant ikke «${s}» i listen. Prøv et annet navn. Det koster ikke noe hint. `,F.length?"":el("button",{class:"link",onclick:()=>feil(s,null),text:"Tell det som et forsøk"})));return}
+    if(dx===c.dx)return ferdig(1);
+    if(nu.g.includes(dx)){status.replaceChildren(el("p",{class:"gj-info",text:`Du har allerede gjettet ${dx}.`}));lukk();return}
+    const n=c.naer[dx];if(n&&n[0]==="~"){status.replaceChildren(el("p",{class:"gj-info"},el("b",{text:dx+": "}),n.slice(1)+" Du mister ikke noe hint."));lukk();inp.select();return}
+    feil(dx,n)};
+  function feil(dx,n){const siste=nu.h>=MAKS;nu.g.push(dx);if(siste){skriv(g);return ferdig(0)}nu.h++;skriv(g);spill({dx,n})}
+  function ferdig(r){g.f[c.id]={h:nu.h,r,d:dagNr()};const gj=nu.g;g.nu=null;skriv(g);fasit(c.id,{r,h:nu.h,g:gj,dag:nu.dag});scrollTo(0,0)}
+  inp.addEventListener("input",()=>{status.replaceChildren();vis()});inp.addEventListener("blur",()=>setTimeout(lukk,120));
+  inp.addEventListener("keydown",e=>{if(e.key==="ArrowDown"||e.key==="ArrowUp"){if(liste.hidden){vis();if(!F.length)return}e.preventDefault();merk((m+(e.key==="ArrowDown"?1:-1)+F.length+(m<0&&e.key==="ArrowUp"?1:0))%F.length)}
+    else if(e.key==="Escape"&&!liste.hidden){e.stopPropagation();lukk()}
+    else if(e.key==="Enter"){e.preventDefault();if(m>=0&&!liste.hidden){inp.value=F[m].dx;lukk()}else gjett()}});
+  if(mld)status.append(el("p",{class:"gj-feil"},el("b",{text:`${mld.dx} er ikke riktig. `}),mld.n||"Du fikk et nytt hint."));
+  const pas1=glossify(el("p",{class:"gj-start"},c.start));
+  const kort=el("div",{class:"card gj-pas"},el("div",{class:"meta"},el("span",{class:"tag plain",text:c.tema}),c.u?el("span",{class:"tag plain",title:"Temaet har ikke egen økt i timeplanen",text:"Usikkert pensum"}):""),pas1,nu.h?hintListe(c,nu.h,true):"",
+    el("p",{class:"hint gj-igjen-t",text:igjen===0?"Du har fått alle hintene. Dette er siste forsøk.":igjen===1?"1 hint igjen":`${igjen} hint igjen`}));
+  const rad=el("div",{class:"gj-svar"},el("label",{for:"gjsvar",text:"Hva er diagnosen?"}),el("div",{class:"gj-felt"},el("div",{class:"gj-inp"},inp,liste),el("button",{class:"primary",onclick:gjett,text:"Gjett"})),status,
+    nu.g.length?el("p",{class:"hint gj-gjettet",text:"Gjettet: "+nu.g.join(", ")}):"",
+    el("div",{class:"gj-valg"},igjen?el("button",{class:"link gj-neste",onclick:()=>{nu.h++;skriv(g);spill()},text:"Vis neste hint"}):"",el("button",{class:"link gj-vis",onclick:()=>ferdig(0),text:"Vis svaret"})));
+  app.replaceChildren(el("div",{class:"gj"},topp(nu),kort,rad));
+  if(matchMedia("(hover:hover)").matches)inp.focus({preventScroll:true})}
+
+/* ---------- svaret ---------- */
+function fasit(id,res){const c=pas(id),ovelser=c.ov.filter(i=>BANK.some(b=>b.id===i));valgt=id;setFab("Gjett diagnosen: "+c.dx,"Annet",false,"Gi tilbakemelding om denne pasienten");
+  const tilb=()=>{render();scrollTo(0,0)};
+  const kort=el("div",{class:"card gj-pas"+(res&&res.r?" riktig":"")},res?el("p",{class:"gj-res",text:res.r?(res.h===0?"Riktig, uten hint!":`Riktig, ${hintTekst(res.h)}!`):"Svaret var"}):"",el("h2",{class:"gj-dx",tabindex:"-1",text:c.dx}),
+    glossify(el("p",{class:"gj-fork"},c.fork)),
+    el("h3",{text:"Sykehistorien"}),glossify(el("p",{},c.start)),hintListe(c,MAKS));
+  const naer=Object.entries(c.naer).filter(([,t])=>t[0]!=="~");
+  if(naer.length)kort.append(el("h3",{text:"Hvorfor ikke"}),el("ul",{class:"gj-naer"},naer.map(([n,t])=>glossify(el("li",{},el("b",{text:n+": "}),t)))));
+  kort.append(el("p",{class:"hint gj-kilde",text:"Pasienten er oppdiktet. "+(c.kilde.length>1?"Kilder: ":"Kilde: ")+c.kilde.join("; ")+"."}),c.u?el("p",{class:"hint",text:"Usikkert pensum: Temaet har ikke egen økt i timeplanen."}):"");
+  app.replaceChildren(el("div",{class:"gj"},el("button",{class:"link gj-tilb",onclick:tilb,text:"← Tilbake"}),kort,
+    el("div",{class:"gj-knapper"},el("button",{class:"primary",onclick:()=>neste(),text:"Ny pasient"}),ovelser.length?el("button",{onclick:()=>{HOME="gjett";startOv({kind:"gjett",label:c.dx,make:n=>ovelser.slice(0,n).map(i=>BANK.find(b=>b.id===i))})},text:ovelser.length===1?"Øv på 1 oppgave om dette":`Øv på ${ovelser.length} oppgaver om dette`}):"")));
+  if(res){const h=app.querySelector(".gj-dx");h.focus({preventScroll:true})}else scrollTo(0,0)}
+
+document.head.append(el("style",{text:`
+.gj{max-width:760px}.gj-intro{margin:2px 0 14px}
+.gj-kort{display:flex;align-items:center;gap:14px;margin-bottom:12px;padding:14px 18px}.gj-kort>div:first-child{flex:1;min-width:0}.gj-kort>div>b{font-size:1.05rem}.gj-kort p{margin:2px 0 0}.gj-kort>button{flex:none;min-width:116px}
+.gj-velg{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px}.gj-velg select{font:inherit;font-size:.95rem;min-height:40px;padding:4px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:inherit;max-width:100%}
+.gj-mott{margin-top:16px}.gj-mott summary{cursor:pointer;min-height:36px;display:list-item;padding:6px 0}.gj-mott ul{list-style:none;margin:4px 0 0;padding:0}.gj-mott li{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);padding:3px 0}.gj-mott li .link{color:var(--ink);text-align:left;padding-left:0}.gj-mott .gj-igjen{margin-left:auto;color:var(--muted)}
+.gj-hud b{flex:1}.gj-hoyre{display:flex}
+.gj-pas .meta{margin-bottom:8px}.gj-start{font-size:1.15rem;margin:0 0 4px}
+.gj-hint{margin:12px 0 0;padding:0;list-style:none;counter-reset:h}.gj-hint li{counter-increment:h;position:relative;padding:9px 0 9px 38px;border-top:1px solid var(--line)}.gj-hint li::before{content:counter(h);position:absolute;left:0;top:9px;width:25px;height:25px;border-radius:50%;border:1px solid var(--line);font-size:.82rem;display:grid;place-items:center;color:var(--muted)}
+.gj-hint li.ny{animation:gjinn .35s ease-out}@keyframes gjinn{from{opacity:0;transform:translateY(-6px)}}@media (prefers-reduced-motion:reduce){.gj-hint li.ny{animation:none}}
+.gj-igjen-t{margin:10px 0 0}
+.gj-svar{margin-top:16px}.gj-svar label{display:block;font-weight:700;margin-bottom:6px}.gj-felt{display:flex;gap:8px}.gj-inp{position:relative;flex:1;min-width:0}.gj-inp input{width:100%;min-height:46px;font:inherit;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:inherit}
+.gj-liste{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 4px);background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px rgb(40 30 70 / .16);padding:4px;max-height:290px;overflow:auto}.gj-liste>div{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:9px 10px;border-radius:8px;cursor:pointer}.gj-liste>div:hover,.gj-liste>div[aria-selected=true]{background:#f0eff4}.gj-liste .hint{margin:0;text-align:right}
+.gj-status p{margin:10px 0 0;padding:9px 12px;border-radius:10px}.gj-feil{background:var(--bad-soft)}.gj-info{background:#f3f2f6}.gj-status .link{min-height:0;padding:0;text-decoration:underline;color:inherit;font:inherit}
+.gj-gjettet{margin:10px 0 0}.gj-valg{display:flex;gap:18px;margin-top:6px}.gj-valg .link{padding:0;color:var(--ink);text-decoration:underline;text-underline-offset:3px;min-height:44px}
+.gj-tilb{padding-left:0;margin-bottom:6px;color:var(--ink)}.gj-res{margin:0;font-weight:700}.gj-pas.riktig .gj-res{color:#0b7a47}.gj-dx{font-size:1.5rem;margin:2px 0 8px;outline:none}.gj-pas h3{font-size:1rem;margin:18px 0 4px}.gj-pas h3+p{margin:0}.gj-fork{margin:0}.gj-naer{margin:0;padding-left:20px}.gj-naer li{margin:4px 0}.gj-kilde{margin:16px 0 0}
+.gj-knapper{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+@media (max-width:640px){.lk-sub[aria-label="Øv"]{gap:14px}.lk-sub[aria-label="Øv"] button{font-size:.9rem;line-height:1.2;padding:8px 0}}
+@media (max-width:560px){.gj-kort{flex-wrap:wrap}.gj-kort>div:first-child{flex:1 1 100%}.gj-kort>button{width:100%}.gj-velg select{flex:1}.gj-knapper button{flex:1 1 100%}.gj-start{font-size:1.08rem}}
+`}));
+window.GJETT={render};
+})();
+
+</script>
+<script>
 /* «I dag først»: ny oppbygning av siden for MED5 og MED6. Settes inn av build_split.py etter faner.js og før sync.js.
    MED6 har fire hovedfaner hele året: I dag, Øv, Forelesninger og Min progresjon. MED5 har bare Øv og Min progresjon.
    «Slå opp» ligger øverst. På mobil ligger fanene nederst.
    Filen flytter bare på det som finnes: hver side tegnes av den samme koden som før, og ingen lagrede data endres.
-   HOME sier hvilken side man er på: idag | tema, flash, eks (Øv) | lek, notat (Forelesninger) | prog, og fl = siden til én forelesning (prog6.js).
+   HOME sier hvilken side man er på: idag | tema, flash, eks, gjett (Øv) | lek, notat (Forelesninger) | prog, og fl = siden til én forelesning (prog6.js).
    MED5 har ingen timeplan. Der ligger «Repeter» øverst på «Øv», og egne faner og rekka under «Min progresjon» (faner.js). */
 (function(){
 "use strict";
@@ -4744,9 +4867,9 @@ const M5=EMNE==="med5",LW=window.LEKW;
 if((!M5&&!LW)||!window.FANER||!window.OPPSLAG||!window.FLASH)return;
 const HOVED=[["idag","I dag",'<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>'],["ov","Øv",'<path d="m4 20 1-5L16 4l4 4L9 19z"/>'],
   ["lek","Forelesninger",'<path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/>'],["prog","Min progresjon",'<path d="M5 20v-7M12 20V4M19 20v-10"/>']].filter(([k])=>!M5||k==="ov"||k==="prog");
-const UNDER={ov:[["tema","Oppgaver"],["flash","Flashkort"],["eks","Hele eksamener"]],...(M5?{}:{lek:[["lek","Timeplan"],["notat","Mine notater"]]})};
+const UNDER={ov:[["tema","Oppgaver"],["flash","Flashkort"],["eks","Hele eksamener"],...(!M5&&window.GJETT?[["gjett","Gjett diagnosen"]]:[])],...(M5?{}:{lek:[["lek","Timeplan"],["notat","Mine notater"]]})};
 const hovedfane=side=>(Object.entries(UNDER).find(([,L])=>L.some(([k])=>k===side))||[side])[0];
-const SIDE={idag:()=>FANER.idag(),tema:()=>renderSetup(),flash:()=>FLASH.render(),eks,lek:()=>LW.timeplan(),notat:()=>OPPSLAG.notater(),fl:()=>LW.side(),prog:()=>renderProgress()};
+const SIDE={idag:()=>FANER.idag(),tema:()=>renderSetup(),flash:()=>FLASH.render(),eks,gjett:()=>GJETT.render(),lek:()=>LW.timeplan(),notat:()=>OPPSLAG.notater(),fl:()=>LW.side(),prog:()=>renderProgress()};
 if(M5)for(const k of ["idag","lek","notat","fl"])SIDE[k]=SIDE.tema;
 const ikon=d=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 
