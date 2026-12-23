@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. */
-(function(){var V='0364085370dc',rort=false;function B(){return window.BANKV||''}
+(function(){var V='72d0f7ff880b',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -3710,10 +3710,10 @@ function importPage(){V.page="import";const ut=el("div",{role:"status"});
   const fil=el("input",{type:"file",id:"fkfil",accept:".txt,.csv,.tsv,.apkg,.colpkg,text/plain",onchange:e=>{ta(e.target.files[0]);e.target.value=""}});
   const drop=el("label",{class:"fk-drop",for:"fkfil"},el("b",{text:"Velg en fil"}),el("span",{class:"hint kbtip",text:"eller dra den hit"}),fil);
   for(const t of ["dragover","dragleave","drop"])drop.addEventListener(t,e=>{e.preventDefault();drop.classList.toggle("over",t==="dragover");if(t==="drop")ta(e.dataTransfer.files[0])});
-  const lim=el("textarea",{"aria-label":"Lim inn kort",placeholder:"forside, tabulator eller semikolon, bakside. Ett kort per linje."});
+  const lim=el("textarea",{"aria-label":"Lim inn kort","aria-describedby":"fklimt",placeholder:"Eksempel:\nhemartros ; blødning inn i et ledd\nikterus ; gulfarge i hud og øyne"});
   page([back("Tilbake",()=>{toOwn();top()}),el("h1",{text:"Importer fra Anki"}),
     el("ol",{class:"fk-ol"},["Åpne Anki på PC-en og velg File → Export.","Velg «Notes in Plain Text (.txt)» øverst, og kortstokken du vil ha med.","Kryss av for «Include deck name» og «Include unique identifier». Da kan du importere på nytt senere uten å få doble kort.","Velg filen her."].map(t=>el("li",{text:t}))),drop,
-    el("details",{class:"fk-lim"},el("summary",{text:"Lim inn tekst i stedet, for eksempel fra Quizlet"}),lim,el("button",{onclick:()=>vis(lim.value,"Importerte kort"),text:"Les kortene"})),ut]);
+    el("details",{class:"fk-lim"},el("summary",{text:"Lim inn tekst i stedet, for eksempel fra Quizlet"}),el("p",{id:"fklimt",text:"Skriv ett kort per linje, med semikolon (;) mellom forsiden og baksiden. Kort du kopierer fra Quizlet, kan du lime rett inn."}),lim,el("button",{onclick:()=>vis(lim.value,"Importerte kort"),text:"Les kortene"})),ut]);
   setFab("Flashkort: import","Annet",false,"Gi tilbakemelding")}
 /* Kort som finnes fra før (samme Anki-id, eller samme forside i samme stokk), oppdateres og beholder repetisjonen. */
 async function addCards(K,navn){const ops=[],lagt=[],nyK=[],G=new Map(),F=new Map();for(const k of D.kort.values()){if(k.g)G.set(k.g,k);G.set(k.id,k);F.set(k.s+"\n"+k.f,k)}
@@ -3775,7 +3775,7 @@ document.head.append(el("style",{text:`
 .fk-slett{color:#b3261e;border-color:#ecc9c6}
 .fk-ol{padding-left:22px;line-height:1.55}.fk-ol li{margin:4px 0}
 .fk-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:110px;border:2px dashed #c9c3d9;border-radius:14px;background:var(--card);cursor:pointer;position:relative}.fk-drop:hover,.fk-drop.over,.fk-drop:focus-within{border-color:#8b84a3;background:#f8f7fb}.fk-drop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
-.fk-lim{margin:10px 0}.fk-lim button{margin-top:8px}
+.fk-lim{margin:10px 0}.fk-lim p{margin:2px 0 8px}.fk-lim button{margin-top:8px}
 .fk-leg{display:flex;gap:16px;font-size:.85rem;margin:14px 0 4px}.fk-leg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px}.fk .ja{background:#12a663}.fk .nei{background:#c9c3d9}
 .fk-graf{padding:14px 0 24px 34px;position:relative}.fk-plot{position:relative;height:190px}.fk-gl{position:absolute;left:0;right:0;border-top:1px solid #e9e7ef}.fk-gl span{position:absolute;right:100%;margin-right:8px;top:-9px;font-size:11px;color:var(--muted)}
 .fk-kol{position:absolute;inset:0;display:flex}.fk-k{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;padding:0 1.5px}.fk-k:hover{background:rgba(80,70,120,.06)}.fk-k i{display:block;width:100%;max-width:18px;margin:0 auto;min-height:2px}.fk-k i:first-child{border-radius:4px 4px 0 0}
