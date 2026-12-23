@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. */
-(function(){var V='991fc8933352',rort=false;function B(){return window.BANKV||''}
+(function(){var V='cea26c078d99',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -1074,6 +1074,7 @@ function finish(){setFab("Resultatsiden","",false,"Gi tilbakemelding");clearSess
     if(r.type==="Flervalg"&&r.correct)d.append(el("div",{class:"note"},el("div",{},el("b",{text:"Du svarte: "}),`${r.chosen}${r.chosenT?" – "+r.chosenT:""}`),el("div",{},el("b",{text:"Riktig: "}),`${r.correct}${r.correctT?" – "+r.correctT:""}`)));
     wk.append(d);
   }
+  if(weak.length&&window.STRUKTUR)wk.append(el("p",{class:"hint",style:"margin:14px 0 0",text:weak.length===1?"Oppgaven kommer tilbake i «Repeter» på «I dag» i morgen.":"Oppgavene kommer tilbake i «Repeter» på «I dag» fra i morgen."}));
   app.append(wk);
   const missed=weak.map(r=>Q.list.find(m=>m.id===r.id)).filter(Boolean);
   app.append(el("div",{class:"actions",style:"justify-content:center"},
@@ -1384,10 +1385,11 @@ function exOverview(k,fresh){
   const rows=Object.entries(a.by).map(([t,v])=>({t,p:v.s/v.m,...v}));
   const strong=rows.filter(r=>r.p>=.7).sort((x,y)=>y.p-x.p),weak=rows.filter(r=>r.p<.7).sort((x,y)=>Math.round(100*x.p)-Math.round(100*y.p)||y.m-x.m);
   const line=r=>el("div",{class:"pcard"},ring(r.p,r.p,54,`${Math.round(100*r.p)}%`,null,1),el("div",{class:"pinfo"},el("b",{text:r.t}),el("div",{class:"hint",text:`${fmt(r.s)} av ${fmt(r.m)} poeng`})));
-  const p=Math.round(100*a.s/a.m);
+  const p=Math.round(100*a.s/a.m),nF=(a.ids||[]).filter(id=>{const q=shared.get(id);return q&&Math.round(100*((a.pts||{})[id]||0)/exPts(q))<70}).length;
   app.replaceChildren(el("button",{class:"link",onclick:()=>exHome(),text:exTil()?"← Tilbake":"← Til Min progresjon"}),el("h1",{text:fresh?"Eksamen levert":`Eksamensforsøk ${new Date(a.at).toLocaleDateString("no",{day:"numeric",month:"long",year:"numeric"})}`}),
     a.ids&&a.ids.length?el("div",{class:"actions",style:"justify-content:flex-start;margin:18px 0 28px"},el("button",{class:"primary",onclick:()=>exBrowse(k),text:"Gå gjennom oppgavene"})):null,
     el("div",{class:"card ptop",style:"padding:28px 32px;gap:48px;margin-bottom:28px"},el("div",{class:"pringcol"},ring(a.s/a.m,a.s/a.m,130,`${p} %`,"riktig",1)),el("div",{class:"pmid"},el("div",{class:"pbig",text:`${fmt(a.s)} av ${fmt(a.m)} poeng`}),el("div",{class:"hint",style:"margin-top:8px",text:`${a.tid?exName(a):EXL[a.level].n+" vanskelighetsgrad"+(a.ks?` · ${a.ks} % kortsvar`:"")} · ${new Date(a.at).toLocaleDateString("no")}`}))),
+    fresh&&window.STRUKTUR&&nF?el("p",{class:"hint",text:nF===1?"Du fikk under 70 % på én oppgave. Den kommer tilbake i «Repeter» på «I dag» i morgen.":`Du fikk under 70 % på ${nF} oppgaver. De kommer tilbake i «Repeter» på «I dag» fra i morgen, noen hver dag.`}):null,
     el("h2",{text:"Dette er styrkene dine"}),strong.length?el("div",{class:"pgrid"},strong.map(line)):el("p",{class:"hint",text:"Ingen temaer over 70 % denne gangen."}),
     el("h2",{text:"Her bør du jobbe mer"}),weak.length?el("div",{class:"pgrid"},weak.map(line)):el("p",{class:"hint",text:"Ingen temaer under 70 %. Sterkt!"}),
     el("div",{class:"actions"},a.ids&&a.ids.length?el("button",{onclick:()=>exBrowse(k),text:"Gå gjennom oppgavene"}):null,el("button",{class:"primary",onclick:()=>{renderExamStart.lv=a.level;if(EX6)EX6S.tab=a.tid?"tid":"lag";renderExamStart()},text:"Nytt eksamensforsøk"})));
@@ -4295,6 +4297,35 @@ async function blandet(){if(!P6)return ovalt();const alt=pool(),H=await L.hatt()
   return kort("Blandet øving",el("b",{class:"wg-h",text:hatt?"Fra det du har hatt":"Fra hele pensum"}),hint(`${tall} oppgaver. ${MIXTXT}`),
     el("button",{class:"primary",onclick:()=>startOv({kind:"total",label:hatt?"det du har hatt":"alle temaer",make:N=>mixTotal(totSets(p),N),all:()=>p}),text:`Øv på ${n}`}),
     har.length?bytt(hatt?"alt":"hatt",hatt?"Bytt til hele pensum":"Bytt til det du har hatt"):H?el("p",{class:"hint wg-liten",text:"Når forelesningene er i gang, kan du øve bare på det du har hatt."}):"")}
+/* «Repeter»: oppgaver kommer tilbake med mellomrom. Regnes ut fra de fem siste forsøkene i qhist (h), så ingenting nytt lagres.
+   Bommet (under 70 %): dagen etter, og så etter 3, 7, 16 og 35 dager når man får den til. Flere riktige samme dag teller som én.
+   Aldri bommet: etter 16, 35 og 90 dager. */
+const STEG=[1,3,7,16,35],STEGOK=[16,35,90],DAGLIG=15;
+const dagNr=t=>{const d=new Date(t);return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
+const iDagNr=()=>P6?Math.round(Date.parse(L.todayStr()+"T00:00:00Z")/864e5):dagNr(Date.now());
+const forsokene=v=>Array.isArray(v.h)&&v.h.length?v.h.map(([s,p])=>[dagNr(s*1000),p]):v.t?[[dagNr(v.t),Math.round(100*v.last)]]:[];
+function neste1(H){if(!H.length)return null;let i=H.length-1;while(i>=0&&H[i][1]>=70)i--;
+  const n=new Set(H.slice(i+1).map(x=>x[0]).filter(d=>i<0||d>H[i][0])).size,sist=H[H.length-1][0];
+  return {feil:i>=0,dag:sist+(i>=0?STEG[Math.min(n,4)]:STEGOK[Math.min(n,3)-1])}}
+/* {feil, ok: oppgavene som er klare i dag, de som ble klare sist først; gjort: repetert i dag; morgen: klare i morgen} */
+function repetisjon(){const T=iDagNr(),R={feil:[],ok:[],gjort:0,morgen:0};
+  for(const b of pool()){const v=qhist[b.id];if(!v)continue;const H=forsokene(v),x=neste1(H);if(!x)continue;
+    if(x.dag<=T)R[x.feil?"feil":"ok"].push({b,dag:x.dag});else if(x.dag===T+1&&x.feil)R.morgen++;
+    if(H[H.length-1][0]===T){const f=neste1(H.filter(h=>h[0]<T));if(f&&f.dag<=T)R.gjort++}}
+  for(const k of ["feil","ok"])R[k]=shuffle(R[k]).sort((a,b)=>b.dag-a.dag).map(x=>x.b);return R}
+/* to av tre er noe man har bommet på, resten noe man fikk til for en stund siden */
+function repSett(R,n){const f=Math.min(R.feil.length,Math.max(Math.round(n*2/3),n-R.ok.length));return shuffle([...R.feil.slice(0,f),...R.ok.slice(0,n-f)])}
+const ant=(n,t,f)=>`${n} ${n===1?t:f}`;
+async function repeter(){const R=repetisjon(),klar=R.feil.length+R.ok.length,rest=DAGLIG-R.gjort,n=Math.min(klar,rest>0?rest:DAGLIG);
+  let k=0;if(window.FLASH){await FLASH.load();k=FLASH.stats().forfalt}
+  const start=()=>startSession(repSett(R,n),{scope:{ids:[...R.feil,...R.ok].map(b=>b.id)},f:newFlt({count:n===klar?-1:n})});
+  const ferdig=!klar||rest<=0,feil=Math.min(R.feil.length,Math.max(Math.round(n*2/3),n-R.ok.length)),kk=k?Math.min(k,FLASH.per()):0;
+  const flash=k?el("button",{class:ferdig?"primary":"",onclick:()=>FLASH.repeat(),text:`Repeter ${ant(kk,"flashkort","flashkort")}`}):"";
+  if(ferdig)return kort("Repeter",el("b",{class:"wg-h",text:R.gjort?"Du har repetert oppgavene for i dag":"Ingen oppgaver å repetere i dag"}),
+    hint(R.morgen?`I morgen kommer ${ant(R.morgen,"oppgave","oppgaver")} du har bommet på.`:"Oppgaver du bommer på, kommer tilbake hit dagen etter, og så med lengre og lengre mellomrom."),flash,klar?lenke(`Ta ${n} til →`,start):"");
+  return kort("Repeter",el("div",{class:"wg-stor",text:ant(n,"oppgave","oppgaver")}),
+    hint((feil===n?"Oppgaver du har bommet på.":feil>=n/2?"Mest det du har bommet på.":"Mest det du fikk til for en stund siden.")+(R.gjort?` Du har gjort ${R.gjort} i dag.`:"")),
+    el("div",{class:"wg-rk"},el("button",{class:"primary",onclick:start,text:`Repeter ${ant(n,"oppgave","oppgaver")}`}),flash))}
 /* egne eksamensforsøk, nyeste først */
 function forsok(){const A=store.get("exams",[]),R=A.map((a,k)=>({a,k})).reverse().slice(0,5),paa=EX&&!EX.graded;
   return kort("Mine eksamensforsøk",R.length?R.map(({a,k})=>{const f=a.m?a.s/a.m:0;return el("button",{class:"wg-ex",title:"Se resultatoversikt",onclick:()=>exOverview(k)},
@@ -4370,7 +4401,7 @@ function svakest(){const R=temaer().filter(r=>r.p!=null).sort((a,b)=>a.p-b.p).sl
 const W=[ /* type, navn, bred fra start, lag, finnes, gruppe */
   ["idag","Forelesninger i dag",0,L&&tp(idag,true),P6,"Timeplan og forelesninger"],["timeplan","Neste undervisningsdag",0,L&&tp(neste,true),P6],["uke","Timeplan hele uka",1,L&&tp(uka,true),P6],["eksamen","Dager til eksamen",0,L&&tp(eksamen),P6],
   ["kryss","Forelesninger krysset av",0,L&&tp(kryss,true),P6],["igjen","Ikke krysset av ennå",0,L&&tp(igjen,true),P6],["notater","Siste notater",0,L&&tp(notater),P6],
-  ["ovalt",P6?"Blandet øving":"Øv på alle temaer",0,blandet,true,"Oppgaver"],["fortsett","Fortsett der du slapp",0,fortsett,true],["bommet","Øv på feil",0,bommet,true],["svakest","Svakeste temaer",0,svakest,true],["uketall","Oppgaver siste sju dager",0,uketall,true],
+  ["ovalt",P6?"Blandet øving":"Øv på alle temaer",0,blandet,true,"Oppgaver"],["repeter","Repeter",0,repeter,P6],["fortsett","Fortsett der du slapp",0,fortsett,true],["bommet","Øv på feil",0,bommet,true],["svakest","Svakeste temaer",0,svakest,true],["uketall","Oppgaver siste sju dager",0,uketall,true],
   ["total","Totalprosent",0,()=>{const p=pool();return totCard(p,totSets(p))},true],["anbefalt","Anbefalt nå",0,()=>recCard(pool()),true],
   ["graf","Graf over nye oppgaver",1,()=>firstChart()||kort("Andel riktig på nye oppgaver",hint("Grafen kommer når du har svart på noen oppgaver.")),true],
   ["sirkel","Sirkeldiagram over temaer",0,sirkel,true],["alle","Alle temaer",1,alle,true],["forsok","Mine eksamensforsøk",0,forsok,true],
@@ -4387,7 +4418,7 @@ const naa=()=>store.get("lsub",P6?"lek":"oppg");
 let fraTil=false;
 function til(sub){store.set("lsub",sub);if(P6)L.sub(sub);fraTil=true;window.STRUKTUR?idagSide():renderProgress();fraTil=false}
 /* «I dag» (struktur.js): oversikten er en fast side med de samme boksene, og egne faner ligger ved siden av */
-const std=()=>({id:"std",n:"Oversikt",w:[{t:"idag",b:1},...(savedSess()?[{t:"fortsett"}]:[]),{t:"ovalt"},{t:"bommet"},{t:"flash"},{t:"timeplan",b:1}]});
+const std=()=>({id:"std",n:"Oversikt",w:[{t:"idag",b:1},...(savedSess()?[{t:"fortsett"}]:[]),{t:"ovalt"},{t:"repeter"},{t:"timeplan",b:1}]});
 const finn=sub=>list().find(x=>"w:"+x.id===sub)||(window.STRUKTUR?std():null);
 function idagSide(){const s=naa();render(finn(s).id==="std"?"std":s)}
 function rad(){const s=naa(),o=finn(s).id==="std",B=el("div",{class:"lk-sub",role:"tablist","aria-label":"I dag"},el("button",{role:"tab","aria-selected":o?"true":"false",class:o?"on":"",onclick:()=>{if(!o){E=null;til("std")}},text:"Oversikt"}));deco(B,s);return B}
@@ -4494,7 +4525,7 @@ document.head.append(el("style",{text:`
 .wg-gr{font-size:.82rem;color:var(--muted);margin:12px 0 6px}.wg-savn{margin:16px 0 0!important;font-size:.9rem}
 .wg-ex{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;border:none;border-top:1px solid var(--line);border-radius:0;background:none;padding:8px 0;line-height:1.35}.exwh+.wg-ex{border-top:none}.wg-ex:hover b:first-child{text-decoration:underline}.wg-exp{font-size:1.15rem;white-space:nowrap}
 .wg-uke{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;margin-top:10px;text-align:center;font-size:11px;color:var(--muted)}.wg-uke i{display:block;background:#8b84a3;border-radius:4px 4px 0 0;margin:2px auto;width:100%;max-width:26px}.wg-uke span{display:block;min-height:16px}
-.wg-op{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.wg-c .wg-sok{display:block;width:100%;max-width:none;box-sizing:border-box}.wg-sok~div>.hint{margin-top:8px}.wg-ordp{margin:8px 0 0;line-height:1.4;overflow-wrap:anywhere}.wg-ordp b+span{display:block}.wg-c .wg-dag+div .wg-l,.wg-c .wg-dag+.wg-l{margin-top:2px}.wg-c .wg-l{text-align:left}
+.wg-rk{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.wg-op{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.wg-c .wg-sok{display:block;width:100%;max-width:none;box-sizing:border-box}.wg-sok~div>.hint{margin-top:8px}.wg-ordp{margin:8px 0 0;line-height:1.4;overflow-wrap:anywhere}.wg-ordp b+span{display:block}.wg-c .wg-dag+div .wg-l,.wg-c .wg-dag+.wg-l{margin-top:2px}.wg-c .wg-l{text-align:left}
 .wg-sv{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line);line-height:1.3}.exwh+.wg-sv{border-top:none}
 .wg-valg{display:flex;flex-wrap:wrap;gap:8px}.wg-chip{min-height:38px;padding:0 13px;border-radius:999px;font-size:.9rem}.wg-chip:hover{border-color:#bdb5d2}.wg-chip[aria-pressed=true]{background:#eceaf1;border-color:#8b84a3;font-weight:600}.wg-chip[aria-pressed=true]::before{content:"✓ "}
 .wg>.hint{margin:14px 2px 8px}.wg-edit .wg-w{border:1px solid #cfc9dc;border-radius:var(--r);background:var(--card);overflow:hidden;display:flex;flex-direction:column}.wg-edit .wg-w.dras{box-shadow:0 8px 24px rgb(40 30 80 / .22);border-color:#8b84a3}
