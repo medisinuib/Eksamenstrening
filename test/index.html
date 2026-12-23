@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. */
-(function(){var V='b4923f72489d',rort=false;function B(){return window.BANKV||''}
+(function(){var V='ac418e22024a',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -4038,7 +4038,7 @@ window.FLASH={repeat(){start("Repetisjon",kilde("due"));top()},per:()=>per,rende
 (function(){
 "use strict";
 const NOTAT=()=>EMNE!=="med5"&&!!window.LEKW;
-const V={fane:"ord",q:"",tema:"",bok:"",utkast:false,skjul:false};
+const V={fane:"ord",q:"",tema:"",bok:"",utkast:false};
 const kol=new Intl.Collator("no",{numeric:true,sensitivity:"base"}),tall=n=>n.toLocaleString("no");
 let ORD=null;
 /* ord med samme forklaring er én rad, slik som i flashkortene */
@@ -4080,16 +4080,6 @@ async function ordbok(){const n=nr,L=ordliste();let vis=100;
   if(window.FLASH)try{await FLASH.load();if(n!==nr)return;T=FLASH._D.tema;velg.append(...T.map(t=>el("option",{value:t.navn,text:t.navn,selected:t.navn===V.tema})));if(V.tema)mal()}catch(e){}}
 
 /* ---------- stikkord og notater ---------- */
-/* Skjuler det som står etter «:», «=», «→» eller tankestrek i hvert punkt, så man kan teste seg selv */
-function dekk(rot){let n=0;for(const p of rot.querySelectorAll("li,p")){if(p.closest("summary"))continue;
-    const w=document.createTreeWalker(p,NodeFilter.SHOW_TEXT,{acceptNode:t=>t.parentElement.closest("li,p")===p?1:2});let t,foran="";
-    while((t=w.nextNode())){const m=/:\s|:$|\s[=→–—]\s/.exec(t.nodeValue);if(!m||!(foran+t.nodeValue.slice(0,m.index)).trim()){foran+=t.nodeValue;continue}
-      const r=document.createRange(),under=[...p.children].find(c=>/^(UL|OL|DETAILS)$/.test(c.tagName));r.setStart(t,m.index+m[0].length);under&&(t.compareDocumentPosition(under)&4)?r.setEndBefore(under):r.setEnd(p,p.childNodes.length);
-      if(!r.toString().trim())break;
-      const s=el("span",{class:"op-dekk",role:"button",tabindex:"0","aria-label":"Vis forklaringen"},r.extractContents());
-      const snu=()=>{const a=s.classList.toggle("vist");a?s.removeAttribute("aria-label"):s.setAttribute("aria-label","Vis forklaringen")};
-      s.addEventListener("click",snu);s.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();snu()}});r.insertNode(s);n++;break}}
-  return n}
 async function notater(bareStikk){const n=nr;kropp.replaceChildren(el("p",{class:"hint",text:"Henter notatene …"}));
   let A;try{A=await LEKW.alleNotater()}catch(e){A=null}if(n!==nr)return;
   if(!A)return kropp.replaceChildren(el("p",{class:"hint",text:"Fikk ikke hentet notatene. Sjekk nettforbindelsen og prøv igjen."}));
@@ -4097,19 +4087,18 @@ async function notater(bareStikk){const n=nr;kropp.replaceChildren(el("p",{class
   const bryter=(t,k)=>el("label",{class:"toggle"},el("input",{type:"checkbox",checked:V[k],onchange:e=>{V[k]=e.target.checked;mal()}}),t);
   const skriv=el("button",{onclick:()=>window.print(),text:"Skriv ut eller lagre som PDF"});
   const mal=()=>{const w=deler(V.q),R=A.filter(x=>x.egen||V.utkast).map(x=>({...x,...x.lag()})).filter(x=>(bareStikk?x.stikk:x.sum||x.stikk)).filter(x=>{const t=(x.tittel+" "+x.fag+" "+(bareStikk||!x.sum?"":x.sum.textContent)+" "+(x.stikk?x.stikk.textContent:"")).toLowerCase();return w.every(q=>t.includes(q))});
-    const G=new Map();R.forEach(x=>G.set(x.fag,[...(G.get(x.fag)||[]),x]));const fag=[...G].sort((a,b)=>(a[0]==="Andre notater")-(b[0]==="Andre notater")||kol.compare(a[0],b[0]));let i=0,skjult=0;const lenker=[];
+    const G=new Map();R.forEach(x=>G.set(x.fag,[...(G.get(x.fag)||[]),x]));const fag=[...G].sort((a,b)=>(a[0]==="Andre notater")-(b[0]==="Andre notater")||kol.compare(a[0],b[0]));let i=0;const lenker=[];
     ut.replaceChildren(el("h1",{class:"op-bareut",text:bareStikk?"Mine stikkord":"Mine notater"}),...fag.flatMap(([f,l])=>{const lk=[];lenker.push(el("li",{},el("b",{text:f}),el("ul",{},lk)));
       const S=l.map(x=>{const id="opn"+i++,h=el("h3",{id,tabindex:"-1"},x.apne?el("button",{class:"op-tit",title:"Åpne og endre notatet",onclick:x.apne,text:x.tittel}):x.tittel,x.egen?"":el("span",{class:"op-ki",text:"KI-utkast, ikke kontrollert"}));
         lenker[lenker.length-1].lastChild.append(el("li",{},el("button",{class:"link",onclick:()=>{h.scrollIntoView();h.focus({preventScroll:true})},text:x.tittel})));
-        if(bareStikk&&V.skjul)skjult+=dekk(x.stikk);
         return el("section",{class:"op-not"},h,bareStikk||!x.sum?"":[el("h4",{text:"Oppsummering"}),x.sum],x.stikk?[bareStikk?"":el("h4",{text:"Stikkord"}),x.stikk]:"")});
       return [el("h2",{text:f}),...S]}));
     const egne=A.filter(x=>x.egen).length;
-    info.textContent=R.length?`${R.length} ${R.length===1?"forelesning":"forelesninger"}`+(bareStikk&&V.skjul?skjult?". Trykk på et grått felt for å se forklaringen.":". Ingen forklaringer å skjule. Skriv for eksempel «ord: forklaring», så kan forklaringen skjules her.":"")
+    info.textContent=R.length?`${R.length} ${R.length===1?"forelesning":"forelesninger"}`
       :V.q?"Ingen notater passer.":egne||V.utkast?"Du har ikke skrevet noen stikkord ennå.":"Du har ikke skrevet noen notater ennå. Notatene du skriver under «Forelesninger», samles her.";
     innh.replaceChildren(!bareStikk&&R.length>2?el("details",{class:"op-innh"},el("summary",{text:"Innhold"}),el("ul",{},lenker)):"");skriv.hidden=!R.length};
   kropp.replaceChildren(el("div",{class:"op-rad op-nop"},sok(bareStikk?"Søk i stikkordene":"Søk i notatene",mal),skriv),
-    el("div",{class:"op-valg op-nop"},bareStikk?bryter("Skjul forklaringene og test deg selv","skjul"):"",bryter("Vis også KI-utkast der du ikke har skrevet noe selv","utkast")),info,innh,ut);mal()}
+    el("div",{class:"op-valg op-nop"},bryter("Vis også KI-utkast der du ikke har skrevet noe selv","utkast")),info,innh,ut);mal()}
 
 /* sammenleggbare deler må være åpne på papir */
 let apnet=[];addEventListener("beforeprint",()=>{apnet=[...document.querySelectorAll(".op-dok details:not([open])")];apnet.forEach(d=>d.open=true)});addEventListener("afterprint",()=>{apnet.forEach(d=>d.open=false);apnet=[]});
@@ -4124,10 +4113,10 @@ document.head.append(el("style",{text:`
 .op-valg{display:flex;flex-wrap:wrap;gap:0 26px}.op-innh{margin:4px 0 14px}.op-innh summary{cursor:pointer;font-weight:600;padding:8px 0}.op-innh ul{list-style:none;margin:0;padding:0 0 0 2px}.op-innh ul ul{margin:0 0 8px}.op-innh .link{text-align:left;min-height:32px;padding:0}
 .op-dok h2{margin:26px 0 8px;font-size:1.25rem}.op-not{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:0 0 10px;overflow-wrap:anywhere}.op-not h3{margin:0 0 6px;font-size:1.05rem;scroll-margin-top:14px;outline:none}.op-not h4{margin:10px 0 2px;font-size:.82rem;color:var(--muted)}.op-not ul,.op-not ol{margin:4px 0 8px;padding-left:22px}.op-not p{margin:4px 0 8px}.op-not table{border-collapse:collapse;max-width:100%}.op-not td,.op-not th{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
 .op-tit{border:none;background:none;padding:0;min-height:0;font:inherit;text-align:left}.op-tit:hover{text-decoration:underline}.op-ki{display:inline-block;margin-left:8px;font-size:.75rem;font-weight:500;color:#7a4f00;background:#fff4d6;border-radius:6px;padding:1px 8px}
-.op-dekk{cursor:pointer;border-radius:5px;background:#dcd8e6;box-decoration-break:clone;-webkit-box-decoration-break:clone}.op-dekk:not(.vist),.op-dekk:not(.vist) *{color:transparent!important;user-select:none}.op-dekk:not(.vist) *{background:none!important}.op-dekk.vist{background:#f1f0f5}.op-bareut{display:none}
+.op-bareut{display:none}
 @media (min-width:900px){body:has(.op) main{max-width:900px}}
 @media (max-width:560px){.op-ord>div{grid-template-columns:1fr}.op-velg{flex:1 1 100%}}
-@media print{body:has(.op)>*:not(#app),.op-nop{display:none!important}body:has(.op),html:has(.op){background:none!important}body:has(.op) main{max-width:none;padding:0}.op-bareut{display:block}.op-not{border:none;padding:0;margin:0 0 14px}.op-not h3,.op-not h4,.op-dok h2{break-after:avoid}.op-dekk,.op-dekk *{color:inherit!important;background:none!important}}
+@media print{body:has(.op)>*:not(#app),.op-nop{display:none!important}body:has(.op),html:has(.op){background:none!important}body:has(.op) main{max-width:none;padding:0}.op-bareut{display:block}.op-not{border:none;padding:0;margin:0 0 14px}.op-not h3,.op-not h4,.op-dok h2{break-after:avoid}}
 `}));
 window.OPPSLAG={render,ordliste,finnOrd};
 })();
