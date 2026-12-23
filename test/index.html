@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. */
-(function(){var V='6ccece254e6d',rort=false;function B(){return window.BANKV||''}
+(function(){var V='007634df1d76',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -3991,6 +3991,13 @@ function fortsett(){const s=savedSess();if(!s)return kort("Fortsett der du slapp
 function bommet(){const l=pstats(pool()).feil,n=Math.min(15,l.length);
   return kort("Øv på feil",el("div",{class:"wg-stor",text:l.length===1?"1 oppgave":`${l.length} oppgaver`}),hint("der du fikk under 70 % sist"),
     n?el("button",{class:"primary",onclick:()=>startSession(shuffle(l).slice(0,n),{scope:{all:1},f:newFlt({mode:"bommet",count:n===l.length?-1:n})}),text:n===1?"Øv på den":`Øv på ${n}`}):"")}
+/* samme sett som «Øv →» under «Totalt» */
+function ovalt(){const p=pool();return kort("Øv på alle temaer",hint(MIXTXT),el("button",{class:"primary",onclick:()=>startOv({kind:"total",label:"alle temaer",make:N=>mixTotal(totSets(p),N),all:()=>p}),text:"Øv på 15"}))}
+/* egne eksamensforsøk, nyeste først */
+function forsok(){const A=store.get("exams",[]),R=A.map((a,k)=>({a,k})).reverse().slice(0,5),paa=EX&&!EX.graded;
+  return kort("Mine eksamensforsøk",R.length?R.map(({a,k})=>{const f=a.m?a.s/a.m:0;return el("button",{class:"wg-ex",title:"Se resultatoversikt",onclick:()=>exOverview(k)},
+      el("span",{},el("b",{text:exName(a)}),el("span",{class:"wg-rom",text:`${new Date(a.at).toLocaleDateString("no",{day:"numeric",month:"long"})} · ${fmt(a.s)} av ${fmt(a.m)} poeng`})),el("b",{class:"wg-exp",style:`color:${pcol(f)}`,text:`${Math.round(100*f)} %`}))}):hint("Resultatene kommer hit når du har tatt en eksamen her på siden."),
+    A.length>5?hint(`Og ${A.length-5} til under «Oppgaver».`):"",lenke(paa?"Fortsett forsøket →":"Nytt forsøk →",()=>renderExamStart()))}
 /* antall oppgaver per dag siste sju dager (alle forsøk; de fem siste per oppgave er lagret) */
 function uketall(){const dag=t=>{const d=new Date(t);return d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate()},D=[],M=new Map();
   for(let i=6;i>=0;i--){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-i);const x={d,n:0};D.push(x);M.set(dag(d),x)}
@@ -4041,10 +4048,10 @@ function alle(){const nr=t=>parseInt((/^Tema (\d+)/.exec(t)||[])[1]||0),R=temaer
 const W=[ /* type, navn, bred fra start, lag, finnes, gruppe */
   ["idag","Timeplan i dag",0,L&&tp(idag,true),P6,"Timeplan og forelesninger"],["timeplan","Neste undervisningsdag",0,L&&tp(neste,true),P6],["uke","Timeplan hele uka",1,L&&tp(uka,true),P6],["eksamen","Dager til eksamen",0,L&&tp(eksamen),P6],
   ["kryss","Forelesninger krysset av",0,L&&tp(kryss,true),P6],["igjen","Ikke krysset av ennå",0,L&&tp(igjen,true),P6],["notater","Siste notater",0,L&&tp(notater),P6],
-  ["fortsett","Fortsett der du slapp",0,fortsett,true,"Oppgaver"],["bommet","Øv på feil",0,bommet,true],["uketall","Oppgaver siste sju dager",0,uketall,true],
+  ["ovalt","Øv på alle temaer",0,ovalt,true,"Oppgaver"],["fortsett","Fortsett der du slapp",0,fortsett,true],["bommet","Øv på feil",0,bommet,true],["uketall","Oppgaver siste sju dager",0,uketall,true],
   ["total","Totalprosent",0,()=>{const p=pool();return totCard(p,totSets(p))},true],["anbefalt","Anbefalt nå",0,()=>recCard(pool()),true],
   ["graf","Graf over nye oppgaver",1,()=>firstChart()||kort("Andel riktig på nye oppgaver",hint("Grafen kommer når du har svart på noen oppgaver.")),true],
-  ["sirkel","Sirkeldiagram over temaer",0,sirkel,true],["alle","Alle temaer",1,alle,true],
+  ["sirkel","Sirkeldiagram over temaer",0,sirkel,true],["alle","Alle temaer",1,alle,true],["forsok","Mine eksamensforsøk",0,forsok,true],
   ["flash","Flashkort",0,flash,!!window.FLASH,"Flashkort"],["flashhist","Flashkort per dag",1,flashhist,!!window.FLASH]
 ].filter(w=>w[4]).map(([t,navn,b,lag,,gr])=>({t,navn,b,lag,gr}));
 const def=t=>W.find(w=>w.t===t);
@@ -4150,6 +4157,7 @@ document.head.append(el("style",{text:`
 .wg-boks{padding:14px 16px}.wg-topp{display:flex;gap:10px;align-items:center;margin-bottom:12px}.wg-topp label{font-weight:600;font-size:.9rem}.wg-navn{flex:1;min-width:0;max-width:240px;min-height:40px;font:inherit;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit}
 .wg-ferdig{margin-left:auto;background:#3b3650;border-color:#3b3650;color:#fff;font-weight:600}.wg-sp{display:block;font-size:.9rem;margin-bottom:8px}
 .wg-gr{font-size:.82rem;color:var(--muted);margin:12px 0 6px}.wg-savn{margin:16px 0 0!important;font-size:.9rem}
+.wg-ex{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;border:none;border-top:1px solid var(--line);border-radius:0;background:none;padding:8px 0;line-height:1.35}.exwh+.wg-ex{border-top:none}.wg-ex:hover b:first-child{text-decoration:underline}.wg-exp{font-size:1.15rem;white-space:nowrap}
 .wg-uke{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;margin-top:10px;text-align:center;font-size:11px;color:var(--muted)}.wg-uke i{display:block;background:#8b84a3;border-radius:4px 4px 0 0;margin:2px auto;width:100%;max-width:26px}.wg-uke span{display:block;min-height:16px}
 .wg-valg{display:flex;flex-wrap:wrap;gap:8px}.wg-chip{min-height:38px;padding:0 13px;border-radius:999px;font-size:.9rem}.wg-chip:hover{border-color:#bdb5d2}.wg-chip[aria-pressed=true]{background:#eceaf1;border-color:#8b84a3;font-weight:600}.wg-chip[aria-pressed=true]::before{content:"✓ "}
 .wg>.hint{margin:14px 2px 8px}.wg-edit .wg-w{border:1px solid #cfc9dc;border-radius:var(--r);background:var(--card);overflow:hidden;display:flex;flex-direction:column}.wg-edit .wg-w.dras{box-shadow:0 8px 24px rgb(40 30 80 / .22);border-color:#8b84a3}
