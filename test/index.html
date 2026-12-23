@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. */
-(function(){var V='ae456cce9e0a',rort=false;function B(){return window.BANKV||''}
+(function(){var V='d7e669c61dbd',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -4797,18 +4797,19 @@ function spill(mld){const g=les(),nu=g.nu,c=nu&&pas(nu.id);if(!c)return render()
   const merk=i=>{m=i;[...liste.children].forEach((e,j)=>e.setAttribute("aria-selected",String(j===m)));if(m>=0)inp.setAttribute("aria-activedescendant","gjo"+m);else inp.removeAttribute("aria-activedescendant")};
   const vis=()=>{F=forslag(inp.value);liste.replaceChildren(...F.map((f,i)=>el("div",{role:"option",id:"gjo"+i,"aria-selected":"false",onmousedown:e=>e.preventDefault(),onclick:()=>{inp.value=f.dx;lukk();inp.focus()}},f.dx,norm(f.via)!==norm(f.dx)?el("span",{class:"hint",text:f.via}):"")));liste.hidden=!F.length;inp.setAttribute("aria-expanded",String(!!F.length));merk(-1)};
   const gjett=()=>{const s=inp.value.trim();if(!s){inp.focus();return}const dx=treff(s);if(!dx){vis();
-      status.replaceChildren(el("p",{class:"gj-info"},F.length?"Velg diagnosen fra listen.":`Fant ikke «${s}» i listen. Prøv et annet navn. Det koster ikke noe hint. `,F.length?"":el("button",{class:"link",onclick:()=>feil(s,null),text:"Tell det som et forsøk"})));return}
+      status.replaceChildren(el("p",{class:"gj-info"},F.length?"Velg diagnosen fra listen.":`Fant ikke «${s}» i listen. Prøv et annet navn. Det koster ikke noe hint. `,F.length?"":el("button",{class:"link",onclick:()=>feil(s),text:"Tell det som et forsøk"})));return}
     if(dx===c.dx)return ferdig(1);
     if(nu.g.includes(dx)){status.replaceChildren(el("p",{class:"gj-info",text:`Du har allerede gjettet ${dx}.`}));lukk();return}
-    const n=c.naer[dx];if(n&&n[0]==="~"){status.replaceChildren(el("p",{class:"gj-info"},el("b",{text:dx+": "}),n.slice(1)+" Du mister ikke noe hint."));lukk();inp.select();return}
-    feil(dx,n)};
-  function feil(dx,n){const siste=nu.h>=MAKS;nu.g.push(dx);if(siste){skriv(g);return ferdig(0)}nu.h++;skriv(g);spill({dx,n})}
+    /* forklaringene kan nevne funn fra hint man ikke har fått: feil svar forklares først på svarsiden, nesten riktige svar når alle hintene er vist */
+    const n=c.naer[dx];if(n&&n[0]==="~"){status.replaceChildren(el("p",{class:"gj-info"},el("b",{text:dx+": "}),(nu.h<MAKS?"Du er nær, men det er ikke helt riktig.":n.slice(1))+" Du mister ikke noe hint."));lukk();inp.select();return}
+    feil(dx)};
+  function feil(dx){const siste=nu.h>=MAKS;nu.g.push(dx);if(siste){skriv(g);return ferdig(0)}nu.h++;skriv(g);spill({dx})}
   function ferdig(r){g.f[c.id]={h:nu.h,r,d:dagNr()};const gj=nu.g;g.nu=null;skriv(g);fasit(c.id,{r,h:nu.h,g:gj,dag:nu.dag});scrollTo(0,0)}
   inp.addEventListener("input",()=>{status.replaceChildren();vis()});inp.addEventListener("blur",()=>setTimeout(lukk,120));
   inp.addEventListener("keydown",e=>{if(e.key==="ArrowDown"||e.key==="ArrowUp"){if(liste.hidden){vis();if(!F.length)return}e.preventDefault();merk((m+(e.key==="ArrowDown"?1:-1)+F.length+(m<0&&e.key==="ArrowUp"?1:0))%F.length)}
     else if(e.key==="Escape"&&!liste.hidden){e.stopPropagation();lukk()}
     else if(e.key==="Enter"){e.preventDefault();if(m>=0&&!liste.hidden){inp.value=F[m].dx;lukk()}else gjett()}});
-  if(mld)status.append(el("p",{class:"gj-feil"},el("b",{text:`${mld.dx} er ikke riktig. `}),mld.n||"Du fikk et nytt hint."));
+  if(mld)status.append(el("p",{class:"gj-feil"},el("b",{text:`${mld.dx} er ikke riktig. `}),"Du fikk et nytt hint."));
   // tema og «Usikkert pensum» vises ikke her, for det kan røpe diagnosen
   const pas1=glossify(el("p",{class:"gj-start"},c.start));
   const kort=el("div",{class:"card gj-pas"},pas1,nu.h?hintListe(c,nu.h,true):"",
