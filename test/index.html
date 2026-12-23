@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. */
-(function(){var V='a4ec88e6fb48',rort=false;function B(){return window.BANKV||''}
+(function(){var V='1941c4a6cb0f',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -1935,6 +1935,8 @@ function richRestore(){
   if(!richEd||!richEd.isConnected||richEd.closest("[hidden]"))return false;
   const s=window.getSelection();
   try{
+    /* står markøren allerede der, skal den ikke settes på nytt: da mistes fet/kursiv som er slått på før man har skrevet */
+    if(document.activeElement===richEd&&s.rangeCount&&richEd.contains(s.anchorNode))return true;
     if(richSel&&richEd.contains(richSel.startContainer)){s.removeAllRanges();s.addRange(richSel)}
     else{const r=document.createRange();r.selectNodeContents(richEd);r.collapse(false);s.removeAllRanges();s.addRange(r)}
     richEd.focus();
@@ -2633,6 +2635,41 @@ function richHintShow(btn){
   if(top+t.height>window.innerHeight-8)top=r.top-t.height-5;
   tip.style.left=left+"px";tip.style.top=Math.max(8,top)+"px";
 }
+/* Verktøylinjen viser hva som er i bruk der markøren står (aria-pressed), også etter
+   hurtigtaster som Cmd/Ctrl+B før man har skrevet noe. */
+function richState(){
+  const bar=document.querySelector(".lk-ntool-top");if(!bar)return;
+  const sel=window.getSelection();
+  let n=sel.rangeCount?sel.focusNode:null;if(n&&n.nodeType!==1)n=n.parentElement;
+  const ed=n&&n.closest?n.closest(".lk-rich"):null;
+  if(!ed&&bar.contains(document.activeElement))return;
+  const near=q=>{const m=ed?n.closest(q):null;return m&&m!==ed&&ed.contains(m)?m:null};
+  const has=c=>{try{return !!ed&&document.queryCommandState(c)}catch(e){return false}};
+  const press=(b,on)=>{if(b&&b.getAttribute("aria-pressed")!==String(on))b.setAttribute("aria-pressed",String(on))};
+  const q=s=>bar.querySelector(s),head=near("h1,h2,h3"),list=near("ul,ol");
+  /* i en overskrift er alt fet; da lyser B bare når man har gjort teksten fet selv */
+  press(q(".lk-b"),head?!!near("b,strong"):has("bold"));
+  press(q(".lk-i"),has("italic"));
+  press(q(".lk-u"),has("underline"));
+  press(q('[data-st="ul"]'),!!list&&list.tagName==="UL");
+  press(q('[data-st="ol"]'),!!list&&list.tagName==="OL");
+  press(q('[data-st="table"]'),!!near("table"));
+  press(q('[data-st="toggle"]'),!!near("details"));
+  const hs=q(".lk-hsel");
+  if(hs){const v=head?head.tagName.toLowerCase():"p";if(hs.value!==v)hs.value=v;hs.classList.toggle("on",!!head)}
+  /* farger: les det som faktisk er satt i teksten; uten egen farge lyser svart */
+  const rgb=c=>{const d=document.createElement("i");d.style.color=c;return d.style.color};
+  let fg="",bg="";
+  if(ed){
+    const v=c=>{try{return String(document.queryCommandValue(c)||"")}catch(e){return ""}};
+    fg=v("foreColor");bg=v("backColor");
+  }
+  for(const w of bar.querySelectorAll(".lk-dotsT .lk-swatch"))press(w,!!ed&&(rgb(w.style.backgroundColor)===rgb(fg)||(w.dataset.def==="1"&&rgb(fg)===rgb(getComputedStyle(ed).color))));
+  for(const w of bar.querySelectorAll(".lk-dotsM .lk-swatch"))press(w,!!ed&&rgb(w.style.backgroundColor)===rgb(bg));
+}
+let richStateT=0;
+const richStateSoon=()=>{clearTimeout(richStateT);richStateT=setTimeout(richState,0)};
+for(const ev of ["selectionchange","keydown","keyup","input","click","change","focusin"])document.addEventListener(ev,richStateSoon,true);
 function richToolbar(){
   document.execCommand("styleWithCSS",false,false);
   const withHint=(b,text)=>{b.setAttribute("data-rich-hint",text||b.getAttribute("aria-label")||"");b.removeAttribute("title");return b};
@@ -2640,7 +2677,7 @@ function richToolbar(){
   const cmd=name=>()=>{if(richRestore())document.execCommand(name,false,null)};
   const colorCmd=(name,val)=>()=>{if(!richRestore())return;document.execCommand("styleWithCSS",false,true);document.execCommand(name,false,val);document.execCommand("styleWithCSS",false,false)};
   const swatch=(color,title,fn)=>withHint(el("button",{type:"button",class:"lk-swatch","aria-label":title,style:"background:"+color,onmousedown:e=>e.preventDefault(),onclick:fn}),title);
-  const ibtn=(icon,title,fn,hintText)=>{const b=withHint(el("button",{type:"button",class:"small ghost lk-tool lk-ibtn","aria-label":title,onmousedown:e=>e.preventDefault(),onclick:fn}),hintText||title);b.innerHTML=ICON[icon]||"";return b};
+  const ibtn=(icon,title,fn,hintText)=>{const b=withHint(el("button",{type:"button",class:"small ghost lk-tool lk-ibtn","aria-label":title,onmousedown:e=>e.preventDefault(),onclick:fn}),hintText||title);b.innerHTML=ICON[icon]||"";b.dataset.st=icon;return b};
   const HL=(document.queryCommandSupported&&document.queryCommandSupported("hiliteColor"))?"hiliteColor":"backColor";
   const hsel=el("select",{class:"lk-sel lk-hsel",title:"Overskrifttype — eller skriv # + mellomrom","aria-label":"Overskrifttype",onchange:e=>{if(richRestore())document.execCommand("formatBlock",false,"<"+e.target.value+">")}},
     el("option",{value:"p",text:"Normal tekst"}),
@@ -2671,7 +2708,7 @@ function richToolbar(){
   const fill=()=>{
     const KT=store.get("lkpalT","graa"),KM=store.get("lkpalM","graa");
     const PT=PALETTES[KT]||PALETTES.graa,PM=PALETTES[KM]||PALETTES.graa;
-    dotsT.replaceChildren(...PT.text.slice(0,3).map(([c,t])=>swatch(c,"Tekstfarge: "+t,colorCmd("foreColor",c))));
+    dotsT.replaceChildren(...PT.text.slice(0,3).map(([c,t])=>{const w=swatch(c,"Tekstfarge: "+t,colorCmd("foreColor",c));if(t==="Svart")w.dataset.def="1";return w}));
     dotsM.replaceChildren(...PM.mark.slice(0,3).map(([c,t])=>swatch(c,"Markering: "+t,colorCmd(HL,c))));
     buildPop(popT,"T",PALETTES[KT]?KT:"graa");
     buildPop(popM,"M",PALETTES[KM]?KM:"graa");
@@ -3051,6 +3088,8 @@ body:has(.lk-note.lk-full) .toast{z-index:9300}
 .lk-rich-hint{position:fixed;z-index:9700;pointer-events:none;color:#9b95a3;font-size:11px;font-weight:400;line-height:1.35;width:max-content;max-width:min(360px,calc(100vw - 16px));text-align:center;text-shadow:0 1px 0 rgba(255,255,255,.95)}
 .lk-ntool .lk-tool{min-height:34px;font-size:.85rem;padding:0 10px;border-radius:8px;font-weight:700}
 .lk-tool.lk-ibtn{min-width:36px;padding:0 7px;display:inline-flex;align-items:center;justify-content:center}
+.lk-ntool .lk-tool[aria-pressed=true],.lk-full .lk-ntool-top>.lk-tool[aria-pressed=true],.lk-ntool .lk-hsel.on{background:#2f2942;color:#fff;border-color:#2f2942}
+.lk-ntool .lk-swatch[aria-pressed=true]{box-shadow:0 0 0 2px #fff,0 0 0 4px #2f2942}
 .lk-tool.lk-b{font-weight:800}.lk-tool.lk-i{font-style:italic;font-family:Georgia,serif}.lk-tool.lk-u{text-decoration:underline}
 .lk-swatch{width:26px;height:26px;min-height:26px;min-width:26px;padding:0;border-radius:50%;border:1px solid var(--line);cursor:pointer;background:#fff}
 .lk-swatch-txt{width:auto;border-radius:6px;font-size:.75rem;font-weight:700;padding:0 6px}

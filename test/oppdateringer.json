@@ -2,6 +2,13 @@
  {
   "d": null,
   "k": null,
+  "p": "Se hva du skriver med i notatene.",
+  "e": "Knappene over notatfeltene markeres når fet, kursiv, understreking, liste, overskrift eller en farge er i bruk der markøren står, også når du bruker hurtigtaster.",
+  "f": 0
+ },
+ {
+  "d": null,
+  "k": null,
   "p": "Lag din egen oversikt med det du vil følge med på.",
   "e": "Under Min progresjon kan du lage egne faner og velge hva de skal vise, for eksempel timeplanen i dag, siste notater, flashkort, totalprosent eller sirkeldiagram over temaene. Savner du noe, kan du sende inn et forslag derfra. Boksene kan flyttes og gjøres bredere. Lager du ingen fane, er siden som før. Fanene lagres i nettleseren din.",
   "f": 0
