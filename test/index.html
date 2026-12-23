@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. */
-(function(){var V='d7e669c61dbd',rort=false;function B(){return window.BANKV||''}
+(function(){var V='911b61b71d0a',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -4789,7 +4789,7 @@ function start(id,dag){const g=les();g.nu={id,h:0,g:[],...(dag?{dag:1}:{})};skri
 
 /* ---------- pasienten ---------- */
 function topp(nu){return el("div",{class:"hud gj-hud"},el("button",{class:"ghost","aria-label":"Lagre og gå ut",title:"Du kan fortsette senere",onclick:()=>render(),text:"✕"}),el("b",{text:nu.dag?"Dagens pasient":"Gjett diagnosen"}),el("span",{class:"gj-hoyre"},window.OPPSLAG?OPPSLAG.knapp(true):""))}
-function hintListe(c,n,ny){return el("ol",{class:"gj-hint"},c.hint.slice(0,n).map((h,i)=>glossify(el("li",{class:ny&&i===n-1?"ny":""},h))))}
+function hintListe(c,n,ny){return el("ol",{class:"gj-hint"},c.hint.slice(0,n).map((h,i)=>ny?el("li",{class:i===n-1?"ny":""},h):glossify(el("li",{},h))))}
 function spill(mld){const g=les(),nu=g.nu,c=nu&&pas(nu.id);if(!c)return render();valgt=c.id;setFab("Gjett diagnosen: "+c.dx,"Annet",false,"Gi tilbakemelding om denne pasienten");
   const igjen=MAKS-nu.h,inp=el("input",{type:"text",id:"gjsvar",autocomplete:"off",autocapitalize:"off",spellcheck:"false",role:"combobox","aria-expanded":"false","aria-controls":"gjliste","aria-autocomplete":"list",placeholder:"Skriv en diagnose"}),liste=el("div",{id:"gjliste",role:"listbox",class:"gj-liste",hidden:true}),status=el("div",{class:"gj-status","aria-live":"polite"});
   let F=[],m=-1;
@@ -4810,8 +4810,8 @@ function spill(mld){const g=les(),nu=g.nu,c=nu&&pas(nu.id);if(!c)return render()
     else if(e.key==="Escape"&&!liste.hidden){e.stopPropagation();lukk()}
     else if(e.key==="Enter"){e.preventDefault();if(m>=0&&!liste.hidden){inp.value=F[m].dx;lukk()}else gjett()}});
   if(mld)status.append(el("p",{class:"gj-feil"},el("b",{text:`${mld.dx} er ikke riktig. `}),"Du fikk et nytt hint."));
-  // tema og «Usikkert pensum» vises ikke her, for det kan røpe diagnosen
-  const pas1=glossify(el("p",{class:"gj-start"},c.start));
+  // tema, «Usikkert pensum» og ordforklaringer vises først i svaret, for de kan røpe diagnosen
+  const pas1=el("p",{class:"gj-start"},c.start);
   const kort=el("div",{class:"card gj-pas"},pas1,nu.h?hintListe(c,nu.h,true):"",
     el("p",{class:"hint gj-igjen-t",text:igjen===0?"Du har fått alle hintene. Dette er siste forsøk.":igjen===1?"1 hint igjen":`${igjen} hint igjen`}));
   const rad=el("div",{class:"gj-svar"},el("label",{for:"gjsvar",text:"Hva er diagnosen?"}),el("div",{class:"gj-felt"},el("div",{class:"gj-inp"},inp,liste),el("button",{class:"primary",onclick:gjett,text:"Gjett"})),status,
