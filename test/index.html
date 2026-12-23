@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. */
-(function(){var V='fc2c07310461',rort=false;function B(){return window.BANKV||''}
+(function(){var V='85f55b00f3a5',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -1900,7 +1900,18 @@ function sanitizeHtml(html){
   walk(tpl.content,root);
   return root.innerHTML;
 }
-function richView(html){const d=el("div",{class:"lk-rtext"});d.innerHTML=sanitizeHtml(html);return d}
+function richView(html){const d=el("div",{class:"lk-rtext"});d.innerHTML=sanitizeHtml(html);d.querySelectorAll("table").forEach(testTabell);return d}
+/* «Test deg selv» på egne tabeller når man leser notatet: skjuler alt utenom overskrifter og første kolonne, og et trykk viser cella.
+   Ingenting lagres. Teksten på knappen ligger i CSS, så søk i notatene ikke finner den. */
+function testTabell(t){const R=[...t.rows],en=Math.max(0,...R.map(r=>r.cells.length))<2,C=R.flatMap(r=>[...r.cells].filter((c,i)=>c.tagName!=="TH"&&(en||i>0)&&c.textContent.trim()));if(!C.length||en&&C.length<2)return;
+  let paa=false;const k=el("button",{class:"link tt-kn"}),igjen=()=>C.filter(c=>c.classList.contains("tt-skjult")).length;
+  const mal=()=>{const x=!paa?"Test deg selv":igjen()?"Vis alt":"Skjul igjen";k.dataset.t=x;k.setAttribute("aria-label",x+(x==="Test deg selv"?" på tabellen":""))};
+  const skjul=(c,s)=>{c.classList.toggle("tt-skjult",s);if(s)c.setAttribute("aria-label","Skjult. Trykk for å vise.");else c.removeAttribute("aria-label")};
+  const slaa=v=>{paa=v;t.classList.toggle("tt",v);C.forEach(c=>{skjul(c,v);if(v){c.tabIndex=0;c.setAttribute("role","button")}else{c.removeAttribute("tabindex");c.removeAttribute("role")}});mal()};
+  const bytt=c=>{skjul(c,!c.classList.contains("tt-skjult"));mal()};
+  k.onclick=e=>{e.stopPropagation();slaa(!paa||!igjen())};
+  C.forEach(c=>{c.addEventListener("click",e=>{if(!paa)return;e.stopPropagation();e.preventDefault();bytt(c)});c.addEventListener("keydown",e=>{if(paa&&e.target===c&&(e.key==="Enter"||e.key===" ")){e.preventDefault();e.stopPropagation();bytt(c)}})});
+  mal();t.before(k)}
 function htmlEmpty(html){
   const d=document.createElement("div");d.innerHTML=sanitizeHtml(html);
   return !d.textContent.replace(/\s/g,"");
@@ -3234,6 +3245,9 @@ body:has(.lk-note.lk-full) .toast{z-index:9300}
 .lk-palrow:hover{background:#f3f1f8}
 .lk-palrow.on{background:#f1f0f3;box-shadow:inset 0 0 0 1px #c9c5cf}
 .lk-palrow .lk-swatch{width:24px;height:24px;min-width:24px;min-height:24px}
+.tt-kn{display:block;padding:0;min-height:28px;margin:8px 0 2px;font-size:.88rem}.tt-kn::before{content:attr(data-t)}.tt [role=button]{cursor:pointer}
+.tt .tt-skjult{color:transparent!important;background:#e4e1ec!important}.tt .tt-skjult *{color:transparent!important;background:transparent!important}.tt .tt-skjult:hover{background:#d8d4e4!important}.tt .tt-skjult ::selection,.tt .tt-skjult::selection{color:transparent}
+@media print{.tt-kn{display:none}.tt .tt-skjult,.tt .tt-skjult *{color:inherit!important;background:none!important}}
 .lk-tblui{position:fixed;inset:0;z-index:9550;pointer-events:none}
 .lk-tblui button{position:fixed;pointer-events:auto;display:flex;align-items:center;justify-content:center;padding:0;background:#fff;color:#73707c;border:1px solid #e3e1e8;box-shadow:0 1px 4px rgba(30,25,50,.12);cursor:pointer}
 .lk-tblui button.off{visibility:hidden;pointer-events:none}
@@ -4438,7 +4452,7 @@ async function okta(){const T=iDag(),v=P6?await L.items().catch(()=>null):null,e
   const rader=m==="oske"?[["Se over notatene fra kurs og smågrupper",15,notater,""],["Gjør en undersøkelse høyt på en medstudent, og bytt",25,null,""],rep(2,10,6)||["Blandet øving",10,()=>startOv({kind:"total",label:"alle temaer",make:()=>mixTotal(totSets(p),6),all:()=>p}),"6 oppgaver"]]
     :m==="oppg"?(S1?[S1,bl(15),les("Se på notatet til det du bommet på")]:[null,bl(25),les("Se på notatet til det du bommet på")])
     :m==="kort"?[S1,bl(15),lek&&FLASH.fraOppgaver(lek.ds).length?["Øv på ordene fra det du bommet på",10,()=>FLASH.start("f:"+JSON.stringify(lek.ds),lek.t),lek.t]:["Lag egne kort av det du bommet på",10,()=>{FLASH.render();scrollTo(0,0)},""]]
-    :[["Test deg selv på egne tabeller og stikkord",15,()=>{OPPSLAG.render("stikk","");scrollTo(0,0)},"Si det høyt før du ser etter"],bl(15),les("Fyll ut notatet der du bommet")];
+    :[["Test deg selv på egne tabeller og stikkord",15,notater,"Si det høyt før du ser etter"],bl(15),les("Fyll ut notatet der du bommet")];
   const start=(i,f)=>()=>{store.set("okt",{d:T,s:[...new Set([...gj,m+i])]});f()};
   return kort(oske?"Forslag til øving før OSKE, 50 minutter":"Forslag til en økt på 50 minutter",
     oske?"":el("div",{class:"wg-maate"},el("span",{class:"hint",id:"wgmaate",text:"Jeg liker best"}),el("div",{class:"seg",role:"group","aria-labelledby":"wgmaate"},[["oppg","Oppgaver"],["kort","Flashkort"],...(P6?[["not","Notater og tabeller"]]:[])].map(([k,t])=>el("button",{"aria-pressed":m===k?"true":"false",onclick:()=>{store.set("oktvalg",k);document.querySelectorAll(".wg-w[data-t=okta]").forEach(b=>fyll(b,def("okta")))},text:t})))),
