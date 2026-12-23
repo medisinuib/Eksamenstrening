@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. */
-(function(){var V='9ce93325a76d',rort=false;function B(){return window.BANKV||''}
+(function(){var V='75e14b9207ee',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -3599,17 +3599,18 @@ gear();tick();later();
      rep {id,box,due,d}  (id = "o:<ord>" eller "k:<kort-id>", due og d er dagnummer)   logg {d:"2026-12-23",n,k}
      kan:true i rep betyr «Kan fra før»: kortet er tatt bort til brukeren tar det med igjen.
    Hvert ord har et nivå: g Grunnord, k Kjernestoff, d Detaljer. Valgte nivåer ligger i localStorage "fkNiva".
-   Økten som pågår, ligger i localStorage "fkSess:<emne>", så den kan fortsettes etter at siden er lastet på nytt.
+   Økten som pågår, ligger i localStorage "fkSess:<emne>" (antall kort per økt i "fkAntall"), så den kan fortsettes etter at siden er lastet på nytt.
    Synkes ikke med kontoen. FLASH.clear() brukes av sync.js når data i nettleseren skal slettes.
    Til widgets: await FLASH.load(), så FLASH.today(), FLASH.history() og FLASH.stats(). */
 (function(){
 "use strict";
-const STEG=[1,3,7,16,35,90,180],PER=15; /* dager til kortet kommer igjen; antall kort per økt */
+const STEG=[1,3,7,16,35,90,180],PER=15,PKEY="fkAntall"; /* dager til kortet kommer igjen; antall kort per økt hvis brukeren ikke har valgt noe annet */
+let per=(()=>{try{const n=parseInt(localStorage.getItem(PKEY));return n>0&&n<=200?n:PER}catch(e){return PER}})();
 const D={ready:null,db:null,stokker:new Map(),kort:new Map(),rep:new Map(),logg:new Map(),tema:[],ordOK:false};
 const NIVA=[["g","Grunnord","Vanlige ord du trolig kan, som arterie og peroral."],["k","Kjernestoff","Fagord som er nyttige til eksamen. Ord fra mange eksamensoppgaver kommer først."],["d","Detaljer","Sjeldne ord, handelsnavn og smale begreper."]];
 const NKEY="fkNiva";
 let nivaa=(()=>{try{const v=(localStorage.getItem(NKEY)||"").replace(/[^gkd]/g,"");return v||"k"}catch(e){return "k"}})();
-const V={sub:"ord",page:"main",deck:null};
+const V={open:{},sub:"ord",page:"main",deck:null};
 let R=null; /* økten som pågår */
 
 /* ---------- lagring ---------- */
@@ -3629,10 +3630,11 @@ function load(){return D.ready||(D.ready=(async()=>{await openDB();const [s,k,r,
   s.forEach(x=>D.stokker.set(x.id,x));k.forEach(x=>D.kort.set(x.id,x));r.forEach(x=>D.rep.set(x.id,x));l.forEach(x=>D.logg.set(x.d,x));await loadWords()})())}
 async function loadWords(){if(D.ordOK)return;try{const r=await fetch("flashkort.json?b="+(window.BANKV||""),{cache:"no-cache"});if(!r.ok)throw 0;const A=await r.json(),J=A[EMNE]||[],N={};for(const x in A.niva||{})for(const w of A.niva[x])N[w]=x;
     const G={};for(const[k,f]of Object.entries(window.GLOS||{}))(G[f]=G[f]||[]).push(k); /* ord med samme forklaring er ett kort */
-    D.tema=J.map(([navn,ord])=>({navn,kort:ord.filter(k=>GLOS[k]).map(k=>{const sett=new Set(),like=G[GLOS[k]].filter(x=>{const l=x.toLowerCase();return !sett.has(l)&&sett.add(l)});
-      return {id:"o:"+k.toLowerCase(),f:[k,...like.filter(x=>x.toLowerCase()!==k.toLowerCase())].slice(0,3).join(" / "),b:GLOS[k],fra:navn,niva:N[k]||"k"}})}));D.ordOK=true}catch(e){D.tema=[]}}
+    const DL=(A.deler||{})[EMNE]||{};
+    D.tema=J.map(([navn,ord])=>{const K=ord.map(k=>{if(!GLOS[k])return null;const sett=new Set(),like=G[GLOS[k]].filter(x=>{const l=x.toLowerCase();return !sett.has(l)&&sett.add(l)});
+      return {id:"o:"+k.toLowerCase(),f:[k,...like.filter(x=>x.toLowerCase()!==k.toLowerCase())].slice(0,3).join(" / "),b:GLOS[k],fra:navn,niva:N[k]||"k"}});return {navn,kort:K.filter(Boolean),deler:(DL[navn]||[]).map(([n,I])=>({navn:n,kort:I.map(i=>K[i]).filter(Boolean)}))}});D.ordOK=true}catch(e){D.tema=[]}}
 async function clear(){await load();if(D.db){const ok=await new Promise(res=>{const tx=D.db.transaction(STORES,"readwrite");STORES.forEach(s=>tx.objectStore(s).clear());tx.oncomplete=()=>res(true);tx.onerror=tx.onabort=()=>res(false)});if(!ok)throw new Error("Flashkort kunne ikke slettes")}
-  D.stokker.clear();D.kort.clear();D.rep.clear();D.logg.clear();nivaa="k";try{localStorage.removeItem(NKEY);Object.keys(localStorage).filter(k=>k.startsWith("fkSess:")).forEach(k=>localStorage.removeItem(k))}catch(e){}R=null}
+  D.stokker.clear();D.kort.clear();D.rep.clear();D.logg.clear();nivaa="k";try{localStorage.removeItem(NKEY);localStorage.removeItem(PKEY);per=PER;Object.keys(localStorage).filter(k=>k.startsWith("fkSess:")).forEach(k=>localStorage.removeItem(k))}catch(e){}R=null}
 
 /* ---------- repetisjon ---------- */
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
@@ -3653,8 +3655,8 @@ const dueAll=()=>uniq([...ownCards(),...words()]).filter(isDue);
 /* «Kan fra før» på eller av. Repetisjonen kortet hadde, beholdes hvis det tas med igjen. */
 function setKan(id,på){const r=D.rep.get(id);let n;if(på)n={...(r||{id}),kan:true};else if(r&&r.due!=null){n={...r};delete n.kan}
   n?D.rep.set(id,n):D.rep.delete(id);save([["rep",n?"put":"delete",n||id]])}
-/* hvor kortene i en økt hentes fra. Navnet lagres med økten: alle | due | egne | t:<tema> | s:<stokk-id> */
-function kilde(src){const id=src.slice(2),f=src==="alle"?mixed:src==="due"?dueAll:src==="egne"?()=>ownCards():src[0]==="s"?()=>ownCards(id):()=>vis((D.tema.find(t=>t.navn===id)||{kort:[]}).kort);
+/* hvor kortene i en økt hentes fra. Navnet lagres med økten: alle | due | egne | t:<tema> | l:<tema>|<lite tema> | s:<stokk-id> */
+function kilde(src){const id=src.slice(2),[tn,ln]=id.split("|"),f=src==="alle"?mixed:src==="due"?dueAll:src==="egne"?()=>ownCards():src[0]==="s"?()=>ownCards(id):src[0]==="l"?()=>vis((((D.tema.find(t=>t.navn===tn)||{}).deler||[]).find(l=>l.navn===ln)||{kort:[]}).kort):()=>vis((D.tema.find(t=>t.navn===id)||{kort:[]}).kort);
   const get=()=>f();get.src=src;return get}
 /* neste steg etter et svar */
 function plan(r,kunne){const t=dayNo();if(!kunne)return {box:-1,due:t};
@@ -3662,9 +3664,20 @@ function plan(r,kunne){const t=dayNo();if(!kunne)return {box:-1,due:t};
   if(r.due>t)return {box:r.box,due:r.due}; /* øvd før tiden: beholder datoen */
   const box=Math.min(r.box+1,STEG.length-1);return {box,due:t+STEG[box]}}
 /* de som skal repeteres først, så nye. Er ingen klare, tas de som kommer først. */
-function pick(cards){const by=(a,b)=>D.rep.get(a.id).due-D.rep.get(b.id).due,due=shuffle(cards.filter(isDue)).sort(by),L=[...due,...cards.filter(isNew)].slice(0,PER);
-  return L.length?L:cards.slice().sort(by).slice(0,PER)}
+function pick(cards){const by=(a,b)=>D.rep.get(a.id).due-D.rep.get(b.id).due,due=shuffle(cards.filter(isDue)).sort(by),L=[...due,...cards.filter(isNew)].slice(0,per);
+  return L.length?L:cards.slice().sort(by).slice(0,per)}
 function start(title,get){const L=pick(get());if(!L.length)return;R={title,get,cards:L,queue:shuffle(L),done:0,miss:new Map(),first:new Map(),open:false,undo:null};session()}
+/* knapper for antall kort per økt, brukt før start og i ⋮ */
+const ANT=[10,15,20,30];
+function antallValg(pick){const inn=el("input",{type:"number",min:"1",max:"200",class:"cnum"+(ANT.includes(per)?"":" on"),"aria-label":"Eget antall kort",placeholder:"Eget",value:ANT.includes(per)?"":String(per)}),sett=n=>{per=n;try{localStorage.setItem(PKEY,n)}catch(e){}pick()};
+  inn.onchange=()=>{const n=Math.round(+inn.value);if(n>=1&&n!==per)sett(Math.min(200,n))};
+  return el("div",{class:"fk-ant"},el("b",{text:"Kort per økt"}),el("div",{class:"row"},el("div",{class:"seg",role:"group","aria-label":"Kort per økt"},ANT.map(n=>el("button",{"aria-pressed":String(n===per),onclick:()=>sett(n),text:String(n)}))),inn))}
+/* endrer økten som pågår. Kort som er besvart, og kortet som vises nå, blir alltid med. */
+function resize(){const nå=R.queue[0].id,rør=c=>c.id===nå||R.first.has(c.id);let igjen=per-R.cards.filter(rør).length;
+  const med=new Set(R.queue.filter(c=>rør(c)||igjen-->0));R.queue=R.queue.filter(c=>med.has(c));R.cards=R.cards.filter(c=>rør(c)||med.has(c));
+  if(R.cards.length<per){const m=new Set(R.cards.map(c=>c.id)),nye=R.get().filter(c=>!m.has(c.id)&&(isDue(c)||isNew(c))).slice(0,per-R.cards.length);R.cards.push(...nye);R.queue.push(...nye)}
+  if(R.cards.length!==per)toast(R.cards.length<per?`Det er bare ${nk(R.cards.length)} å øve på her`:`Du har allerede begynt på ${nk(R.cards.length)}`);
+  R.undo=null;R.menu=false;session()}
 /* avbrutt økt: lagres for hvert kort og fjernes når økten er ferdig */
 const SKEY="fkSess:"+EMNE;
 function saveSess(){try{localStorage.setItem(SKEY,JSON.stringify({title:R.title,src:R.get.src,cards:R.cards.map(c=>c.id),queue:R.queue.map(c=>c.id),miss:[...R.miss.keys()],first:[...R.first],open:R.open}))}catch(e){}}
@@ -3713,13 +3726,14 @@ function session(){saveSess();const c=R.queue[0],n=R.cards.length,r=D.rep.get(c.
       el("button",{class:"fk-yes",onclick:()=>answer(true)},el("b",{text:"Kunne"}),el("span",{text:p(true)})))
     :el("div",{class:"fk-act en"},el("button",{class:"fk-flip",onclick:flip},el("b",{text:"Vis svaret"})));
   app.replaceChildren(el("div",{class:"fk fk-okt"},
-    el("div",{class:"fk-top"},link("← Avslutt",()=>R.first.size?result():leave()),el("span",{class:"hint",text:R.title}),R.undo?link("Angre",undo):el("span")),
+    el("div",{class:"fk-top"},link("← Avslutt",()=>R.first.size?result():leave()),el("span",{class:"hint",text:R.title}),el("span",{class:"fk-topr"},R.undo?link("Angre",undo):"",el("button",{class:"ghost fk-dots","aria-label":"Velg antall kort","aria-expanded":String(!!R.menu),title:"Velg antall kort",onclick:()=>{R.menu=!R.menu;session();app.querySelector(".fk-dots").focus({preventScroll:true})},text:"⋮"}))),
+    R.menu?el("div",{class:"card fk-meny"},antallValg(resize)):"",
     el("div",{class:"bar",role:"progressbar","aria-label":"Kort ferdig","aria-valuemin":"0","aria-valuemax":String(n),"aria-valuenow":String(R.done)},el("i",{style:`width:${100*R.done/n}%`})),
     el("p",{class:"hint fk-n",text:`${R.done} av ${n} ferdig`}),card,act,
     el("p",{class:"hint kbtip fk-tast",text:(R.open?"Tastatur: 1 = kunne ikke, 2 = kunne":"Tastatur: mellomrom viser svaret")+(c.id[0]==="o"?", 3 = kan fra før":"")})));
   (R.open?card:act.firstChild).focus({preventScroll:true})}
 function flip(){R.open=true;session()}
-document.addEventListener("keydown",e=>{if(!R||e.repeat||e.ctrlKey||e.metaKey||e.altKey||!document.querySelector(".fk-okt")||document.querySelector(".fbbg,.tv-bg"))return;
+document.addEventListener("keydown",e=>{if(!R||(e.target&&e.target.tagName==="INPUT")||e.repeat||e.ctrlKey||e.metaKey||e.altKey||!document.querySelector(".fk-okt")||document.querySelector(".fbbg,.tv-bg"))return;
   const a=document.activeElement,fri=!a||a===document.body||a.classList.contains("fk-card");
   if(e.key==="3"){e.preventDefault();return knew()}
   if(!R.open){if((e.key===" "||e.key==="Enter")&&fri){e.preventDefault();flip()}return}
@@ -3731,7 +3745,7 @@ function result(){clearSess();const n=R.first.size,k=[...R.first.values()].filte
   setFab("Flashkort","Annet",false,"Gi tilbakemelding");
   app.replaceChildren(el("div",{class:"fk"},el("div",{class:"card"},el("div",{class:"hint",text:T}),el("h1",{text:`Du kunne ${k} av ${n}`}),
     el("p",{class:"hint",text:m.length?"Kortene du ikke kunne, kommer igjen først. De andre kommer igjen om noen dager.":"Kortene kommer igjen om noen dager, så du husker dem lenge."}),
-    el("div",{class:"row fk-knapper"},rest?el("button",{class:"fk-hoved",onclick:()=>{start(T,G);top()},text:rest>=PER?`${PER} kort til`:`Fortsett med ${nk(rest)}`}):"",el("button",{onclick:leave,text:"Ferdig"}))),
+    el("div",{class:"row fk-knapper"},rest?el("button",{class:"fk-hoved",onclick:()=>{start(T,G);top()},text:rest>=per?`${nk(per)} til`:`Fortsett med ${nk(rest)}`}):"",el("button",{onclick:leave,text:"Ferdig"}))),
     m.length?[el("h2",{text:"Disse kunne du ikke"}),list(m)]:""));top()}
 const list=L=>el("div",{class:"fk-list"},L.map(c=>el("div",{class:"fk-li"},el("b",{text:c.f}),el("span",{text:c.b}))));
 
@@ -3750,7 +3764,7 @@ function fill(W){topBox=el("div",{},today());body=el("div",{class:"fk-body"});
 function today(){const n=dueAll().length,l=D.logg.get(iso(new Date())),gjort=l&&l.n>0,ny=!D.rep.size;
   return el("div",{class:"card fk-idag"},el("div",{},el("b",{class:"fk-stor",text:n?`${nk(n)} å repetere i dag`:ny?"Lær ordene med flashkort":"Ingen kort å repetere nå"}),
     el("div",{class:"hint",text:gjort?`I dag har du gjort ${nk(l.n)} og kunne ${l.k}.`:ny?"Kort du ikke kunne, kommer igjen i samme økt og dagen etter. Kort du kunne, kommer igjen etter 3 dager, så 7, 16 og 35.":n?"Kortene du er i ferd med å glemme, kommer først.":"Velg noe under for å lære nye kort."})),
-    n?el("button",{class:"primary",onclick:()=>{start("Repetisjon",kilde("due"));top()},text:n>PER?`Repeter ${PER}`:"Repeter"}):"")}
+    n?el("button",{class:"primary",onclick:()=>{start("Repetisjon",kilde("due"));top()},text:n>per?`Repeter ${per}`:"Repeter"}):"")}
 function row(navn,cards,get,open){const gj=cards.filter(c=>!isNew(c)).length,due=cards.filter(isDue).length;
   return el("div",{class:"fk-row"},el("button",{class:"fk-go",disabled:!cards.length,title:cards.length?"Øv på disse kortene":null,onclick:()=>{start(navn,get);top()}},
       el("span",{class:"fk-navn",text:navn}),el("span",{class:"hint",text:cards.length?`${gj} av ${cards.length} øvd på`+(due?` · ${due} å repetere`:""):V.sub==="ord"?"Ingen kort på dette nivået":"Ingen kort ennå"}),
@@ -3760,19 +3774,26 @@ function wordTab(){const B=el("div");
   if(!D.tema.length)return el("div",{class:"card"},el("p",{text:"Fikk ikke hentet ordlista. Sjekk nettforbindelsen."}),el("button",{onclick:async()=>{await loadWords();render()},text:"Prøv igjen"}));
   const num=t=>parseInt((t.match(/\d+/)||[999])[0]),rows=el("div"),valg=el("div",{class:"card fk-nivaa",id:"fknivaa",hidden:true}),linje=el("div",{class:"fk-linje"});
   const one=t=>{const get=kilde("t:"+t.navn);return row(t.navn,get(),get,()=>deck({navn:t.navn,cards:get}))};
+  /* fag med pil som viser de små temaene */
+  const fag=t=>{const L=t.deler.filter(l=>vis(l.kort).length),rad=one(t);if(L.length<2)return rad;
+    const under=el("div",{class:"fk-under"}),pil=el("button",{class:"fk-pil",onclick:()=>{V.open[t.navn]=!V.open[t.navn];tegn()}},el("span",{class:"car","aria-hidden":"true",text:"›"}));
+    const tegn=()=>{const o=!!V.open[t.navn];pil.setAttribute("aria-expanded",String(o));pil.setAttribute("aria-label",(o?"Skjul":"Vis")+" mindre tema i "+t.navn);under.hidden=!o;
+      under.replaceChildren(...(o?L.map(l=>{const get=kilde("l:"+t.navn+"|"+l.navn);return row(l.navn,get(),get,()=>deck({navn:l.navn,cards:get}))}):[]))};
+    rad.classList.add("med-pil");rad.append(pil);tegn();return el("div",{class:"fk-fag"},rad,under)};
   const paint=()=>{const n=mixed().length,b=known().length;
-    linje.replaceChildren(el("span",{class:"hint"},"Nivå: ",el("b",{text:NIVA.filter(x=>nivaa.includes(x[0])).map(x=>x[1]).join(" og ").replace(/ og (?=.* og )/,", ")}),` (${n} ord)`),
+    linje.replaceChildren(el("span",{class:"hint"},"Nivå: ",el("b",{text:NIVA.filter(x=>nivaa.includes(x[0])).map(x=>x[1]).join(" og ").replace(/ og (?=.* og )/,", ")}),` (${n} ord) · `,el("span",{class:"fk-per",text:`${nk(per)} per økt`})),
       el("button",{class:"link","aria-expanded":String(!valg.hidden),"aria-controls":"fknivaa",onclick:()=>{valg.hidden=!valg.hidden;paint();linje.querySelector("button").focus({preventScroll:true})},text:valg.hidden?"Endre":"Lukk"}),
       b?link(`Kan fra før (${b})`,()=>deck({navn:"Kan fra før",cards:known,kan:true}),"fk-borte"):"");
     rows.replaceChildren(el("div",{class:"fk-rows"},row("Alle temaer",mixed(),kilde("alle"))));
     for(const g of GROUPS){const L=D.tema.filter(t=>g.match(t.navn)&&vis(t.kort).length).sort((a,b)=>num(a.navn)-num(b.navn)||a.navn.localeCompare(b.navn,"no"));if(!L.length)continue;
-      if(GROUPS.length>1)rows.append(el("h2",{text:g.name}));rows.append(el("div",{class:"fk-rows"},L.map(one)))}};
+      if(GROUPS.length>1)rows.append(el("h2",{text:g.name}));rows.append(el("div",{class:"fk-rows"},L.map(fag)))}};
+  const tegnAnt=()=>{const a=antallValg(()=>{const ny=tegnAnt();valg.querySelector(".fk-ant").replaceWith(ny);topBox.replaceChildren(today());paint();(ny.querySelector("[aria-pressed=true]")||ny.querySelector("input")).focus({preventScroll:true})});return a};
   const W=words();
   valg.append(...NIVA.map(([k,navn,om])=>{const inn=el("input",{type:"checkbox"});inn.checked=nivaa.includes(k);inn.dataset.k=k;
     inn.onchange=()=>{const v=[...valg.querySelectorAll("input")].filter(x=>x.checked).map(x=>x.dataset.k).join("");if(!v){inn.checked=true;return toast("Velg minst ett nivå")}
       nivaa=v;try{localStorage.setItem(NKEY,v)}catch(e){}paint()};
-    return el("label",{},inn,el("span",{},el("b",{text:navn}),el("span",{class:"hint",text:` ${W.filter(c=>c.niva===k).length} ord`}),el("span",{class:"hint fk-om",text:om})))}));
-  B.append(el("p",{class:"fk-hva",text:"Ordlista er fagord og forkortelser som er brukt i oppgavene og forklaringene. Ordet står på forsiden av kortet, og hva det betyr, står på baksiden."}),el("p",{class:"hint",text:"Trykk på et tema for å øve på 15 kort. Kan du et ord godt, trykker du «Kan fra før» på kortet, og så kommer det ikke igjen."}),linje,valg,rows);paint();
+    return el("label",{},inn,el("span",{},el("b",{text:navn}),el("span",{class:"hint",text:` ${W.filter(c=>c.niva===k).length} ord`}),el("span",{class:"hint fk-om",text:om})))}),tegnAnt());
+  B.append(el("p",{class:"fk-hva",text:"Ordlista er fagord og forkortelser som er brukt i oppgavene og forklaringene. Ordet står på forsiden av kortet, og hva det betyr, står på baksiden."}),el("p",{class:"hint",text:"Trykk på et tema for å øve. "+(D.tema.some(t=>t.deler.length)?"Pilen viser mindre tema. ":"")+"Kan du et ord godt, trykker du «Kan fra før» på kortet, og så kommer det ikke igjen."}),linje,valg,rows);paint();
   return B}
 function ownTab(){const S=[...D.stokker.values()].sort((a,b)=>a.navn.localeCompare(b.navn,"no",{numeric:true})),B=el("div");
   B.append(el("p",{class:"hint",text:"Bare du ser disse kortene. De ligger i denne nettleseren og følger ikke med til andre enheter ennå."}));
@@ -3933,6 +3954,10 @@ document.head.append(el("style",{text:`
 .fk-nivaa{display:grid;gap:2px;margin:4px 0 12px;padding:10px 14px}.fk-nivaa[hidden]{display:none}.fk-nivaa label{display:flex;gap:10px;align-items:flex-start;padding:7px 0;cursor:pointer}.fk-nivaa input{width:18px;height:18px;margin:3px 0 0;flex:none;accent-color:#3b3650}.fk-om{display:block}
 .fk-card:has(.fk-kan){padding-bottom:50px}
 .fk-hva{margin:0 0 6px}
+.fk-pil{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;min-height:0;padding:0;background:none;border:none;border-radius:12px;font-size:1.5rem;line-height:1;color:var(--muted)}.fk-pil:hover{background:#f3f1f8;color:var(--ink)}.fk-pil .car{display:inline-block;transition:transform .15s}.fk-pil[aria-expanded=true] .car{transform:rotate(90deg)}
+.med-pil .fk-go{padding-right:160px}.med-pil .fk-se{right:48px}.fk-under{display:grid;gap:6px;margin:6px 0 8px 22px}.fk-under[hidden]{display:none}.fk-under .fk-row{border-radius:12px}.fk-under .fk-go{padding-top:8px;padding-bottom:8px}
+.fk-topr{display:flex;align-items:center;gap:2px}.fk-dots{min-width:40px;min-height:40px;padding:0;font-size:1.3rem;line-height:1}.fk-meny{margin:0 0 10px;padding:12px 14px}
+.fk-ant{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px}.fk-nivaa .fk-ant{border-top:1px solid var(--line);margin-top:6px;padding:12px 0 4px}.fk-ant .row{gap:8px;flex-wrap:nowrap}.fk-ant .seg{margin:0}.fk-ant .seg button{min-width:44px}.fk-ant .seg button[aria-pressed=true]{background:#3b3650}.fk-ant .cnum.on{border-color:#3b3650}.fk-ant .cnum{width:76px}
 .fk-act{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.fk-act.en{grid-template-columns:1fr}
 .fk-act button{min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.3}.fk-act button span{font-size:.82rem;color:var(--muted)}
 .fk-no{border-color:#f3a9b5;background:#fff7f8}.fk-no:hover{background:var(--bad-soft)}.fk-yes{border-color:#8fd9b5;background:#f5fdf9}.fk-yes:hover{background:var(--ok-soft)}
@@ -3952,11 +3977,11 @@ button.fk-li:hover{background:#f8f7fb}.fk-list>p{padding:10px 14px;margin:0}
 .fk-kol{position:absolute;inset:0;display:flex}.fk-k{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;padding:0 1.5px}.fk-k:hover{background:rgba(80,70,120,.06)}.fk-k i{display:block;width:100%;max-width:18px;margin:0 auto;min-height:2px}.fk-k i:first-child{border-radius:4px 4px 0 0}
 .fk-x{position:relative;height:0}.fk-x span{position:absolute;top:6px;transform:translateX(-50%);font-size:11px;color:var(--muted);white-space:nowrap}
 .fk-tab table{width:100%;margin-top:6px}
-@media (max-width:560px){.fk-li{grid-template-columns:1fr}.fk-ord{grid-template-columns:1fr auto}.fk-ord>span{grid-column:1/-1;grid-row:2}.fk-ord .fk-kan{padding:4px 0}.fk-go{padding-right:104px}.fk-card{min-height:260px;padding:44px 18px 50px}.fk-f{font-size:1.4rem}.navtabs{display:flex}.navtabs button{flex:1 1 auto;min-width:0;padding:0 6px;font-size:.92rem}}
+@media (max-width:560px){.fk-li{grid-template-columns:1fr}.fk-ord{grid-template-columns:1fr auto}.fk-ord>span{grid-column:1/-1;grid-row:2}.fk-ord .fk-kan{padding:4px 0}.fk-go{padding-right:104px}.med-pil .fk-go{padding-right:142px}.fk-card{min-height:260px;padding:44px 18px 50px}.fk-f{font-size:1.4rem}.navtabs{display:flex}.navtabs button{flex:1 1 auto;min-width:0;padding:0 6px;font-size:.92rem}}
 @media (max-width:640px){.fk-okt{padding-bottom:70px}}
 `}));
 
-window.FLASH={repeat(){start("Repetisjon",kilde("due"));top()},render,clear,load,today,history,parseText,exportText,
+window.FLASH={repeat(){start("Repetisjon",kilde("due"));top()},per:()=>per,render,clear,load,today,history,parseText,exportText,
   resumeCard,
   redraw(){if(V.page==="main"&&!R&&document.querySelector(".fk-body")){const y=scrollY;render();scrollTo(0,y)}},
   stats(){return {forfalt:dueAll().length,idag:D.logg.get(iso(new Date()))||{n:0,k:0},logg:[...D.logg.values()]}},
@@ -4035,7 +4060,7 @@ function eksamen(v){const T=L.todayStr(),x=v.filter(it=>it.k==="Eksamen"&&it.d>=
   return kort("Dager til eksamen",el("div",{class:"wg-stor",text:n?`${n} ${n===1?"dag":"dager"}`:"I dag"}),hint(`${n?"til ":""}${navn(dg[0])}, ${L.dayLab(dg[0],true)}`),dg[1]?hint(`${stor(navn(dg[1]))}: ${L.dayLab(dg[1],true)}`):"")}
 async function flash(){await FLASH.load();const s=FLASH.stats(),n=s.forfalt,apne=()=>{FLASH.render();scrollTo(0,0)};
   return kort("Flashkort",el("div",{class:"wg-stor",text:n===1?"1 kort":`${n} kort`}),hint("å repetere i dag"),s.idag.n?hint(`Gjort i dag: ${s.idag.n}. Du kunne ${s.idag.k}.`):"",
-    n?el("button",{class:"primary",onclick:()=>FLASH.repeat(),text:n>15?"Repeter 15":"Repeter"}):lenke("Lær nye kort →",apne))}
+    n?el("button",{class:"primary",onclick:()=>FLASH.repeat(),text:n>FLASH.per()?`Repeter ${FLASH.per()}`:"Repeter"}):lenke("Lær nye kort →",apne))}
 async function flashhist(){await FLASH.load();const h=FLASH.history();h.prepend(el("div",{class:"exwh",text:"Flashkort per dag"}));return h}
 
 /* Hvor mye temaet teller: andel av de tidligere eksamensoppgavene. MED5: 15 % samfunnsmedisin, 15 % farmakologi, 70 % resten. */
