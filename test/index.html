@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. */
-(function(){var V='f370323ac1f1',rort=false;function B(){return window.BANKV||''}
+(function(){var V='ae456cce9e0a',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -4809,8 +4809,9 @@ function spill(mld){const g=les(),nu=g.nu,c=nu&&pas(nu.id);if(!c)return render()
     else if(e.key==="Escape"&&!liste.hidden){e.stopPropagation();lukk()}
     else if(e.key==="Enter"){e.preventDefault();if(m>=0&&!liste.hidden){inp.value=F[m].dx;lukk()}else gjett()}});
   if(mld)status.append(el("p",{class:"gj-feil"},el("b",{text:`${mld.dx} er ikke riktig. `}),mld.n||"Du fikk et nytt hint."));
+  // tema og «Usikkert pensum» vises ikke her, for det kan røpe diagnosen
   const pas1=glossify(el("p",{class:"gj-start"},c.start));
-  const kort=el("div",{class:"card gj-pas"},el("div",{class:"meta"},el("span",{class:"tag plain",text:c.tema}),c.u?el("span",{class:"tag plain",title:"Temaet har ikke egen økt i timeplanen",text:"Usikkert pensum"}):""),pas1,nu.h?hintListe(c,nu.h,true):"",
+  const kort=el("div",{class:"card gj-pas"},pas1,nu.h?hintListe(c,nu.h,true):"",
     el("p",{class:"hint gj-igjen-t",text:igjen===0?"Du har fått alle hintene. Dette er siste forsøk.":igjen===1?"1 hint igjen":`${igjen} hint igjen`}));
   const rad=el("div",{class:"gj-svar"},el("label",{for:"gjsvar",text:"Hva er diagnosen?"}),el("div",{class:"gj-felt"},el("div",{class:"gj-inp"},inp,liste),el("button",{class:"primary",onclick:gjett,text:"Gjett"})),status,
     nu.g.length?el("p",{class:"hint gj-gjettet",text:"Gjettet: "+nu.g.join(", ")}):"",
@@ -4837,7 +4838,7 @@ document.head.append(el("style",{text:`
 .gj-velg{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px}.gj-velg select{font:inherit;font-size:.95rem;min-height:40px;padding:4px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:inherit;max-width:100%}
 .gj-mott{margin-top:16px}.gj-mott summary{cursor:pointer;min-height:36px;display:list-item;padding:6px 0}.gj-mott ul{list-style:none;margin:4px 0 0;padding:0}.gj-mott li{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);padding:3px 0}.gj-mott li .link{color:var(--ink);text-align:left;padding-left:0}.gj-mott .gj-igjen{margin-left:auto;color:var(--muted)}
 .gj-hud b{flex:1}.gj-hoyre{display:flex}
-.gj-pas .meta{margin-bottom:8px}.gj-start{font-size:1.15rem;margin:0 0 4px}
+.gj-start{font-size:1.15rem;margin:0 0 4px}
 .gj-hint{margin:12px 0 0;padding:0;list-style:none;counter-reset:h}.gj-hint li{counter-increment:h;position:relative;padding:9px 0 9px 38px;border-top:1px solid var(--line)}.gj-hint li::before{content:counter(h);position:absolute;left:0;top:9px;width:25px;height:25px;border-radius:50%;border:1px solid var(--line);font-size:.82rem;display:grid;place-items:center;color:var(--muted)}
 .gj-hint li.ny{animation:gjinn .35s ease-out}@keyframes gjinn{from{opacity:0;transform:translateY(-6px)}}@media (prefers-reduced-motion:reduce){.gj-hint li.ny{animation:none}}
 .gj-igjen-t{margin:10px 0 0}
