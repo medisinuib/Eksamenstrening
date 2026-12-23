@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. */
-(function(){var V='0e5c440463c9',rort=false;function B(){return window.BANKV||''}
+(function(){var V='6da51b6feb2d',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -1554,6 +1554,8 @@ const changed=()=>{if(window.FBSYNC)FBSYNC.changed()};
 window.LEKSYNC={
   async notes(){await notesLoad();const o={};for(const[k,n]of Object.entries(LK.notes)){const{img,...r}=n;o[k]=r}return o},
   async setNotes(N){await notesLoad();for(const[k,n]of Object.entries(N)){const m=LK.notes[k];if(m&&(m.t||0)>=(n.t||0))continue;LK.notes[k]=m&&m.img?{...n,img:m.img}:n;await dbPut("notes",k,LK.notes[k])}},
+  /* notatene brukeren deler (del:1), som ren tekst: {nøkkel:{t:forelesning,o:oppsummering,s:stikkord}} */
+  async shared(){await notesLoad();const o={};for(const[k,n]of Object.entries(LK.notes)){if(!n.del)continue;const a=plainNote(n.f?n.sum:legacySumHtml(n.sum)),b=plainNote(n.f?n.stikk:legacyStikkHtml(n.stikk));if(a||b)o[k]={t:n.title||k,o:a,s:b}}return o},
   async clear(){if(LK.dbp)await LK.dbp;if(DB){DB.close();DB=null}LK.notes={};LK.imgs={};LK.dbp=null;LK.dbok=false;LK.editing=null;await dbDelete()},
   redraw(){if(!LK.editing)rerender()}};
 
@@ -2962,6 +2964,21 @@ function noteCols(sum,stk){
   return cols;
 }
 
+function plainNote(html){
+  const d=new DOMParser().parseFromString(sanitizeHtml(html||""),"text/html");let o="";
+  (function go(n){for(const c of n.childNodes){if(c.nodeType===3){o+=c.nodeValue;continue}if(c.nodeType!==1)continue;
+    if(c.tagName==="BR"){o+="\n";continue}
+    const blokk=/^(P|DIV|H[1-6]|LI|UL|OL|TR|TABLE|DETAILS|SUMMARY|BLOCKQUOTE|HR)$/.test(c.tagName);
+    if(blokk&&o&&!o.endsWith("\n"))o+="\n";if(c.tagName==="LI")o+="- ";go(c);if(/^T[DH]$/.test(c.tagName))o+="  ";if(blokk&&!o.endsWith("\n"))o+="\n"}})(d.body);
+  return o.replace(/[\u00a0\u200b]/g," ").replace(/[ \t]+/g," ").replace(/ *\n */g,"\n").replace(/\n{3,}/g,"\n\n").trim()}
+/* bryter under egne notater, bare når man er innlogget. Av fra start. */
+function shareRow(it){
+  const st=el("span",{class:"hint",role:"status"}),inn=el("input",{type:"checkbox"});inn.checked=!!LK.notes[it.key].del;
+  inn.onchange=async()=>{const på=inn.checked,n=Object.assign({},LK.notes[it.key],{del:på?1:0,t:Date.now()});inn.disabled=true;st.textContent="Lagrer …";
+    LK.notes[it.key]=n;await dbPut("notes",it.key,n);const ok=await FBSYNC.shareNow();inn.disabled=false;
+    st.textContent=ok?(på?"Notatet er delt.":"Notatet er ikke delt lenger, og den delte kopien er slettet."):(på?"Fikk ikke delt notatet nå. Siden prøver igjen av seg selv.":"Den delte kopien er ikke slettet ennå. Siden prøver igjen av seg selv.")};
+  return el("div",{class:"lk-del"},el("label",{},inn,"Del notatet til oppgavelaging"),
+    el("p",{class:"hint",text:"Brukes bare til å lage og velge relevante tidligere eksamensoppgaver. Medstudenter kan ikke lese det. Ikke skriv navn eller pasientopplysninger."}),st)}
 function noteBox(it){
   const base=baseNote(it),mine=LK.notes[it.key],box=el("div",{class:"lk-note"});
   const hasMine=!!(mine&&(mine.sum||mine.stikk));
@@ -3029,7 +3046,8 @@ function noteBox(it){
     ((mine&&mine.img)||[]).forEach(id=>{const src=LK.imgs[id];if(!src)return;gal.append(el("div",{class:"lk-im"},el("img",{src,alt:"Bilde i notatet",onclick:()=>openImg(src)}),el("button",{class:"lk-imx","aria-label":"Fjern bildet",onclick:async()=>{const m=LK.notes[it.key];m.img=m.img.filter(x=>x!==id);await dbPut("notes",it.key,m);delete LK.imgs[id];await dbPut("imgs",id,null);rerender()},text:"✕"})))});
     if(gal.childElementCount)box.append(gal); /* bilder fra tidligere versjon; nye kan ikke legges til (21. des) */
     box.append(el("div",{class:"lk-nbtn"},el("button",{class:"small",onclick:()=>{LK.editing=it.key;rerender()},text:hasMine?"Rediger":"Rediger din versjon"}),
-      hasMine&&base?el("button",{class:"small ghost",onclick:async()=>{const m=LK.notes[it.key];m.sum="";m.stikk="";m.f=0;m.t=Date.now();await dbPut("notes",it.key,m);changed();toast("Tilbake til utgangspunktet");rerender()},text:"Tilbakestill til utgangspunktet"}):""));
+      hasMine&&base?el("button",{class:"small ghost",onclick:async()=>{const m=LK.notes[it.key];m.sum="";m.stikk="";m.f=0;m.del=0;m.t=Date.now();await dbPut("notes",it.key,m);changed();toast("Tilbake til utgangspunktet");rerender()},text:"Tilbakestill til utgangspunktet"}):""));
+    if(hasMine&&window.FBSYNC&&FBSYNC.canShare&&FBSYNC.canShare())box.append(shareRow(it));
   }
   return box}
 function openImg(src){const o=el("div",{class:"lk-lb",role:"dialog","aria-label":"Bilde",onclick:()=>o.remove()},el("img",{src,alt:""}));document.body.append(o)}
@@ -3233,6 +3251,7 @@ body:has(.lk-note.lk-full) .toast{z-index:9300}
 .lk-rtext li{margin:2px 0}
 .lk-nbtn{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}.lk-nbtn .small{min-height:32px;font-size:.82rem;padding:0 10px;border-radius:9px}
 .lk-gal{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 8px}
+.lk-del{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}.lk-del label{display:flex;gap:8px;align-items:center;cursor:pointer;font-size:.92rem}.lk-del input{width:auto;margin:0;flex:none}.lk-del p{margin:4px 0}
 .lk-im{position:relative}.lk-im img{width:130px;height:88px;object-fit:cover;border-radius:8px;border:1px solid var(--line);cursor:zoom-in;display:block}
 .lk-imx{position:absolute;top:3px;right:3px;min-height:24px;width:24px;padding:0;border-radius:50%;font-size:12px;background:rgb(255 255 255 / .9)}
 .lk-add{width:130px;height:88px;border:1.5px dashed #cfc7e3;border-radius:8px;background:#fcfbff;color:var(--muted);font-size:.82rem}
@@ -4226,7 +4245,7 @@ window.FANER={deco,render,redraw,list};
 
 </script>
 <script>
-window.FBCFG={"apiKey": "AIzaSyDrTpAwoiGrEGoxIPH5Z06KOuwUX4LSRxU", "authDomain": "medisinoving.firebaseapp.com", "projectId": "medisinoving", "storageBucket": "medisinoving.firebasestorage.app", "messagingSenderId": "243203299704", "appId": "1:243203299704:web:88b906ef85c57acee0908d", "clientId": "243203299704-i1f9h28ne07edk61kut56q2mujct28j8.apps.googleusercontent.com", "site": "https://medisinuib.github.io/Eksamenstrening/"};window.FBSDKV="6c9795125d";
+window.FBCFG={"apiKey": "AIzaSyDrTpAwoiGrEGoxIPH5Z06KOuwUX4LSRxU", "authDomain": "medisinoving.firebaseapp.com", "projectId": "medisinoving", "storageBucket": "medisinoving.firebasestorage.app", "messagingSenderId": "243203299704", "appId": "1:243203299704:web:88b906ef85c57acee0908d", "clientId": "243203299704-i1f9h28ne07edk61kut56q2mujct28j8.apps.googleusercontent.com", "site": "https://medisinuib.github.io/Eksamenstrening/"};window.FBSDKV="503c793245";
 /* Valgfri Google-innlogging. Vi ber Google bare om ID-nummeret (scope openid), aldri e-post eller navn. Alt lagres først lokalt, og slås sammen med kontoen når brukeren er innlogget.
    Data: users/{uid}/emner/{med5|med6} = {v:1, z:<gzip+base64 av JSON>, at:<ms>}. Settes inn av build_split.py. */
 (function(){
@@ -4239,7 +4258,11 @@ const RET=(()=>{try{const h=new URLSearchParams(location.hash.slice(1));if(!h.ge
   history.replaceState(null,"",location.pathname+location.search);const w=JSON.parse(localStorage.getItem("fblogin")||"null");localStorage.removeItem("fblogin");
   if(!w||w.state!==h.get("state")||Date.now()-w.t>15*60e3)return {error:"state"};
   return {error:h.get("error"),token:h.get("id_token"),raw:w.raw,del:w.del}}catch(e){return null}})();
-window.FBSYNC={on:()=>F.st==="on"||F.st==="err",changed:()=>schedule()};
+/* deling av notater: slås på med "delt":true i fb_config.json når databasereglene for det er lagt inn */
+const DELT=!!(CFG&&CFG.delt);
+window.FBSYNC={on:()=>F.st==="on"||F.st==="err",changed:()=>schedule(),canShare:()=>DELT&&FBSYNC.on(),
+  /* synk med en gang. Gir true når den delte kopien i skyen stemmer med valget. */
+  shareNow:async()=>{while(F.busy)await new Promise(r=>setTimeout(r,100));F.shareOK=false;await sync();return F.st==="on"&&F.shareOK}};
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
 const HOLD_KEY="medisinoving:deleteHold";
@@ -4294,8 +4317,8 @@ async function beginDeletion(u){
   return {status,targetCurrent};
 }
 async function deleteUserData(u){
-  for(;;){
-    const snap=await F.sdk.getDocs(F.sdk.collection(F.db,"users",u.uid,"emner"));if(snap.empty)return;
+  for(const del of DELT?["emner","delt","kort","forslag"]:["emner"])for(;;){
+    const snap=await F.sdk.getDocs(F.sdk.collection(F.db,"users",u.uid,del));if(snap.empty)break;
     for(let i=0;i<snap.docs.length;i+=400){const batch=F.sdk.writeBatch(F.db);snap.docs.slice(i,i+400).forEach(d=>batch.delete(d.ref));await batch.commit()}
   }
 }
@@ -4315,6 +4338,16 @@ async function markersCleared(u){
 }
 
 /* ---------- synk ---------- */
+/* users/{uid}/delt/{emne}: ren tekst fra notatene brukeren har valgt å dele. Lages av de sammenslåtte notatene, så alle enheter gir samme innhold. */
+async function pushShared(){
+  if(!DELT||!window.LEKSYNC||!LEKSYNC.shared)return;
+  F.shareOK=false;
+  try{const uid=F.user.uid,r=F.sdk.doc(F.db,"users",uid,"delt",EMNE),S=await LEKSYNC.shared(),t=Object.keys(S).length?JSON.stringify(sort(S)):"";
+    if(F.shared==null||F.sharedUid!==uid){const s=await F.sdk.getDoc(r);F.shared=s.exists()?s.data().tekst:"";F.sharedUid=uid}
+    if(F.gone||!F.user||F.user.uid!==uid)return;
+    if(t!==F.shared){const b=F.sdk.writeBatch(F.db);t?b.set(r,{tekst:t,at:Date.now()}):b.delete(r);await b.commit();F.shared=t}
+    F.shareOK=true;
+  }catch(e){F.shared=null;console.warn("deling",e&&e.code||e);clearTimeout(F.t);F.t=setTimeout(sync,60e3)}}
 const ref=()=>F.sdk.doc(F.db,"users",F.user.uid,"emner",EMNE);
 function schedule(){if(!FBSYNC.on()||F.gone)return;const n=Date.now();if(!F.first)F.first=n;clearTimeout(F.t);F.t=setTimeout(sync,Math.max(0,Math.min(WAIT,F.first+MAXWAIT-n)))}
 const GONE=["auth/user-not-found","auth/user-token-expired","auth/user-disabled","auth/invalid-user-token"];
@@ -4330,6 +4363,7 @@ async function sync(){
     /* svar gitt mens vi ventet på nettet skal ikke gå tapt */
     const N=await local();const M2=merge(M,N);changed=await apply(M2,N);if(!same(M2,M))F.again=true;
     F.last=F.pulled=Date.now();F.st="on";
+    await pushShared();
   }catch(e){
     if(e&&GONE.includes(e.code)){try{await F.sdk.signOut(F.auth)}catch(x){}toast("Du er logget ut")}
     else if(e&&e.code==="permission-denied"&&F.user){try{const s=await deletionStatus();if(s.marked)await showDeletionStatus(F.user,s);else{F.st="err";F.t=setTimeout(sync,60e3)}}catch(_){F.st="err"}}
@@ -4453,6 +4487,9 @@ const PRIV=[
   ["Sletting","Under «Konto» kan du slette Medisinøving-kontoen, dataene i skyen og dataene i nettleseren du bruker. Google-kontoen din slettes ikke, og data på andre enheter må slettes der.",[
     "En liten teknisk sperre med ID-nummer og tidspunkt blir liggende, så gamle data ikke kommer tilbake. Den fjernes med «Slett lokale data og start på nytt».",
     "Google oppgir at innloggingsdata fjernes fra aktive systemer og sikkerhetskopier innen 180 dager. Enkelte sikkerhetslogger med IP-adresse beholdes i noen uker."]]];
+if(DELT){
+  PRIV.splice(3,0,["Hvis du deler et notat","Deling er av til du slår den på. Delte notater brukes bare til å lage og velge relevante tidligere eksamensoppgaver. Den som driver siden kan lese dem, og teksten kan sendes til en KI-tjeneste uten ID-nummeret ditt. Medstudenter ser dem ikke. Du kan slå av delingen når som helst. Da slettes den delte kopien, men oppgaver som allerede er laget, blir værende."]);
+  PRIV.find(x=>x[0]==="Sletting")[2].unshift("Delte notater slettes også når du sletter kontoen.")}
 const PRIV_TITLE="Innlogging og personvern";
 function privacyText(){return el("div",{class:"fbprivt"},
   PRIV.map(([h,t,li])=>[el("h3",{text:h}),el("p",{text:t}),li?el("ul",{},li.map(x=>el("li",{text:x}))):[]]).flat(),
@@ -4466,8 +4503,21 @@ function account(){
     el("div",{class:"fbbtn"},
       el("button",{onclick:async()=>{await sync();await F.sdk.signOut(F.auth);d.close();toast("Du er logget ut")},text:"Logg ut"}),
       el("button",{onclick:async()=>{await sync();if(F.st!=="on"){msg.textContent="Fikk ikke lagret på kontoen, så ingenting er fjernet. Prøv igjen når du er på nett.";return}if(window.FLASH&&!F.fkOK&&await FLASH.hasOwn()){F.fkOK=true;msg.textContent="Flashkortene du har laget eller importert, ligger bare i denne nettleseren og blir slettet. Last ned en kopi under Flashkort først, eller trykk en gang til for å fortsette.";return}F.gone=true;await F.sdk.signOut(F.auth);await wipeLocal();lsSet("fbuid",null);location.reload()},text:"Logg ut og fjern fra denne enheten"})),
+    el("p",{class:"hint"},"ID-nummeret ditt: ",el("span",{class:"fbid",text:providerKey(F.user)})),
+    DELT&&location.hash==="#drift"?el("button",{onclick:()=>exportShared(msg),text:"Last ned delte notater"}):"",
     msg,privacy(),
     el("button",{class:"link fbdel",onclick:e=>{e.target.replaceWith(delBox(msg))},text:"Slett alt om meg"})])}
+/* For den som driver siden (adressen slutter på #drift). Reglene slipper bare inn ID-nummeret som står der.
+   ID-nummeret tas ikke med, og rekkefølgen er tilfeldig. */
+async function exportShared(msg){msg.textContent="Henter …";
+  try{const snap=await F.sdk.getDocs(F.sdk.collectionGroup(F.db,"delt")),G=new Map();
+    for(const d of snap.docs)for(const n of Object.values(JSON.parse(d.data().tekst))){const k=d.id.toUpperCase()+": "+n.t;if(!G.has(k))G.set(k,[]);G.get(k).push(n)}
+    if(!G.size){msg.textContent="Ingen har delt notater ennå.";return}
+    let ut="# Delte notater\n",ant=0;
+    for(const k of [...G.keys()].sort((a,b)=>a.localeCompare(b,"no"))){ut+=`\n## ${k}\n`;shuffle(G.get(k)).forEach((n,i)=>{ant++;ut+=`\n### Notat ${i+1}\n`+(n.o?`\nOppsummering:\n${n.o}\n`:"")+(n.s?`\nStikkord:\n${n.s}\n`:"")})}
+    const a=el("a",{href:URL.createObjectURL(new Blob([ut],{type:"text/markdown"})),download:`delte_notater_${new Date().toISOString().slice(0,10)}.md`});document.body.append(a);a.click();a.remove();
+    msg.textContent=`${ant} notater fra ${G.size} forelesninger er lastet ned.`}
+  catch(e){msg.textContent=e&&e.code==="permission-denied"?"Bare den som driver siden, kan hente delte notater.":"Fikk ikke hentet notatene. Prøv igjen."}}
 function delBox(msg){return el("div",{class:"fbdelbox"},el("p",{text:"Du sendes til Google for å bekrefte. Når du velger kontoen din der, slettes Medisinøving-kontoen din og dataene som er lagret i Firebase (Skylagring), samt alle data som ligger lokalt i denne nettleseren. Google-kontoen din slettes ikke. Data på andre enheter må fjernes der. Slettingen kan ikke angres."}),
   el("button",{class:"fbdanger",onclick:async()=>{
     try{const key=providerKey(F.user);setHold(key,"start");while(F.busy)await new Promise(r=>setTimeout(r,100));await toGoogle(key)}
@@ -4500,6 +4550,7 @@ const css=document.createElement("style");css.textContent=`.fblink{padding:0;min
 .fbdlg{background:#fff;border-radius:16px;padding:18px 20px;width:100%;max-width:480px;max-height:calc(100dvh - 32px);overflow:auto;box-shadow:0 12px 40px rgba(0,0,0,.25)}
 .fbh{display:flex;justify-content:space-between;align-items:center;gap:12px}.fbh h2{margin:0;font-size:1.15rem}
 .fbdlg p{margin:10px 0}.fbbtn{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.fbpriv{margin:14px 0}.fbpriv summary{cursor:pointer;font-weight:600}.fbprivt{font-size:.92rem;line-height:1.5}.fbprivt h3{font-size:.95rem;margin:14px 0 2px}.fbprivt p{margin:2px 0 8px}.fbprivt ul{padding-left:20px;margin:4px 0 8px}.fbprivt li{margin:5px 0}
+.fbid{user-select:all;overflow-wrap:anywhere}
 .fbdel{color:#b3261e;padding:0}.fbdelbox{border-top:1px solid #e6e2f0;margin-top:12px}.fbdanger{background:#b3261e;color:#fff;border-color:#b3261e}
 .fbinfo{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 14px;font-size:.92rem;line-height:1.5}
 .fbinfo p{margin:4px 0 8px}.fbinfo>.ghost{flex:none}.fbinfob{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:8px}
