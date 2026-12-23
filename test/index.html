@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. */
-(function(){var V='9c9be8e4dd95',rort=false;function B(){return window.BANKV||''}
+(function(){var V='0e5c440463c9',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -3519,18 +3519,23 @@ function blockers(){const out=[],w=document.createTreeWalker(app,NodeFilter.SHOW
 function findSpot(){
   const W=42,H=28,vw=document.documentElement.clientWidth,x0=vw/2+Math.min(760,vw)/2-32-W;
   const boxes=[...app.querySelectorAll(".card,.pcard,.excard")].filter(e=>e.offsetParent&&e.offsetWidth>160).slice(0,14);
+  /* Rekkefølge: oppå en boks, på streken under underfanene, ved siden av fanene. Tittelen er siste utvei. */
   let bl=null;
-  /* egne faner: boksene ligger tett, så dyret står på streken under fanene */
-  const sub=app.querySelector(".wg")&&app.querySelector(".lk-sub");
-  if(sub){const r=sub.getBoundingClientRect(),y=r.bottom-H;bl=blockers().filter(q=>q.width<r.width-1||Math.abs(q.bottom-r.bottom)>1);
-    for(const x of [x0,...[.82,.68,.5,.32].map(f=>r.left+(r.width-W)*f)])if(x+W<r.right&&free(bl,x,y))return {x:Math.round(x+scrollX),y:Math.round(y+scrollY),card:sub};
-    bl=null}
-  for(const fx of [null,.82,.68,.5,.32,.07])for(const c of boxes){const r=c.getBoundingClientRect(),x=fx==null?x0:r.left+(r.width-W)*fx,y=r.top-H+1;
-    if(r.top+scrollY<H||r.left>x-4||r.right<x+W+4)continue;bl=bl||blockers();
-    if(free(bl,x,y))return {x:Math.round(x+scrollX),y:Math.floor(y+scrollY),card:c}}
-  /* ingen ledig boks (smal skjerm): stå ved tittelen */
+  const sub=app.querySelector(".lk-sub"),tabs=app.querySelector(".navtabs"),egen=sub&&app.querySelector(".wg");
+  const at=(x,y,card)=>({x:Math.round(x+scrollX),y:Math.floor(y+scrollY),card});
+  const paaKort=()=>{/* med underfaner bare de øverste boksene, så dyret ikke havner langt nede */
+    const L=sub?boxes.filter(c=>c.getBoundingClientRect().top<sub.getBoundingClientRect().bottom+420):boxes;
+    for(const fx of [null,.82,.68,.5,.32,.07])for(const c of L){const r=c.getBoundingClientRect(),x=fx==null?x0:r.left+(r.width-W)*fx,y=r.top-H+1;
+      if(r.top+scrollY<H||r.left>x-4||r.right<x+W+4)continue;bl=bl||blockers();
+      if(free(bl,x,y))return at(x,y,c)}};
+  const paaStrek=()=>{if(!sub)return;const r=sub.getBoundingClientRect(),y=r.bottom-H,L=blockers().filter(q=>q.width<r.width-1||Math.abs(q.bottom-r.bottom)>1);
+    for(const x of [x0,...[.82,.68,.5,.32].map(f=>r.left+(r.width-W)*f)])if(x+W<r.right&&free(L,x,y))return at(x,y,sub)};
+  /* egne faner: boksene ligger tett, så streken først */
+  const spot=egen?paaStrek()||paaKort():paaKort()||paaStrek();
+  if(spot)return spot;
+  if(tabs){const r=tabs.getBoundingClientRect(),x=r.right+14,y=r.bottom-H;if(x+W<vw-4&&free(blockers().filter(q=>q.right>r.right+1),x,y))return at(x,y,null)}
   const h=app.querySelector(".toprow h1"),g=document.createRange();g.selectNodeContents(h);const t=g.getBoundingClientRect();
-  return {x:Math.round(Math.max(vw/2-21,t.right+4)+scrollX),y:Math.round(t.top+scrollY+(t.height-H)/2),card:null}}
+  return at(Math.max(vw/2-21,t.right+4),t.top+(t.height-H)/2,null)}
 let petCard=null,petPos=null,petPage="",lost=0;
 function placePet(){
   const tab=app.querySelector(".navtabs [aria-selected=true]");
@@ -3765,21 +3770,26 @@ function today(){const n=dueAll().length,l=D.logg.get(iso(new Date())),gjort=l&&
   return el("div",{class:"card fk-idag"},el("div",{},el("b",{class:"fk-stor",text:n?`${nk(n)} å repetere i dag`:ny?"Lær ordene med flashkort":"Ingen kort å repetere nå"}),
     el("div",{class:"hint",text:gjort?`I dag har du gjort ${nk(l.n)} og kunne ${l.k}.`:ny?"Kort du ikke kunne, kommer igjen i samme økt og dagen etter. Kort du kunne, kommer igjen etter 3 dager, så 7, 16 og 35.":n?"Kortene du er i ferd med å glemme, kommer først.":"Velg noe under for å lære nye kort."})),
     n?el("button",{class:"primary",onclick:()=>{start("Repetisjon",kilde("due"));top()},text:n>per?`Repeter ${per}`:"Repeter"}):"")}
-function row(navn,cards,get,open){const gj=cards.filter(c=>!isNew(c)).length,due=cards.filter(isDue).length;
+/* rad som starter en økt. tittel er teksten på raden hvis den er en annen enn navnet på økten. */
+function row(navn,cards,get,open,tittel){const gj=cards.filter(c=>!isNew(c)).length,due=cards.filter(isDue).length;
   return el("div",{class:"fk-row"},el("button",{class:"fk-go",disabled:!cards.length,title:cards.length?"Øv på disse kortene":null,onclick:()=>{start(navn,get);top()}},
-      el("span",{class:"fk-navn",text:navn}),el("span",{class:"hint",text:cards.length?`${gj} av ${cards.length} øvd på`+(due?` · ${due} å repetere`:""):V.sub==="ord"?"Ingen kort på dette nivået":"Ingen kort ennå"}),
-      el("span",{class:"pbar sm"},el("i",{style:`width:${cards.length?100*gj/cards.length:0}%`}))),
+      el("span",{class:"fk-navn",text:tittel||navn}),el("span",{class:"hint",text:cards.length?`${gj} av ${cards.length} øvd på`+(due?` · ${due} å repetere`:""):V.sub==="ord"?"Ingen kort på dette nivået":"Ingen kort ennå"}),
+      el("span",{class:"pbar sm"},el("i",{style:`width:${cards.length?100*gj/cards.length:0}%`})),
+      cards.length?el("span",{class:"fk-ov","aria-hidden":"true",text:"Øv"}):""),
     open?el("button",{class:"link fk-se","aria-label":"Se kortene i "+navn,onclick:open,text:"Se kortene"}):"")}
 function wordTab(){const B=el("div");
   if(!D.tema.length)return el("div",{class:"card"},el("p",{text:"Fikk ikke hentet ordlista. Sjekk nettforbindelsen."}),el("button",{onclick:async()=>{await loadWords();render()},text:"Prøv igjen"}));
   const num=t=>parseInt((t.match(/\d+/)||[999])[0]),rows=el("div"),valg=el("div",{class:"card fk-nivaa",id:"fknivaa",hidden:true}),linje=el("div",{class:"fk-linje"});
   const one=t=>{const get=kilde("t:"+t.navn);return row(t.navn,get(),get,()=>deck({navn:t.navn,cards:get}))};
-  /* fag med pil som viser de små temaene */
-  const fag=t=>{const L=t.deler.filter(l=>vis(l.kort).length),rad=one(t);if(L.length<2)return rad;
-    const under=el("div",{class:"fk-under"}),pil=el("button",{class:"fk-pil",onclick:()=>{V.open[t.navn]=!V.open[t.navn];tegn()}},el("span",{class:"car","aria-hidden":"true",text:"›"}));
-    const tegn=()=>{const o=!!V.open[t.navn];pil.setAttribute("aria-expanded",String(o));pil.setAttribute("aria-label",(o?"Skjul":"Vis")+" mindre tema i "+t.navn);under.hidden=!o;
-      under.replaceChildren(...(o?L.map(l=>{const get=kilde("l:"+t.navn+"|"+l.navn);return row(l.navn,get(),get,()=>deck({navn:l.navn,cards:get}))}):[]))};
-    rad.classList.add("med-pil");rad.append(pil);tegn();return el("div",{class:"fk-fag"},rad,under)};
+  /* fag med små tema: raden åpner lista, og «Alle i …» øverst starter en økt med hele faget */
+  const fag=t=>{const L=t.deler.filter(l=>vis(l.kort).length);if(L.length<2)return one(t);
+    const K=vis(t.kort),gj=K.filter(c=>!isNew(c)).length,due=K.filter(isDue).length,under=el("div",{class:"fk-under"});
+    const apne=el("button",{class:"fk-go fk-apne",onclick:()=>{V.open[t.navn]=!V.open[t.navn];tegn()}},el("span",{class:"fk-navn",text:t.navn}),
+      el("span",{class:"hint",text:`${gj} av ${K.length} øvd på · ${L.length} mindre tema`+(due?` · ${due} å repetere`:"")}),el("span",{class:"pbar sm"},el("i",{style:`width:${100*gj/K.length}%`})),el("span",{class:"fk-pil","aria-hidden":"true",text:"›"}));
+    const del=(navn,src,tittel)=>{const get=kilde(src);return row(navn,get(),get,()=>deck({navn,cards:get}),tittel)};
+    const tegn=()=>{const o=!!V.open[t.navn];apne.setAttribute("aria-expanded",String(o));under.hidden=!o;
+      under.replaceChildren(...(o?[del(t.navn,"t:"+t.navn,"Alle i "+t.navn),...L.map(l=>del(l.navn,"l:"+t.navn+"|"+l.navn))]:[]))};
+    tegn();return el("div",{class:"fk-fag"},el("div",{class:"fk-row"},apne),under)};
   const paint=()=>{const n=mixed().length,b=known().length;
     linje.replaceChildren(el("span",{class:"hint"},"Nivå: ",el("b",{text:NIVA.filter(x=>nivaa.includes(x[0])).map(x=>x[1]).join(" og ").replace(/ og (?=.* og )/,", ")}),` (${n} ord) · `,el("span",{class:"fk-per",text:`${nk(per)} per økt`})),
       el("button",{class:"link","aria-expanded":String(!valg.hidden),"aria-controls":"fknivaa",onclick:()=>{valg.hidden=!valg.hidden;paint();linje.querySelector("button").focus({preventScroll:true})},text:valg.hidden?"Endre":"Lukk"}),
@@ -3793,7 +3803,7 @@ function wordTab(){const B=el("div");
     inn.onchange=()=>{const v=[...valg.querySelectorAll("input")].filter(x=>x.checked).map(x=>x.dataset.k).join("");if(!v){inn.checked=true;return toast("Velg minst ett nivå")}
       nivaa=v;try{localStorage.setItem(NKEY,v)}catch(e){}paint()};
     return el("label",{},inn,el("span",{},el("b",{text:navn}),el("span",{class:"hint",text:` ${W.filter(c=>c.niva===k).length} ord`}),el("span",{class:"hint fk-om",text:om})))}),tegnAnt());
-  B.append(el("p",{class:"fk-hva",text:"Ordlista er fagord og forkortelser som er brukt i oppgavene og forklaringene. Ordet står på forsiden av kortet, og hva det betyr, står på baksiden. Nye ord kommer i rekkefølge etter hvor mange eksamensoppgaver de er brukt i, med de vanligste først."}),el("p",{class:"hint",text:"Trykk på et tema for å øve. "+(D.tema.some(t=>t.deler.length)?"Pilen viser mindre tema. ":"")+"Kan du et ord godt, trykker du «Kan fra før» på kortet, og så kommer det ikke igjen."}),linje,valg,rows);paint();
+  B.append(el("p",{class:"fk-hva",text:"Ordlista er fagord og forkortelser som er brukt i oppgavene og forklaringene. Ordet står på forsiden av kortet, og hva det betyr, står på baksiden. Nye ord kommer i rekkefølge etter hvor mange eksamensoppgaver de er brukt i, med de vanligste først."}),el("p",{class:"hint",text:(D.tema.some(t=>t.deler.length)?"Trykk på et fag og velg alle ordene eller et mindre tema. ":"Trykk på et tema for å øve. ")+"Kan du et ord godt, trykker du «Kan fra før» på kortet, og så kommer det ikke igjen."}),linje,valg,rows);paint();
   return B}
 function ownTab(){const S=[...D.stokker.values()].sort((a,b)=>a.navn.localeCompare(b.navn,"no",{numeric:true})),B=el("div");
   B.append(el("p",{class:"hint",text:"Bare du ser disse kortene. De ligger i denne nettleseren og følger ikke med til andre enheter ennå."}));
@@ -3938,10 +3948,10 @@ document.head.append(el("style",{text:`
 .fk-body{min-height:60vh}
 .fk-rows{display:grid;gap:8px;margin:8px 0}
 .fk-row{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px}.fk-row:hover{border-color:#bdb5d2}
-.fk-go{display:block;width:100%;text-align:left;background:none;border:none;padding:10px 120px 10px 14px;border-radius:14px}.fk-go:disabled{cursor:default}
+.fk-go{display:block;width:100%;text-align:left;background:none;border:none;padding:10px 170px 10px 14px;border-radius:14px}.fk-go:disabled{cursor:default}
 .fk-go>span{display:block}.fk-navn{font-weight:600;overflow-wrap:anywhere}.fk-go .pbar i{background:#8b84a3;opacity:1}
-.fk-se{position:absolute;right:8px;top:50%;transform:translateY(-50%);color:var(--muted);opacity:0;transition:opacity .12s}.fk-row:hover .fk-se,.fk-se:focus-visible{opacity:1}.fk-se:hover{text-decoration:underline}
-@media (hover:none),(pointer:coarse){.fk-se,.fk-ord .fk-kan{opacity:1!important}}
+.fk-se{position:absolute;right:66px;top:50%;transform:translateY(-50%);color:var(--muted);opacity:0;transition:opacity .12s}.fk-row:hover .fk-se,.fk-se:focus-visible{opacity:1}.fk-se:hover{text-decoration:underline}
+@media (hover:none),(pointer:coarse){.fk-se,.fk-ov,.fk-ord .fk-kan{opacity:1!important}}
 .fk-knapper{margin:14px 0 6px}.fk-back{padding:0;margin-bottom:4px}
 .fk-top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin-bottom:8px}.fk-top>:first-child{justify-self:start;padding-left:0}.fk-top>:last-child{justify-self:end}.fk-top .hint{text-align:center;margin:0}
 .fk-n{margin:6px 0 10px;text-align:center}
@@ -3954,8 +3964,9 @@ document.head.append(el("style",{text:`
 .fk-nivaa{display:grid;gap:2px;margin:4px 0 12px;padding:10px 14px}.fk-nivaa[hidden]{display:none}.fk-nivaa label{display:flex;gap:10px;align-items:flex-start;padding:7px 0;cursor:pointer}.fk-nivaa input{width:18px;height:18px;margin:3px 0 0;flex:none;accent-color:#3b3650}.fk-om{display:block}
 .fk-card:has(.fk-kan){padding-bottom:50px}
 .fk-hva{margin:0 0 6px}
-.fk-pil{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;min-height:0;padding:0;background:none;border:none;border-radius:12px;font-size:1.5rem;line-height:1;color:var(--muted)}.fk-pil:hover{background:#f3f1f8;color:var(--ink)}.fk-pil .car{display:inline-block;transition:transform .15s}.fk-pil[aria-expanded=true] .car{transform:rotate(90deg)}
-.med-pil .fk-go{padding-right:160px}.med-pil .fk-se{right:48px}.fk-under{display:grid;gap:6px;margin:6px 0 8px 22px}.fk-under[hidden]{display:none}.fk-under .fk-row{border-radius:12px}.fk-under .fk-go{padding-top:8px;padding-bottom:8px}
+.fk-pil{position:absolute;right:18px;top:50%;transform:translateY(-50%);font-size:1.5rem;line-height:1;color:var(--muted);transition:transform .15s}.fk-apne[aria-expanded=true] .fk-pil{transform:translateY(-50%) rotate(90deg)}.fk-go.fk-apne{padding-right:48px}
+.fk-ov{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:var(--acc);color:#fff;font-weight:600;font-size:.88rem;line-height:1;padding:9px 14px;border-radius:10px;opacity:0;transition:opacity .12s}.fk-row:hover .fk-ov,.fk-go:focus-visible .fk-ov{opacity:1}
+.fk-under{display:grid;gap:6px;margin:6px 0 8px 22px}.fk-under[hidden]{display:none}.fk-under .fk-row{border-radius:12px}.fk-under .fk-go{padding-top:8px;padding-bottom:8px}
 .fk-topr{display:flex;align-items:center;gap:2px}.fk-dots{min-width:40px;min-height:40px;padding:0;font-size:1.3rem;line-height:1}.fk-meny{margin:0 0 10px;padding:12px 14px}
 .fk-ant{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px}.fk-nivaa .fk-ant{border-top:1px solid var(--line);margin-top:6px;padding:12px 0 4px}.fk-ant .row{gap:8px;flex-wrap:nowrap}.fk-ant .seg{margin:0}.fk-ant .seg button{min-width:44px}.fk-ant .seg button[aria-pressed=true]{background:#3b3650}.fk-ant .cnum.on{border-color:#3b3650}.fk-ant .cnum{width:76px}
 .fk-act{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.fk-act.en{grid-template-columns:1fr}
@@ -3977,7 +3988,7 @@ button.fk-li:hover{background:#f8f7fb}.fk-list>p{padding:10px 14px;margin:0}
 .fk-kol{position:absolute;inset:0;display:flex}.fk-k{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;padding:0 1.5px}.fk-k:hover{background:rgba(80,70,120,.06)}.fk-k i{display:block;width:100%;max-width:18px;margin:0 auto;min-height:2px}.fk-k i:first-child{border-radius:4px 4px 0 0}
 .fk-x{position:relative;height:0}.fk-x span{position:absolute;top:6px;transform:translateX(-50%);font-size:11px;color:var(--muted);white-space:nowrap}
 .fk-tab table{width:100%;margin-top:6px}
-@media (max-width:560px){.fk-li{grid-template-columns:1fr}.fk-ord{grid-template-columns:1fr auto}.fk-ord>span{grid-column:1/-1;grid-row:2}.fk-ord .fk-kan{padding:4px 0}.fk-go{padding-right:104px}.med-pil .fk-go{padding-right:142px}.fk-card{min-height:260px;padding:44px 18px 50px}.fk-f{font-size:1.4rem}.navtabs{display:flex}.navtabs button{flex:1 1 auto;min-width:0;padding:0 6px;font-size:.92rem}}
+@media (max-width:560px){.fk-li{grid-template-columns:1fr}.fk-ord{grid-template-columns:1fr auto}.fk-ord>span{grid-column:1/-1;grid-row:2}.fk-ord .fk-kan{padding:4px 0}.fk-go{padding-right:154px}.fk-card{min-height:260px;padding:44px 18px 50px}.fk-f{font-size:1.4rem}.navtabs{display:flex}.navtabs button{flex:1 1 auto;min-width:0;padding:0 6px;font-size:.92rem}}
 @media (max-width:640px){.fk-okt{padding-bottom:70px}}
 `}));
 
