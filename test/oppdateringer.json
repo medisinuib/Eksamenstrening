@@ -1,5 +1,7 @@
 [
- {"d": null, "k": null, "p": "Mange liker spill der man gjetter diagnosen.", "e": "«Gjett diagnosen» ligger under «Øv» i MED6. Du får en sykehistorie og skriver diagnosen. Gjetter du feil, får du et hint, høyst seks. Det er 84 pasienter, og en ny «Dagens pasient» hver dag. Etterpå ser du forklaringen, og du kan øve på oppgaver om samme sykdom.", "f": 0},
+ {"d": null, "k": null, "p": "«Slå opp» fant ikke «B-12» når ordet var skrevet uten bindestrek.", "e": "Søket bryr seg ikke lenger om bindestrek. «B-12» og «B12» gir samme treff i «Slå opp» og når du søker etter oppgaver.", "f": 1},
+ {"d": null, "k": null, "p": "Noen diagnoser sto ikke i listen i «Gjett diagnosen».", "e": "Listen har nå 640 diagnoser, og det har kommet 140 nye pasienter.", "f": 1},
+ {"d": null, "k": null, "p": "Mange liker spill der man gjetter diagnosen.", "e": "«Gjett diagnosen» ligger under «Øv» i MED6. Du får en sykehistorie og skriver diagnosen. Gjetter du feil, får du et hint, høyst seks. Det er 224 pasienter, og en ny «Dagens pasient» hver dag. Etterpå ser du forklaringen, og du kan øve på oppgaver om samme sykdom.", "f": 0},
  {"d": null, "k": null, "p": "«Slå opp» fant bare ord og notater.", "e": "«Slå opp» finner nå også oppgaver. Den leter i spørsmål, svaralternativer og fasit. Fasiten er skjult til du trykker «Vis fasit», og du kan øve på alle treffene. Midt i et oppgavesett vises bare ord og notater.", "f": 0},
  {"d": null, "k": null, "p": "Boksene på «I dag» lå hulter til bulter, med hull mellom.", "e": "Boksene på «I dag» ligger nå i faste rader som fyller hele bredden. Bokser uten innhold vises ikke.", "f": 0},
  {"d": null, "k": null, "p": "Grafen under «Min progresjon» tok for mye plass.", "e": "Grafen er mindre og ligger under «Anbefalt nå» i MED6. Den vises når du har øvd på nye oppgaver i tre ulike dager.", "f": 0},
@@ -18,389 +20,59 @@
  {"d": null, "k": null, "p": "Del notatene dine, så oppgavene blir mer relevante.", "e": "Er du innlogget, kan du velge «Del notatet til oppgavelaging» under dine egne notater i MED6. Det er av fra start. Delte notater brukes bare til å lage og velge relevante tidligere eksamensoppgaver, og medstudenter kan ikke lese dem. Du kan slå det av igjen når som helst.", "f": 0},
  {"d": null, "k": null, "p": "Velg skrifttype i notatene, og fjern utheving med ett trykk.", "e": "«Aa» over notatfeltene har fem skrifttyper. Sirkelen med rød strek fjerner uthevingsfargen.", "f": 0},
  {"d": null, "k": null, "p": "Ryddigere notater.", "e": "Pilene for stor visning ligger oppe i hjørnet, og fullskjermen blir stående når du trykker «Rediger».", "f": 0},
- {
-  "d": null,
-  "k": null,
-  "p": "Se hva du skriver med i notatene.",
-  "e": "Knappene over notatfeltene markeres når fet, kursiv, understreking, liste, overskrift eller en farge er i bruk der markøren står, også når du bruker hurtigtaster.",
-  "f": 0
- },
- {
-  "d": null,
-  "k": null,
-  "p": "Lag din egen oversikt med det du vil følge med på.",
-  "e": "Under Min progresjon kan du lage egne faner og velge hva de skal vise, for eksempel timeplanen i dag, siste notater, flashkort, totalprosent eller sirkeldiagram over temaene. Savner du noe, kan du sende inn et forslag derfra. Boksene kan flyttes og gjøres bredere. Lager du ingen fane, er siden som før. Fanene lagres i nettleseren din. Du kan også slå opp i ordboka og se alle notatene og stikkordene dine samlet, søke i dem og skrive dem ut.",
-  "f": 0
- },
- {
-  "d": null,
-  "k": null,
-  "p": "Øv på ord og egne kort med flashkort.",
-  "e": "Den nye fanen «Flashkort» har kort fra ordlista, sortert etter tema og nivå, og i MED6 kan du øve på mindre tema som hjertesvikt eller tuberkulose. Du velger selv hvor mange kort du vil ta om gangen, og ord du kan fra før, kan du ta bort for godt. Kort du ikke kunne, kommer igjen tidligere enn kort du kunne. Du kan lage egne kort eller importere en tekstfil fra Anki, og se hvor mange kort du har gjort hver dag. Blir du avbrutt, kan du fortsette der du slapp. Egne kort ligger bare i nettleseren din.",
-  "f": 0
- },
- {
-  "d": null,
-  "k": null,
-  "p": "Penere fullskjerm for notatene.",
-  "e": "Oppsummering og Stikkord ligger i hver sin boks med lik høyde, og lagreknappene ligger øverst til høyre.",
-  "f": 0
- },
- {
-  "d": null,
-  "k": null,
-  "p": "Øv på hele, ekte MED6-eksamener, eller lag din egen prøveeksamen.",
-  "e": "Under Min progresjon og «Oppgaver» kan du ta alle tidligere eksamener fra 2023 til 2026 i sin helhet, og eldre eksamener med de oppgavene som er lagt inn så langt. Du kan legge til 15 oppgaver fra temaer som er nye i MED6. Når du lager din egen prøveeksamen, velger du 50, 75 eller 100 % kortsvar og vanskelighetsgrad.",
-  "f": 0
- },
- {
-  "d": null,
-  "k": null,
-  "p": "Tydeligere kortsvar i MED6: du ser hva som forventes, og hva som gir poeng.",
-  "e": "Kortsvaroppgavene laget av Claude sier nå hvor mange ting du skal nevne, og fasiten har én rad per poeng. Når flere svar er riktige, står det hvor mange du må ha med og hvor mye hvert gir. Fremgangen din er beholdt.",
-  "f": 0
- },
- {
-  "d": null,
-  "k": null,
-  "p": "Ryddigere «Lag oppgavesett», med de samme valgene som inne i et sett.",
-  "e": "Utvalg, type og antall står samlet under «2. Velg oppgaver». «Bare nye» og «Bare feil» er synlige med en gang. «Anbefalt blanding» er nytt og gir mest nye oppgaver, og omtrent hver tredje er en du har bommet på.",
-  "f": 0
- },
- {
-  "d": null,
-  "k": null,
-  "p": "Mål: ta notater uten forstyrrelser.",
-  "e": "Notatene kan åpnes i fullskjerm med pilen øverst til høyre. På PC ligger Oppsummering og Stikkord side om side, og linjen mellom dem kan dras.",
-  "f": 0
- },
- {
-  "d": null,
-  "k": null,
-  "p": "Kunne velge oppgaver uten å gå ut av settet.",
-  "e": "De tre prikkene øverst i et oppgavesett har nå de samme valgene som «Lag oppgavesett», for eksempel bare nye, bare de du har bommet på og bare gjengangere. Oppgaver du har svart på, blir stående.",
-  "f": 0
- },
- {
-  "d": null,
-  "k": null,
-  "p": "En ryddigere side under Min progresjon.",
-  "e": "Delen «Sikkerhetskopi av avkrysning og notater» er fjernet. Logg inn med Google for å ha notatene på flere enheter.",
-  "f": 0
- },
- {
-  "d": null,
-  "k": null,
-  "p": "Angre skal virke for alt du legger inn i notatene.",
-  "e": "Cmd+Z (Ctrl+Z) angrer nå også tabeller og toggler. Cmd+Shift+Z eller Ctrl+Y gjør om.",
-  "f": 1
- },
- {
-  "d": null,
-  "k": null,
-  "p": "Ingen skal miste fremgangen sin. Nettleseren kan slette den, for eksempel Safari etter omtrent en uke uten besøk.",
-  "e": "En boks øverst forteller at man kan logge inn for å lagre fremgangen i skyen. Det er frivillig, og boksen kan lukkes for godt.",
-  "f": 0
- },
- {
-  "d": null,
-  "k": null,
-  "p": "Det skal være lett å forstå hva som lagres når man logger inn.",
-  "e": "Teksten om innlogging og personvern er kortere og delt opp med overskrifter.",
-  "f": 0
- },
- {
-  "d": null,
-  "k": null,
-  "p": "Kortere og tydeligere tekst under temaene.",
-  "e": "Forelesningslisten under et tema heter nå «Snitt per forelesning».",
-  "f": 0
- },
- {
-  "d": null,
-  "k": null,
-  "p": "Det skal være tydelig hva tallene under et tema betyr.",
-  "e": "Forelesningslisten under et tema heter nå «Snittscore per forelesning».",
-  "f": 0
- },
- {
-  "d": null,
-  "k": null,
-  "p": "Det skal være tydelig hva hver prosent betyr, og hvor sikker den er.",
-  "e": "Temaene i MED6 er merket «Kan nå» (siste forsøk) og totalen «Nye oppgaver». Temasirkelen er lys og merket «foreløpig» til du har gjort 20 oppgaver. Forelesningene viser nå også siste forsøk.",
-  "f": 0
- },
- {
-  "d": null,
-  "k": null,
-  "p": "Totalprosenten skal vise nivået i hele pensum, ikke bare i temaet du øvde på sist.",
-  "e": "Totalen i MED6 bygger nå på de 20 siste nye oppgavene i hvert tema. Temaer med mange tidligere eksamensoppgaver teller mest, og prosenten vises når 5 temaer teller.",
-  "f": 0
- },
- {
-  "d": null,
-  "k": null,
-  "p": "Se raskt hvor godt du kan hver forelesning.",
-  "e": "Under «Oppgaver» har hver forelesning i MED6 fått en liten sirkel med andel riktige.",
-  "f": 0
- },
- {
-  "d": null,
-  "k": null,
-  "p": "Ryddigere notater som er lette å repetere.",
-  "e": "Knappene rundt en tabell i notatene vises først når musen er nær dem, og verktøylinja følger med nedover.",
-  "f": 0
- },
- {
-  "d": null,
-  "k": null,
-  "p": "Gode pauser uten å måtte passe på klokka.",
-  "e": "Pausetimer (45 minutter arbeid og 15 minutter pause, kan endres) med pauseside og forslag til hva du kan gjøre. Slås på under Innstillinger.",
-  "f": 0
- },
- {
-  "d": null,
-  "k": null,
-  "p": "Et lekent og hyggelig sted å øve.",
-  "e": "Du kan velge temafarge, og få et lite dyr som sier noe oppmuntrende. Slås på under Innstillinger.",
-  "f": 0
- },
- {
-  "d": null,
-  "k": null,
-  "p": "Samme side skal kunne brukes videre i studiet.",
-  "e": "MED6 er lagt til. Du velger emne øverst til høyre, og fremdriften holdes adskilt.",
-  "f": 0
- },
- {
-  "d": null,
-  "k": null,
-  "p": "Ha timeplan, notater og oppgaver på samme sted.",
-  "e": "Min progresjon for MED6 får forelesningene fra timeplanen, med avkrysning, egne notater og oppgaver til hver forelesning.",
-  "f": 0
- },
- {
-  "d": null,
-  "k": null,
-  "p": "Fremdriften ble ikke husket.",
-  "e": "Du kan logge inn med Google hvis du vil, og få fremdriften på både PC og mobil. Siden ber ikke om navn eller e-post.",
-  "f": 1
- },
- {
-  "d": "2026-12-14",
-  "k": "21:31",
-  "p": "Raskere lasting og enklere søk.",
-  "e": "Oppgavene lastes for seg. Søket ligger under «Velg tema», og viser bare valgene du trenger.",
-  "f": 0
- },
- {
-  "d": "2026-12-10",
-  "k": "13:28",
-  "p": "Noen oppgaver var for store eller utenfor pensum.",
-  "e": "En oppgave om hyponatremi er kortet ned, og oppgaver om blant annet behandling av tuberkulose er fjernet.",
-  "f": 1
- },
- {
-  "d": "2026-12-10",
-  "k": "09:48",
-  "p": "Et eksamensforsøk så ut til å bli levert da man gikk ut av det.",
-  "e": "Eksamensmodus har fått knappen «Pause og gå ut». Tiden stopper, og du kan fortsette senere.",
-  "f": 1
- },
- {
-  "d": "2026-12-10",
-  "k": "09:28",
-  "p": "Riktig beskrivelse av McMurray-testen.",
-  "e": "Fasiten følger nå metodeboka, og valgus- og varusstress er forklart.",
-  "f": 0
- },
- {
-  "d": "2026-12-09",
-  "k": "19:52",
-  "p": "To nesten like oppgaver kom rett etter hverandre på eksamen.",
-  "e": "Oppgaver som ligner på hverandre, kommer ikke lenger på samme eksamen.",
-  "f": 1
- },
- {
-  "d": "2026-12-09",
-  "k": "18:50",
-  "p": "Det var for mye å huske i oppgaven om sykdomsbyrde.",
-  "e": "Oppgaven spør nå om tre sykdomsgrupper og to utfordringer.",
-  "f": 1
- },
- {
-  "d": "2026-12-09",
-  "k": "17:11",
-  "p": "EKG-et med atrieflimmer var for utydelig.",
-  "e": "Oppgaven er fjernet.",
-  "f": 1
- },
- {
-  "d": "2026-12-09",
-  "k": "14:52",
-  "p": "Kardiologi i tråd med svar fra faglærer.",
-  "e": "Oppgaver med ekkobilder og TAVI er fjernet, og hovedfunnene på EKG er tydeligere.",
-  "f": 0
- },
- {
-  "d": "2026-12-09",
-  "k": "14:45",
-  "p": "Blodgassverdier var vanskelige å lese.",
-  "e": "Verdiene vises nå som tabell.",
-  "f": 1
- },
- {
-  "d": "2026-12-09",
-  "k": "14:35",
-  "p": "Man fant ikke igjen flaggede oppgaver etter eksamen.",
-  "e": "Flaggede oppgaver vises med flagg i gjennomgangen og har eget filter.",
-  "f": 1
- },
- {
-  "d": "2026-12-09",
-  "k": "13:26",
-  "p": "Velge lengde på økta.",
-  "e": "Du kan endre antall oppgaver inne i økta og se hvordan settet er satt sammen.",
-  "f": 0
- },
- {
-  "d": "2026-12-09",
-  "k": "12:50",
-  "p": "Forklaringen på et EKG stemte ikke med fasiten.",
-  "e": "Forklaringen er skrevet om (fremreveggsinfarkt med høyre grenblokk).",
-  "f": 1
- },
- {
-  "d": "2026-12-08",
-  "k": "18:59",
-  "p": "Øvingssett som ligner mer på eksamen.",
-  "e": "Et sett har nå både kortsvar og flervalg, med omtrent samme poengfordeling som på eksamen.",
-  "f": 0
- },
- {
-  "d": "2026-12-08",
-  "k": "17:40",
-  "p": "Forkortelsen KAD ble forklart feil.",
-  "e": "KAD er nå forklart som kommunal akutt døgnenhet, med blærekateter som annen betydning. 44 nye ord i urologi er forklart.",
-  "f": 1
- },
- {
-  "d": "2026-12-08",
-  "k": "09:14",
-  "p": "Se hvor man ligger an.",
-  "e": "Min progresjon viser oversikt over de fire delene av MED5-eksamen.",
-  "f": 0
- },
- {
-  "d": "2026-12-08",
-  "k": "00:00",
-  "p": "Se egen utvikling over tid.",
-  "e": "Ny graf over andel riktige på nye oppgaver, og tydeligere poeng i kortsvarsoppgavene.",
-  "f": 0
- },
- {
-  "d": "2026-12-07",
-  "k": "16:00",
-  "p": "Hormonaksene var vanskelige å følge i tekst.",
-  "e": "Figurer av thyreoidea- og binyreaksen er lagt til i fasiten.",
-  "f": 1
- },
- {
-  "d": "2026-12-07",
-  "k": "12:50",
-  "p": "Bare oppgaver som dekkes av læringsmålene.",
-  "e": "Hele banken er gått gjennom mot læringsmålene, og 49 oppgaver er fjernet.",
-  "f": 0
- },
- {
-  "d": "2026-12-06",
-  "k": "14:35",
-  "p": "Noen ville hoppe over oppgaver fra MED7 og MED8.",
-  "e": "Egne valg for å hoppe over disse ligger under «Flere valg». 32 oppgaver om demens er fjernet.",
-  "f": 1
- },
- {
-  "d": "2026-12-06",
-  "k": "04:00",
-  "p": "Mange fagord burde forklares.",
-  "e": "Ordlista gikk fra 1817 til 3210 ord. Ord med prikkete strek kan holdes over eller trykkes på.",
-  "f": 1
- },
- {
-  "d": "2026-12-05",
-  "k": "18:10",
-  "p": "Vis hvilke avledninger som hører til hvilket infarkt.",
-  "e": "EKG-oppgavene har fått oversikt over avledninger etter forelesningen.",
-  "f": 1
- },
- {
-  "d": "2026-12-05",
-  "k": "10:19",
-  "p": "Enklere å finne fram.",
-  "e": "Siden er delt i «Lag oppgavesett» og «Min progresjon», med anbefaling om hva du bør øve på.",
-  "f": 0
- },
- {
-  "d": "2026-12-05",
-  "k": "09:14",
-  "p": "Alle skal ha siste versjon.",
-  "e": "Siden sier fra når det finnes en ny versjon, og viser når den sist ble oppdatert.",
-  "f": 0
- },
- {
-  "d": "2026-12-05",
-  "k": "07:25",
-  "p": "Forklar hvorfor de andre alternativene er feil.",
-  "e": "Forklaring av feil alternativer er lagt til i mange flervalgsoppgaver.",
-  "f": 1
- },
- {
-  "d": "2026-12-05",
-  "k": "04:10",
-  "p": "Øve på en hel eksamen.",
-  "e": "Eksamensmodus er laget. Du får en hel eksamen på tid og kan rette den etterpå.",
-  "f": 0
- },
- {
-  "d": "2026-12-05",
-  "k": "04:10",
-  "p": "Man savnet oversikt over hva som er gjort, og hva som gjenstår.",
-  "e": "Min progresjon er laget som egen side.",
-  "f": 1
- },
- {
-  "d": "2026-12-04",
-  "k": null,
-  "p": "Noen spørsmål ga ikke mening når alternativene var skjult.",
-  "e": "Knappene «Vis alternativer» og «Alt feil» er lagt til.",
-  "f": 1
- },
- {
-  "d": "2026-12-04",
-  "k": "17:44",
-  "p": "Ikke bruke tid på stoff utenfor pensum.",
-  "e": "Oppgaver utenfor pensum er fjernet.",
-  "f": 0
- },
- {
-  "d": "2026-12-02",
-  "k": null,
-  "p": "Man ville velge oppgaver fra bestemte eksamener.",
-  "e": "Filter på eksamen og årstall er lagt til.",
-  "f": 1
- },
- {
-  "d": "2026-12-01",
-  "k": null,
-  "p": "Det var vanskelig å komme tilbake til et sett man holdt på med.",
-  "e": "Forsiden viser nå «Fortsett der du slapp».",
-  "f": 1
- },
- {
-  "d": "2026-11-30",
-  "k": null,
-  "p": "Man ville søke etter oppgaver.",
-  "e": "Søkefelt er lagt til på forsiden.",
-  "f": 1
- }
+ {"d": null, "k": null, "p": "Se hva du skriver med i notatene.", "e": "Knappene over notatfeltene markeres når fet, kursiv, understreking, liste, overskrift eller en farge er i bruk der markøren står, også når du bruker hurtigtaster.", "f": 0},
+ {"d": null, "k": null, "p": "Lag din egen oversikt med det du vil følge med på.", "e": "Under Min progresjon kan du lage egne faner og velge hva de skal vise, for eksempel timeplanen i dag, siste notater, flashkort, totalprosent eller sirkeldiagram over temaene. Savner du noe, kan du sende inn et forslag derfra. Boksene kan flyttes og gjøres bredere. Lager du ingen fane, er siden som før. Fanene lagres i nettleseren din. Du kan også slå opp i ordboka og se alle notatene og stikkordene dine samlet, søke i dem og skrive dem ut.", "f": 0},
+ {"d": null, "k": null, "p": "Øv på ord og egne kort med flashkort.", "e": "Den nye fanen «Flashkort» har kort fra ordlista, sortert etter tema og nivå, og i MED6 kan du øve på mindre tema som hjertesvikt eller tuberkulose. Du velger selv hvor mange kort du vil ta om gangen, og ord du kan fra før, kan du ta bort for godt. Kort du ikke kunne, kommer igjen tidligere enn kort du kunne. Du kan lage egne kort eller importere en tekstfil fra Anki, og se hvor mange kort du har gjort hver dag. Blir du avbrutt, kan du fortsette der du slapp. Egne kort ligger bare i nettleseren din.", "f": 0},
+ {"d": null, "k": null, "p": "Penere fullskjerm for notatene.", "e": "Oppsummering og Stikkord ligger i hver sin boks med lik høyde, og lagreknappene ligger øverst til høyre.", "f": 0},
+ {"d": null, "k": null, "p": "Øv på hele, ekte MED6-eksamener, eller lag din egen prøveeksamen.", "e": "Under Min progresjon og «Oppgaver» kan du ta alle tidligere eksamener fra 2023 til 2026 i sin helhet, og eldre eksamener med de oppgavene som er lagt inn så langt. Du kan legge til 15 oppgaver fra temaer som er nye i MED6. Når du lager din egen prøveeksamen, velger du 50, 75 eller 100 % kortsvar og vanskelighetsgrad.", "f": 0},
+ {"d": null, "k": null, "p": "Tydeligere kortsvar i MED6: du ser hva som forventes, og hva som gir poeng.", "e": "Kortsvaroppgavene laget av Claude sier nå hvor mange ting du skal nevne, og fasiten har én rad per poeng. Når flere svar er riktige, står det hvor mange du må ha med og hvor mye hvert gir. Fremgangen din er beholdt.", "f": 0},
+ {"d": null, "k": null, "p": "Ryddigere «Lag oppgavesett», med de samme valgene som inne i et sett.", "e": "Utvalg, type og antall står samlet under «2. Velg oppgaver». «Bare nye» og «Bare feil» er synlige med en gang. «Anbefalt blanding» er nytt og gir mest nye oppgaver, og omtrent hver tredje er en du har bommet på.", "f": 0},
+ {"d": null, "k": null, "p": "Mål: ta notater uten forstyrrelser.", "e": "Notatene kan åpnes i fullskjerm med pilen øverst til høyre. På PC ligger Oppsummering og Stikkord side om side, og linjen mellom dem kan dras.", "f": 0},
+ {"d": null, "k": null, "p": "Kunne velge oppgaver uten å gå ut av settet.", "e": "De tre prikkene øverst i et oppgavesett har nå de samme valgene som «Lag oppgavesett», for eksempel bare nye, bare de du har bommet på og bare gjengangere. Oppgaver du har svart på, blir stående.", "f": 0},
+ {"d": null, "k": null, "p": "En ryddigere side under Min progresjon.", "e": "Delen «Sikkerhetskopi av avkrysning og notater» er fjernet. Logg inn med Google for å ha notatene på flere enheter.", "f": 0},
+ {"d": null, "k": null, "p": "Angre skal virke for alt du legger inn i notatene.", "e": "Cmd+Z (Ctrl+Z) angrer nå også tabeller og toggler. Cmd+Shift+Z eller Ctrl+Y gjør om.", "f": 1},
+ {"d": null, "k": null, "p": "Ingen skal miste fremgangen sin. Nettleseren kan slette den, for eksempel Safari etter omtrent en uke uten besøk.", "e": "En boks øverst forteller at man kan logge inn for å lagre fremgangen i skyen. Det er frivillig, og boksen kan lukkes for godt.", "f": 0},
+ {"d": null, "k": null, "p": "Det skal være lett å forstå hva som lagres når man logger inn.", "e": "Teksten om innlogging og personvern er kortere og delt opp med overskrifter.", "f": 0},
+ {"d": null, "k": null, "p": "Kortere og tydeligere tekst under temaene.", "e": "Forelesningslisten under et tema heter nå «Snitt per forelesning».", "f": 0},
+ {"d": null, "k": null, "p": "Det skal være tydelig hva tallene under et tema betyr.", "e": "Forelesningslisten under et tema heter nå «Snittscore per forelesning».", "f": 0},
+ {"d": null, "k": null, "p": "Det skal være tydelig hva hver prosent betyr, og hvor sikker den er.", "e": "Temaene i MED6 er merket «Kan nå» (siste forsøk) og totalen «Nye oppgaver». Temasirkelen er lys og merket «foreløpig» til du har gjort 20 oppgaver. Forelesningene viser nå også siste forsøk.", "f": 0},
+ {"d": null, "k": null, "p": "Totalprosenten skal vise nivået i hele pensum, ikke bare i temaet du øvde på sist.", "e": "Totalen i MED6 bygger nå på de 20 siste nye oppgavene i hvert tema. Temaer med mange tidligere eksamensoppgaver teller mest, og prosenten vises når 5 temaer teller.", "f": 0},
+ {"d": null, "k": null, "p": "Se raskt hvor godt du kan hver forelesning.", "e": "Under «Oppgaver» har hver forelesning i MED6 fått en liten sirkel med andel riktige.", "f": 0},
+ {"d": null, "k": null, "p": "Ryddigere notater som er lette å repetere.", "e": "Knappene rundt en tabell i notatene vises først når musen er nær dem, og verktøylinja følger med nedover.", "f": 0},
+ {"d": null, "k": null, "p": "Gode pauser uten å måtte passe på klokka.", "e": "Pausetimer (45 minutter arbeid og 15 minutter pause, kan endres) med pauseside og forslag til hva du kan gjøre. Slås på under Innstillinger.", "f": 0},
+ {"d": null, "k": null, "p": "Et lekent og hyggelig sted å øve.", "e": "Du kan velge temafarge, og få et lite dyr som sier noe oppmuntrende. Slås på under Innstillinger.", "f": 0},
+ {"d": null, "k": null, "p": "Samme side skal kunne brukes videre i studiet.", "e": "MED6 er lagt til. Du velger emne øverst til høyre, og fremdriften holdes adskilt.", "f": 0},
+ {"d": null, "k": null, "p": "Ha timeplan, notater og oppgaver på samme sted.", "e": "Min progresjon for MED6 får forelesningene fra timeplanen, med avkrysning, egne notater og oppgaver til hver forelesning.", "f": 0},
+ {"d": null, "k": null, "p": "Fremdriften ble ikke husket.", "e": "Du kan logge inn med Google hvis du vil, og få fremdriften på både PC og mobil. Siden ber ikke om navn eller e-post.", "f": 1},
+ {"d": "2026-12-14", "k": "21:31", "p": "Raskere lasting og enklere søk.", "e": "Oppgavene lastes for seg. Søket ligger under «Velg tema», og viser bare valgene du trenger.", "f": 0},
+ {"d": "2026-12-10", "k": "13:28", "p": "Noen oppgaver var for store eller utenfor pensum.", "e": "En oppgave om hyponatremi er kortet ned, og oppgaver om blant annet behandling av tuberkulose er fjernet.", "f": 1},
+ {"d": "2026-12-10", "k": "09:48", "p": "Et eksamensforsøk så ut til å bli levert da man gikk ut av det.", "e": "Eksamensmodus har fått knappen «Pause og gå ut». Tiden stopper, og du kan fortsette senere.", "f": 1},
+ {"d": "2026-12-10", "k": "09:28", "p": "Riktig beskrivelse av McMurray-testen.", "e": "Fasiten følger nå metodeboka, og valgus- og varusstress er forklart.", "f": 0},
+ {"d": "2026-12-09", "k": "19:52", "p": "To nesten like oppgaver kom rett etter hverandre på eksamen.", "e": "Oppgaver som ligner på hverandre, kommer ikke lenger på samme eksamen.", "f": 1},
+ {"d": "2026-12-09", "k": "18:50", "p": "Det var for mye å huske i oppgaven om sykdomsbyrde.", "e": "Oppgaven spør nå om tre sykdomsgrupper og to utfordringer.", "f": 1},
+ {"d": "2026-12-09", "k": "17:11", "p": "EKG-et med atrieflimmer var for utydelig.", "e": "Oppgaven er fjernet.", "f": 1},
+ {"d": "2026-12-09", "k": "14:52", "p": "Kardiologi i tråd med svar fra faglærer.", "e": "Oppgaver med ekkobilder og TAVI er fjernet, og hovedfunnene på EKG er tydeligere.", "f": 0},
+ {"d": "2026-12-09", "k": "14:45", "p": "Blodgassverdier var vanskelige å lese.", "e": "Verdiene vises nå som tabell.", "f": 1},
+ {"d": "2026-12-09", "k": "14:35", "p": "Man fant ikke igjen flaggede oppgaver etter eksamen.", "e": "Flaggede oppgaver vises med flagg i gjennomgangen og har eget filter.", "f": 1},
+ {"d": "2026-12-09", "k": "13:26", "p": "Velge lengde på økta.", "e": "Du kan endre antall oppgaver inne i økta og se hvordan settet er satt sammen.", "f": 0},
+ {"d": "2026-12-09", "k": "12:50", "p": "Forklaringen på et EKG stemte ikke med fasiten.", "e": "Forklaringen er skrevet om (fremreveggsinfarkt med høyre grenblokk).", "f": 1},
+ {"d": "2026-12-08", "k": "18:59", "p": "Øvingssett som ligner mer på eksamen.", "e": "Et sett har nå både kortsvar og flervalg, med omtrent samme poengfordeling som på eksamen.", "f": 0},
+ {"d": "2026-12-08", "k": "17:40", "p": "Forkortelsen KAD ble forklart feil.", "e": "KAD er nå forklart som kommunal akutt døgnenhet, med blærekateter som annen betydning. 44 nye ord i urologi er forklart.", "f": 1},
+ {"d": "2026-12-08", "k": "09:14", "p": "Se hvor man ligger an.", "e": "Min progresjon viser oversikt over de fire delene av MED5-eksamen.", "f": 0},
+ {"d": "2026-12-08", "k": "00:00", "p": "Se egen utvikling over tid.", "e": "Ny graf over andel riktige på nye oppgaver, og tydeligere poeng i kortsvarsoppgavene.", "f": 0},
+ {"d": "2026-12-07", "k": "16:00", "p": "Hormonaksene var vanskelige å følge i tekst.", "e": "Figurer av thyreoidea- og binyreaksen er lagt til i fasiten.", "f": 1},
+ {"d": "2026-12-07", "k": "12:50", "p": "Bare oppgaver som dekkes av læringsmålene.", "e": "Hele banken er gått gjennom mot læringsmålene, og 49 oppgaver er fjernet.", "f": 0},
+ {"d": "2026-12-06", "k": "14:35", "p": "Noen ville hoppe over oppgaver fra MED7 og MED8.", "e": "Egne valg for å hoppe over disse ligger under «Flere valg». 32 oppgaver om demens er fjernet.", "f": 1},
+ {"d": "2026-12-06", "k": "04:00", "p": "Mange fagord burde forklares.", "e": "Ordlista gikk fra 1817 til 3210 ord. Ord med prikkete strek kan holdes over eller trykkes på.", "f": 1},
+ {"d": "2026-12-05", "k": "18:10", "p": "Vis hvilke avledninger som hører til hvilket infarkt.", "e": "EKG-oppgavene har fått oversikt over avledninger etter forelesningen.", "f": 1},
+ {"d": "2026-12-05", "k": "10:19", "p": "Enklere å finne fram.", "e": "Siden er delt i «Lag oppgavesett» og «Min progresjon», med anbefaling om hva du bør øve på.", "f": 0},
+ {"d": "2026-12-05", "k": "09:14", "p": "Alle skal ha siste versjon.", "e": "Siden sier fra når det finnes en ny versjon, og viser når den sist ble oppdatert.", "f": 0},
+ {"d": "2026-12-05", "k": "07:25", "p": "Forklar hvorfor de andre alternativene er feil.", "e": "Forklaring av feil alternativer er lagt til i mange flervalgsoppgaver.", "f": 1},
+ {"d": "2026-12-05", "k": "04:10", "p": "Øve på en hel eksamen.", "e": "Eksamensmodus er laget. Du får en hel eksamen på tid og kan rette den etterpå.", "f": 0},
+ {"d": "2026-12-05", "k": "04:10", "p": "Man savnet oversikt over hva som er gjort, og hva som gjenstår.", "e": "Min progresjon er laget som egen side.", "f": 1},
+ {"d": "2026-12-04", "k": null, "p": "Noen spørsmål ga ikke mening når alternativene var skjult.", "e": "Knappene «Vis alternativer» og «Alt feil» er lagt til.", "f": 1},
+ {"d": "2026-12-04", "k": "17:44", "p": "Ikke bruke tid på stoff utenfor pensum.", "e": "Oppgaver utenfor pensum er fjernet.", "f": 0},
+ {"d": "2026-12-02", "k": null, "p": "Man ville velge oppgaver fra bestemte eksamener.", "e": "Filter på eksamen og årstall er lagt til.", "f": 1},
+ {"d": "2026-12-01", "k": null, "p": "Det var vanskelig å komme tilbake til et sett man holdt på med.", "e": "Forsiden viser nå «Fortsett der du slapp».", "f": 1},
+ {"d": "2026-11-30", "k": null, "p": "Man ville søke etter oppgaver.", "e": "Søkefelt er lagt til på forsiden.", "f": 1}
 ]

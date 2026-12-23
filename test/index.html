@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. */
-(function(){var V='911b61b71d0a',rort=false;function B(){return window.BANKV||''}
+(function(){var V='58ceab2d7132',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -416,10 +416,10 @@ function parseQ(meta,raw){
 }
 
 /* ---------- setup screen ---------- */
-const SIDX=new Map();
+const SIDX=new Map(),SIDXU=new Map(),utenBind=t=>t.replace(/[-\u2010\u2011]/g,"");
 function sText(b){let t=SIDX.get(b.id);if(t==null){const v=shared.get(b.id)||{};t=((v.stem||"")+" "+(v.options||[]).map(o=>o.t).join(" ")).replace(/<[^>]+>/g," ").replace(/&[a-z]+;/g," ").toLowerCase();SIDX.set(b.id,t)}return t}
 function sWords(q=S.q){return String(q||"").toLowerCase().split(/\s+/).filter(w=>w.length>0)}
-function sHit(b,q){const ws=q==null?sWords():sWords(q);if(!ws.length)return true;const t=sText(b);return ws.every(w=>t.includes(w))}
+function sHit(b,q){const ws=q==null?sWords():sWords(q);if(!ws.length)return true;const t=sText(b);if(ws.every(w=>t.includes(w)))return true;/* bindestrek teller ikke: «B-12» finner «B12» */const u=SIDXU.get(b.id)||utenBind(t);SIDXU.set(b.id,u);return ws.every(w=>t.includes(w)||utenBind(w)&&u.includes(utenBind(w)))}
 function kildeTag(q){if(!q.kilde)return null;const k=String(q.kilde);if(/^Laget av Claude/.test(k))return el("span",{class:"tag plain tipx kilde",tabindex:"0","data-tiph":"Laget av Claude","data-tip":(k.replace(/^Laget av Claude\s*/,"").replace(/^basert på\s*/i,"Basert på ")||k).replace(/\.?$/,". ")+"Lysbilder og forelesninger er fra fjorårets MED6-undervisning (V26), eller MED5 (H26).",text:"Laget av Claude"});return el("span",{class:"tag plain",text:k})}
 function usikTag(q){const why=(q.uk||"Usikkert om dette er pensum i MED6")+".";return el("span",{class:"tag plain usik tipx",tabindex:"0","data-tiph":"Usikkert pensum","data-tip":why+" Oppgaven kan likevel komme på eksamen.",text:"Usikkert pensum"})}
 function okAns(q,k){return !!k&&(k===q.correct||(q.alsoOk||[]).includes(k))}
@@ -4166,9 +4166,11 @@ function ordliste(){if(ORD)return ORD;const M=new Map();
   return ORD}
 const bokstav=o=>{const c=o[0].toUpperCase().normalize("NFC");return /[A-ZÆØÅ]/.test(c)?c:c==="É"?"E":"#"};
 const deler=q=>q.toLowerCase().split(/\s+/).filter(Boolean);
+/* bindestrek teller ikke: «B-12» finner «B12», og «T3tallet» finner «T3-tallet» */
+const uten=s=>s.replace(/[-\u2010\u2011]/g,""),har=(t,w)=>{if(w.every(x=>t.includes(x)))return true;const u=uten(t);return w.every(x=>t.includes(x)||uten(x)&&u.includes(uten(x)))};
 /* treff på selve ordet først, så treff i forklaringen */
 function finnOrd(q,L=ordliste()){const w=deler(q);if(!w.length)return L;const h=q.trim().toLowerCase(),a=[],b=[],c=[];
-  for(const r of L){if(w.every(x=>r.s.includes(x)))(r.o.some(o=>o.toLowerCase().startsWith(h))?a:b).push(r);else if(w.every(x=>(r.s+" "+r.f.toLowerCase()).includes(x)))c.push(r)}
+  for(const r of L){if(har(r.s,w))(r.o.some(o=>o.toLowerCase().startsWith(h)||uten(h)&&uten(o.toLowerCase()).startsWith(uten(h)))?a:b).push(r);else if(har(r.s+" "+r.f.toLowerCase(),w))c.push(r)}
   return [...a,...b,...c]}
 
 /* ---------- siden ---------- */
@@ -4206,7 +4208,7 @@ async function notater(bareStikk){const n=nr;kropp.replaceChildren(el("p",{class
   const ut=el("div",{class:"op-dok"}),info=el("p",{class:"hint op-nop",role:"status"}),innh=el("div",{class:"op-nop"});
   const bryter=(t,k)=>el("label",{class:"toggle"},el("input",{type:"checkbox",checked:V[k],onchange:e=>{V[k]=e.target.checked;mal()}}),t);
   const skriv=el("button",{onclick:()=>window.print(),text:"Skriv ut eller lagre som PDF"});
-  const mal=()=>{const w=deler(V.q),R=A.filter(x=>x.egen||V.utkast).map(x=>({...x,...x.lag()})).filter(x=>(bareStikk?x.stikk:x.sum||x.stikk)).filter(x=>{const t=(x.tittel+" "+x.fag+" "+(bareStikk||!x.sum?"":x.sum.textContent)+" "+(x.stikk?x.stikk.textContent:"")).toLowerCase();return w.every(q=>t.includes(q))});
+  const mal=()=>{const w=deler(V.q),R=A.filter(x=>x.egen||V.utkast).map(x=>({...x,...x.lag()})).filter(x=>(bareStikk?x.stikk:x.sum||x.stikk)).filter(x=>{const t=(x.tittel+" "+x.fag+" "+(bareStikk||!x.sum?"":x.sum.textContent)+" "+(x.stikk?x.stikk.textContent:"")).toLowerCase();return har(t,w)});
     const G=new Map();R.forEach(x=>G.set(x.fag,[...(G.get(x.fag)||[]),x]));const fag=[...G].sort((a,b)=>(a[0]==="Andre notater")-(b[0]==="Andre notater")||kol.compare(a[0],b[0]));let i=0;const lenker=[];
     ut.replaceChildren(el("h1",{class:"op-bareut",text:bareStikk?"Mine stikkord":"Mine notater"}),...fag.flatMap(([f,l])=>{const lk=[];lenker.push(el("li",{},el("b",{text:f}),el("ul",{},lk)));
       const S=l.map(x=>{const id="opn"+i++,h=el("h3",{id,tabindex:"-1"},x.apne?el("button",{class:"op-tit",title:"Åpne og endre notatet",onclick:x.apne,text:x.tittel}):x.tittel,x.egen?"":el("span",{class:"op-ki",text:"KI-utkast, ikke kontrollert"}));
@@ -4227,8 +4229,8 @@ const ren=h=>{const d=document.createElement("div");d.innerHTML=String(h||"").re
 const flat=h=>String(h||"").replace(/<[^>]+>/g," ").replace(/&[a-z]+;/g," ").replace(/\*\*/g,"").toLowerCase();
 function finnOppg(q){const w=deler(q);if(!w.length)return [];
   if(!OPPG)OPPG=BANK.map(b=>({b,q:shared.get(b.id)})).filter(x=>x.q).map(x=>({...x,t:flat(x.q.title),s:flat(x.q.stem+" "+(x.q.options||[]).map(o=>o.t).join(" ")),a:flat(x.q.fasit)}));
-  const har=new Set(window.FANER?FANER.pool().map(b=>b.id):BANK.map(b=>b.id)),R=[[],[],[]];
-  for(const x of OPPG){if(!har.has(x.b.id))continue;const i=w.every(k=>x.s.includes(k))?(w.every(k=>x.t.includes(k))?0:1):w.every(k=>(x.t+" "+x.s+" "+x.a).includes(k))?2:-1;if(i>=0)R[i].push({b:x.b,q:x.q,fasit:i===2})}
+  const pool=new Set(window.FANER?FANER.pool().map(b=>b.id):BANK.map(b=>b.id)),R=[[],[],[]];
+  for(const x of OPPG){if(!pool.has(x.b.id))continue;const i=har(x.s,w)?(har(x.t,w)?0:1):har(x.t+" "+x.s+" "+x.a,w)?2:-1;if(i>=0)R[i].push({b:x.b,q:x.q,fasit:i===2})}
   return R.flat()}
 /* én oppgave: spørsmålet først, og fasiten når man ber om den */
 function oppgRad(x){const q=x.q,t=ren(typeof md==="function"?md(q.stem):q.stem),d=el("details",{class:"op-n op-oppg"},el("summary",{},el("b",{text:t.length>150?t.slice(0,t.lastIndexOf(" ",150))+" …":t}),
@@ -4251,7 +4253,7 @@ function panel(){if(lukkPanel)return;const fra=document.activeElement,sel=getSel
   const snutt=(x,w)=>{const s=[x.sum,x.stikk].filter(Boolean).map(e=>e.textContent).join(" ").replace(/\s+/g," "),i=Math.max(0,s.toLowerCase().indexOf(w[0])-40);return (i?"… ":"")+s.slice(i,i+130)+(s.length>i+130?" …":"")};
   const mal=()=>{const q=inn.value.trim(),w=deler(q);
     if(!w.length){ut.replaceChildren(el("p",{class:"hint",text:NOTAT()?"Skriv et ord, en forkortelse eller noe fra notatene dine.":"Skriv et ord eller en forkortelse."}),fri?el("div",{class:"op-hele"},hele("ord","Hele ordboka →"),NOTAT()?[hele("stikk","Alle stikkordene →"),hele("notat","Alle notatene →")]:""):"");return}
-    const O=finnOrd(q),N=A.map(x=>({...x,...x.lag()})).filter(x=>{const s=(x.tittel+" "+[x.sum,x.stikk].filter(Boolean).map(e=>e.textContent).join(" ")).toLowerCase();return w.every(k=>s.includes(k))});
+    const O=finnOrd(q),N=A.map(x=>({...x,...x.lag()})).filter(x=>{const s=(x.tittel+" "+[x.sum,x.stikk].filter(Boolean).map(e=>e.textContent).join(" ")).toLowerCase();return har(s,w)});
     const P=oppg?finnOppg(q):[],n=P.length,m=n>50?15:n;
     ut.replaceChildren(
       N.length?el("section",{},el("h3",{text:"Notatene dine"}),N.slice(0,5).map(x=>el("details",{class:"op-n"},el("summary",{},el("b",{text:x.tittel}),el("span",{class:"hint",text:snutt(x,w)})),el("div",{class:"op-not"},x.sum||"",x.stikk||"",fri&&x.apne?el("button",{class:"link",onclick:()=>{lukk(true);x.apne()},text:"Åpne forelesningen →"}):"")))):"",
@@ -4732,7 +4734,7 @@ window.FANER={repeterLiten,temaer,pool,utenNr,regnRekke,fri:iso=>fri(nr(iso)),ge
 
 </script>
 <script>
-window.GJETTV="70af970892";
+window.GJETTV="28e093e9a9";
 /* «Gjett diagnosen» (MED6): du får en sykehistorie og gjetter diagnosen. Feil svar gir et hint, høyst seks.
    Settes inn av build_split.py etter faner.js og før struktur.js, som viser spillet som fjerde underfane under «Øv».
    Pasientene ligger i gjett_med6.json, som lages av med6/gjett/lag.py (sykehistorier, hint og kildekontroll ligger der).
