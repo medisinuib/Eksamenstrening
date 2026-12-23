@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. */
-(function(){var V='75e14b9207ee',rort=false;function B(){return window.BANKV||''}
+(function(){var V='9c9be8e4dd95',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -3607,7 +3607,7 @@ gear();tick();later();
 const STEG=[1,3,7,16,35,90,180],PER=15,PKEY="fkAntall"; /* dager til kortet kommer igjen; antall kort per økt hvis brukeren ikke har valgt noe annet */
 let per=(()=>{try{const n=parseInt(localStorage.getItem(PKEY));return n>0&&n<=200?n:PER}catch(e){return PER}})();
 const D={ready:null,db:null,stokker:new Map(),kort:new Map(),rep:new Map(),logg:new Map(),tema:[],ordOK:false};
-const NIVA=[["g","Grunnord","Vanlige ord du trolig kan, som arterie og peroral."],["k","Kjernestoff","Fagord som er nyttige til eksamen. Ord fra mange eksamensoppgaver kommer først."],["d","Detaljer","Sjeldne ord, handelsnavn og smale begreper."]];
+const NIVA=[["g","Grunnord","Vanlige ord du trolig kan, som arterie og peroral."],["k","Kjernestoff","Fagord som er nyttige til eksamen."],["d","Detaljer","Sjeldne ord, handelsnavn og smale begreper."]];
 const NKEY="fkNiva";
 let nivaa=(()=>{try{const v=(localStorage.getItem(NKEY)||"").replace(/[^gkd]/g,"");return v||"k"}catch(e){return "k"}})();
 const V={open:{},sub:"ord",page:"main",deck:null};
@@ -3793,7 +3793,7 @@ function wordTab(){const B=el("div");
     inn.onchange=()=>{const v=[...valg.querySelectorAll("input")].filter(x=>x.checked).map(x=>x.dataset.k).join("");if(!v){inn.checked=true;return toast("Velg minst ett nivå")}
       nivaa=v;try{localStorage.setItem(NKEY,v)}catch(e){}paint()};
     return el("label",{},inn,el("span",{},el("b",{text:navn}),el("span",{class:"hint",text:` ${W.filter(c=>c.niva===k).length} ord`}),el("span",{class:"hint fk-om",text:om})))}),tegnAnt());
-  B.append(el("p",{class:"fk-hva",text:"Ordlista er fagord og forkortelser som er brukt i oppgavene og forklaringene. Ordet står på forsiden av kortet, og hva det betyr, står på baksiden."}),el("p",{class:"hint",text:"Trykk på et tema for å øve. "+(D.tema.some(t=>t.deler.length)?"Pilen viser mindre tema. ":"")+"Kan du et ord godt, trykker du «Kan fra før» på kortet, og så kommer det ikke igjen."}),linje,valg,rows);paint();
+  B.append(el("p",{class:"fk-hva",text:"Ordlista er fagord og forkortelser som er brukt i oppgavene og forklaringene. Ordet står på forsiden av kortet, og hva det betyr, står på baksiden. Nye ord kommer i rekkefølge etter hvor mange eksamensoppgaver de er brukt i, med de vanligste først."}),el("p",{class:"hint",text:"Trykk på et tema for å øve. "+(D.tema.some(t=>t.deler.length)?"Pilen viser mindre tema. ":"")+"Kan du et ord godt, trykker du «Kan fra før» på kortet, og så kommer det ikke igjen."}),linje,valg,rows);paint();
   return B}
 function ownTab(){const S=[...D.stokker.values()].sort((a,b)=>a.navn.localeCompare(b.navn,"no",{numeric:true})),B=el("div");
   B.append(el("p",{class:"hint",text:"Bare du ser disse kortene. De ligger i denne nettleseren og følger ikke med til andre enheter ennå."}));
