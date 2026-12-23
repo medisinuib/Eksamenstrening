@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. */
-(function(){var V='85f55b00f3a5',rort=false;function B(){return window.BANKV||''}
+(function(){var V='df055d7ddae4',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -1550,24 +1550,37 @@ const ST={
   get only(){return store.get("lonly",false)},set only(v){store.set("lonly",v)}
 };
 /* notater + bilder i IndexedDB (plass til bilder); faller tilbake til minne */
-let DB=null;
-function dbOpen(){return new Promise(res=>{try{const r=indexedDB.open("medisinoving-med6",1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore("notes");d.createObjectStore("imgs")};r.onsuccess=()=>{DB=r.result;res(true)};r.onerror=()=>res(false)}catch(e){res(false)}})}
+let DB=null,GEN=0,lukket=false,apner=null;
+const pause=ms=>new Promise(r=>setTimeout(r,ms));
+/* Lageret kan være stille så lenge en annen fane holder på det. Derfor slipper vi det når en annen fane vil slette, og åpner det igjen ved neste lagring. */
+function dbOpen(){const g=GEN;return new Promise(res=>{try{const r=indexedDB.open("medisinoving-med6",1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore("notes");d.createObjectStore("imgs")};r.onsuccess=()=>{const d=r.result;if(g!==GEN){d.close();return res(false)}DB=d;lukket=false;d.onversionchange=()=>{d.close();if(DB===d){DB=null;lukket=true}};res(true)};r.onerror=()=>res(false)}catch(e){res(false)}})}
 function dbAll(s){return new Promise(res=>{if(!DB)return res({});try{const o={},tx=DB.transaction(s),c=tx.objectStore(s).openCursor();c.onsuccess=()=>{const k=c.result;if(k){o[k.key]=k.value;k.continue()}else res(o)};c.onerror=()=>res(o)}catch(e){res({})}})}
-function dbPut(s,k,v){return new Promise(res=>{if(!DB)return res(false);try{const tx=DB.transaction(s,"readwrite");v==null?tx.objectStore(s).delete(k):tx.objectStore(s).put(v,k);tx.oncomplete=()=>res(true);tx.onerror=()=>res(false)}catch(e){res(false)}})}
+async function dbPut(s,k,v){if(!DB&&lukket)await (apner||(apner=Promise.race([dbOpen(),pause(4000)]).finally(()=>{apner=null})));
+  return new Promise(res=>{if(!DB)return res(false);try{const tx=DB.transaction(s,"readwrite");v==null?tx.objectStore(s).delete(k):tx.objectStore(s).put(v,k);tx.oncomplete=()=>res(true);tx.onerror=()=>res(false)}catch(e){res(false)}})}
 function dbDelete(){return new Promise((resolve,reject)=>{let done=false;const finish=e=>{if(done)return;done=true;clearTimeout(timer);e?reject(e):resolve()};const timer=setTimeout(()=>finish(new Error("Tidsavbrudd ved sletting av IndexedDB; en annen fane kan ha databasen åpen")),10000);try{const r=indexedDB.deleteDatabase("medisinoving-med6");r.onsuccess=()=>finish();r.onerror=()=>finish(r.error||new Error("IndexedDB-sletting feilet"));r.onblocked=()=>{}}catch(e){finish(e)}})}
-function notesLoad(){return LK.dbp||(LK.dbp=(async()=>{await dbOpen();LK.notes=await dbAll("notes");LK.imgs=await dbAll("imgs");LK.dbok=true})())}
+function notesLoad(){return LK.dbp||(LK.dbp=(async()=>{const g=GEN;await dbOpen();const N=await dbAll("notes"),I=await dbAll("imgs");if(g!==GEN)return;
+  /* notater som kom fra kontoen mens lageret var stille: den nyeste utgaven gjelder */
+  const M=LK.notes,ny=[];for(const k in M){const n=N[k];if(n&&(n.t||0)>=(M[k].t||0))continue;N[k]=n&&n.img?{...M[k],img:n.img}:M[k];ny.push(k)}
+  LK.notes=N;LK.imgs=I;LK.dbok=true;for(const k of ny)dbPut("notes",k,N[k]);
+  if(LK.sen){LK.sen=false;changed();if(HOME==="notat"){if(!document.activeElement||document.activeElement===document.body)OPPSLAG.notater()}else if(document.querySelector(".lk,.wg"))rerender()}})())}
+/* Venter høyst 2,5 sekunder på notatene. Timeplan og oppgaver vises uansett, og siden tegnes på nytt når notatene kommer. */
+function notesKlar(){if(LK.dbok||LK.sen)return Promise.resolve();return Promise.race([notesLoad(),pause(2500).then(()=>{if(!LK.dbok)LK.sen=true})])}
+const notesStille=()=>el("div",{class:"lk-stille",role:"status"},el("b",{text:"Får ikke hentet notatene dine akkurat nå"}),
+  el("p",{class:"hint",text:"Som regel er det en annen fane med Medisinøving som holder på dem. Lukk de andre fanene, og last siden på nytt. Hjelper ikke det, avslutt nettleseren og åpne den igjen. Du kan ikke skrive her før notatene er hentet, så du ikke skriver over noe du har fra før."}),
+  el("button",{class:"small",onclick:()=>location.reload(),text:"Last siden på nytt"}));
 /* koblingspunkt for innlogging/synk (ovingsside/sync/sync.js). Bilder synkes ikke. */
 const changed=()=>{if(window.FBSYNC)FBSYNC.changed()};
 window.LEKSYNC={
-  async notes(){await notesLoad();const o={};for(const[k,n]of Object.entries(LK.notes)){const{img,...r}=n;o[k]=r}return o},
-  async setNotes(N){await notesLoad();for(const[k,n]of Object.entries(N)){const m=LK.notes[k];if(m&&(m.t||0)>=(n.t||0))continue;LK.notes[k]=m&&m.img?{...n,img:m.img}:n;await dbPut("notes",k,LK.notes[k])}},
+  get venter(){return !LK.dbok},
+  async notes(){await notesKlar();const o={};for(const[k,n]of Object.entries(LK.notes)){const{img,...r}=n;o[k]=r}return o},
+  async setNotes(N){await notesKlar();for(const[k,n]of Object.entries(N)){const m=LK.notes[k];if(m&&(m.t||0)>=(n.t||0))continue;LK.notes[k]=m&&m.img?{...n,img:m.img}:n;await dbPut("notes",k,LK.notes[k])}},
   /* notatene brukeren deler (del:1), som ren tekst: {nøkkel:{t:forelesning,o:oppsummering,s:stikkord}} */
-  async shared(){await notesLoad();const o={};for(const[k,n]of Object.entries(LK.notes)){if(!n.del)continue;const a=plainNote(n.f?n.sum:legacySumHtml(n.sum)),b=plainNote(n.f?n.stikk:legacyStikkHtml(n.stikk));if(a||b)o[k]={t:n.title||k,o:a,s:b}}return o},
-  async clear(){if(LK.dbp)await LK.dbp;if(DB){DB.close();DB=null}LK.notes={};LK.imgs={};LK.dbp=null;LK.dbok=false;LK.editing=null;await dbDelete()},
-  redraw(){if(!LK.editing)rerender()}};
+  async shared(){await notesKlar();const o={};for(const[k,n]of Object.entries(LK.notes)){if(!n.del)continue;const a=plainNote(n.f?n.sum:legacySumHtml(n.sum)),b=plainNote(n.f?n.stikk:legacyStikkHtml(n.stikk));if(a||b)o[k]={t:n.title||k,o:a,s:b}}return o},
+  async clear(){if(LK.dbp)await notesKlar();GEN++;lukket=false;LK.sen=false;if(DB){DB.close();DB=null}LK.notes={};LK.imgs={};LK.dbp=null;LK.dbok=false;LK.editing=null;await dbDelete()},
+  redraw(){if(!LK.editing||!LK.dbok)rerender()}};
 
 /* ---------- data ---------- */
-async function J(u){const r=await fetch(u+(u.includes("?")?"&":"?")+"t="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error(u+" "+r.status);return r.json()}
+async function J(u){const r=await fetch(u+(u.includes("?")?"&":"?")+"t="+Date.now(),{cache:"no-store",...(AbortSignal.timeout?{signal:AbortSignal.timeout(20e3)}:{})});if(!r.ok)throw new Error(u+" "+r.status);return r.json()}
 function loadData(force){
   if(LK.loading&&!force)return LK.loading;
   LK.loading=(async()=>{
@@ -1641,12 +1654,11 @@ async function renderLek(keepScroll){
   const y=window.scrollY;
   if(keepScroll){app.style.minHeight=app.offsetHeight+"px";requestAnimationFrame(()=>{app.style.minHeight=""})}
   app.replaceChildren();pageTop(app,false,window.STRUKTUR?"lek":"prog");if(!window.STRUKTUR)app.append(subTabs("lek"));
-  if(!LK.items){const vent=el("p",{class:"hint",text:"Henter timeplanen …"});app.append(vent);LK.pinWait=1;try{await Promise.all([loadData(),notesLoad()])}catch(e){}
+  if(!LK.items||!(LK.dbok||LK.sen)){const vent=el("p",{class:"hint",text:"Henter timeplanen …"});app.append(vent);LK.pinWait=1;try{await Promise.all([loadData(!LK.items&&LK.lastFetch>0),notesKlar()])}catch(e){}
     if(!vent.isConnected){LK.pinWait=0;LK.pin=null;return} /* byttet side mens vi ventet */
     if(!LK.items){LK.pinWait=0;LK.pin=null;app.append(el("div",{class:"card"},el("p",{text:"Fikk ikke hentet timeplanen. Sjekk nettforbindelsen og prøv igjen."})));return}
     LK.pinWait=0;LK.pin=pin0;const r=renderLek();LK.pin=null;return r}
-  if(!LK.dbok)await notesLoad();
-  if(!LK.migrated){LK.migrated=true;migrateOldDrafts()}
+  if(!LK.migrated&&LK.dbok){LK.migrated=true;migrateOldDrafts()}
   if(LK.builtN!==BANK.length)build();
   const W=el("div",{class:"lk"});app.append(W);
   if(ST.mg==null){W.append(groupPrompt());}
@@ -3002,6 +3014,7 @@ function shareRow(it){
 function noteBox(it){
   const base=baseNote(it),mine=LK.notes[it.key],box=el("div",{class:"lk-note"});
   const hasMine=!!(mine&&(mine.sum||mine.stikk));
+  if(!LK.dbok){box.append(notesStille());if(hasMine)box.append(noteCols(noteSection("sum","Oppsummering",[mine.sum?(mine.f?richView(mine.sum):renderNote(mine.sum)):el("p",{class:"hint",text:"Tomt."})]),null));return box}
   box.append(fullRow(box,it));
   if(LK.editing===it.key){
     let sumInit="",stikkInit="";
@@ -3268,7 +3281,7 @@ body:has(.lk-note.lk-full) .toast{z-index:9300}
 .lk-apne{display:inline;padding:0;min-height:0;border:none;background:none;text-align:left;color:inherit;font:inherit;font-weight:600}.lk-apne:hover{text-decoration:underline}
 .fl-tilb{padding:0;min-height:36px;margin:-6px 0 4px}.fl-hode{display:flex;gap:12px 20px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}.fl-hode>div{flex:1 1 300px;min-width:0}.fl-hode h2{margin:0;font-size:1.35rem;line-height:1.25;overflow-wrap:anywhere}.fl-hode .hint{margin:4px 0 0}
 .fl-gjort{font-weight:600}.fl-gjort[aria-checked=true]{background:#e8f7ef;border-color:#bfe6d0;color:#0b7a4b}
-.fl-gr{display:grid;gap:14px;align-items:start}.fl-side{display:grid;gap:14px}.fl .fl-forb{margin-bottom:14px}.fl-forb .lk-utkast{margin:10px 0}.fl-boks{margin:0;padding:16px 18px}.fl-boks h3{margin:0;font-size:1rem}.fl-boks .hint{margin:4px 0 12px}.fl-boks .hint:last-child{margin-bottom:0}
+.lk-stille{margin:0 0 14px;padding:14px 16px;border-radius:12px;background:#fff7e6}.lk-stille p{margin:4px 0 10px;max-width:70ch}.fl-gr{display:grid;gap:14px;align-items:start}.fl-side{display:grid;gap:14px}.fl .fl-forb{margin-bottom:14px}.fl-forb .lk-utkast{margin:10px 0}.fl-boks{margin:0;padding:16px 18px}.fl-boks h3{margin:0;font-size:1rem}.fl-boks .hint{margin:4px 0 12px}.fl-boks .hint:last-child{margin-bottom:0}
 .fl .lk-note:not(.lk-full){border-top:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:0;min-width:0}.fl .lk-note:not(.lk-full) .lk-sec[data-sec=sum] .lk-rich{min-height:190px}
 @media (min-width:900px){.fl-gr{grid-template-columns:minmax(0,1fr) 222px}.fl .lk-note:not(.lk-full) .lk-ntool-top{gap:3px}.fl .lk-note:not(.lk-full) .lk-ntool .lk-tool{padding:0 6px}.fl .lk-note:not(.lk-full){padding:14px}.fl .lk-note:not(.lk-full) .lk-hsel{max-width:116px}}
 #app:has(>.fl)>:is(.fbinfo,.movedtip,.discl){display:none}
@@ -3354,12 +3367,13 @@ function tegnSide(){const it=FL.it=(LK.items||[]).find(x=>x.id===FL.it.id)||FL.i
   if(n&&window.FLASH)FLASH.load().then(()=>{const l=FLASH.fraOppgaver(it.ds);if(!l.length||!ord.isConnected)return;ord.hidden=false;
     ord.append(el("h3",{text:"Ord"}),el("p",{class:"hint",text:l.length===1?"1 ord fra oppgavene, som flashkort.":l.length+" ord fra oppgavene, som flashkort."}),el("button",{onclick:()=>{lagre();FLASH.start("f:"+JSON.stringify(it.ds),it.t)},text:"Øv på ordene"}))}).catch(()=>{})}
 window.LEKW={get fra(){return FL&&FL.fra!=="fl"?FL.fra:"lek"},hasNote,practise,lagre,timeplan(){lagre();renderLek()},sub(k){LK.sub=k},bar:subTabs,checked,ck,mgSelect,dayLab,hm,isoWeek,D,weekKey,todayStr,nowStr,uncertain,get mg(){return ST.mg},notes:()=>LK.notes,
-  async items(){await Promise.all([loadData(!LK.items),notesLoad()]);if(!LK.items)return null;if(LK.builtN!==BANK.length)build();return visible()},
+  get stille(){return LK.dbok?null:notesStille()},
+  async items(){await Promise.all([loadData(!LK.items),notesKlar()]);if(!LK.items)return null;if(LK.builtN!==BANK.length)build();return visible()},
   /* oppgavene fra forelesninger som er ferdige, eller som er krysset av */
   async hatt(){const v=await this.items();if(!v)return null;const n=nowStr().slice(0,16),S=new Set(v.filter(it=>it.q.length&&(it.e.slice(0,16).replace("T"," ")<=n||checked(it))).flatMap(it=>it.q.map(b=>b.id)));return BANK.filter(b=>S.has(b.id))},
   /* alle notater samlet, én gang per forelesning (oppslag.js). egen=false er KI-utkast der man ikke har skrevet noe selv.
      lag() gir ferdige elementer; apne åpner notatet, men finnes bare når økta vises i timeplanen. */
-  async alleNotater(){let v=null;try{v=await this.items()}catch(e){}await notesLoad();const N=LK.notes,ut=[],sett=new Set(),har=n=>!!(n&&((n.sum&&!htmlEmpty(n.sum))||(Array.isArray(n.stikk)?n.stikk.length:n.stikk&&!htmlEmpty(n.stikk))));
+  async alleNotater(){let v=null;try{v=await this.items()}catch(e){}await notesKlar();const N=LK.notes,ut=[],sett=new Set(),har=n=>!!(n&&((n.sum&&!htmlEmpty(n.sum))||(Array.isArray(n.stikk)?n.stikk.length:n.stikk&&!htmlEmpty(n.stikk))));
     const lag=n=>()=>{if(n.f)return {sum:n.sum&&!htmlEmpty(n.sum)?richView(n.sum):null,stikk:n.stikk&&!htmlEmpty(n.stikk)?richView(n.stikk):null};
       const l=(Array.isArray(n.stikk)?n.stikk:String(n.stikk||"").split("\n")).map(x=>String(x).trim()).filter(Boolean);return {sum:n.sum?renderNote(n.sum):null,stikk:l.length?renderStikk(l):null}};
     const S=new Set(v||[]);
@@ -4198,10 +4212,10 @@ async function notater(bareStikk){const n=nr;kropp.replaceChildren(el("p",{class
         return el("section",{class:"op-not"},h,bareStikk||!x.sum?"":[el("h4",{text:"Oppsummering"}),x.sum],x.stikk?[bareStikk?"":el("h4",{text:"Stikkord"}),x.stikk]:"")});
       return [el("h2",{text:f}),...S]}));
     const egne=A.filter(x=>x.egen).length;
-    info.textContent=R.length?`${R.length} ${R.length===1?"forelesning":"forelesninger"}`
+    info.textContent=LEKW.stille&&!R.length?"":R.length?`${R.length} ${R.length===1?"forelesning":"forelesninger"}`
       :V.q?"Ingen notater passer.":egne||V.utkast?"Du har ikke skrevet noen stikkord ennå.":"Du har ikke skrevet noen notater ennå. Notatene du skriver under «Forelesninger», samles her.";
     innh.replaceChildren(!bareStikk&&R.length>2?el("details",{class:"op-innh"},el("summary",{text:"Innhold"}),el("ul",{},lenker)):"");skriv.hidden=!R.length};
-  kropp.replaceChildren(el("div",{class:"op-rad op-nop"},sok(bareStikk?"Søk i stikkordene":"Søk i notatene",mal),skriv),
+  kropp.replaceChildren(LEKW.stille||"",el("div",{class:"op-rad op-nop"},sok(bareStikk?"Søk i stikkordene":"Søk i notatene",mal),skriv),
     el("div",{class:"op-valg op-nop"},bryter("Vis også KI-utkast der du ikke har skrevet noe selv","utkast")),info,innh,ut);mal()}
 
 /* ---------- «Slå opp» over siden man er på ---------- */
@@ -4846,7 +4860,7 @@ async function markersCleared(u){
 /* users/{uid}/delt/{emne}: ren tekst fra notatene brukeren har valgt å dele. Lages av de sammenslåtte notatene, så alle enheter gir samme innhold. */
 async function pushShared(){
   if(!DELT||!window.LEKSYNC||!LEKSYNC.shared)return;
-  F.shareOK=false;
+  F.shareOK=false;if(LEKSYNC.venter)return; /* notatene er ikke lest ennå: ikke rør det som er delt */
   try{const uid=F.user.uid,r=F.sdk.doc(F.db,"users",uid,"delt",EMNE),S=await LEKSYNC.shared(),t=Object.keys(S).length?JSON.stringify(sort(S)):"";
     if(F.shared==null||F.sharedUid!==uid){const s=await F.sdk.getDoc(r);F.shared=s.exists()?s.data().tekst:"";F.sharedUid=uid}
     if(F.gone||!F.user||F.user.uid!==uid)return;
@@ -4968,7 +4982,7 @@ const LOCAL_GLOBAL_KEYS=["emne","noOpts","skipHi","skip7","skip8","disclHidden",
 const isAppKey=k=>k&&(k.startsWith("med5quiz:")||k.startsWith("med6quiz:")||LOCAL_GLOBAL_KEYS.includes(k));
 function storageKeys(storage){const keys=[];for(let i=0;i<storage.length;i++){const k=storage.key(i);if(isAppKey(k))keys.push(k)}return keys}
 function clearAppStorage(storage){for(const k of storageKeys(storage))storage.removeItem(k);const left=storageKeys(storage);if(left.length)throw new Error("Lokale nøkler kunne ikke fjernes: "+left.join(", "))}
-async function hasLocal(){try{for(const k of storageKeys(localStorage))if(k.startsWith("med5quiz:")||k.startsWith("med6quiz:"))return true}catch(e){}return !!(window.LEKSYNC&&Object.keys(await LEKSYNC.notes()).length)}
+async function hasLocal(){try{for(const k of storageKeys(localStorage))if(k.startsWith("med5quiz:")||k.startsWith("med6quiz:"))return true}catch(e){}if(!window.LEKSYNC)return false;const n=Object.keys(await LEKSYNC.notes()).length;return LEKSYNC.venter||n>0}
 async function wipeLocal(){F.applying=true;try{
   qhist={};shist=[];CLOUD.resetAt=0;if(typeof Q!=="undefined")Q=null;if(typeof EX!=="undefined")EX=null;
   clearAppStorage(localStorage);clearAppStorage(sessionStorage);if(window.FLASH)await FLASH.clear();await wipeNotes()}finally{F.applying=false}}
