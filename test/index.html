@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. */
-(function(){var V='389fc7d3a118',rort=false;function B(){return window.BANKV||''}
+(function(){var V='b4923f72489d',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -3398,7 +3398,8 @@ const css=mk("style",{id:"tv-css"});css.textContent=`
 .tv-pill{display:flex;align-items:center;gap:6px;border-radius:999px;background:var(--card);box-shadow:0 4px 14px rgba(0,0,0,.12);font-weight:700;font-variant-numeric:tabular-nums}
 .tv-menu{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.16);padding:8px;display:flex;flex-direction:column;gap:6px;min-width:190px}
 .tv-menu[hidden]{display:none}
-@media (max-width:980px){.tv-clock{top:auto;right:auto;left:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));flex-direction:column-reverse;align-items:flex-start}.tv-clock.raised{bottom:calc(92px + env(safe-area-inset-bottom,0px))}}
+/* smalt vindu: samme hjørne oppe til høyre, med en egen stripe øverst så den ikke ligger over knappene */
+@media (max-width:980px){html.tv-klokke main{padding-top:60px}.tv-clock{top:8px;right:10px}.tv-clock .tv-pill{min-height:40px}}
 .tv-break{position:fixed;inset:0;z-index:100000;overflow:auto;background:radial-gradient(circle at 20% 15%,#ffe9c9 0,transparent 45%),radial-gradient(circle at 85% 80%,#ffd6e8 0,transparent 45%),#f1ebff;display:flex;text-align:center;padding:24px}
 .tv-bin{margin:auto;max-width:560px;width:100%}
 .tv-break h2{font-size:clamp(3rem,12vw,5.5rem);margin:6px 0 0;letter-spacing:.02em;line-height:1.1;color:#241f33}
@@ -3501,9 +3502,9 @@ let clock=null,menuOpen=false,shown="";
 function paintClock(){
   const running=T.ph==="work"||T.ph==="held";
   const vis=C.klokke&&!inExam();
+  document.documentElement.classList.toggle("tv-klokke",!!vis);
   if(!vis){if(clock){clock.remove();clock=null;shown=""}return}
   if(!clock){clock=mk("div",{class:"tv-clock"},mk("button",{class:"tv-pill","aria-haspopup":"true",onclick:()=>{menuOpen=!menuOpen;shown="";paintClock()}}),mk("div",{class:"tv-menu",hidden:""}));document.body.append(clock)}
-  clock.classList.toggle("raised",!!app.querySelector(".sticky"));
   const pill=clock.firstChild,left=T.ph==="work"?T.end-Date.now():T.left;
   const txt=running?(T.ph==="held"?"⏸ ":"⏱ ")+fmt(left):"⏱";
   if(pill.textContent!==txt)pill.textContent=txt;
