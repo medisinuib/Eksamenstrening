@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. */
-(function(){var V='9510d05f2484',rort=false;function B(){return window.BANKV||''}
+(function(){var V='458b07c43819',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -1257,6 +1257,15 @@ function ex6Extra(skip){const used=new Set(skip),sim=new Set(),out=[];let ks=0;
   return out}
 function ex6Min(ids,tot,extra){const p=l=>l.reduce((a,id)=>a+exPts(shared.get(id)),0),base=300*Math.min(1,ids.length/tot);return Math.round((base+(extra?p(extra)*base/p(ids):0))/5)*5}
 function ex6T(m){const h=Math.floor(m/60),r=m%60;return `${h} ${h===1?"time":"timer"}${r?` og ${r} minutter`:""}`}
+/* Hjelpetekst for vanskelighetsgrad i MED6. Tallene er målt ved å simulere exBuild (24. des): [gjengangere, gjort før, resten] per andel kortsvar.
+   Alle gjengangerne i trekningen er flervalg. Mål på nytt hvis banken får kortsvar som er gjengangere. */
+const EX6TIP={
+  lett:{50:[25,30,"De fleste oppgavene er grunnleggende."],75:[20,30,"De fleste oppgavene er grunnleggende."],100:[0,20,"Litt over halvparten av oppgavene er middels vanskelige, fordi det finnes få grunnleggende kortsvar."]},
+  middels:{50:[25,20,"Oppgavene er en blanding av grunnleggende og middels vanskelige."],75:[15,20,"Oppgavene er en blanding av grunnleggende og middels vanskelige."],100:[0,15,"De fleste oppgavene er middels vanskelige."]},
+  vanskelig:{50:[15,15,"Oppgavene er grunnleggende og middels vanskelige, og noen er vanskelige."],75:[10,15,"Oppgavene er grunnleggende og middels vanskelige, og noen er vanskelige."],100:[0,15,"De fleste oppgavene er middels vanskelige eller vanskelige."]},
+  pluss:{50:[10,0,"Oppgavene er grunnleggende og middels vanskelige, og noen er vanskelige."],75:[10,0,"Oppgavene er grunnleggende og middels vanskelige, og noen er vanskelige."],100:[0,0,"De fleste oppgavene er middels vanskelige eller vanskelige."]}};
+function ex6Tip(lv,ks){const [g,o,r]=(EX6TIP[lv]||EX6TIP.middels)[ks];
+  return (g?`Ca. ${g} % gjengangere. `:"Ingen gjengangere, fordi alle gjengangerne er flervalg. ")+r+(o?` Når du har øvd en del, er ca. ${o} % oppgaver du har gjort før.`:" Du får helst bare oppgaver du ikke har gjort før.")}
 function renderExam6(){
   const Z=EX6S,redo=()=>{const y=window.scrollY;renderExam6();window.scrollTo(0,y)};
   const start=(x,min)=>{store.set("examDiscarded",null);const t=Date.now();EX={level:"middels",...x,start:t,deadline:t+min*60e3,ans:{},i:0,pts:{},bv:1};Z.extra=null;exSave();exShow()};
@@ -1282,7 +1291,7 @@ function renderExam6(){
     c.append(el("p",{style:"margin:16px 0 0",text:"En ny prøveeksamen på omtrent 128 poeng, like mange som våren 2026, med oppgaver fra alle MED6-temaene, også de nye. Temaer med mange tidligere eksamensoppgaver får flest poeng. Oppgaver merket «Usikkert pensum» er ikke med."}),
       el("h3",{style:"margin:20px 0 8px",text:"Andel kortsvar"}),seg("Andel kortsvar",[[50,"50 %"],[75,"75 %"],[100,"100 %"]],Z.ks,k=>Z.ks=k),
       el("p",{class:"hint",style:"margin:8px 0 0"},"En komité ved UiB foreslo i mars 2026 minst 50 % kortsvar på alle skriftlige eksamener (",el("a",{href:"https://ekstern.filer.uib.no/mofa/studie/Medisin/PUM%20sakspapir/2026/Saksliste%20PUM%2011.03.26%20samlet.pdf",target:"_blank",rel:"noopener",text:"saksliste, sak 8/26"}),"). Andelen for MED6 er ikke oppgitt. Våren 2026 ga kortsvar 58 av 128 poeng."),
-      el("h3",{style:"margin:20px 0 8px",text:"Vanskelighetsgrad"}),seg("Vanskelighetsgrad",Object.keys(EXL).map(k=>[k,EXL[k].n]),lv,k=>renderExamStart.lv=k),el("p",{class:"hint",style:"margin:8px 0 0",text:EXL[lv].tip}),
+      el("h3",{style:"margin:20px 0 8px",text:"Vanskelighetsgrad"}),seg("Vanskelighetsgrad",Object.keys(EXL).map(k=>[k,EXL[k].n]),lv,k=>renderExamStart.lv=k),el("p",{class:"hint ex6tip",style:"margin:8px 0 0",text:ex6Tip(lv,Z.ks)}),
       rules,el("div",{class:"actions",style:"align-items:center"},el("span",{class:"hint",style:"margin:0 auto 0 0"},"Tid: ",el("b",{text:"5 timer"})),el("button",{class:"primary",onclick:()=>start({level:lv,ks:Z.ks,ids:exBuild(lv,Z.ks)},300),text:"Start prøveeksamen →"})));
   }
   exForside("Nytt eksamensforsøk",c);window.scrollTo(0,0)}
