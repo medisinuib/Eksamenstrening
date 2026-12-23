@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. */
-(function(){var V='80561d5fa933',rort=false;function B(){return window.BANKV||''}
+(function(){var V='991fc8933352',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -3333,6 +3333,8 @@ function tegnSide(){const it=FL.it=(LK.items||[]).find(x=>x.id===FL.it.id)||FL.i
     ord.append(el("h3",{text:"Ord"}),el("p",{class:"hint",text:l.length===1?"1 ord fra oppgavene, som flashkort.":l.length+" ord fra oppgavene, som flashkort."}),el("button",{onclick:()=>{lagre();FLASH.start("f:"+JSON.stringify(it.ds),it.t)},text:"Øv på ordene"}))}).catch(()=>{})}
 window.LEKW={get fra(){return FL&&FL.fra!=="fl"?FL.fra:"lek"},hasNote,practise,lagre,timeplan(){lagre();renderLek()},sub(k){LK.sub=k},bar:subTabs,checked,ck,mgSelect,dayLab,hm,isoWeek,D,weekKey,todayStr,nowStr,uncertain,get mg(){return ST.mg},notes:()=>LK.notes,
   async items(){await Promise.all([loadData(!LK.items),notesLoad()]);if(!LK.items)return null;if(LK.builtN!==BANK.length)build();return visible()},
+  /* oppgavene fra forelesninger som er ferdige, eller som er krysset av */
+  async hatt(){const v=await this.items();if(!v)return null;const n=nowStr().slice(0,16),S=new Set(v.filter(it=>it.q.length&&(it.e.slice(0,16).replace("T"," ")<=n||checked(it))).flatMap(it=>it.q.map(b=>b.id)));return BANK.filter(b=>S.has(b.id))},
   /* alle notater samlet, én gang per forelesning (oppslag.js). egen=false er KI-utkast der man ikke har skrevet noe selv.
      lag() gir ferdige elementer; apne åpner notatet, men finnes bare når økta vises i timeplanen. */
   async alleNotater(){let v=null;try{v=await this.items()}catch(e){}await notesLoad();const N=LK.notes,ut=[],sett=new Set(),har=n=>!!(n&&((n.sum&&!htmlEmpty(n.sum))||(Array.isArray(n.stikk)?n.stikk.length:n.stikk&&!htmlEmpty(n.stikk))));
@@ -4287,6 +4289,12 @@ function bommet(){const l=pstats(pool()).feil,n=Math.min(15,l.length);
     n?el("button",{class:"primary",onclick:()=>startSession(shuffle(l).slice(0,n),{scope:{all:1},f:newFlt({mode:"bommet",count:n===l.length?-1:n})}),text:n===1?"Øv på den":`Øv på ${n}`}):"")}
 /* samme sett som «Øv →» under «Totalt» */
 function ovalt(){const p=pool();return kort("Øv på alle temaer",hint(MIXTXT),el("button",{class:"primary",onclick:()=>startOv({kind:"total",label:"alle temaer",make:N=>mixTotal(totSets(p),N),all:()=>p}),text:"Øv på 15"}))}
+/* MED6: samme blanding, men man velger om oppgavene hentes fra det man har hatt til nå eller fra hele pensum (store «blandet») */
+async function blandet(){if(!P6)return ovalt();const alt=pool(),H=await L.hatt().catch(()=>null),har=H?H.filter(b=>!S.skipU||!b.u):[],hatt=har.length&&store.get("blandet","hatt")==="hatt",p=hatt?har:alt,n=Math.min(15,p.length),tall=p.length.toLocaleString("no");
+  const bytt=(v,t)=>el("button",{class:"link wg-l wg-bl",onclick:()=>{store.set("blandet",v);document.querySelectorAll(".wg-w[data-t=ovalt]").forEach(b=>fyll(b,def("ovalt")))},text:t});
+  return kort("Blandet øving",el("b",{class:"wg-h",text:hatt?"Fra det du har hatt":"Fra hele pensum"}),hint(`${tall} oppgaver. ${MIXTXT}`),
+    el("button",{class:"primary",onclick:()=>startOv({kind:"total",label:hatt?"det du har hatt":"alle temaer",make:N=>mixTotal(totSets(p),N),all:()=>p}),text:`Øv på ${n}`}),
+    har.length?bytt(hatt?"alt":"hatt",hatt?"Bytt til hele pensum":"Bytt til det du har hatt"):H?el("p",{class:"hint wg-liten",text:"Når forelesningene er i gang, kan du øve bare på det du har hatt."}):"")}
 /* egne eksamensforsøk, nyeste først */
 function forsok(){const A=store.get("exams",[]),R=A.map((a,k)=>({a,k})).reverse().slice(0,5),paa=EX&&!EX.graded;
   return kort("Mine eksamensforsøk",R.length?R.map(({a,k})=>{const f=a.m?a.s/a.m:0;return el("button",{class:"wg-ex",title:"Se resultatoversikt",onclick:()=>exOverview(k)},
@@ -4362,7 +4370,7 @@ function svakest(){const R=temaer().filter(r=>r.p!=null).sort((a,b)=>a.p-b.p).sl
 const W=[ /* type, navn, bred fra start, lag, finnes, gruppe */
   ["idag","Forelesninger i dag",0,L&&tp(idag,true),P6,"Timeplan og forelesninger"],["timeplan","Neste undervisningsdag",0,L&&tp(neste,true),P6],["uke","Timeplan hele uka",1,L&&tp(uka,true),P6],["eksamen","Dager til eksamen",0,L&&tp(eksamen),P6],
   ["kryss","Forelesninger krysset av",0,L&&tp(kryss,true),P6],["igjen","Ikke krysset av ennå",0,L&&tp(igjen,true),P6],["notater","Siste notater",0,L&&tp(notater),P6],
-  ["ovalt","Øv på alle temaer",0,ovalt,true,"Oppgaver"],["fortsett","Fortsett der du slapp",0,fortsett,true],["bommet","Øv på feil",0,bommet,true],["svakest","Svakeste temaer",0,svakest,true],["uketall","Oppgaver siste sju dager",0,uketall,true],
+  ["ovalt",P6?"Blandet øving":"Øv på alle temaer",0,blandet,true,"Oppgaver"],["fortsett","Fortsett der du slapp",0,fortsett,true],["bommet","Øv på feil",0,bommet,true],["svakest","Svakeste temaer",0,svakest,true],["uketall","Oppgaver siste sju dager",0,uketall,true],
   ["total","Totalprosent",0,()=>{const p=pool();return totCard(p,totSets(p))},true],["anbefalt","Anbefalt nå",0,()=>recCard(pool()),true],
   ["graf","Graf over nye oppgaver",1,()=>firstChart()||kort("Andel riktig på nye oppgaver",hint("Grafen kommer når du har svart på noen oppgaver.")),true],
   ["sirkel","Sirkeldiagram over temaer",0,sirkel,true],["alle","Alle temaer",1,alle,true],["forsok","Mine eksamensforsøk",0,forsok,true],
@@ -4471,7 +4479,7 @@ document.head.append(el("style",{text:`
 .wg-grid.pakk{grid-auto-rows:2px;grid-auto-flow:row dense;row-gap:0;align-items:start}.wg-w>.card{margin:0!important}.wg-c{padding:16px 18px}.wg-c .hint{margin:2px 0 0}.wg-c>.exwh,.wg-w>.card>.exwh{margin-bottom:8px}.wg-c .primary{margin-top:12px}
 .id-rad{flex-wrap:wrap;align-items:center;padding:9px 0}.id-rad .wg-ot{flex:1 1 210px}.id-tit{font-weight:600}.id-kn{display:flex;gap:8px;margin-left:auto}.id-kn button,.wg-c .id-kn .primary{margin:0;min-height:40px;padding:6px 14px;font-size:.92rem}
 .id-rad.naa{background:#fff7e6;margin:0 -18px;padding:12px 18px;border-top:none}.id-rad.naa+.id-rad{border-top:none}.id-not{font-weight:600}@media (max-width:640px){.id-kn{flex-basis:100%;margin-left:40px}}.id-not.mork{background:#2a2438;border-color:#2a2438;color:#fff}
-.wg-stor{font-size:1.9rem;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}.wg-h{display:block;margin-bottom:6px}.wg-l{padding:0;margin-top:8px}.wg-c .wg-liten{font-size:12px;margin-top:10px}
+.wg-bl{display:block;font-size:.88rem;color:var(--muted)}.wg-stor{font-size:1.9rem;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}.wg-h{display:block;margin-bottom:6px}.wg-l{padding:0;margin-top:8px}.wg-c .wg-liten{font-size:12px;margin-top:10px}
 .wg-dag{margin:14px 0 2px;font-size:.85rem;color:var(--muted)}.wg-mg .lk-sel{margin-top:8px}.wg-c .wg-bytt{display:block;padding:0;min-height:26px;margin:-4px 0 4px;color:var(--muted)}.wg-bytt:hover{text-decoration:underline}.wg-inn:has(.wg-mg){opacity:1;-webkit-mask-image:none;mask-image:none}.wg-inn:has(.wg-mg) .card{padding-top:12px}.wg-okt .lk-time{white-space:nowrap}
 .wg-okt{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--line)}.wg-h+.wg-okt,.wg-dag+.wg-okt{border-top:none}
 .wg-ot{flex:1;min-width:0;min-height:28px;padding:2px 0;border:none;background:none;text-align:left;line-height:1.35;overflow-wrap:anywhere}.wg-ot:hover>span:nth-child(2){text-decoration:underline}.wg-okt.done .wg-ot{color:var(--muted)}
