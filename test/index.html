@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. */
-(function(){var V='007634df1d76',rort=false;function B(){return window.BANKV||''}
+(function(){var V='b498a4b1d2f3',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -489,6 +489,7 @@ function renderSetup(){
   {const r=store.get("exRev",null),all=store.get("exams",[]),k=r?all.findIndex(a=>a.at===r.at):-1;if(r&&k>=0&&all[k].ids.includes(r.id)){const ids=all[k].ids.filter(id=>shared.get(id)),i=ids.indexOf(r.id);
     body.append(el("div",{class:"card resume"},el("div",{},el("b",{text:"Du holdt på å gå gjennom et eksamensforsøk"}),el("div",{class:"hint",text:`${new Date(r.at).toLocaleDateString("no",{day:"numeric",month:"long"})} · oppgave ${i+1} av ${ids.length}`})),
       el("div",{class:"row",style:"gap:8px"},el("button",{class:"link",onclick:()=>{store.set("exRev",null);renderSetup()},text:"Forkast"}),el("button",{class:"primary",onclick:()=>exBrowseQ(k,r.id,ids),text:"Fortsett der du slapp →"}))))}}
+  if(window.FLASH)body.append(FLASH.resumeCard());
   const box=el("div",{class:"card mainpick"});
   box.append(el("h2",{class:"pickh",text:"1. Velg tema eller søk"}));
   box.append(el("div",{class:"grouphead"},el("b",{text:"Søk"})),sc,sres);
@@ -3598,6 +3599,7 @@ gear();tick();later();
      rep {id,box,due,d}  (id = "o:<ord>" eller "k:<kort-id>", due og d er dagnummer)   logg {d:"2026-12-23",n,k}
      kan:true i rep betyr «Kan fra før»: kortet er tatt bort til brukeren tar det med igjen.
    Hvert ord har et nivå: g Grunnord, k Kjernestoff, d Detaljer. Valgte nivåer ligger i localStorage "fkNiva".
+   Økten som pågår, ligger i localStorage "fkSess:<emne>", så den kan fortsettes etter at siden er lastet på nytt.
    Synkes ikke med kontoen. FLASH.clear() brukes av sync.js når data i nettleseren skal slettes.
    Til widgets: await FLASH.load(), så FLASH.today(), FLASH.history() og FLASH.stats(). */
 (function(){
@@ -3630,7 +3632,7 @@ async function loadWords(){if(D.ordOK)return;try{const r=await fetch("flashkort.
     D.tema=J.map(([navn,ord])=>({navn,kort:ord.filter(k=>GLOS[k]).map(k=>{const sett=new Set(),like=G[GLOS[k]].filter(x=>{const l=x.toLowerCase();return !sett.has(l)&&sett.add(l)});
       return {id:"o:"+k.toLowerCase(),f:[k,...like.filter(x=>x.toLowerCase()!==k.toLowerCase())].slice(0,3).join(" / "),b:GLOS[k],fra:navn,niva:N[k]||"k"}})}));D.ordOK=true}catch(e){D.tema=[]}}
 async function clear(){await load();if(D.db){const ok=await new Promise(res=>{const tx=D.db.transaction(STORES,"readwrite");STORES.forEach(s=>tx.objectStore(s).clear());tx.oncomplete=()=>res(true);tx.onerror=tx.onabort=()=>res(false)});if(!ok)throw new Error("Flashkort kunne ikke slettes")}
-  D.stokker.clear();D.kort.clear();D.rep.clear();D.logg.clear();nivaa="k";try{localStorage.removeItem(NKEY)}catch(e){}R=null}
+  D.stokker.clear();D.kort.clear();D.rep.clear();D.logg.clear();nivaa="k";try{localStorage.removeItem(NKEY);Object.keys(localStorage).filter(k=>k.startsWith("fkSess:")).forEach(k=>localStorage.removeItem(k))}catch(e){}R=null}
 
 /* ---------- repetisjon ---------- */
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
@@ -3651,6 +3653,9 @@ const dueAll=()=>uniq([...ownCards(),...words()]).filter(isDue);
 /* «Kan fra før» på eller av. Repetisjonen kortet hadde, beholdes hvis det tas med igjen. */
 function setKan(id,på){const r=D.rep.get(id);let n;if(på)n={...(r||{id}),kan:true};else if(r&&r.due!=null){n={...r};delete n.kan}
   n?D.rep.set(id,n):D.rep.delete(id);save([["rep",n?"put":"delete",n||id]])}
+/* hvor kortene i en økt hentes fra. Navnet lagres med økten: alle | due | egne | t:<tema> | s:<stokk-id> */
+function kilde(src){const id=src.slice(2),f=src==="alle"?mixed:src==="due"?dueAll:src==="egne"?()=>ownCards():src[0]==="s"?()=>ownCards(id):()=>vis((D.tema.find(t=>t.navn===id)||{kort:[]}).kort);
+  const get=()=>f();get.src=src;return get}
 /* neste steg etter et svar */
 function plan(r,kunne){const t=dayNo();if(!kunne)return {box:-1,due:t};
   if(!r)return {box:1,due:t+STEG[1]};
@@ -3660,6 +3665,17 @@ function plan(r,kunne){const t=dayNo();if(!kunne)return {box:-1,due:t};
 function pick(cards){const by=(a,b)=>D.rep.get(a.id).due-D.rep.get(b.id).due,due=shuffle(cards.filter(isDue)).sort(by),L=[...due,...cards.filter(isNew)].slice(0,PER);
   return L.length?L:cards.slice().sort(by).slice(0,PER)}
 function start(title,get){const L=pick(get());if(!L.length)return;R={title,get,cards:L,queue:shuffle(L),done:0,miss:new Map(),first:new Map(),open:false,undo:null};session()}
+/* avbrutt økt: lagres for hvert kort og fjernes når økten er ferdig */
+const SKEY="fkSess:"+EMNE;
+function saveSess(){try{localStorage.setItem(SKEY,JSON.stringify({title:R.title,src:R.get.src,cards:R.cards.map(c=>c.id),queue:R.queue.map(c=>c.id),miss:[...R.miss.keys()],first:[...R.first],open:R.open}))}catch(e){}}
+function clearSess(){try{localStorage.removeItem(SKEY)}catch(e){}}
+function savedSess(){try{const s=JSON.parse(localStorage.getItem(SKEY));return s&&s.src&&s.queue.length?s:null}catch(e){return null}}
+async function resume(){const s=savedSess();if(!s)return;await load();const M=new Map([...words(),...ownCards()].filter(c=>!kan(c)).map(c=>[c.id,c])),kort=l=>l.filter(i=>M.has(i)).map(i=>M.get(i)),queue=kort(s.queue);
+  if(!queue.length){if(D.ordOK)clearSess();toast(D.ordOK?"Kortene i økten finnes ikke lenger":"Fikk ikke hentet ordlista. Sjekk nettforbindelsen.");return render()}
+  const cards=kort(s.cards);R={title:s.title,get:kilde(s.src),cards,queue,done:cards.length-queue.length,miss:new Map(kort(s.miss).map(c=>[c.id,c])),first:new Map(s.first),open:s.open&&queue[0].id===s.queue[0],undo:null};session();top()}
+/* boksen på «Lag oppgavesett» og på Flashkort */
+function resumeCard(){const s=savedSess();if(!s)return "";const n=s.cards.length,box=el("div",{class:"card resume fk-resume"},el("div",{},el("b",{text:"Du har en uavsluttet flashkortøkt"}),el("div",{class:"hint",text:`${s.title} · ${n-s.queue.length} av ${n} kort ferdig`})),
+    el("div",{class:"row",style:"gap:8px;flex-wrap:wrap"},el("button",{class:"link",onclick:()=>{clearSess();box.remove()},text:"Forkast"}),el("button",{class:"primary",onclick:resume,text:"Fortsett der du slapp →"})));return box}
 function answer(kunne){const c=R.queue[0],id=c.id,r=D.rep.get(id),t=dayNo(),today=iso(new Date()),ny=!r||r.d!==t;
   R.undo={queue:R.queue.slice(),cards:R.cards.slice(),done:R.done,rep:r?{...r}:null,id,day:ny?today:null,k:kunne?1:0,first:new Map(R.first),miss:new Map(R.miss)};
   const n={id,...plan(r,kunne),d:t};D.rep.set(id,n);save([["rep","put",n]]);
@@ -3685,7 +3701,7 @@ const back=(t,f)=>el("button",{class:"link fk-back",onclick:f,text:"← "+t});
 const input=(id,label,a)=>[el("label",{class:"f",for:id,text:label}),el(a.rows?"textarea":"input",{id,...a})];
 
 /* ---------- økt ---------- */
-function session(){const c=R.queue[0],n=R.cards.length,r=D.rep.get(c.id);
+function session(){saveSess();const c=R.queue[0],n=R.cards.length,r=D.rep.get(c.id);
   setFab("Flashkort: "+(c.id[0]==="o"?c.f:"egne kort"),"Annet",false,"Gi tilbakemelding");
   const card=el("div",{class:"card fk-card"+(R.open?" open":""),tabindex:"-1"},el("div",{class:"hint fk-fra",text:c.fra===R.title?"":c.fra}),
     el("div",{class:"fk-f"+(c.f.length>90?" lang":""),text:c.f}),R.open?el("div",{class:"fk-b"+(c.b.length>260?" lang":""),text:c.b}):"",
@@ -3710,8 +3726,8 @@ document.addEventListener("keydown",e=>{if(!R||e.repeat||e.ctrlKey||e.metaKey||e
   if(e.key==="1"||e.key==="ArrowLeft"){e.preventDefault();answer(false)}
   else if(e.key==="2"||e.key==="ArrowRight"){e.preventDefault();answer(true)}
   else if(e.key===" "&&fri)e.preventDefault()});
-function leave(){R=null;HOME==="prog"?renderProgress():render();top()} /* startet fra en egen fane: tilbake dit */
-function result(){const n=R.first.size,k=[...R.first.values()].filter(Boolean).length,m=[...R.miss.values()],T=R.title,G=R.get,rest=G().filter(c=>isDue(c)||isNew(c)).length;
+function leave(){R=null;clearSess();HOME==="prog"?renderProgress():render();top()} /* startet fra en egen fane: tilbake dit */
+function result(){clearSess();const n=R.first.size,k=[...R.first.values()].filter(Boolean).length,m=[...R.miss.values()],T=R.title,G=R.get,rest=G().filter(c=>isDue(c)||isNew(c)).length;
   setFab("Flashkort","Annet",false,"Gi tilbakemelding");
   app.replaceChildren(el("div",{class:"fk"},el("div",{class:"card"},el("div",{class:"hint",text:T}),el("h1",{text:`Du kunne ${k} av ${n}`}),
     el("p",{class:"hint",text:m.length?"Kortene du ikke kunne, kommer igjen først. De andre kommer igjen om noen dager.":"Kortene kommer igjen om noen dager, så du husker dem lenge."}),
@@ -3728,13 +3744,13 @@ function render(){V.page="main";V.deck=null;R=null;setFab("Flashkort","Annet",fa
   fill(W)}
 function fill(W){topBox=el("div",{},today());body=el("div",{class:"fk-body"});
   const tabs=el("div",{class:"fk-sub",role:"tablist","aria-label":"Flashkort"},[["ord","Ordlista"],["egne","Egne kort"],["hist","Historikk"]].map(([k,l])=>el("button",{role:"tab","data-k":k,onclick:()=>{V.sub=k;paint()},text:l})));
-  W.replaceChildren(topBox,tabs,body);W._tabs=tabs;paint();
+  W.replaceChildren(resumeCard(),topBox,tabs,body);W._tabs=tabs;paint();
   function paint(){tabs.querySelectorAll("button").forEach(b=>b.setAttribute("aria-selected",b.dataset.k===V.sub?"true":"false"));
     body.replaceChildren(V.sub==="ord"?wordTab():V.sub==="egne"?ownTab():history())}}
 function today(){const n=dueAll().length,l=D.logg.get(iso(new Date())),gjort=l&&l.n>0,ny=!D.rep.size;
   return el("div",{class:"card fk-idag"},el("div",{},el("b",{class:"fk-stor",text:n?`${nk(n)} å repetere i dag`:ny?"Lær ordene med flashkort":"Ingen kort å repetere nå"}),
     el("div",{class:"hint",text:gjort?`I dag har du gjort ${nk(l.n)} og kunne ${l.k}.`:ny?"Kort du ikke kunne, kommer igjen i samme økt og dagen etter. Kort du kunne, kommer igjen etter 3 dager, så 7, 16 og 35.":n?"Kortene du er i ferd med å glemme, kommer først.":"Velg noe under for å lære nye kort."})),
-    n?el("button",{class:"primary",onclick:()=>{start("Repetisjon",dueAll);top()},text:n>PER?`Repeter ${PER}`:"Repeter"}):"")}
+    n?el("button",{class:"primary",onclick:()=>{start("Repetisjon",kilde("due"));top()},text:n>PER?`Repeter ${PER}`:"Repeter"}):"")}
 function row(navn,cards,get,open){const gj=cards.filter(c=>!isNew(c)).length,due=cards.filter(isDue).length;
   return el("div",{class:"fk-row"},el("button",{class:"fk-go",disabled:!cards.length,title:cards.length?"Øv på disse kortene":null,onclick:()=>{start(navn,get);top()}},
       el("span",{class:"fk-navn",text:navn}),el("span",{class:"hint",text:cards.length?`${gj} av ${cards.length} øvd på`+(due?` · ${due} å repetere`:""):V.sub==="ord"?"Ingen kort på dette nivået":"Ingen kort ennå"}),
@@ -3743,12 +3759,12 @@ function row(navn,cards,get,open){const gj=cards.filter(c=>!isNew(c)).length,due
 function wordTab(){const B=el("div");
   if(!D.tema.length)return el("div",{class:"card"},el("p",{text:"Fikk ikke hentet ordlista. Sjekk nettforbindelsen."}),el("button",{onclick:async()=>{await loadWords();render()},text:"Prøv igjen"}));
   const num=t=>parseInt((t.match(/\d+/)||[999])[0]),rows=el("div"),valg=el("div",{class:"card fk-nivaa",id:"fknivaa",hidden:true}),linje=el("div",{class:"fk-linje"});
-  const one=t=>{const get=()=>vis(t.kort);return row(t.navn,get(),get,()=>deck({navn:t.navn,cards:get}))};
+  const one=t=>{const get=kilde("t:"+t.navn);return row(t.navn,get(),get,()=>deck({navn:t.navn,cards:get}))};
   const paint=()=>{const n=mixed().length,b=known().length;
     linje.replaceChildren(el("span",{class:"hint"},"Nivå: ",el("b",{text:NIVA.filter(x=>nivaa.includes(x[0])).map(x=>x[1]).join(" og ").replace(/ og (?=.* og )/,", ")}),` (${n} ord)`),
       el("button",{class:"link","aria-expanded":String(!valg.hidden),"aria-controls":"fknivaa",onclick:()=>{valg.hidden=!valg.hidden;paint();linje.querySelector("button").focus({preventScroll:true})},text:valg.hidden?"Endre":"Lukk"}),
       b?link(`Kan fra før (${b})`,()=>deck({navn:"Kan fra før",cards:known,kan:true}),"fk-borte"):"");
-    rows.replaceChildren(el("div",{class:"fk-rows"},row("Alle temaer",mixed(),mixed)));
+    rows.replaceChildren(el("div",{class:"fk-rows"},row("Alle temaer",mixed(),kilde("alle"))));
     for(const g of GROUPS){const L=D.tema.filter(t=>g.match(t.navn)&&vis(t.kort).length).sort((a,b)=>num(a.navn)-num(b.navn)||a.navn.localeCompare(b.navn,"no"));if(!L.length)continue;
       if(GROUPS.length>1)rows.append(el("h2",{text:g.name}));rows.append(el("div",{class:"fk-rows"},L.map(one)))}};
   const W=words();
@@ -3756,11 +3772,11 @@ function wordTab(){const B=el("div");
     inn.onchange=()=>{const v=[...valg.querySelectorAll("input")].filter(x=>x.checked).map(x=>x.dataset.k).join("");if(!v){inn.checked=true;return toast("Velg minst ett nivå")}
       nivaa=v;try{localStorage.setItem(NKEY,v)}catch(e){}paint()};
     return el("label",{},inn,el("span",{},el("b",{text:navn}),el("span",{class:"hint",text:` ${W.filter(c=>c.niva===k).length} ord`}),el("span",{class:"hint fk-om",text:om})))}));
-  B.append(el("p",{class:"hint",text:"Trykk på et tema for å øve på 15 kort. Kan du et ord godt, trykker du «Kan fra før» på kortet, og så kommer det ikke igjen."}),linje,valg,rows);paint();
+  B.append(el("p",{class:"fk-hva",text:"Ordlista er fagord og forkortelser som er brukt i oppgavene og forklaringene. Ordet står på forsiden av kortet, og hva det betyr, står på baksiden."}),el("p",{class:"hint",text:"Trykk på et tema for å øve på 15 kort. Kan du et ord godt, trykker du «Kan fra før» på kortet, og så kommer det ikke igjen."}),linje,valg,rows);paint();
   return B}
 function ownTab(){const S=[...D.stokker.values()].sort((a,b)=>a.navn.localeCompare(b.navn,"no",{numeric:true})),B=el("div");
   B.append(el("p",{class:"hint",text:"Bare du ser disse kortene. De ligger i denne nettleseren og følger ikke med til andre enheter ennå."}));
-  if(S.length)B.append(el("div",{class:"fk-rows"},S.length>1?row("Alle egne kort",ownCards(),()=>ownCards()):"",S.map(s=>row(s.navn,ownCards(s.id),()=>ownCards(s.id),()=>deck({id:s.id})))));
+  if(S.length)B.append(el("div",{class:"fk-rows"},S.length>1?row("Alle egne kort",ownCards(),kilde("egne")):"",S.map(s=>row(s.navn,ownCards(s.id),kilde("s:"+s.id),()=>deck({id:s.id})))));
   B.append(el("div",{class:"row fk-knapper"},el("button",{onclick:()=>cardForm(),text:"Lag et kort"}),el("button",{onclick:importPage,text:"Importer fra Anki"})));
   return B}
 
@@ -3768,7 +3784,7 @@ function ownTab(){const S=[...D.stokker.values()].sort((a,b)=>a.navn.localeCompa
 function page(kids){app.replaceChildren(el("div",{class:"fk"},kids));top()}
 function toOwn(){V.sub="egne";render()}
 function deck(d){const s=d.id&&D.stokker.get(d.id);if(d.id&&!s)return toOwn();V.page="deck";
-  const navn=s?s.navn:d.navn,get=s?()=>ownCards(s.id):d.cards,L=get();let q="",vis=50;setFab("Flashkort: "+(s?"egne kort":navn),"Annet",false,"Gi tilbakemelding");
+  const navn=s?s.navn:d.navn,get=s?kilde("s:"+s.id):d.cards,L=get();let q="",vis=50;setFab("Flashkort: "+(s?"egne kort":navn),"Annet",false,"Gi tilbakemelding");
   const box=el("div",{class:"fk-list"}),mer=el("div");
   const wordLi=c=>{const li=el("div",{class:"fk-li fk-ord"+(kan(c)!==!!d.kan?" av":"")},el("b",{text:c.f}),el("span",{text:c.b}),
     link(kan(c)?"Ta med igjen":"Kan fra før",()=>{setKan(c.id,!kan(c));const ny=wordLi(c);li.replaceWith(ny);ny.lastChild.focus({preventScroll:true})},"fk-kan"));return li};
@@ -3916,6 +3932,7 @@ document.head.append(el("style",{text:`
 .fk-linje{display:flex;align-items:center;flex-wrap:wrap;gap:0 10px}.fk-linje .hint{margin:0}.fk-linje b{color:var(--ink)}.fk-linje .link{color:var(--muted)}.fk-borte{margin-left:auto}
 .fk-nivaa{display:grid;gap:2px;margin:4px 0 12px;padding:10px 14px}.fk-nivaa[hidden]{display:none}.fk-nivaa label{display:flex;gap:10px;align-items:flex-start;padding:7px 0;cursor:pointer}.fk-nivaa input{width:18px;height:18px;margin:3px 0 0;flex:none;accent-color:#3b3650}.fk-om{display:block}
 .fk-card:has(.fk-kan){padding-bottom:50px}
+.fk-hva{margin:0 0 6px}
 .fk-act{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.fk-act.en{grid-template-columns:1fr}
 .fk-act button{min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.3}.fk-act button span{font-size:.82rem;color:var(--muted)}
 .fk-no{border-color:#f3a9b5;background:#fff7f8}.fk-no:hover{background:var(--bad-soft)}.fk-yes{border-color:#8fd9b5;background:#f5fdf9}.fk-yes:hover{background:var(--ok-soft)}
@@ -3939,7 +3956,8 @@ button.fk-li:hover{background:#f8f7fb}.fk-list>p{padding:10px 14px;margin:0}
 @media (max-width:640px){.fk-okt{padding-bottom:70px}}
 `}));
 
-window.FLASH={repeat(){start("Repetisjon",dueAll);top()},render,clear,load,today,history,parseText,exportText,
+window.FLASH={repeat(){start("Repetisjon",kilde("due"));top()},render,clear,load,today,history,parseText,exportText,
+  resumeCard,
   redraw(){if(V.page==="main"&&!R&&document.querySelector(".fk-body")){const y=scrollY;render();scrollTo(0,y)}},
   stats(){return {forfalt:dueAll().length,idag:D.logg.get(iso(new Date()))||{n:0,k:0},logg:[...D.logg.values()]}},
   async hasOwn(){await load();return D.kort.size>0},_D:D};
