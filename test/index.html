@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. */
-(function(){var V='c103a37b4c24',rort=false;function B(){return window.BANKV||''}
+(function(){var V='a4ec88e6fb48',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -3852,8 +3852,11 @@ const hint=t=>el("p",{class:"hint",text:t});
 const lenke=(t,f)=>el("button",{class:"link wg-l",onclick:f,text:t});
 
 /* ---------- widgetene ---------- */
-const tp=f=>async()=>{const v=await L.items();return v?f(v):kort("Timeplan",hint("Fikk ikke hentet timeplanen. Sjekk nettforbindelsen."))};
-const gruppe=()=>L.mg==null?el("div",{class:"wg-mg"},hint("Velg gruppe for å se bare din undervisning."),L.mgSelect()):"";
+/* gruppe=true: boksen avhenger av M-gruppe, så den må velges før innholdet vises (også når det er her man ser timeplanen først) */
+const tp=(f,gruppe)=>async navn=>{const v=await L.items();return v?(gruppe&&L.mg==null?velgGruppe(navn):f(v)):kort("Timeplan",hint("Fikk ikke hentet timeplanen. Sjekk nettforbindelsen."))};
+const velgGruppe=navn=>{const k=kort(navn,el("b",{class:"wg-h",text:"Hvilken M-gruppe er du i?"}),hint("Da vises bare undervisningen din."),L.mgSelect());k.classList.add("wg-mg");return k};
+/* liten linje som viser gruppen, og blir til en liste når man vil bytte */
+const gruppe=()=>{const b=el("button",{class:"link wg-bytt",title:"Bytt M-gruppe",onclick:()=>{const s=L.mgSelect();b.replaceWith(s);s.focus()},text:L.mg?`M-gruppe ${L.mg} · bytt`:"Alle grupper · bytt"});return b};
 const okt=(it,dag)=>el("div",{class:"wg-okt"+(L.checked(it)?" done":"")},it.k==="Eksamen"?el("span",{class:"lk-ckph"}):L.ck(it),
   el("button",{class:"wg-ot",title:"Åpne i «Forelesninger»",onclick:()=>L.open(it)},el("span",{class:"lk-time",text:typeof dag==="string"?dag:`${L.hm(it.s)}–${L.hm(it.e)}`}),el("span",{text:it.t}),
     it.rom?el("span",{class:"wg-rom",text:it.rom}):"",L.uncertain(it)&&L.mg?el("span",{class:"lk-unc",text:"Sjekk om dette gjelder deg"}):""));
@@ -3924,8 +3927,8 @@ function alle(){const nr=t=>parseInt((/^Tema (\d+)/.exec(t)||[])[1]||0),R=temaer
     el("p",{class:"hint wg-liten",text:"Andel riktig på siste forsøk. Vises fra 5 gjorte oppgaver. Trykk på et tema for å øve."}))}
 
 const W=[ /* type, navn, bred fra start, lag, finnes, gruppe */
-  ["idag","Timeplan i dag",0,L&&tp(idag),P6,"Timeplan og forelesninger"],["timeplan","Neste undervisningsdag",0,L&&tp(neste),P6],["uke","Timeplan hele uka",1,L&&tp(uka),P6],["eksamen","Dager til eksamen",0,L&&tp(eksamen),P6],
-  ["kryss","Forelesninger krysset av",0,L&&tp(kryss),P6],["igjen","Ikke krysset av ennå",0,L&&tp(igjen),P6],["notater","Siste notater",0,L&&tp(notater),P6],
+  ["idag","Timeplan i dag",0,L&&tp(idag,true),P6,"Timeplan og forelesninger"],["timeplan","Neste undervisningsdag",0,L&&tp(neste,true),P6],["uke","Timeplan hele uka",1,L&&tp(uka,true),P6],["eksamen","Dager til eksamen",0,L&&tp(eksamen),P6],
+  ["kryss","Forelesninger krysset av",0,L&&tp(kryss,true),P6],["igjen","Ikke krysset av ennå",0,L&&tp(igjen,true),P6],["notater","Siste notater",0,L&&tp(notater),P6],
   ["fortsett","Fortsett der du slapp",0,fortsett,true,"Oppgaver"],["bommet","Øv på feil",0,bommet,true],["uketall","Oppgaver siste sju dager",0,uketall,true],
   ["total","Totalprosent",0,()=>{const p=pool();return totCard(p,totSets(p))},true],["anbefalt","Anbefalt nå",0,()=>recCard(pool()),true],
   ["graf","Graf over nye oppgaver",1,()=>firstChart()||kort("Andel riktig på nye oppgaver",hint("Grafen kommer når du har svart på noen oppgaver.")),true],
@@ -3935,7 +3938,7 @@ const W=[ /* type, navn, bred fra start, lag, finnes, gruppe */
 const def=t=>W.find(w=>w.t===t);
 /* tegner i boksen; en widget som feiler, stopper ikke de andre */
 function fyll(boks,w){const feil=e=>{console.error("widget",w.t,e);boks.replaceChildren(kort(w.navn,hint("Denne kunne ikke vises akkurat nå.")))};
-  try{const r=w.lag();if(r&&r.then){boks.replaceChildren(boks.firstChild||kort(w.navn,hint("Henter …")));r.then(x=>boks.replaceChildren(x)).catch(feil)}else boks.replaceChildren(r)}catch(e){feil(e)}}
+  try{const r=w.lag(w.navn);if(r&&r.then){boks.replaceChildren(boks.firstChild||kort(w.navn,hint("Henter …")));r.then(x=>boks.replaceChildren(x)).catch(feil)}else boks.replaceChildren(r)}catch(e){feil(e)}}
 
 /* ---------- faner ---------- */
 const naa=()=>store.get("lsub",P6?"lek":"oppg");
@@ -3970,16 +3973,18 @@ function vis(R,f){const G=el("div",{class:"wg-grid"});for(const x of f.w){const 
     if(RO)RO.disconnect();RO=window.ResizeObserver&&new ResizeObserver(L=>L.forEach(e=>pakk(e.target)));if(RO){G.classList.add("pakk");[...G.children].forEach(b=>RO.observe(b))}
   R.append(G.children.length?G:el("p",{class:"empty",text:"Fanen er tom. Trykk «Endre» for å velge hva du vil se."}))}
 /* svar eller avkrysning endret noe: tegn tallene på nytt uten å flytte siden */
-function redraw(){if(!document.querySelector(".wg"))return false;if(E)return true;
+function redraw(){if(!document.querySelector(".wg"))return false;if(E){document.querySelectorAll(".wg-edit>.wg-w").forEach(b=>innhold(b.querySelector(".wg-inn"),def(b.dataset.t)));return true}
   const f=list().find(x=>"w:"+x.id===naa());if(!f)return false;
   document.querySelectorAll(".wg-w").forEach(b=>{const w=def(b.dataset.t);if(w)fyll(b,w)});return true}
 
 /* ---------- endre en fane ---------- */
+/* forhåndsvisning uten knapper som virker, bortsett fra når M-gruppe må velges */
+const innhold=(boks,w)=>{fyll(boks,w);const las=()=>{boks.inert=!boks.querySelector(".wg-mg")};las();new MutationObserver((_,o)=>{las();if(!/Henter …/.test(boks.textContent))o.disconnect()}).observe(boks,{childList:true})};
 function endre(R,f,bar){
   const lagre=()=>put(f);
   const G=el("div",{class:"wg-grid wg-edit"}),chips=el("div",{role:"group","aria-label":"Hva vil du se?"});
   const fane=()=>bar.querySelector(".on"),inn=el("input",{class:"wg-navn",id:"wgnavn",value:f.n,maxlength:"20",autocomplete:"off",oninput:()=>{f.n=inn.value.trim()||"Min side";fane().textContent=f.n;lagre()}});
-  const boks=x=>{const w=def(x.t),inh=el("div",{class:"wg-inn",inert:true});fyll(inh,w);
+  const boks=x=>{const w=def(x.t),inh=el("div",{class:"wg-inn",inert:true});innhold(inh,w);
     const br=el("button",{onclick:()=>{x.b=x.b?0:1;b.classList.toggle("bred",!!x.b);br.textContent=x.b?"Smalere":"Bredere";lagre()},class:"wg-br",text:x.b?"Smalere":"Bredere"});
     const tak=el("button",{class:"wg-tak","aria-label":`Flytt ${w.navn}. Dra, eller bruk piltastene.`,onkeydown:e=>{const d={ArrowUp:-1,ArrowLeft:-1,ArrowDown:1,ArrowRight:1}[e.key];if(!d)return;e.preventDefault();const s=d<0?b.previousElementSibling:b.nextElementSibling;if(s){d<0?b.after(s):b.before(s);orden()}}},el("span",{"aria-hidden":"true",text:"⠿"}),w.navn);
     const b=el("div",{class:"wg-w"+(x.b?" bred":""),"data-t":x.t},el("div",{class:"wg-strip"},tak,br,el("button",{class:"wg-x","aria-label":"Ta bort "+w.navn,title:"Ta bort",onclick:()=>bytt(x.t),text:"✕"})),inh);
@@ -3988,13 +3993,14 @@ function endre(R,f,bar){
   function bytt(t){const i=f.w.findIndex(x=>x.t===t);if(i>=0){f.w.splice(i,1);G.querySelector(`[data-t="${t}"]`).remove()}else{const x={t,b:def(t).b};f.w.push(x);G.append(boks(x))}lagre();mal()}
   const mal=()=>{chips.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",f.w.some(x=>x.t===b.dataset.t)?"true":"false"));tips.hidden=!f.w.length};
   let rad;for(const w of W){if(w.gr){rad=el("div",{class:"wg-valg"});chips.append(el("div",{class:"wg-gr",text:w.gr}),rad)}rad.append(el("button",{class:"wg-chip","data-t":w.t,onclick:()=>bytt(w.t),text:w.navn}))}
-  const savn=fbLink("Egne faner","Annet","Gi et forslag i tilbakemeldingsskjemaet");if(savn)savn.className="";
+  const savn=fbLink("Egne faner","Annet","Foreslå det her");if(savn)savn.className="";
   const tips=el("p",{class:"hint",text:"Dra i navnet på en boks for å flytte den."});
   let sikker=false;const slett=el("button",{class:"link wg-slett",onclick:()=>{if(!sikker){sikker=true;slett.textContent="Trykk igjen for å slette fanen";return}
     store.set("faner",list().filter(x=>x.id!==f.id));E=null;til(P6?"lek":"oppg");toast("Fanen er slettet")},text:"Slett fanen"});
-  const ferdig=()=>{E=null;til("w:"+f.id)};
+  const ferdig=()=>{const m=G.querySelector(".wg-mg select");if(m){m.scrollIntoView({block:"center"});m.focus();toast("Velg M-gruppe først");return}
+    E=null;til("w:"+f.id)};
   R.append(el("div",{class:"card wg-boks"},el("div",{class:"wg-topp"},el("label",{for:"wgnavn",text:"Navn på fanen"}),inn,el("button",{class:"wg-ferdig",onclick:ferdig,text:"Ferdig"})),
-    el("b",{class:"wg-sp",text:"Hva vil du se?"}),chips,savn?el("p",{class:"hint wg-savn"},"Savner du noe du skulle ønske at du kunne legge til her? ",savn,"."):""),tips,G,slett);
+    el("b",{class:"wg-sp",text:"Hva vil du se?"}),chips,savn?el("p",{class:"hint wg-savn"},"Savner du noe her? ",savn,"."):""),tips,G,slett);
   f.w.filter(x=>def(x.t)).forEach(x=>G.append(boks(x)));mal()}
 /* Drar med mus, penn eller finger. De andre boksene flyttes rundt den som dras, så den aldri tas ut av siden. */
 function dra(e,b,G,ferdig){if(e.button)return;let sist=null,y=e.clientY,x=e.clientX,paa=true;b.classList.add("dras");e.target.setPointerCapture&&e.target.setPointerCapture(e.pointerId);
@@ -4020,7 +4026,7 @@ document.head.append(el("style",{text:`
 .wg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch}.wg-w{min-width:0}.wg-w.bred{grid-column:1/-1}
 .wg-grid.pakk{grid-auto-rows:2px;grid-auto-flow:row dense;row-gap:0;align-items:start}.wg-w>.card{margin:0!important}.wg-c{padding:16px 18px}.wg-c .hint{margin:2px 0 0}.wg-c>.exwh,.wg-w>.card>.exwh{margin-bottom:8px}.wg-c .primary{margin-top:12px}
 .wg-stor{font-size:1.9rem;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}.wg-h{display:block;margin-bottom:6px}.wg-l{padding:0;margin-top:8px}.wg-c .wg-liten{font-size:12px;margin-top:10px}
-.wg-dag{margin:14px 0 2px;font-size:.85rem;color:var(--muted)}.wg-mg{margin:0 0 8px}.wg-mg .lk-sel{margin-top:6px}.wg-w:has(.wg-mg)~.wg-w .wg-mg{display:none}.wg-okt .lk-time{white-space:nowrap}
+.wg-dag{margin:14px 0 2px;font-size:.85rem;color:var(--muted)}.wg-mg .lk-sel{margin-top:8px}.wg-c .wg-bytt{display:block;padding:0;min-height:26px;margin:-4px 0 4px;color:var(--muted)}.wg-bytt:hover{text-decoration:underline}.wg-inn:has(.wg-mg){opacity:1;-webkit-mask-image:none;mask-image:none}.wg-inn:has(.wg-mg) .card{padding-top:12px}.wg-okt .lk-time{white-space:nowrap}
 .wg-okt{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--line)}.wg-h+.wg-okt,.wg-dag+.wg-okt{border-top:none}
 .wg-ot{flex:1;min-width:0;min-height:28px;padding:2px 0;border:none;background:none;text-align:left;line-height:1.35;overflow-wrap:anywhere}.wg-ot:hover>span:nth-child(2){text-decoration:underline}.wg-okt.done .wg-ot{color:var(--muted)}
 .wg-rom,.wg-ot .lk-unc{display:block;font-size:.8rem}.wg-rom{color:var(--muted)}
