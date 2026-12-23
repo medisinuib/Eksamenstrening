@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. */
-(function(){var V='58ceab2d7132',rort=false;function B(){return window.BANKV||''}
+(function(){var V='20bb7dc0e7c4',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -4734,7 +4734,7 @@ window.FANER={repeterLiten,temaer,pool,utenNr,regnRekke,fri:iso=>fri(nr(iso)),ge
 
 </script>
 <script>
-window.GJETTV="28e093e9a9";
+window.GJETTV="38ba6666f7";
 /* «Gjett diagnosen» (MED6): du får en sykehistorie og gjetter diagnosen. Feil svar gir et hint, høyst seks.
    Settes inn av build_split.py etter faner.js og før struktur.js, som viser spillet som fjerde underfane under «Øv».
    Pasientene ligger i gjett_med6.json, som lages av med6/gjett/lag.py (sykehistorier, hint og kildekontroll ligger der).
@@ -4828,6 +4828,7 @@ function fasit(id,res){const c=pas(id),ovelser=c.ov.filter(i=>BANK.some(b=>b.id=
   const kort=el("div",{class:"card gj-pas"+(res&&res.r?" riktig":"")},res?el("p",{class:"gj-res",text:res.r?(res.h===0?"Riktig, uten hint!":`Riktig, ${hintTekst(res.h)}!`):"Svaret var"}):"",el("h2",{class:"gj-dx",tabindex:"-1",text:c.dx}),
     glossify(el("p",{class:"gj-fork"},c.fork)),
     el("h3",{text:"Sykehistorien"}),glossify(el("p",{},c.start)),hintListe(c,MAKS));
+  if(c.norm)kort.append(el("h3",{text:"Normalverdier"}),el("ul",{class:"gj-naer gj-norm"},c.norm.map(t=>glossify(el("li",{},t)))),el("p",{class:"hint",text:"Normalverdiene varierer litt mellom laboratorier."}));
   const naer=Object.entries(c.naer).filter(([,t])=>t[0]!=="~");
   if(naer.length)kort.append(el("h3",{text:"Hvorfor ikke"}),el("ul",{class:"gj-naer"},naer.map(([n,t])=>glossify(el("li",{},el("b",{text:n+": "}),t)))));
   kort.append(el("p",{class:"hint gj-kilde",text:"Pasienten er oppdiktet. "+(c.kilde.length>1?"Kilder: ":"Kilde: ")+c.kilde.join("; ")+"."}),c.u?el("p",{class:"hint",text:"Usikkert pensum: Temaet har ikke egen økt i timeplanen."}):"");
