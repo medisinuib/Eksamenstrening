@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. */
-(function(){var V='72d0f7ff880b',rort=false;function B(){return window.BANKV||''}
+(function(){var V='c141e97dc85f',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -3801,7 +3801,7 @@ window.FLASH={repeat(){start("Repetisjon",dueAll);top()},render,clear,load,today
 (function(){
 "use strict";
 const MAX=4,P6=EMNE!=="med5"&&!!window.LEKW,L=window.LEKW;
-let E=null; /* fanen som endres nå: {id} eller {ny:{n,w}} */
+let E=null; /* fanen som endres nå: {id} */
 const list=()=>{const v=store.get("faner",[]);return Array.isArray(v)?v.filter(f=>f&&f.id&&Array.isArray(f.w)):[]};
 const put=f=>{const A=list(),i=A.findIndex(x=>x.id===f.id);i<0?A.push(f):A[i]=f;store.set("faner",A)};
 const pool=()=>BANK.filter(b=>!S.skipU||!b.u);
@@ -3873,13 +3873,13 @@ function fyll(boks,w){const feil=e=>{console.error("widget",w.t,e);boks.replaceC
 
 /* ---------- faner ---------- */
 const naa=()=>store.get("lsub",P6?"lek":"oppg");
-let midl=null,fraTil=false; /* midl: ny fane som ikke er lagret ennå */
-function til(sub){midl=sub==="w:ny"?sub:null;if(sub!=="w:ny")store.set("lsub",sub);if(P6)L.sub(sub);fraTil=true;renderProgress();fraTil=false}
-function ny(){const N=list().map(f=>f.n);let n="Min side",i=2;while(N.includes(n))n="Min side "+i++;E={ny:{n,w:[]}};til("w:ny")}
+let fraTil=false;
+function til(sub){store.set("lsub",sub);if(P6)L.sub(sub);fraTil=true;renderProgress();fraTil=false}
+/* fanen lagres med en gang og blir liggende til den slettes, også om den er tom */
+function ny(){const N=list().map(f=>f.n);let n="Min side",i=2;while(N.includes(n))n="Min side "+i++;const id=Date.now().toString(36);put({id,n,w:[]});E={id};til("w:"+id)}
 /* legger egne faner og «+» bak de vanlige underfanene */
 function deco(bar,act){const A=list();bar.classList.add("wg-sub");
   for(const f of A){const k="w:"+f.id,on=act===k;bar.append(el("button",{role:"tab","aria-selected":on?"true":"false",class:on?"on":"",onclick:()=>{if(!on){E=null;til(k)}},text:f.n}))}
-  if(act==="w:ny")bar.append(el("button",{role:"tab","aria-selected":"true",class:"on",text:E.ny.n}));
   const own=A.find(f=>"w:"+f.id===act);
   bar.append(el("span",{class:"wg-act"},own&&!E?el("button",{title:"Endre navn og innhold",onclick:()=>{E={id:own.id};til(act)},text:"Endre"}):"",
     A.length<MAX&&!E?el("button",{title:"Lag en egen fane med det du vil se",onclick:ny,text:A.length?"+ Ny fane":"+ Egen fane"}):""))}
@@ -3888,11 +3888,10 @@ function hold(top){if(top==null){scrollTo(0,0);return}const n=document.querySele
   app.style.minHeight=Math.max(app.offsetHeight,scrollY+innerHeight)+"px";fix();requestAnimationFrame(()=>{app.style.minHeight="";fix()})}
 /* Tegner en egen fane. Gir false hvis sub ikke er en egen fane, så vises de vanlige. */
 function render(sub){
-  if(!fraTil){if(E&&document.querySelector(".wg-edit"))if(/^w:/.test(midl||sub||"")&&(!P6||/^w:/.test(sub||"")))return true; /* synk mens man endrer: la skjemaet stå */
-    E=null;midl=null}
-  if(!P6)sub=midl||sub;
+  if(!fraTil){if(E&&sub==="w:"+E.id&&document.querySelector(".wg-edit"))return true; /* synk mens man endrer: la skjemaet stå */
+    E=null}
   if(!/^w:/.test(sub||""))return false;
-  const f=sub==="w:ny"?E&&E.ny:list().find(x=>"w:"+x.id===sub);if(!f){midl=null;return false}
+  const f=list().find(x=>"w:"+x.id===sub);if(!f)return false;
   const top=navTop();setFab("Min progresjon – egen fane","Annet",false,"Gi tilbakemelding");
   app.replaceChildren();pageTop(app,false,"prog");
   const B=P6?L.bar(sub):grunnBar(sub);
@@ -3911,7 +3910,7 @@ function redraw(){if(!document.querySelector(".wg"))return false;if(E)return tru
 
 /* ---------- endre en fane ---------- */
 function endre(R,f,bar){
-  const lagre=()=>{if(E.ny){if(!f.w.length)return;f.id=Date.now().toString(36);E={id:f.id};midl=null;put(f);store.set("lsub","w:"+f.id);if(P6)L.sub("w:"+f.id)}else put(f)};
+  const lagre=()=>put(f);
   const G=el("div",{class:"wg-grid wg-edit"}),chips=el("div",{class:"wg-valg",role:"group","aria-label":"Hva vil du se?"});
   const fane=()=>bar.querySelector(".on"),inn=el("input",{class:"wg-navn",id:"wgnavn",value:f.n,maxlength:"20",autocomplete:"off",oninput:()=>{f.n=inn.value.trim()||"Min side";fane().textContent=f.n;lagre()}});
   const boks=x=>{const w=def(x.t),inh=el("div",{class:"wg-inn",inert:true});fyll(inh,w);
@@ -3926,9 +3925,9 @@ function endre(R,f,bar){
   const tips=el("p",{class:"hint",text:"Dra i navnet på en boks for å flytte den."});
   let sikker=false;const slett=el("button",{class:"link wg-slett",onclick:()=>{if(!sikker){sikker=true;slett.textContent="Trykk igjen for å slette fanen";return}
     store.set("faner",list().filter(x=>x.id!==f.id));E=null;til(P6?"lek":"oppg");toast("Fanen er slettet")},text:"Slett fanen"});
-  const ferdig=()=>{const nyTom=!!E.ny;E=null;til(nyTom?(P6?"lek":"oppg"):"w:"+f.id)};
+  const ferdig=()=>{E=null;til("w:"+f.id)};
   R.append(el("div",{class:"card wg-boks"},el("div",{class:"wg-topp"},el("label",{for:"wgnavn",text:"Navn på fanen"}),inn,el("button",{class:"wg-ferdig",onclick:ferdig,text:"Ferdig"})),
-    el("b",{class:"wg-sp",text:"Hva vil du se?"}),chips),tips,G,E.ny?"":slett);
+    el("b",{class:"wg-sp",text:"Hva vil du se?"}),chips),tips,G,slett);
   f.w.filter(x=>def(x.t)).forEach(x=>G.append(boks(x)));mal()}
 /* Drar med mus, penn eller finger. De andre boksene flyttes rundt den som dras, så den aldri tas ut av siden. */
 function dra(e,b,G,ferdig){if(e.button)return;let sist=null,y=e.clientY,x=e.clientX,paa=true;b.classList.add("dras");e.target.setPointerCapture&&e.target.setPointerCapture(e.pointerId);
