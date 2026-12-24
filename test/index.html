@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. */
-(function(){var V='26d1ab92c737',rort=false;function B(){return window.BANKV||''}
+(function(){var V='69e368c7596b',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -4873,7 +4873,8 @@ const W=[ /* type, navn, bred fra start, lag, finnes, gruppe */
   ["total","Totalprosent",0,()=>{const p=pool();return totCard(p,totSets(p))},true],["anbefalt","Anbefalt nå",0,()=>recCard(pool()),true],
   ["graf","Graf over nye oppgaver",1,()=>firstChart()||kort("Andel riktig på nye oppgaver",hint("Grafen kommer når du har øvd på nye oppgaver i tre ulike dager.")),true],
   ["sirkel","Sirkeldiagram over temaer",0,sirkel,true],["alle","Alle temaer",1,alle,true],["forsok","Mine eksamensforsøk",0,forsok,true],
-  ["flash","Flashkort",0,flash,!!window.FLASH,"Flashkort"],["flashhist","Flashkort per dag",1,flashhist,!!window.FLASH],
+  ["flash","Flashkort",0,flash,!!window.FLASH,P6?"Flashkort og spill":"Flashkort"],["flashhist","Flashkort per dag",1,flashhist,!!window.FLASH],
+  ["gjett","Dagens pasient",0,()=>GJETT.widget(kort),P6],
   ["oppslag",P6?"Oppslag":"Ordbok",0,oppslag,!!O,"Oppslag"],["sok","Søk",0,sok,!!O],["dagens","Dagens ord",0,dagens,!!window.FLASH]
   ,["skift","Før eksamen",1,skift,P6,0,()=>true],["velkommen","Velkommen",1,velkommen,P6,0,()=>true],["borte","Velkommen tilbake",1,borte,P6,0,()=>true],["rekke","Rekka di",0,rekke,true,0,()=>!RK().paa]
 ].filter(w=>w[4]).map(([t,navn,b,lag,,gr,skjult])=>({t,navn,b,lag,gr,skjult}));
@@ -5089,17 +5090,24 @@ function neste(){const g=les(),D=dagens(),L=J.kasus.filter(c=>(!tema||c.tema===t
   if(!A)return toast("Det er ingen flere pasienter i dette temaet");if(A!==L&&L.every(c=>g.f[c.id]))toast("Du har møtt alle. Nå kommer de du ikke løste.");start(A[Math.floor(Math.random()*A.length)].id)}
 /* en pasient man har gjettet på, erstattes ikke uten at man velger det */
 function start(id,dag){const n=les().nu,c=n&&pas(n.id);if(!c||!n.h&&!n.g.length)return ny(id,dag);
-  app.replaceChildren(el("div",{class:"gj"},el("button",{class:"link gj-tilb",onclick:()=>render(),text:"← Tilbake"}),el("div",{class:"card gj-pas spor-sett"},el("b",{text:"Du har en pasient du ikke er ferdig med."}),el("p",{text:c.start}),el("p",{class:"hint",text:"Hvis du starter en ny, blir gjettene dine på denne borte."}),
+  app.replaceChildren(el("div",{class:"gj"},el("button",{class:"link gj-tilb",onclick:()=>ut(),text:"← Tilbake"}),el("div",{class:"card gj-pas spor-sett"},el("b",{text:"Du har en pasient du ikke er ferdig med."}),el("p",{text:c.start}),el("p",{class:"hint",text:"Hvis du starter en ny, blir gjettene dine på denne borte."}),
     el("div",{class:"gj-knapper"},el("button",{class:"primary",onclick:()=>spill(),text:"Fortsett med denne"}),el("button",{onclick:()=>ny(id,dag),text:"Start en ny"})))));scrollTo(0,0)}
 function ny(id,dag){const g=les();g.nu={id,h:0,g:[],...(dag?{dag:1}:{})};skriv(g);spill();scrollTo(0,0)}
 
+/* ---------- boksen på egne faner (faner.js) ---------- */
+/* startet man fra en egen fane, går man tilbake dit */
+const egen=()=>["idag","prog"].includes(HOME),ut=()=>egen()?goHome():render();
+async function widget(kort){await hent();const g=les(),D=dagens(),fd=g.f[D],nu=g.nu&&pas(g.nu.id)?g.nu:null,midt=!!nu&&nu.id===D,ferdig=!midt&&fd&&fd.d===dagNr(),alle=el("button",{class:"link wg-l",onclick:()=>{STRUKTUR.til("gjett");scrollTo(0,0)},text:"Alle pasientene →"});
+  if(ferdig)return kort("Dagens pasient",el("p",{class:"wg-pas",text:fd.r?`Du løste den ${hintTekst(fd.h)}. Det kommer en ny pasient i morgen.`:"Du har sett svaret. Det kommer en ny pasient i morgen."}),el("div",{class:"row"},el("button",{onclick:()=>{tema="";neste()},text:"Ny pasient"}),el("button",{onclick:()=>fasit(D),text:"Se svaret"})),alle);
+  return kort("Dagens pasient",el("p",{class:"wg-pas",text:pas(D).start}),el("div",{class:"row"},el("button",{class:"primary",onclick:()=>midt?spill():start(D,1),text:midt?"Fortsett":"Gjett diagnosen"})),alle)}
+
 /* ---------- pasienten ---------- */
-function topp(nu){return el("div",{class:"hud gj-hud"},el("button",{class:"ghost","aria-label":"Lagre og gå ut",title:"Du kan fortsette senere",onclick:()=>render(),text:"✕"}),el("b",{text:nu.dag?"Dagens pasient":"Gjett diagnosen"}),el("span",{class:"gj-hoyre"},window.OPPSLAG?OPPSLAG.knapp(true):""))}
+function topp(nu){return el("div",{class:"hud gj-hud"},el("button",{class:"ghost","aria-label":"Lagre og gå ut",title:"Du kan fortsette senere",onclick:()=>ut(),text:"✕"}),el("b",{text:nu.dag?"Dagens pasient":"Gjett diagnosen"}),el("span",{class:"gj-hoyre"},window.OPPSLAG?OPPSLAG.knapp(true):""))}
 /* bildet hører til ett hint. Mens man gjetter, har det bare en nøytral tekst. Forklaringen og kilden vises i svaret, for de kan røpe diagnosen. */
 function bilde(b,ny){return el("figure",{class:"gj-bilde",style:`width:min(100%,${Math.round(Math.min(b.w*1.3,460*b.w/b.y,680))}px)`},el("a",{href:b.f,target:"_blank",rel:"noopener",title:"Åpne bildet i full størrelse"},el("img",{src:b.f,width:b.w,height:b.y,alt:b.t})),
   ny?el("figcaption",{class:"hint",text:b.t+". Kilden står i svaret."}):el("figcaption",{},glossify(el("span",{},b.x)),el("span",{class:"hint"},"Bildekilde: ",b.l?el("a",{href:b.l,target:"_blank",rel:"noopener",text:b.k}):b.k,b.li?[", ",el("a",{href:b.ll,target:"_blank",rel:"noopener",text:b.li})]:"",".")))}
 function hintListe(c,n,ny){return el("ol",{class:"gj-hint"},c.hint.slice(0,n).map((h,i)=>{const B=(c.bilde||[]).filter(b=>b.h===i+1).map(b=>bilde(b,ny));return ny?el("li",{class:i===n-1?"ny":""},h,B):el("li",{},glossify(el("span",{},h)),B)}))}
-function spill(mld){const g=les(),nu=g.nu,c=nu&&pas(nu.id);if(!c)return render();valgt=c.id;setFab("Gjett diagnosen: "+c.dx,"Annet",false,"Gi tilbakemelding om denne pasienten");
+function spill(mld){const g=les(),nu=g.nu,c=nu&&pas(nu.id);if(!c)return ut();valgt=c.id;setFab("Gjett diagnosen: "+c.dx,"Annet",false,"Gi tilbakemelding om denne pasienten");
   const igjen=MAKS-nu.h,inp=el("input",{type:"text",id:"gjsvar",autocomplete:"off",autocapitalize:"off",spellcheck:"false",role:"combobox","aria-expanded":"false","aria-controls":"gjliste","aria-autocomplete":"list",maxlength:"120",placeholder:"Skriv en diagnose"}),liste=el("div",{id:"gjliste",role:"listbox",class:"gj-liste",hidden:true}),status=el("div",{class:"gj-status","aria-live":"polite"});
   let F=[],m=-1;
   const lukk=()=>{liste.hidden=true;m=-1;inp.setAttribute("aria-expanded","false");inp.removeAttribute("aria-activedescendant")};
@@ -5132,7 +5140,7 @@ function spill(mld){const g=les(),nu=g.nu,c=nu&&pas(nu.id);if(!c)return render()
 
 /* ---------- svaret ---------- */
 function fasit(id,res){const c=pas(id),ovelser=c.ov.filter(i=>BANK.some(b=>b.id===i));valgt=id;setFab("Gjett diagnosen: "+c.dx,"Annet",false,"Gi tilbakemelding om denne pasienten");
-  const tilb=()=>{render();scrollTo(0,0)};
+  const tilb=()=>{ut();scrollTo(0,0)};
   const kort=el("div",{class:"card gj-pas"+(res&&res.r?" riktig":"")},res?el("p",{class:"gj-res",text:res.r?(res.h===0?"Riktig, uten hint!":`Riktig, ${hintTekst(res.h)}!`):"Svaret var"}):"",el("h2",{class:"gj-dx",tabindex:"-1",text:c.dx}),
     glossify(el("p",{class:"gj-fork"},c.fork)),
     el("h3",{text:"Sykehistorien"}),glossify(el("p",{},c.start)),hintListe(c,MAKS));
@@ -5141,11 +5149,11 @@ function fasit(id,res){const c=pas(id),ovelser=c.ov.filter(i=>BANK.some(b=>b.id=
   if(naer.length)kort.append(el("h3",{text:"Hvorfor ikke"}),el("ul",{class:"gj-naer"},naer.map(([n,t])=>glossify(el("li",{},el("b",{text:n+": "}),t)))));
   kort.append(el("p",{class:"hint gj-kilde",text:"Pasienten er oppdiktet. "+(c.kilde.length>1?"Kilder: ":"Kilde: ")+c.kilde.join("; ")+"."}),c.u?el("p",{class:"hint",text:"Usikkert pensum: Temaet har ikke egen økt i timeplanen."}):"");
   app.replaceChildren(el("div",{class:"gj"},el("button",{class:"link gj-tilb",onclick:tilb,text:"← Tilbake"}),kort,
-    el("div",{class:"gj-knapper"},el("button",{class:"primary",onclick:()=>neste(),text:"Ny pasient"}),ovelser.length?el("button",{onclick:()=>{HOME="gjett";startOv({kind:"gjett",label:c.dx,make:n=>ovelser.slice(0,n).map(i=>BANK.find(b=>b.id===i))})},text:ovelser.length===1?"Øv på 1 oppgave om dette":`Øv på ${ovelser.length} oppgaver om dette`}):"")));
+    el("div",{class:"gj-knapper"},el("button",{class:"primary",onclick:()=>neste(),text:"Ny pasient"}),ovelser.length?el("button",{onclick:()=>{if(!egen())HOME="gjett";startOv({kind:"gjett",label:c.dx,make:n=>ovelser.slice(0,n).map(i=>BANK.find(b=>b.id===i))})},text:ovelser.length===1?"Øv på 1 oppgave om dette":`Øv på ${ovelser.length} oppgaver om dette`}):"")));
   if(res){const h=app.querySelector(".gj-dx");h.focus({preventScroll:true})}else scrollTo(0,0)}
 
 document.head.append(el("style",{text:`
-.gj{max-width:760px}.gj-intro{margin:2px 0 14px}
+.wg-pas{margin:0 0 10px}.gj{max-width:760px}.gj-intro{margin:2px 0 14px}
 .gj-kort{display:flex;align-items:center;gap:14px;margin-bottom:12px;padding:14px 18px}.gj-kort>div:first-child{flex:1;min-width:0}.gj-kort>div>b{font-size:1.05rem}.gj-kort p{margin:2px 0 0}.gj-kort>button{flex:none;min-width:116px}
 .gj-velg{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px}.gj-velg select{font:inherit;font-size:.95rem;min-height:40px;padding:4px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:inherit;max-width:100%}
 .gj-mott{margin-top:16px}.gj-mott summary{cursor:pointer;min-height:36px;display:list-item;padding:6px 0}.gj-mott ul{list-style:none;margin:4px 0 0;padding:0}.gj-mott li{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);padding:3px 0}.gj-mott li .link{color:var(--ink);text-align:left;padding-left:0}.gj-mott .gj-igjen{margin-left:auto;color:var(--muted)}
@@ -5164,7 +5172,7 @@ document.head.append(el("style",{text:`
 @media (max-width:640px){.lk-sub[aria-label="Øv"]{gap:14px}.lk-sub[aria-label="Øv"] button{font-size:.9rem;line-height:1.2;padding:8px 0}}
 @media (max-width:560px){.gj-kort{flex-wrap:wrap}.gj-kort>div:first-child{flex:1 1 100%}.gj-kort>button{width:100%}.gj-velg select{flex:1}.gj-knapper button{flex:1 1 100%}.gj-start{font-size:1.08rem}}
 `}));
-window.GJETT={render};
+window.GJETT={render,widget};
 })();
 
 </script>
