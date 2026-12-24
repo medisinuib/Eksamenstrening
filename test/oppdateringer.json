@@ -1,4 +1,5 @@
 [
+{"d": null, "k": null, "p": "Ble siden lastet på nytt midt i en OSKE-stasjon, kom du til «I dag», og den som var pasient, mistet informasjonen.", "e": "Siden åpner nå rett på det samme stedet, både for pasient, student og sensor. Går du ut, ligger det en «Fortsett der du slapp»-knapp på OSKE-siden.", "f": 0},
 {"d": null, "k": null, "p": "«Gjett diagnosen» kunne ikke legges på dine egne faner.", "e": "Du kan nå velge boksen «Dagens pasient» når du lager eller endrer en fane.", "f": 0},
 {"d": null, "k": null, "p": "I forslaget til en økt var det uklart hva du skulle gjøre på det første steget under «Notater og tabeller».", "e": "Steget heter nå «Gjenfortell notatene dine», med en kort forklaring på hvordan du gjør det.", "f": 0},
 {"d": null, "k": null, "p": "Med tregt nett kunne siden av og til åpne med den gamle forsiden i stedet for «I dag».", "e": "Siden venter nå til alt er lastet før den vises.", "f": 0},

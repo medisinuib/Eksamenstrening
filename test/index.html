@@ -9,8 +9,8 @@
 <meta name="theme-color" content="#6d4aff">
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
-/* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. */
-(function(){var V='69e368c7596b',rort=false;function B(){return window.BANKV||''}
+/* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
+(function(){var V='22f3cdd50d5b',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -18,7 +18,7 @@ b.textContent='Ny versjon av siden er klar \u2013 trykk for \u00e5 oppdatere';
 b.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99999;padding:12px 18px;border:0;border-radius:999px;background:#6d4aff;color:#fff;font:600 15px system-ui,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.25);cursor:pointer;max-width:calc(100% - 32px)';
 b.onclick=function(){last(nv)};document.body.appendChild(b)}
 function sjekk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
-if(!j||!j.v)return;if(j.v===V&&(!B()||j.b===B()))return;if(!rort)last(j.v+j.b);else banner(j.v+j.b)}).catch(function(){})}
+if(!j||!j.v)return;if(j.v===V&&(!B()||j.b===B()))return;if(rort)banner(j.v+j.b);else if(!document.querySelector('.hud'))last(j.v+j.b)}).catch(function(){})}
 addEventListener('load',sjekk);
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')sjekk()});
 setInterval(sjekk,30*60*1000);})();
@@ -5188,6 +5188,8 @@ window.OSKEV="fbc514886c";
      lyd 0 = av
      nu  = runden som pågår: {ids, i, fase, slutt, kr:{id:[0|1 per del]}, sm: 1 = sammen, pas: 1 = sensor er også pasient, tb: 1 = tilbakemelding, to: 1 = studenten retter seg selv og den andre er pasient, etter: 1 = sjekk etter hver stasjon, rest: ms igjen ved pause}
      med = rollen i en runde andre styrer: {ids, i, r: "student"|"pasient"}
+     sist = rollen i én stasjon andre styrer: {id, r, rk, t: tidspunkt}, så man finner tilbake til den fra oversikten
+   Hva som vises akkurat nå, ligger i sessionStorage "oskeher". Lastes siden på nytt, åpnes det samme igjen (fortsett()).
    Fasene er les (2 min), gjor (8 min), tb (5 min), sjekk (uten klokke) og slutt.
    Klokka lagres som sluttidspunkt, så den går riktig selv om telefonen har vært låst.
    Deling skjer med lenker (#oske=id, #oske=id.rolle, #oskerunde=id.id… og #oskeres=id.kode.id.kode…). Ingenting sendes til en server.
@@ -5198,12 +5200,25 @@ if(EMNE==="med5")return;
 const MIN=60000,TID={les:2*MIN,gjor:8*MIN,tb:5*MIN},TRINN=[1,3,7,16,35],KAT=["Undersøkelse","Samtale","Prosedyre","Akutt","Tolkning"];
 const KATN={"Undersøkelse":"Undersøkelser",Samtale:"Samtaler",Prosedyre:"Prosedyrer",Akutt:"Akutte situasjoner",Tolkning:"Tolkning"};
 let J=null,henter=null,klokke=0,lydK=null,vaken=null,kat="";
-const les=()=>{const g=store.get("oske",null)||{};return {r:g.r||{},gl:g.gl||{},nu:g.nu||null,sk:g.sk||null,med:g.med||null,lyd:g.lyd===0?0:1}},skriv=g=>store.set("oske",g);
+const les=()=>{const g=store.get("oske",null)||{};return {r:g.r||{},gl:g.gl||{},nu:g.nu||null,sk:g.sk||null,med:g.med||null,sist:g.sist&&Date.now()-g.sist.t<3*36e5?g.sist:null,lyd:g.lyd===0?0:1}},skriv=g=>store.set("oske",g);
 const dagNr=()=>{const q=new URLSearchParams(location.search).get("idag"),d=q?new Date(q+"T12:00"):new Date();return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
 const st=id=>J.st.find(s=>s.id===id),deler=s=>s.s.flatMap((x,i)=>x.slice(1).map((t,j)=>({i,j,h:x[0],t})));
 const ant=(n,a,b)=>`${n} ${n===1?a:b}`,poeng=(p,m)=>`${p} av ${m} poeng`;
 const trekk=L=>L[Math.floor(Math.random()*L.length)];
-const rydd=g=>{if(g.nu&&(!Array.isArray(g.nu.ids)||g.nu.ids.some(i=>!st(i)))){g.nu=null;skriv(g)}if(g.med&&(!Array.isArray(g.med.ids)||g.med.ids.some(i=>!st(i)))){g.med=null;skriv(g)}return g};
+const rydd=g=>{if(g.nu&&(!Array.isArray(g.nu.ids)||g.nu.ids.some(i=>!st(i)))){g.nu=null;skriv(g)}if(g.med&&(!Array.isArray(g.med.ids)||g.med.ids.some(i=>!st(i)))){g.med=null;skriv(g)}if(g.sist&&!st(g.sist.id)){g.sist=null;skriv(g)}return g};
+
+/* ---------- der man er nå, hvis siden lastes på nytt ---------- */
+const HER="oskeher";let herEl=null;
+function husk(v){herEl=app.firstElementChild;try{sessionStorage.setItem(HER,JSON.stringify({...v,t:Date.now()}))}catch(e){}}
+function glem(){herEl=null;try{sessionStorage.removeItem(HER)}catch(e){}}
+/* har man gått videre til noe annet på siden, skal ikke stasjonen åpnes igjen */
+const forlatt=()=>{if(herEl&&!herEl.isConnected)glem()};
+addEventListener("pagehide",forlatt);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")forlatt()});
+/* gir false når det ikke er noe å gå tilbake til */
+function fortsett(){let v=null;try{v=JSON.parse(sessionStorage.getItem(HER))}catch(e){}if(!v||!(Date.now()-v.t<6*36e5)){glem();return false}HOME="oske";return apne(v)}
+async function apne(v){if(v.v==="lenke")return lenke(v.h);stopp();const boks=el("div",{class:"gj os"});app.replaceChildren(boks);if(!await klar(boks,()=>apne(v)))return true;const s=v.id&&st(v.id),ids=v.nu?v.nu.ids:v.ids;
+  if(v.id&&!s||ids&&!ids.every(st))return render();
+  ({nu:vis,med:visMed,vis:()=>visRolle(s,v.r,null,v.rk),del:()=>delRolle(s,v.r),rolle:()=>rolle(s,v.vert),ss:()=>studentStart(s),se:()=>sensorStart(s,v.pas,v.to),runde:()=>rundeRolle(v.ids),delr:()=>delRunde(v.nu),slutt:()=>slutt(v.nu)}[v.v]||render)();return true}
 
 function hent(){return henter||(henter=(async()=>{const r=await fetch("oske_med6.json?b="+(window.OSKEV||""));if(!r.ok)throw 0;J=await r.json()})().catch(e=>{henter=null;throw e}))}
 async function klar(boks,igjen){if(J)return true;boks.append(el("p",{class:"hint",text:"Henter stasjonene …"}));
@@ -5222,15 +5237,16 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 const forfalt=g=>{const sett=new Set();return Object.entries(g.gl).filter(([k,v])=>{if(v.d>dagNr()||!st(k.split("|")[0]))return false;const x=del(k);if(!x||sett.has(x.t))return false;sett.add(x.t);return true}).map(([k])=>k)};
 const del=k=>{const [id,i,j]=k.split("|"),s=st(id),x=s&&s.s[+i];return x&&x[+j+1]?{s,h:x[0],t:x[+j+1]}:null};
 function kort(t,tekst,knapp,...ekstra){return el("div",{class:"card gj-kort"},el("div",{},el("b",{text:t}),el("p",{class:"hint",text:tekst}),...ekstra),knapp)}
-async function render(){stopp();app.replaceChildren();pageTop(app,false,"oske");setFab("OSKE","Annet",false,"Gi tilbakemelding");
+async function render(){glem();stopp();app.replaceChildren();pageTop(app,false,"oske");setFab("OSKE","Annet",false,"Gi tilbakemelding");
   const boks=el("div",{class:"gj os"});app.append(boks);if(await klar(boks,render))oversikt(boks)}
 function oversikt(boks){const g=rydd(les()),F=forfalt(g),senere=Object.entries(g.gl).filter(([k,v])=>v.d>dagNr()&&st(k.split("|")[0])&&del(k)).length,nu=g.nu,gjort=J.st.filter(s=>g.r[s.id]).length;
   boks.append(el("p",{class:"gj-intro",text:"OSKE er den praktiske eksamenen. Du får to minutter til å lese oppgaven og åtte minutter til å løse den."}));
   if(nu)boks.append(kort("Fortsett der du slapp",nu.ids.length>1?`Prøve-OSKE, stasjon ${Math.min(nu.i+1,nu.ids.length)} av ${nu.ids.length}`:st(nu.ids[0]).t,el("button",{class:"primary",onclick:()=>{lydPa();vis()},text:"Fortsett"}),el("button",{class:"link os-dropp",onclick:()=>{const x=les();x.nu=null;skriv(x);render()},text:"Avslutt runden uten å lagre"})));
   if(g.med&&!nu)boks.append(kort("Fortsett der du slapp",`Prøve-OSKE som ${g.med.r}, stasjon ${g.med.i+1} av ${g.med.ids.length}`,el("button",{class:"primary",onclick:visMed,text:"Fortsett"}),el("button",{class:"link os-dropp",onclick:()=>{const x=les();x.med=null;skriv(x);render()},text:"Forlat runden"})));
+  if(g.sist&&!nu)boks.append(kort("Fortsett der du slapp",`${st(g.sist.id).t}, som ${g.sist.r}`,el("button",{class:"primary",onclick:()=>visRolle(st(g.sist.id),g.sist.r,null,g.sist.rk),text:"Fortsett"}),el("button",{class:"link os-dropp",onclick:()=>{const x=les();x.sist=null;skriv(x);render()},text:"Forlat stasjonen"})));
   const tell=el("span",{class:"hint"}),L=()=>J.st.filter(s=>s.kat!=="Tolkning"&&(!kat||s.kat===kat)),oppd=()=>{const l=L();tell.textContent=`${l.filter(s=>!g.r[s.id]).length} nye av ${l.length}`};oppd();
   const velg=el("select",{"aria-label":"Type stasjon",onchange:e=>{kat=e.target.value;oppd()}},el("option",{value:"",text:"Alle typer"}),KAT.slice(0,4).map(k=>el("option",{value:k,selected:k===kat,text:KATN[k]})));
-  boks.append(kort("Øv alene","Si høyt hva du gjør. Etterpå krysser du av på sjekklisten.",el("button",{class:nu||g.med?"":"primary",onclick:()=>startAlene(neste(L())),text:"Start"}),el("div",{class:"gj-velg"},velg,tell)),
+  boks.append(kort("Øv alene","Si høyt hva du gjør. Etterpå krysser du av på sjekklisten.",el("button",{class:nu||g.med||g.sist?"":"primary",onclick:()=>startAlene(neste(L())),text:"Start"}),el("div",{class:"gj-velg"},velg,tell)),
     kort("Øv sammen","Dere er to eller tre, og alle bruker sin egen telefon. Er dere to, kan den andre være pasient uten å kunne medisin.",el("button",{onclick:sammen,text:"Velg stasjon"})),
     kort("Tolkning","EKG, røntgen, CT, angiografi, mikroskopi, anatomi og prøvesvar.",el("button",{onclick:()=>startAlene(neste(J.st.filter(s=>s.kat==="Tolkning"))),text:"Start"})),
     kort("Prøve-OSKE","Flere stasjoner etter hverandre, med klokke og lyd som på eksamen.",el("button",{onclick:proveValg,text:"Sett opp"})));
@@ -5270,7 +5286,7 @@ function vis(){stopp();const g=rydd(les()),nu=g.nu;if(!nu)return render();
   if(nu.fase==="les"){boks.append(kandidat(s,false));if((nu.sm||nu.to)&&nu.ids.length>1&&!nu.i)boks.append(delBoks("Vis koden igjen",rundeLenke(nu.ids,nu),true));boks.append(el("button",{class:"primary os-neste",onclick:()=>{lydPa();hopp()},text:"Start oppgaven nå"}))}
   else if(nu.fase==="gjor"){if(nu.sm)boks.append(sensorBoks(s,nu));else boks.append(nu.to?el("p",{class:"os-hvem",text:s.p.length?ROLLE.ss.hvem:"Stasjonen har ingen pasient. Si høyt hva du gjør."}):"",kandidat(s,true,nu.to),funnBoks(s,nu.to));boks.append(el("button",{class:"os-neste"+(nu.sm?"":" primary"),onclick:hopp,text:nu.sm||!(nu.etter||nu.i===nu.ids.length-1)?"Avslutt stasjonen nå":"Ferdig, vis sjekklisten"}))}
   else boks.append(el("div",{class:"card os-taler","aria-live":"polite"}),sjekkliste(s,nu,true),el("button",{class:"primary os-neste",onclick:hopp,text:"Ferdig"}));
-  app.replaceChildren(boks);scrollTo(0,0);
+  app.replaceChildren(boks);husk({v:"nu"});scrollTo(0,0);
   let forrige=null,taler=-1;const tikk=()=>{if(!tid.isConnected)return stopp();const igjen=nu.rest!=null?nu.rest:nu.slutt-Date.now();
     tid.textContent=mmss(igjen);topp.classList.toggle("snart",nu.fase==="gjor"&&igjen<=2*MIN);
     if(nu.fase==="gjor"){if(forrige!==null&&forrige>2*MIN&&igjen<=2*MIN&&igjen>0)pip(LYD.to);navn.textContent=igjen<=2*MIN?(nu.sm&&s.q.length?"To minutter igjen. Still spørsmålene.":"Mindre enn to minutter igjen"):FN.gjor}
@@ -5316,18 +5332,18 @@ function forklaring(s){return el("div",{class:"card gj-pas os-fk"},el("h2",{clas
 function sjekk(nu){const s=st(nu.ids[nu.i]);setFab("OSKE: "+s.t,"Annet",false,"Gi tilbakemelding om denne stasjonen");const siste=nu.i>=nu.ids.length-1;
   app.replaceChildren(el("div",{class:"gj os"},el("div",{class:"hud os-hud"},el("button",{class:"ghost","aria-label":"Gå ut",title:"Du kan fortsette senere",onclick:()=>render(),text:"✕"}),el("b",{class:"os-ht",text:s.t}),nu.ids.length>1?el("span",{class:"hint",text:`${nu.i+1} av ${nu.ids.length}`}):""),
     el("details",{class:"card os-mini"},el("summary",{text:"Se oppgaven igjen"}),el("p",{text:s.o}),s.g.length?liste(s.g):"",s.q.length?el("ol",{},s.q.map(t=>el("li",{text:t}))):"",s.tab?tabell(s.tab):""),
-    nu.to&&s.p.length?el("p",{class:"os-hvem",text:"Spør pasienten: Hvordan opplevde du møtet? Følte du deg trygg og hørt?"}):"",sjekkliste(s,nu,!!nu.sm),forklaring(s),el("button",{class:"primary os-neste",onclick:hopp,text:siste?"Lagre og avslutt":nu.etter?"Lagre og gå til neste stasjon":"Lagre og se neste sjekkliste"})));scrollTo(0,0)}
+    nu.to&&s.p.length?el("p",{class:"os-hvem",text:"Spør pasienten: Hvordan opplevde du møtet? Følte du deg trygg og hørt?"}):"",sjekkliste(s,nu,!!nu.sm),forklaring(s),el("button",{class:"primary os-neste",onclick:hopp,text:siste?"Lagre og avslutt":nu.etter?"Lagre og gå til neste stasjon":"Lagre og se neste sjekkliste"})));husk({v:"nu"});scrollTo(0,0)}
 /* lagrer poeng og glemte deler. Er man sensor for andre, lagres ingenting her: studenten får resultatet med lenke. */
 function lagre(nu){if(!nu.sm)noter(nu.ids[nu.i],kryss(nu,st(nu.ids[nu.i])))}
 function noter(id,kr){const g=les(),s=st(id),D=dagNr(),o=g.r[id];g.r[id]={d:D,p:sum(kr),m:kr.length,n:(o?o.n:0)+1};
   deler(s).forEach((x,i)=>{const k=[id,x.i,x.j].join("|");if(!kr[i])g.gl[k]={s:0,d:D+TRINN[0]}});skriv(g)}
 function slutt(nu){const S=nu.ids.map(id=>({s:st(id),kr:kryss(nu,st(id))})),p=S.reduce((a,x)=>a+sum(x.kr),0),m=S.reduce((a,x)=>a+x.kr.length,0),glemt=m-p,en=S.length===1;setFab("OSKE","Annet",false,"Gi tilbakemelding");
-  const g=les();g.nu=null;skriv(g);
+  const g=les();if(g.nu&&g.nu.fase==="slutt"){g.nu=null;skriv(g)}
   app.replaceChildren(el("div",{class:"gj os"},el("div",{class:"card gj-pas"},el("p",{class:"gj-res",text:nu.sm&&en?"Stasjonen er ferdig":en?S[0].s.t:"Prøve-OSKE er ferdig"}),el("h2",{class:"gj-dx",tabindex:"-1",text:poeng(p,m)}),
     en?"":el("ul",{class:"os-res"},S.map(x=>el("li",{},el("span",{text:x.s.t}),el("b",{text:poeng(sum(x.kr),x.kr.length)})))),
     nu.sm?el("p",{text:"Resultatet er ikke lagret på denne telefonen. La studenten skanne koden for å ta det med seg."}):el("p",{class:"hint",text:glemt?`${ant(glemt,"sjekkpunkt","sjekkpunkter")} du ikke krysset av, kommer tilbake under «Repeter», første gang i morgen.`:"Du fikk med deg alt."})),
     nu.sm?delBoks(en?"Resultatet til studenten":"Resultatet for hele runden","#oskeres="+S.map(x=>x.s.id+"."+kode(x.kr)).join(".")):"",
-    el("div",{class:"gj-knapper"},(nu.sm||nu.to)&&en?el("button",{class:"primary",onclick:()=>{const s=neste(J.st.filter(s=>s.kat!=="Tolkning"&&s.p.length&&s.id!==S[0].s.id));nu.to?delRolle(s,ROLLE.ss.ny):nu.pas?delRolle(s,ROLLE.sp.ny):rolle(s,true)},text:"Bytt roller og ta en ny"}):"",el("button",{class:(nu.sm||nu.to)&&en?"":"primary",onclick:()=>render(),text:"Til OSKE-siden"}))));app.querySelector(".gj-dx").focus({preventScroll:true});scrollTo(0,0)}
+    el("div",{class:"gj-knapper"},(nu.sm||nu.to)&&en?el("button",{class:"primary",onclick:()=>{const s=neste(J.st.filter(s=>s.kat!=="Tolkning"&&s.p.length&&s.id!==S[0].s.id));nu.to?delRolle(s,ROLLE.ss.ny):nu.pas?delRolle(s,ROLLE.sp.ny):rolle(s,true)},text:"Bytt roller og ta en ny"}):"",el("button",{class:(nu.sm||nu.to)&&en?"":"primary",onclick:()=>render(),text:"Til OSKE-siden"}))));husk({v:"slutt",nu});app.querySelector(".gj-dx").focus({preventScroll:true});scrollTo(0,0)}
 
 /* ---------- øv sammen ---------- */
 const lenkeTil=h=>location.origin+location.pathname+"?emne=med6"+h;
@@ -5357,21 +5373,21 @@ function sammen(){const L=J.st.filter(s=>s.kat!=="Tolkning"),sel=el("select",{id
 /* to personer: koden åpner riktig rolle hos den andre */
 function delRolle(s,r){stopp();setFab("OSKE: "+s.t,"Annet",false,"Gi tilbakemelding om denne stasjonen");const R=ROLLE[r],f=s.p.length?x=>x:uten;
   app.replaceChildren(el("div",{class:"gj os"},el("button",{class:"link gj-tilb",onclick:sammen,text:"← Tilbake"}),el("div",{class:"card gj-pas"},el("h2",{class:"os-t",text:s.t}),el("p",{class:"os-hvem",text:f(R.hvem)})),
-    delBoks(`La den andre skanne koden. Da åpnes siden for ${({student:"studenten",pasient:"pasienten"})[R.a]||f(R.a)}.`,"#oske="+s.id+"."+R.m),el("button",{class:"primary os-neste",onclick:()=>spill(s,r),text:"Den andre er klar"})));scrollTo(0,0)}
+    delBoks(`La den andre skanne koden. Da åpnes siden for ${({student:"studenten",pasient:"pasienten"})[R.a]||f(R.a)}.`,"#oske="+s.id+"."+R.m),el("button",{class:"primary os-neste",onclick:()=>spill(s,r),text:"Den andre er klar"})));husk({v:"del",id:s.id,r});scrollTo(0,0)}
 /* åpner rollen: den som har klokka, får en startside, de andre går rett til sin side */
 function spill(s,r){if(r==="ss")return studentStart(s);if(r==="sp")return sensorStart(s,s.p.length?1:0,true);return visRolle(s,r==="ps"?"pasient":"student",null,r)}
 function studentStart(s){stopp();app.replaceChildren(el("div",{class:"gj os"},el("button",{class:"link gj-tilb",onclick:()=>delRolle(s,"ss"),text:"← Tilbake"}),el("div",{class:"card gj-pas"},el("h2",{class:"os-t",text:"Du er student"}),el("p",{class:"os-hvem",text:"Den andre er pasient."}),el("p",{text:"Du har klokka. Du leser i to minutter og løser oppgaven i åtte. Snakk med pasienten og undersøk som på eksamen. Etterpå krysser du av på sjekklisten."}),lydHint(),
-    el("button",{class:"primary os-neste",onclick:()=>spor(()=>start({ids:[s.id],to:1,etter:1})),text:"Start"}))));scrollTo(0,0)}
+    el("button",{class:"primary os-neste",onclick:()=>spor(()=>start({ids:[s.id],to:1,etter:1})),text:"Start"}))));husk({v:"ss",id:s.id});scrollTo(0,0)}
 function rolle(s,vert){stopp();setFab("OSKE: "+s.t,"Annet",false,"Gi tilbakemelding om denne stasjonen");
   const R=[["Student","Du løser oppgaven.",()=>visRolle(s,"student",null,"3")],...(s.p.length?[["Pasient","Du får vite hva du skal svare.",()=>visRolle(s,"pasient",null,"3")]]:[]),["Sensor","Du styrer klokka og krysser av.",()=>sensorStart(s,0)]];
-  app.replaceChildren(el("div",{class:"gj os"},tilb(),el("div",{class:"card gj-pas"},el("h2",{class:"os-t",text:s.t}),el("p",{text:"Velg rollen din. De to andre velger hver sin."}),el("div",{class:"os-roller"},R.map(x=>valg(...x)))),vert?delBoks("La de andre skanne koden.","#oske="+s.id):""));scrollTo(0,0)}
+  app.replaceChildren(el("div",{class:"gj os"},tilb(),el("div",{class:"card gj-pas"},el("h2",{class:"os-t",text:s.t}),el("p",{text:"Velg rollen din. De to andre velger hver sin."}),el("div",{class:"os-roller"},R.map(x=>valg(...x)))),vert?delBoks("La de andre skanne koden.","#oske="+s.id):""));husk({v:"rolle",id:s.id,vert});scrollTo(0,0)}
 /* runden sensor styrer, sett fra studentens eller pasientens telefon. Rollen huskes hvis siden lastes på nytt. */
 /* siste ledd er rollen til den andre når dere er to */
 const rundeLenke=(ids,nu)=>"#oskerunde="+ids.join(".")+(nu.to?".ps":nu.pas?".se":"");
 function visMed(){const m=rydd(les()).med;m?visRolle(st(m.ids[m.i]),m.r,m,m.rk):render()}
 function rundeRolle(ids,rk){if(rk){const g=les();g.med={ids,i:0,r:ROLLE[rk].u,rk,selv:rk==="ps"?1:0};skriv(g);return visMed()}stopp();setFab("OSKE","Annet",false,"Gi tilbakemelding");const velg=r=>()=>{const g=les();g.med={ids,i:0,r};skriv(g);visMed()};
-  app.replaceChildren(el("div",{class:"gj os"},tilb(),el("div",{class:"card gj-pas"},el("h2",{class:"os-t",text:"Prøve-OSKE sammen"}),el("p",{text:`Runden har ${ids.length} stasjoner. Sensor styrer klokka på sin telefon. Velg rollen din.`}),el("div",{class:"os-roller"},[["Student","Du løser oppgavene.","student"],["Pasient","Du får vite hva du skal svare.","pasient"]].map(([n,t,r])=>el("button",{onclick:velg(r)},el("b",{text:n}),el("span",{class:"hint",text:t})))))));scrollTo(0,0)}
-function delRunde(nu){app.replaceChildren(el("div",{class:"gj os"},el("button",{class:"link gj-tilb",onclick:proveValg,text:"← Tilbake"}),el("div",{class:"card gj-pas"},el("h2",{class:"os-t",text:nu.to?"Du er student":nu.pas?"Du er sensor og pasient":"Du er sensor"}),nu.to||nu.pas?el("p",{class:"os-hvem",text:nu.to?"Den andre er pasient.":"Den andre er student."}):"",el("p",{text:(nu.to?"La pasienten":nu.pas?"La studenten":"La studenten og pasienten")+" skanne koden én gang. Den gjelder for hele runden."}),delBoks("Koden for runden",rundeLenke(nu.ids,nu)),el("button",{class:"primary os-neste",onclick:()=>start(nu),text:"Start når alle er klare"}))));scrollTo(0,0)}
+  app.replaceChildren(el("div",{class:"gj os"},tilb(),el("div",{class:"card gj-pas"},el("h2",{class:"os-t",text:"Prøve-OSKE sammen"}),el("p",{text:`Runden har ${ids.length} stasjoner. Sensor styrer klokka på sin telefon. Velg rollen din.`}),el("div",{class:"os-roller"},[["Student","Du løser oppgavene.","student"],["Pasient","Du får vite hva du skal svare.","pasient"]].map(([n,t,r])=>el("button",{onclick:velg(r)},el("b",{text:n}),el("span",{class:"hint",text:t})))))));husk({v:"runde",ids});scrollTo(0,0)}
+function delRunde(nu){app.replaceChildren(el("div",{class:"gj os"},el("button",{class:"link gj-tilb",onclick:proveValg,text:"← Tilbake"}),el("div",{class:"card gj-pas"},el("h2",{class:"os-t",text:nu.to?"Du er student":nu.pas?"Du er sensor og pasient":"Du er sensor"}),nu.to||nu.pas?el("p",{class:"os-hvem",text:nu.to?"Den andre er pasient.":"Den andre er student."}):"",el("p",{text:(nu.to?"La pasienten":nu.pas?"La studenten":"La studenten og pasienten")+" skanne koden én gang. Den gjelder for hele runden."}),delBoks("Koden for runden",rundeLenke(nu.ids,nu)),el("button",{class:"primary os-neste",onclick:()=>start(nu),text:"Start når alle er klare"}))));husk({v:"delr",nu});scrollTo(0,0)}
 /* Telefonene snakker ikke sammen, så studenten starter sin egen klokke når sensor sier start. Den er uten lyd, for signalet kommer fra sensor.
    sk = {id, fase, slutt} ligger i store og tåler at telefonen låses eller siden lastes på nytt. */
 function studentUr(s){const tid=el("b",{class:"os-tid",role:"timer"}),navn=el("span",{class:"os-fase"}),ur=el("div",{class:"os-kl"},navn,tid),knapp=el("button",{class:"primary os-neste os-urk"});let sk=les().sk;if(!sk||sk.id!==s.id||sk.slutt<Date.now()-36e5)sk=null;
@@ -5381,14 +5397,14 @@ function studentUr(s){const tid=el("b",{class:"os-tid",role:"timer"}),navn=el("s
       knapp.hidden=!!sk&&sk.fase==="gjor";knapp.textContent=sk?"Start oppgaven nå":"Start klokka når sensor sier start";if(sk&&sk.fase==="gjor")apne()};
   knapp.onclick=()=>sk?sett("gjor",Date.now()+TID.gjor):sett("les",Date.now()+TID.les);tegn();queueMicrotask(tegn); /* andre gang når siden er satt inn */
   klokke=setInterval(()=>{if(!tid.isConnected)return stopp();tegn()},250);holdVaken(true);return {ur,knapp}}
-function visRolle(s,r,m,rk){stopp();setFab("OSKE: "+s.t,"Annet",false,"Gi tilbakemelding om denne stasjonen");const siste=m&&m.i>=m.ids.length-1,{ur,knapp}=r==="student"?studentUr(s):{};app.replaceChildren(el("div",{class:"gj os"},el("div",{class:"hud os-hud"},el("button",{class:"ghost","aria-label":"Gå ut",onclick:()=>render(),text:"✕"}),el("b",{class:"os-ht",text:r==="student"?"Student":"Pasient"}),r==="student"?ur:"",el("span",{class:"hint",text:m?`Stasjon ${m.i+1} av ${m.ids.length}`:r==="student"?"":rk==="ps"?"Studenten har klokka":"Sensor styrer klokka"})),
+function visRolle(s,r,m,rk){stopp();if(!m){const g=les();g.sist={id:s.id,r,rk,t:Date.now()};skriv(g)}setFab("OSKE: "+s.t,"Annet",false,"Gi tilbakemelding om denne stasjonen");const siste=m&&m.i>=m.ids.length-1,{ur,knapp}=r==="student"?studentUr(s):{};app.replaceChildren(el("div",{class:"gj os"},el("div",{class:"hud os-hud"},el("button",{class:"ghost","aria-label":"Gå ut",onclick:()=>render(),text:"✕"}),el("b",{class:"os-ht",text:r==="student"?"Student":"Pasient"}),r==="student"?ur:"",el("span",{class:"hint",text:m?`Stasjon ${m.i+1} av ${m.ids.length}`:r==="student"?"":rk==="ps"?"Studenten har klokka":"Sensor styrer klokka"})),
     ROLLE[rk]?el("p",{class:"os-hvem",text:(s.p.length?x=>x:uten)(ROLLE[rk].hvem)}):"",
     r==="pasient"?pasBoks(s,rk==="ps"||m&&m.selv):[kandidat(s,false),knapp],r==="student"&&(s.b||s.tab||!s.g.length)?el("details",{class:"card os-mini os-start"},el("summary",{text:"Åpne når oppgaven starter"}),s.b?bilde(s.b,null):"",s.tab?tabell(s.tab):"",s.q.length?[el("h3",{text:"Spørsmål"}),el("ol",{},s.q.map(t=>el("li",{text:t})))]:""):"",
     m?el("button",{class:"os-neste",onclick:()=>{const g=les();if(siste)g.med=null;else g.med={...m,i:m.i+1};skriv(g);siste?render():visMed()},text:siste?"Runden er ferdig":m.selv?"Neste stasjon, når studenten sier fra":"Neste stasjon, når sensor sier fra"}):"",
-    el("p",{class:"hint",text:r==="student"&&(!m||siste)?"Etterpå kan du skanne resultatet fra telefonen til sensor.":rk==="ps"?"Etterpå kan du si til studenten hvordan du opplevde møtet.":""})));scrollTo(0,0)}
+    el("p",{class:"hint",text:r==="student"&&(!m||siste)?"Etterpå kan du skanne resultatet fra telefonen til sensor.":rk==="ps"?"Etterpå kan du si til studenten hvordan du opplevde møtet.":""})));husk(m?{v:"med"}:{v:"vis",id:s.id,r,rk});scrollTo(0,0)}
 function sensorStart(s,pas,to){const tb=el("input",{type:"checkbox"});tb.checked=true;
   app.replaceChildren(el("div",{class:"gj os"},el("button",{class:"link gj-tilb",onclick:()=>to?delRolle(s,"sp"):rolle(s,true),text:"← Tilbake"}),el("div",{class:"card gj-pas"},el("h2",{class:"os-t",text:pas?"Du er sensor og pasient":"Du er sensor"}),to?el("p",{class:"os-hvem",text:"Den andre er student."}):"",el("p",{text:"Trykk på start når alle er klare. Studenten leser i to minutter og løser oppgaven i åtte. Du får beskjed når det er to minutter igjen."}),
-    el("label",{class:"os-valg"},tb,el("span",{text:"Fem minutter tilbakemelding til slutt"})),lydHint(),el("button",{class:"primary os-neste",onclick:()=>spor(()=>start({ids:[s.id],sm:1,pas:to?1:pas,tb:tb.checked?1:0,etter:1})),text:"Start"}))));scrollTo(0,0)}
+    el("label",{class:"os-valg"},tb,el("span",{text:"Fem minutter tilbakemelding til slutt"})),lydHint(),el("button",{class:"primary os-neste",onclick:()=>spor(()=>start({ids:[s.id],sm:1,pas:to?1:pas,tb:tb.checked?1:0,etter:1})),text:"Start"}))));husk({v:"se",id:s.id,pas,to});scrollTo(0,0)}
 const lydHint=()=>el("p",{class:"hint",text:"Ha lyden på, slå av lydløs og la skjermen være på. Er telefonen låst, kan lyden utebli."});
 
 /* ---------- prøve-OSKE ---------- */
@@ -5415,8 +5431,8 @@ function repeter(K,i=0,husk=0){K=K||shuffle(forfalt(les())).slice(0,15);const k=
 /* ---------- lenker ---------- */
 const kode=kr=>parseInt("1"+kr.join(""),2).toString(36);
 function lesKode(s,k){const a=parseInt(k,36).toString(2).slice(1).split("").map(Number);return a.length===deler(s).length&&a.every(x=>x===0||x===1)?a:null}
-async function lenke(){const m=location.hash.match(/^#oske(res|runde)?=([a-z0-9]+(?:\.[a-z0-9]+)*)$/);if(!m)return false;history.replaceState(null,"",location.pathname+location.search);HOME="oske";
-  stopp();const boks=el("div",{class:"gj os"});app.replaceChildren(boks);if(!await klar(boks,()=>render()))return true;const D=m[2].split("."),ut=()=>{render();toast("Lenken virker ikke lenger");return true};
+async function lenke(h=location.hash){const m=h.match(/^#oske(res|runde)?=([a-z0-9]+(?:\.[a-z0-9]+)*)$/);if(!m)return false;history.replaceState(null,"",location.pathname+location.search);HOME="oske";
+  stopp();const boks=el("div",{class:"gj os"});app.replaceChildren(boks);husk({v:"lenke",h});if(!await klar(boks,()=>lenke(h)))return true;const D=m[2].split("."),ut=()=>{render();toast("Lenken virker ikke lenger");return true};
   if(m[1]!=="res"){const rk=D.length>1&&!st(D[D.length-1])&&ROLLE[D[D.length-1]]?D.pop():"";if(!D.every(st)||(!m[1]&&D.length>1)||m[1]&&rk&&rk!=="ps"&&rk!=="se")return ut();m[1]?rundeRolle(D,rk):rk?spill(st(D[0]),rk):rolle(st(D[0]),true);return true}
   const R=[];if(D.length%2)return ut();for(let i=0;i<D.length;i+=2){const s=st(D[i]),kr=s&&lesKode(s,D[i+1]);if(!kr)return ut();R.push({s,kr})}
   const en=R.length===1,alle=R.flatMap(x=>x.kr),mangler=x=>deler(x.s).filter((_,i)=>!x.kr[i]),liste1=L=>el("ul",{class:"gj-naer"},L.map(x=>el("li",{},el("b",{text:x.h+": "}),x.t)));setFab(en?"OSKE: "+R[0].s.t:"OSKE","Annet",false,"Gi tilbakemelding om denne stasjonen");
@@ -5447,7 +5463,7 @@ document.head.append(el("style",{text:`
 @media (max-width:640px){.lk-sub[aria-label="Øv"]{gap:10px!important}.lk-sub[aria-label="Øv"] button{font-size:.86rem!important}}
 @media (max-width:400px){.lk-sub[aria-label="Øv"]{gap:8px!important}.lk-sub[aria-label="Øv"] button{font-size:.78rem!important}}
 `}));
-window.OSKE={render,lenke};
+window.OSKE={render,lenke,fortsett};
 })();
 
 </script>
@@ -5586,7 +5602,7 @@ addEventListener("popstate",e=>{const s=e.state;if(!s||!s.mov)return;const fram=
     if(n&&!lik(n,m))skriv(n,n.l>m.l)}finally{hopp=false}});
 new MutationObserver(folg).observe(document.body,{childList:true,subtree:true});
 })();
-window.STRUKTUR={til,eksSide,start:()=>window.OSKE&&/^#oske/.test(location.hash)?OSKE.lenke():SIDE.idag()};
+window.STRUKTUR={til,eksSide,start:()=>window.OSKE&&(/^#oske/.test(location.hash)?OSKE.lenke():OSKE.fortsett())||SIDE.idag()};
 })();
 
 </script>
