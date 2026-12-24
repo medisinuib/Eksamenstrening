@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
-(function(){var V='d893f41e9dad',rort=false;function B(){return window.BANKV||''}
+(function(){var V='49672e3da694',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -5190,8 +5190,8 @@ async function render(){app.replaceChildren();pageTop(app,false,"gjett");setFab(
 /* siden til ett spill. lag() gir innholdet når dataene er hentet. */
 async function side(navn,om,lag){HOME="gjett";setFab(navn,"Annet",false,"Gi tilbakemelding");const inn=el("div",{},el("p",{class:"hint",text:"Henter …"})),boks=el("div",{class:"gj sp-side"},pil(render),el("h2",{class:"sp-tittel",text:navn}),el("p",{class:"sp-hjelp",text:om}),inn);app.replaceChildren(boks);
   try{const L=await lag();if(boks.isConnected)inn.replaceChildren(...L.filter(Boolean))}catch(e){if(boks.isConnected)inn.replaceChildren(el("p",{text:"Fikk ikke hentet spillet. Sjekk nettet og prøv igjen."}),el("button",{onclick:()=>side(navn,om,lag),text:"Prøv igjen"}))}}
-/* valg av tempo. Velger man et nytt, huskes det til neste gang. */
-function tempo(naa,velg){const B=Object.entries(TEMPO).map(([k,[n,,t]])=>el("button",{class:"sp-tempo "+k,"aria-pressed":String(k===naa),onclick:e=>{velg(k);B.forEach(b=>b.setAttribute("aria-pressed",String(b===e.currentTarget)))}},el("b",{text:n}),el("span",{text:t})));return el("div",{class:"sp-tempi",role:"group","aria-label":"Tempo"},B)}
+/* valg av tempo og startknappen under, som sier hvilket tempo man starter i. Velger man et nytt, huskes det til neste gang. */
+function tempo(naa,velg,start){const S=el("button",{class:"primary",onclick:()=>start()}),navn=k=>{S.textContent="Start "+TEMPO[k][0]};navn(naa);const B=Object.entries(TEMPO).map(([k,[n,,t]])=>el("button",{class:"sp-tempo "+k,"aria-pressed":String(k===naa),onclick:e=>{velg(k);navn(k);B.forEach(b=>b.setAttribute("aria-pressed",String(b===e.currentTarget)))}},el("b",{text:n}),el("span",{text:t})));return el("div",{},el("div",{class:"sp-tempi",role:"group","aria-label":"Tempo"},B),el("div",{class:"sp-start"},S))}
 /* nedtelling. Står stille når man er i en annen fane eller slår opp noe. I «Rød alarm» blir bakgrunnen rødere etter hvert. */
 let ur=0;
 function klokke(boks,t,igjen,hvert,ute){clearInterval(ur);const maks=TEMPO[t][1];if(!maks)return {vis:"",brukt:()=>0,stopp(){}};
@@ -5231,7 +5231,7 @@ document.head.append(el("style",{text:`
 .sp-tempo.rolig{background:#d9f0df}.sp-tempo.vakt{background:#ffe6c4}.sp-tempo.alarm{background:#ffc9c3}.sp-tempo[aria-pressed=true]{border-color:#241c33}
 .sp-tid{font-variant-numeric:tabular-nums;font-weight:700;font-size:1.15rem;align-self:center;margin-right:10px}.sp-tid.snart{color:#b3170d;font-size:1.5rem}
 .gj:has(>.sp-rod){isolation:isolate}.gj:has(>.sp-rod) .sp-tid.snart{color:#7d0c05}.gj:has(>.sp-rod) .ha-status{color:var(--ink)}.sp-rod{position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(#ff9a8f,#ffc2ba);transition:opacity 1s linear}.sp-rod.snart{animation:sppuls 1s ease-in-out infinite}@keyframes sppuls{50%{filter:brightness(1.12)}}@media (prefers-reduced-motion:reduce){.sp-rod.snart{animation:none}.sp-boks,.sp-ikon{transition:none}}
-.sp-start{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px}.sp-start .primary{min-width:140px}.sp-hist{margin:16px 0 0;padding:14px 18px}.sp-hist h3{font-size:1.05rem;margin:0}.sp-hist p{margin:2px 0 0}.sp-liste{list-style:none;margin:6px 0 0;padding:0}.sp-liste li{display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap;border-top:1px solid var(--line);padding:3px 0}.sp-liste .link{color:var(--ink);text-align:left;padding-left:0}.sp-liste .gj-igjen{margin-left:auto}
+.sp-start{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px}.sp-start .primary{min-width:190px}.sp-paa.sp-kort{margin:14px 0 8px}.sp-rad>.link{min-width:0}.sp-hist{margin:16px 0 0;padding:14px 18px}.sp-hist h3{font-size:1.05rem;margin:0}.sp-hist p{margin:2px 0 0}.sp-liste{list-style:none;margin:6px 0 0;padding:0}.sp-liste li{display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap;border-top:1px solid var(--line);padding:3px 0}.sp-liste .link{color:var(--ink);text-align:left;padding-left:0}.sp-liste .gj-igjen{margin-left:auto}
 .sp-side .gj-mott{margin-top:8px}.sp-kort{margin:0 0 12px;padding:14px 18px}.sp-rad{display:flex;align-items:center;gap:16px}.sp-rad>div{flex:1;min-width:0}.sp-kort h3{font-size:1.1rem;margin:0}.sp-rad p{margin:3px 0 0}.sp-rad>button{flex:none;min-width:116px}
 .sp-kort .gj-mott{margin-top:6px}.sp-kort .gj-velg{margin:2px 0 8px}
 .sp-tittel{font-size:1.35rem;margin:4px 0 6px;outline:none}.sp-hjelp{margin:0 0 14px}.sp-om{margin:18px 0 6px}
@@ -5265,9 +5265,11 @@ const runde=id=>J.find(r=>r.id===id);
 const last=async()=>{J=J||(await hent()).runder};
 async function status(){const h=les().h,x=h[h.length-1];return les().nu?"Fortsett der du slapp":x?`Sist: ${x.r} av 4`:"Hvem må få hjelp først?"}
 function side(){return SPILL.side(NAVN,"Du får fire pasienter og velger hvem som må få hjelp først.",async()=>{await last();const g=les(),nu=g.nu&&runde(g.nu.id);
-  return [nu?SPILL.kort("Fortsett der du slapp",nu.tittel+" · "+SPILL.TEMPO[g.nu.t||"rolig"][0],el("button",{class:"primary",onclick:()=>spill(),text:"Fortsett"})):"",
-    SPILL.tempo(g.t,t=>endre(x=>{x.t=t})),el("div",{class:"sp-start"},el("button",{class:nu?"":"primary",onclick:()=>neste(),text:nu?"Ny runde":"Start"})),SPILL.runder(J,g.f,start),
+  return [SPILL.tempo(g.t,t=>endre(x=>{x.t=t}),()=>neste()),nu?paabegynt(nu,g.nu.t||"rolig"):"",SPILL.runder(J,g.f,start),
     SPILL.historikk(g.h.filter(x=>runde(x.i)),4,i=>runde(i).tittel,x=>fasit(runde(x.i),x.v))]})}
+/* runden man gikk ut av. Den kan fortsettes i tempoet den ble startet i, eller forkastes. */
+function paabegynt(r,t){const k=SPILL.kort("Runden du ikke ble ferdig med",r.tittel+" · "+SPILL.TEMPO[t][0],el("button",{onclick:()=>spill(),text:"Fortsett"}));k.classList.add("sp-paa");
+  k.firstChild.append(el("button",{class:"link",onclick:()=>{endre(g=>{g.nu=null});k.remove()},text:"Forkast"}));return k}
 function start(id){let o;do o=SPILL.bland([0,1,2,3]);while(o.join()==="0,1,2,3");endre(g=>{g.nu={id,o,v:[],t:g.t,s:SPILL.TEMPO[g.t][1]}});spill();scrollTo(0,0)}
 const neste=sist=>start(SPILL.velg(J,les().f,sist));
 
@@ -5319,7 +5321,7 @@ const les=()=>{const g=store.get("koble",null)||{};return {f:g.f||{},t:SPILL.TEM
 const runde=id=>J.find(r=>r.id===id),last=async()=>{J=J||(await hent()).runder};
 async function status(){const h=les().h,x=h[h.length-1];return x?`Sist: ${x.r} av 6${x.s?" på "+SPILL.tid(x.s):""}`:"Seks funn, seks diagnoser"}
 function side(){return SPILL.side(NAVN,"Du kobler seks funn til riktig diagnose.",async()=>{await last();const g=les();
-  return [SPILL.tempo(g.t,t=>endre(x=>{x.t=t})),el("div",{class:"sp-start"},el("button",{class:"primary",onclick:()=>neste(),text:"Start"})),SPILL.runder(J,g.f,spill),
+  return [SPILL.tempo(g.t,t=>endre(x=>{x.t=t}),()=>neste()),SPILL.runder(J,g.f,spill),
     SPILL.historikk(g.h.filter(x=>runde(x.i)),6,i=>runde(i).tittel,x=>svar(runde(x.i),new Set(x.k),new Set(x.b)))]})}
 const neste=sist=>spill(SPILL.velg(J,les().f,sist));
 
