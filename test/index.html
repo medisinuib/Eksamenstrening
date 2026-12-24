@@ -9,8 +9,8 @@
 <meta name="theme-color" content="#6d4aff">
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
-/* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
-(function(){var V='cc753f447637',rort=false;function B(){return window.BANKV||''}
+/* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. */
+(function(){var V='a0ef4d9f1b5c',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -18,7 +18,7 @@ b.textContent='Ny versjon av siden er klar \u2013 trykk for \u00e5 oppdatere';
 b.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99999;padding:12px 18px;border:0;border-radius:999px;background:#6d4aff;color:#fff;font:600 15px system-ui,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.25);cursor:pointer;max-width:calc(100% - 32px)';
 b.onclick=function(){last(nv)};document.body.appendChild(b)}
 function sjekk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
-if(!j||!j.v)return;if(j.v===V&&(!B()||j.b===B()))return;if(rort)banner(j.v+j.b);else if(!document.querySelector('.hud'))last(j.v+j.b)}).catch(function(){})}
+if(!j||!j.v)return;if(j.v===V&&(!B()||j.b===B()))return;if(!rort)last(j.v+j.b);else banner(j.v+j.b)}).catch(function(){})}
 addEventListener('load',sjekk);
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')sjekk()});
 setInterval(sjekk,30*60*1000);})();
@@ -1893,7 +1893,7 @@ async function renderLek(keepScroll){
   W.append(missingList(),el("p",{class:"hint lk-src",text:`Timeplan fra TP, sist hentet ${fmtTime(LK.tp.hentet)}${LK.tp.sjekket&&LK.tp.sjekket!==LK.tp.hentet?`, sist sjekket ${fmtTime(LK.tp.sjekket)}`:""}. `}));
   if(keepScroll)window.scrollTo(0,y);else if(!LK.pin)window.scrollTo(0,0);else pinTabs();
 }
-function rerender(){richHintHide();autoFlush();autoEd=null;tblBarHide();if(HOME==="fl")return tegnSide();if(window.FANER&&FANER.redraw())return;renderLek(true)}
+function rerender(){richHintHide();autoFlush();autoEd=null;tblBarHide();if(KORT)return tegnKort();if(HOME==="fl")return tegnSide();if(window.FANER&&FANER.redraw())return;renderLek(true)}
 const fmtTime=iso=>{if(!iso)return "–";const d=new Date(iso);return `${d.getDate()}. ${MS[d.getMonth()]} kl. ${String(d.getHours()).padStart(2,"0")}.${String(d.getMinutes()).padStart(2,"0")}`};
 
 function groupPrompt(){
@@ -3152,7 +3152,7 @@ function autoSave(){
   const key=LK.editing;
   const sum=htmlEmpty(autoEd[0].innerHTML)?"":sanitizeHtml(autoEd[0].innerHTML);
   const stikk=htmlEmpty(autoEd[1].innerHTML)?"":sanitizeHtml(autoEd[1].innerHTML);
-  const prev=LK.notes[key];
+  const prev=LK.notes[key];if(urort(key,sum,stikk)){autoDirty=false;return}
   /* et tomt notat uten forgjenger lagres ikke, ellers kunne synk legge det over et notat fra en annen enhet */
   if(prev?prev.sum===sum&&prev.stikk===stikk:!sum&&!stikk){autoDirty=false;return}
   const n=Object.assign({},prev||{},{sum:sum,stikk:stikk,t:Date.now(),title:(prev&&prev.title)||editTitle,f:1});
@@ -3161,6 +3161,8 @@ function autoSave(){
   dbPut("notes",key,n,(prev&&prev.t)||0).then(ok=>{if(!ok&&!autoFeil)toast("Fikk ikke lagret notatet. Kopier teksten før du lukker siden.",8000);autoFeil=!ok;if(ok)lastAuto=Date.now();autoPaint()});
   changed();
 }
+/* et KI-utkast man har åpnet med «Rediger» uten å endre det, blir ikke et eget notat */
+function urort(key,sum,stikk){const n=LK.notes[key];return !!(KORT&&KORT.init&&KORT.it.key===key&&!(n&&(n.sum||n.stikk))&&KORT.init[0]===sum&&KORT.init[1]===stikk)}
 function autoFlush(){if(autoDirty)autoSave()}
 function autoPaint(){
   const e=document.getElementById("lk-draftst");
@@ -3279,8 +3281,15 @@ function shareRow(it){
     st.textContent=ok?(på?"Notatet er delt.":"Notatet er ikke delt lenger, og den delte kopien er slettet."):(på?"Fikk ikke delt notatet nå. Siden prøver igjen av seg selv.":"Den delte kopien er ikke slettet ennå. Siden prøver igjen av seg selv.")};
   return el("div",{class:"lk-del"},el("label",{},inn,"Del notatet til oppgavelaging"),
     el("p",{class:"hint",text:"Brukes bare til å lage og velge relevante tidligere eksamensoppgaver. Medstudenter kan ikke lese det. Ikke skriv navn eller pasientopplysninger."}),st)}
+/* hva KI-utkastet bygger på (feltet kilde i lek_med6.json), vist på utkastet og på notater som er skrevet videre fra det */
+function kildeTekst(b){const k=b.kilde||"Ingen";return k==="Ingen"?"KI-utkastet har ingen kjent kilde. Det er laget uten lysbilder fra forelesningen.":/^Ingen MED6/.test(k)?"KI-utkastet er laget uten lysbilder fra denne forelesningen. Det bygger på MED5-undervisningen og tidligere eksamensoppgaver.":`Kilde for KI-utkastet: ${k}.`}
+/* står noe av utkastet fortsatt i notatet? */
+function fraUtkast(n,b){if(!n||!b)return false;const flat=h=>{const d=document.createElement("template");d.innerHTML=String(h||"").replace(/<\/(li|p|div|td)>|<br>/g," $&");return d.content.textContent.replace(/[\s*]+/g," ").trim().toLowerCase()},
+  t=flat(n.sum)+" "+flat(Array.isArray(n.stikk)?n.stikk.join(" "):n.stikk),L=(Array.isArray(b.stikk)?b.stikk:String(b.stikk||"").split("\n")).map(flat).filter(x=>x.length>14);
+  const s=flat(b.sum).slice(0,60);return s.length>14&&t.includes(s)||L.filter(x=>t.includes(x)).length>=Math.min(2,L.length||9)}
+const kildeP=(b,k)=>el("p",{class:"hint lk-kilde "+(k||""),text:kildeTekst(b)});
 function noteBox(it){
-  const base=baseNote(it),mine=LK.notes[it.key],box=el("div",{class:"lk-note"});
+  const base=baseNote(it),mine=LK.notes[it.key],ki=!!(KORT&&KORT.it===it&&base),box=el("div",{class:"lk-note"});
   const hasMine=!!(mine&&(mine.sum||mine.stikk));
   if(!LK.dbok){box.append(notesStille());if(hasMine)box.append(noteCols(noteSection("sum","Oppsummering",[mine.sum?(mine.f?richView(mine.sum):renderNote(mine.sum)):el("p",{class:"hint",text:"Tomt."})]),null));return box}
   box.append(fullRow(box,it));
@@ -3288,20 +3297,22 @@ function noteBox(it){
     let sumInit="",stikkInit="";
     if(hasMine&&mine.f){sumInit=mine.sum||"";stikkInit=mine.stikk||""}
     else if(hasMine){sumInit=legacySumHtml(mine.sum);stikkInit=legacyStikkHtml(mine.stikk)}
-    /* uten eget notat er feltene tomme. KI-utkastet ligger foldet sammen under og kan settes inn. */
+    /* uten eget notat er feltene tomme. KI-utkastet ligger foldet sammen under og kan settes inn.
+       Trykker man «Rediger» på selve utkastet (KORT), står det alt i feltene. */
+    else if(ki){sumInit=legacySumHtml(base.sum);stikkInit=legacyStikkHtml(base.stikk)}
     /* snapshot for «Avbryt» — tas bare én gang per redigeringsøkt */
     if(!editSnap||editSnap.key!==it.key)editSnap={key:it.key,note:mine?JSON.parse(JSON.stringify(mine)):null};
     editTitle=it.t;
     const ed1=richEditor(sumInit,"Oppsummering","Skriv oppsummering … — / for kommandoer");
     const ed2=richEditor(stikkInit,"Stikkord","Skriv stikkord … — / for kommandoer");
-    autoEd=[ed1,ed2];autoDirty=false;richEd=null;richSel=null;
+    autoEd=[ed1,ed2];autoDirty=false;richEd=null;richSel=null;if(ki&&!hasMine)KORT.init=[ed1,ed2].map(e=>htmlEmpty(e.innerHTML)?"":sanitizeHtml(e.innerHTML));
     const markDirty=()=>{autoDirty=true};
     const hint=el("p",{class:"hint",text:"Bildene ligger bare i denne nettleseren. De synkes ikke og deles ikke. Ikke legg inn bilder av pasienter eller fra journalen."}),bildeHint=()=>{hint.hidden=!ed1.querySelector("img")&&!ed2.querySelector("img")};bildeHint();
     for(const e of [ed1,ed2])new MutationObserver(M=>{if(M.every(m=>m.attributeName==="src"))return;markDirty();uhRecord(e);bildeHint()}).observe(e,{childList:true,subtree:true,characterData:true,attributes:true});
     const save=async()=>{
       const sum=htmlEmpty(ed1.innerHTML)?"":sanitizeHtml(ed1.innerHTML);
       const stikk=htmlEmpty(ed2.innerHTML)?"":sanitizeHtml(ed2.innerHTML);
-      if(!sum&&!stikk&&!LK.notes[it.key])return cancel();
+      if(!sum&&!stikk&&!LK.notes[it.key]||urort(it.key,sum,stikk))return cancel();
       const n=Object.assign({},LK.notes[it.key]||{},{sum:sum,stikk:stikk,t:Date.now(),title:it.t,f:1});
       LK.notes[it.key]=n;await dbPut("notes",it.key,n);
       editSnap=null;autoDirty=false;autoEd=null;tblBarHide();lastAuto=Date.now();
@@ -3325,14 +3336,14 @@ function noteBox(it){
     stText.textContent=lastAuto?("Lagret automatisk kl. "+new Date(lastAuto).toLocaleTimeString("no",{hour:"2-digit",minute:"2-digit"})):"Endringer lagres automatisk mens du skriver";
     box.append(richToolbar(),
       noteCols(noteSection("sum","Oppsummering",[ed1],"",NOTE_PURPOSE),noteSection("stikk","Stikkord",[ed2])),
-      hint,!hasMine&&base?utkast(base,ed1,ed2):"",
+      hint,hasMine||!base?"":ki?el("p",{class:"hint",text:"Dette er KI-utkastet. Når du endrer det, blir det ditt eget notat. "+kildeTekst(base)}):utkast(base,ed1,ed2),
       el("div",{class:"lk-nbtn"},
         el("button",{class:"small",title:"Lagre nå — endringer lagres uansett automatisk",onclick:save,text:"Lagre"}),
         el("button",{class:"small ghost",title:"Forkast endringer gjort i denne redigeringsøkten",onclick:cancel,text:"Avbryt"})),
       el("p",{class:"hint lk-draftst"},stText));
   }else{
     const n=hasMine?mine:base;
-    const side=hasMine?`Din versjon, sist endret ${fmtTime(new Date(mine.t).toISOString())}`:base?(base.kilde?"Utgangspunkt: "+base.kilde:"Utgangspunkt"):"";
+    const side=hasMine?`Din versjon, sist endret ${fmtTime(new Date(mine.t).toISOString())}`:base?"KI-utkast, ikke kontrollert":"";
     const sum=[],stk=[];
     if(n){
       if(hasMine&&mine.f){
@@ -3343,9 +3354,9 @@ function noteBox(it){
         const sl=Array.isArray(n.stikk)?n.stikk:String(n.stikk||"").split("\n"),items=sl.map(x=>String(x).trim()).filter(Boolean);
         if(items.length)stk.push(renderStikk(items));
       }
-      if(!hasMine&&base&&base.merk)sum.push(el("p",{class:"hint lk-merk",text:base.merk}));
     }else sum.push(el("p",{class:"hint",text:"Du har ikke skrevet noe notat ennå."}));
     box.append(noteCols(noteSection("sum","Oppsummering",sum,side,NOTE_PURPOSE),stk.length?noteSection("stikk","Stikkord",stk):null));
+    if(base&&(!hasMine||fraUtkast(mine,base)))box.append(kildeP(base));
     const gal=el("div",{class:"lk-gal"});
     ((mine&&mine.img)||[]).forEach(id=>{const src=LK.imgs[id];if(!src)return;gal.append(el("div",{class:"lk-im"},el("img",{src,alt:"Bilde i notatet",onclick:()=>openImg(src)}),el("button",{class:"lk-imx","aria-label":"Fjern bildet",onclick:async()=>{const m=LK.notes[it.key];m.img=m.img.filter(x=>x!==id);await dbPut("notes",it.key,m);delete LK.imgs[id];await dbPut("imgs",id,null);rerender()},text:"✕"})))});
     if(gal.childElementCount)box.append(gal); /* bilder fra tidligere versjon; nye kan ikke legges til (21. des) */
@@ -3359,7 +3370,7 @@ function utkast(base,ed1,ed2){
   const items=(Array.isArray(base.stikk)?base.stikk:String(base.stikk||"").split("\n")).map(x=>String(x).trim()).filter(Boolean);
   const inn=(ed,html)=>{if(html)ed.innerHTML=htmlEmpty(ed.innerHTML)?html:ed.innerHTML+html};
   const d=el("details",{class:"lk-utkast"},el("summary",{text:"Se KI-utkastet"}),
-    el("p",{class:"hint",text:base.merk||"Utkastet er laget av KI og kan inneholde feil."}),
+    el("p",{class:"hint",text:kildeTekst(base)+" Utkastet er ikke kontrollert og kan inneholde feil."}),
     base.sum?renderNote(base.sum):"",items.length?el("div",{},el("b",{class:"lk-sh",text:"Stikkord"}),renderStikk(items)):"",
     el("button",{class:"small",onclick:()=>{inn(ed1,legacySumHtml(base.sum));inn(ed2,legacyStikkHtml(base.stikk));d.remove();ed1.focus({preventScroll:true});toast("Utkastet er satt inn i notatet")},text:"Sett inn i notatet"}));
   return d}
@@ -3433,7 +3444,7 @@ button.lk-tag{cursor:pointer;font:inherit;font-size:.76rem;text-decoration:under
 .lk-hide{font-size:.76rem;min-height:26px;color:var(--muted)!important;padding:0}
 .lk-note{border:1px solid var(--line);border-top:none;border-radius:0 0 12px 12px;padding:12px 14px 12px 52px;background:#fff;margin-bottom:8px;font-size:.92rem}
 .lk-nh{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}.lk-nsrc{font-size:.75rem;color:var(--muted)}
-.lk-sumt{margin:4px 0 8px}.lk-sh{display:block;font-size:.88rem}.lk-note ul{margin:4px 0 8px 18px;padding:0}.lk-merk{font-size:12px;margin:0 0 8px}
+.lk-sumt{margin:4px 0 8px}.lk-sh{display:block;font-size:.88rem}.lk-note ul{margin:4px 0 8px 18px;padding:0}.lk-merk{font-size:12px;margin:0 0 8px}.hint.lk-kilde{font-size:.82rem;margin:10px 0 0}
 .lk-note textarea{width:100%;font:inherit;font-size:.92rem;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:2px 0 8px;resize:vertical}
 .lk-lab{display:block;font-weight:600;font-size:.85rem}
 .lk-fullrow{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin:-4px 0 2px}.lk-fulltitle{display:none}
@@ -3552,6 +3563,7 @@ body:has(.lk-note.lk-full) .toast{z-index:9300}
 .fl-tilb{padding:0;min-height:36px;margin:-6px 0 4px}.fl-hode{display:flex;gap:12px 20px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}.fl-hode>div{flex:1 1 300px;min-width:0}.fl-hode h2{margin:0;font-size:1.35rem;line-height:1.25;overflow-wrap:anywhere}.fl-hode .hint{margin:4px 0 0}
 .fl-gjort{font-weight:600}.fl-gjort[aria-checked=true]{background:#e8f7ef;border-color:#bfe6d0;color:#0b7a4b}
 .lk-stille{margin:0 0 14px;padding:14px 16px;border-radius:12px;background:#fff7e6}.lk-stille p{margin:4px 0 10px;max-width:70ch}.fl-gr{display:grid;gap:14px;align-items:start}.fl-side{display:grid;gap:14px}.fl .fl-forb{margin-bottom:14px}.fl-forb .lk-utkast{margin:10px 0}.fl-boks{margin:0;padding:16px 18px}.fl-boks h3{margin:0;font-size:1rem}.fl-boks .hint{margin:4px 0 12px}.fl-boks .hint:last-child{margin-bottom:0}
+.op-rk .lk-note:not(.lk-full){border:none;padding:0;margin:0}.op-rk .lk-rich{min-height:80px}
 .fl .lk-note:not(.lk-full){border-top:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:0;min-width:0}.fl .lk-note:not(.lk-full) .lk-sec[data-sec=sum] .lk-rich{min-height:190px}
 @media (min-width:900px){.fl-gr{grid-template-columns:minmax(0,1fr) 222px}.fl .lk-note:not(.lk-full) .lk-ntool-top{gap:3px}.fl .lk-note:not(.lk-full) .lk-ntool .lk-tool{padding:0 6px}.fl .lk-note:not(.lk-full){padding:14px}.fl .lk-note:not(.lk-full) .lk-hsel{max-width:116px}}
 #app:has(>.fl)>:is(.fbinfo,.movedtip,.discl){display:none}
@@ -3602,7 +3614,10 @@ body:has(.lk-note.lk-full) .toast{z-index:9300}
 /* bredere side på PC når forelesningsoversikten vises */
 new MutationObserver(()=>{document.body.classList.toggle("lkwide",!!document.querySelector(".lk"))}).observe(document.getElementById("app")||document.body,{childList:true});
 /* det egne faner (faner.js) trenger fra timeplanen */
+let KORT=null; /* notatet som redigeres rett i kortet sitt under «Mine notater» (oppslag.js): {it,plass,ferdig} */
+function tegnKort(){if(LK.editing!==KORT.it.key){const f=KORT.ferdig;KORT=null;return f()}KORT.plass.replaceChildren(noteBox(KORT.it))}
 const lagre=()=>{richHintHide();autoFlush();autoEd=null;tblBarHide();
+  if(KORT){KORT=null;LK.editing=null;LK.full=null;editSnap=null;return}
   if(FL){FL.skriver=HOME==="fl"?LK.editing===FL.it.key:FL.skriver;LK.editing=null;editSnap=null}}; /* «Avbryt» angrer bare det man har skrevet siden sist man åpnet notatet */
   /* kommer man tilbake til forelesningen, fortsetter man der man skrev */
 
@@ -3649,9 +3664,11 @@ window.LEKW={get flId(){return FL?FL.it.id:null},flTil(id,fra){const it=(LK.item
       const l=(Array.isArray(n.stikk)?n.stikk:String(n.stikk||"").split("\n")).map(x=>String(x).trim()).filter(Boolean);return {sum:n.sum?renderNote(n.sum):null,stikk:l.length?renderStikk(l):null}};
     const S=new Set(v||[]);
     for(const it of [...(v||[]),...(LK.items||[]).filter(x=>!S.has(x))]){if(it.k==="Eksamen"||sett.has(it.key))continue;const m=N[it.key],egen=har(m),b=egen?m:S.has(it)?baseNote(it):null;if(!b||sett.has(b))continue;
-      sett.add(it.key);sett.add(b);ut.push({key:it.key,tittel:it.t,fag:it.tema,egen,t:egen?m.t||0:0,lag:lag(b),apne:S.has(it)?()=>this.open(it):null})}
-    for(const k in N)if(!sett.has(k)&&har(N[k]))ut.push({key:k,tittel:N[k].title||k,fag:"Andre notater",egen:true,t:N[k].t||0,lag:lag(N[k]),apne:null});
+      sett.add(it.key);sett.add(b);const kb=egen?baseNote(it):b;ut.push({key:it.key,kilde:kb&&(!egen||fraUtkast(m,kb))?kildeTekst(kb):"",tittel:it.t,fag:it.tema,egen,t:egen?m.t||0:0,it,lag:lag(b),apne:S.has(it)?()=>this.open(it):null})}
+    for(const k in N)if(!sett.has(k)&&har(N[k]))ut.push({key:k,tittel:N[k].title||k,fag:"Andre notater",egen:true,t:N[k].t||0,it:{key:k,t:N[k].title||k,ds:[],q:[]},lag:lag(N[k]),apne:null});
     return ut},
+  /* rediger notatet i elementet plass. ferdig() kalles etter «Lagre» og «Avbryt». kortSlutt() lagrer og lukker når siden under byttes. */
+  kort(it,plass,ferdig){if(KORT)lagre();LK.full=null;editSnap=null;KORT={it,plass,ferdig};LK.editing=it.key;tegnKort();markor()},kortSlutt(){if(KORT)lagre()},
   /* «Skriv notat» åpner notatet med markøren i feltet, open viser forelesningen */
   skriv(it){apne(it,true)},open(it){apne(it)},kanForberede:it=>!!(it.q.length||baseNote(it)),
   /* «Forbered deg»: siden til forelesningen med KI-utkastet åpent og et forslag til de ti minuttene */
@@ -4474,11 +4491,11 @@ function render(fane,q){if(fane)V.fane=fane;if(q!=null)V.q=q;if(!NOTAT())V.fane=
   const F=[["ord","Ordbok"],["stikk","Stikkord"],["notat","Notater"],["oppg","Oppgaver"]];
   kropp=el("div",{class:"op-kropp"});
   const tabs=NOTAT()?el("div",{class:"op-sub op-nop",role:"tablist","aria-label":"Oppslag"},F.map(([k,t])=>el("button",{role:"tab","aria-selected":V.fane===k?"true":"false",onclick:()=>{if(V.fane===k)return;V.fane=k;V.q="";tabs.querySelectorAll("button").forEach((b,i)=>b.setAttribute("aria-selected",F[i][0]===k?"true":"false"));tegn()},text:t}))):"";
-  app.replaceChildren(el("div",{class:"op"},el("button",{class:"link op-nop op-tilb",onclick:()=>{goHome();scrollTo(0,0)},text:"← Tilbake"}),el("h1",{class:NOTAT()?"op-nop":"",text:NOTAT()?"Oppslag":"Ordbok"}),tabs,kropp));
+  app.replaceChildren(el("div",{class:"op"},el("button",{class:"link op-nop op-tilb",onclick:()=>{if(NOTAT())LEKW.kortSlutt();goHome();scrollTo(0,0)},text:"← Tilbake"}),el("h1",{class:NOTAT()?"op-nop":"",text:NOTAT()?"Oppslag":"Ordbok"}),tabs,kropp));
   tegn();scrollTo(0,0)}
 /* notatene som egen side under «Forelesninger» (struktur.js) */
 function notatside(){V.fane="notat";V.q="";setFab("Mine notater","Annet",false,"Gi tilbakemelding");kropp=el("div",{class:"op-kropp"});app.replaceChildren();pageTop(app,false,"notat");app.append(el("div",{class:"op"},kropp));tegn()}
-const tegn=()=>{nr++;V.fane==="ord"?ordbok():V.fane==="oppg"?oppgaver():notater(V.fane==="stikk")};
+const tegn=()=>{nr++;if(NOTAT())LEKW.kortSlutt();V.fane==="ord"?ordbok():V.fane==="oppg"?oppgaver():notater(V.fane==="stikk")};
 function sok(ph,f){let t=0;return el("input",{type:"search",class:"op-sok op-nop",placeholder:ph,"aria-label":ph,value:V.q,autocomplete:"off",oninput:e=>{V.q=e.target.value;clearTimeout(t);t=setTimeout(f,120)}})}
 
 /* ---------- ordbok ---------- */
@@ -4501,20 +4518,33 @@ async function notater(bareStikk){const n=nr;kropp.replaceChildren(el("p",{class
   let A;try{A=await LEKW.alleNotater()}catch(e){A=null}if(n!==nr)return;
   if(!A)return kropp.replaceChildren(el("p",{class:"hint",text:"Fikk ikke hentet notatene. Sjekk nettforbindelsen og prøv igjen."}));
   const ut=el("div",{class:"op-dok"}),info=el("p",{class:"hint op-nop",role:"status"}),innh=el("div",{class:"op-nop"});
-  const bryter=(t,k)=>el("label",{class:"toggle"},el("input",{type:"checkbox",checked:V[k],onchange:e=>{V[k]=e.target.checked;mal()}}),t);
+  const bryter=(t,k)=>el("label",{class:"toggle"},el("input",{type:"checkbox",checked:V[k],onchange:e=>{V[k]=e.target.checked;nytt()}}),t);
   const skriv=el("button",{onclick:()=>window.print(),text:"Skriv ut eller lagre som PDF"}),kopi=el("button",{class:"link",onclick:()=>BILDER.kopi(tegn),text:"Sikkerhetskopi"});
+  /* «Rediger» åpner notatet rett i kortet, og kortet tegnes på nytt når man er ferdig. aapen = kortet som redigeres nå */
+  let aapen=null;
+  const blyant='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg>';
+  const nytt=async()=>{if(aapen){aapen=null;LEKW.kortSlutt();A=await LEKW.alleNotater();if(n!==nr)return}mal()};
+  const hodet=(x,id,knapp)=>el("div",{class:"op-nh"},el("h3",{id,tabindex:"-1"},x.apne?el("button",{class:"op-tit",title:"Åpne forelesningen",onclick:x.apne,text:x.tittel}):x.tittel,x.egen?"":el("span",{class:"op-ki",text:"KI-utkast, ikke kontrollert"})),knapp||"");
+  const kort=(x,id)=>{const r=el("button",{class:"op-red op-nop","aria-label":`Rediger notatet «${x.tittel}»`,onclick:()=>rediger(x,id,s)});r.innerHTML=blyant;r.append("Rediger");
+    const s=el("section",{class:"op-not"},hodet(x,id,LEKW.stille?"":r),bareStikk||!x.sum?"":[el("h4",{text:"Oppsummering"}),x.sum],x.stikk?[bareStikk?"":el("h4",{text:"Stikkord"}),x.stikk]:"",x.kilde?el("p",{class:"hint op-kilde",text:x.kilde}):"");return s};
+  /* kortet slik notatet er nå */
+  const frisk=async(x,id,s)=>{const L=await LEKW.alleNotater();if(n!==nr||!s.isConnected)return null;A=L;const y=A.find(a=>a.key===x.key)||{...x,egen:true,lag:()=>({sum:null,stikk:null})},k=kort({...y,...y.lag()},id);s.replaceWith(k);return k};
+  const rediger=(x,id,s)=>{const forrige=aapen,plass=el("div"),ny=el("section",{class:"op-not op-rk"},hodet(x,id),plass);s.replaceWith(ny);
+    aapen={x,id,s:ny};LEKW.kort(x.it,plass,async()=>{aapen=null;const k=await frisk(x,id,ny);if(!k)return;if(k.getBoundingClientRect().top<0)k.scrollIntoView();const b=k.querySelector(".op-red");if(b)b.focus({preventScroll:true})});
+    /* et annet kort som sto åpent, er lagret og lukkes. Kortet man trykket på, blir stående der det er. */
+    if(forrige){const y=ny.getBoundingClientRect().top;frisk(forrige.x,forrige.id,forrige.s).then(()=>scrollBy(0,ny.getBoundingClientRect().top-y))}};
   const mal=()=>{const w=deler(V.q),R=A.filter(x=>x.egen||V.utkast).map(x=>({...x,...x.lag()})).filter(x=>(bareStikk?x.stikk:x.sum||x.stikk)).filter(x=>{const t=(x.tittel+" "+x.fag+" "+(bareStikk||!x.sum?"":x.sum.textContent)+" "+(x.stikk?x.stikk.textContent:"")).toLowerCase();return har(t,w)});
     const G=new Map();R.forEach(x=>G.set(x.fag,[...(G.get(x.fag)||[]),x]));const fag=[...G].sort((a,b)=>(a[0]==="Andre notater")-(b[0]==="Andre notater")||kol.compare(a[0],b[0]));let i=0;const lenker=[];
     ut.replaceChildren(el("h1",{class:"op-bareut",text:bareStikk?"Mine stikkord":"Mine notater"}),...fag.flatMap(([f,l])=>{const lk=[];lenker.push(el("li",{},el("b",{text:f}),el("ul",{},lk)));
-      const S=l.map(x=>{const id="opn"+i++,h=el("h3",{id,tabindex:"-1"},x.apne?el("button",{class:"op-tit",title:"Åpne og endre notatet",onclick:x.apne,text:x.tittel}):x.tittel,x.egen?"":el("span",{class:"op-ki",text:"KI-utkast, ikke kontrollert"}));
-        lenker[lenker.length-1].lastChild.append(el("li",{},el("button",{class:"link",onclick:()=>{h.scrollIntoView();h.focus({preventScroll:true})},text:x.tittel})));
-        return el("section",{class:"op-not"},h,bareStikk||!x.sum?"":[el("h4",{text:"Oppsummering"}),x.sum],x.stikk?[bareStikk?"":el("h4",{text:"Stikkord"}),x.stikk]:"")});
+      const S=l.map(x=>{const id="opn"+i++;
+        lenker[lenker.length-1].lastChild.append(el("li",{},el("button",{class:"link",onclick:()=>{const h=document.getElementById(id);h.scrollIntoView();h.focus({preventScroll:true})},text:x.tittel})));
+        return kort(x,id)});
       return [el("h2",{text:f}),...S]}));
     const egne=A.filter(x=>x.egen).length;
     info.textContent=LEKW.stille&&!R.length?"":R.length?`${R.length} ${R.length===1?"forelesning":"forelesninger"}`
       :V.q?"Ingen notater passer.":egne||V.utkast?"Du har ikke skrevet noen stikkord ennå.":"Du har ikke skrevet noen notater ennå. Notatene du skriver under «Forelesninger», samles her.";
     innh.replaceChildren(!bareStikk&&R.length>2?el("details",{class:"op-innh"},el("summary",{text:"Innhold"}),el("ul",{},lenker)):"");skriv.hidden=!R.length};
-  kropp.replaceChildren(LEKW.stille||"",el("div",{class:"op-rad op-nop"},sok(bareStikk?"Søk i stikkordene":"Søk i notatene",mal),skriv,kopi),
+  kropp.replaceChildren(LEKW.stille||"",el("div",{class:"op-rad op-nop"},sok(bareStikk?"Søk i stikkordene":"Søk i notatene",nytt),skriv,kopi),
     el("div",{class:"op-valg op-nop"},bryter("Vis også KI-utkast der du ikke har skrevet noe selv","utkast")),info,innh,ut);mal()}
 
 /* ---------- oppgaver i «Slå opp» ---------- */
@@ -4592,6 +4622,7 @@ document.head.append(el("style",{text:`
 .op-ord{margin:8px 0 14px;background:var(--card);border:1px solid var(--line);border-radius:14px}.op-ord>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr);gap:2px 18px;padding:10px 16px}.op-ord>div+div{border-top:1px solid var(--line)}.op-ord dt{font-weight:700;overflow-wrap:anywhere}.op-ord dd{margin:0;overflow-wrap:anywhere}
 .op-valg{display:flex;flex-wrap:wrap;gap:0 26px}.op-innh{margin:4px 0 14px}.op-innh summary{cursor:pointer;font-weight:600;padding:8px 0}.op-innh ul{list-style:none;margin:0;padding:0 0 0 2px}.op-innh ul ul{margin:0 0 8px}.op-innh .link{text-align:left;min-height:32px;padding:0}
 .op-dok h2{margin:26px 0 8px;font-size:1.25rem}.op-not{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:0 0 10px;overflow-wrap:anywhere}.op-not h3{margin:0 0 6px;font-size:1.05rem;scroll-margin-top:14px;outline:none}.op-not h4{margin:10px 0 2px;font-size:.82rem;color:var(--muted)}.op-not ul,.op-not ol{margin:4px 0 8px;padding-left:22px}.op-not p{margin:4px 0 8px}.op-not table{border-collapse:collapse;max-width:100%}.op-not td,.op-not th{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+.op-not .op-kilde{font-size:.82rem;margin:10px 0 0}.op-nh{display:flex;align-items:flex-start;gap:12px}.op-nh h3{flex:1;min-width:0}.op-red{flex:none;display:inline-flex;align-items:center;gap:6px;border:none;background:none;color:var(--muted);font-size:.85rem;font-weight:500;min-height:32px;padding:0 8px;margin:-4px -8px 0 0}.op-red:hover,.op-red:focus-visible{color:var(--ink);background:#f1f0f5}@media (pointer:coarse){.op-red{min-height:44px;margin-top:-10px}}
 .op-tit{border:none;background:none;padding:0;min-height:0;font:inherit;text-align:left}.op-tit:hover{text-decoration:underline}.op-ki{display:inline-block;margin-left:8px;font-size:.75rem;font-weight:500;color:#7a4f00;background:#fff4d6;border-radius:6px;padding:1px 8px}
 .op-bareut{display:none}
 .op-bak{position:fixed;inset:0;z-index:9000;background:rgb(31 29 43 / .34);display:flex;justify-content:flex-end}.op-panel{background:var(--bg,#fff);width:min(440px,100%);height:100%;overflow:auto;overscroll-behavior:contain;padding:0 18px 24px;box-sizing:border-box;box-shadow:-8px 0 30px rgb(31 29 43 / .18)}
