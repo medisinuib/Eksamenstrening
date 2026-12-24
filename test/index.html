@@ -9,8 +9,8 @@
 <meta name="theme-color" content="#6d4aff">
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
-/* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
-(function(){var V='eacd992e908a',rort=false;function B(){return window.BANKV||''}
+/* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. */
+(function(){var V='1cd0b3ecb302',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -18,7 +18,7 @@ b.textContent='Ny versjon av siden er klar \u2013 trykk for \u00e5 oppdatere';
 b.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99999;padding:12px 18px;border:0;border-radius:999px;background:#6d4aff;color:#fff;font:600 15px system-ui,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.25);cursor:pointer;max-width:calc(100% - 32px)';
 b.onclick=function(){last(nv)};document.body.appendChild(b)}
 function sjekk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
-if(!j||!j.v)return;if(j.v===V&&(!B()||j.b===B()))return;if(rort)banner(j.v+j.b);else if(!document.querySelector('.hud'))last(j.v+j.b)}).catch(function(){})}
+if(!j||!j.v)return;if(j.v===V&&(!B()||j.b===B()))return;if(!rort)last(j.v+j.b);else banner(j.v+j.b)}).catch(function(){})}
 addEventListener('load',sjekk);
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')sjekk()});
 setInterval(sjekk,30*60*1000);})();
@@ -4474,14 +4474,14 @@ function finnOrd(q,L=ordliste()){const w=deler(q);if(!w.length)return L;const h=
 /* ---------- siden ---------- */
 let kropp=null,nr=0;
 function render(fane,q){if(fane)V.fane=fane;if(q!=null)V.q=q;if(!NOTAT())V.fane="ord";setFab("Oppslag","Annet",false,"Gi tilbakemelding");
-  const F=[["ord","Ordbok"],["stikk","Stikkord"],["notat","Notater"]];
+  const F=[["ord","Ordbok"],["stikk","Stikkord"],["notat","Notater"],["oppg","Oppgaver"]];
   kropp=el("div",{class:"op-kropp"});
   const tabs=NOTAT()?el("div",{class:"op-sub op-nop",role:"tablist","aria-label":"Oppslag"},F.map(([k,t])=>el("button",{role:"tab","aria-selected":V.fane===k?"true":"false",onclick:()=>{if(V.fane===k)return;V.fane=k;V.q="";tabs.querySelectorAll("button").forEach((b,i)=>b.setAttribute("aria-selected",F[i][0]===k?"true":"false"));tegn()},text:t}))):"";
   app.replaceChildren(el("div",{class:"op"},el("button",{class:"link op-nop op-tilb",onclick:()=>{goHome();scrollTo(0,0)},text:"← Tilbake"}),el("h1",{class:NOTAT()?"op-nop":"",text:NOTAT()?"Oppslag":"Ordbok"}),tabs,kropp));
   tegn();scrollTo(0,0)}
 /* notatene som egen side under «Forelesninger» (struktur.js) */
 function notatside(){V.fane="notat";V.q="";setFab("Mine notater","Annet",false,"Gi tilbakemelding");kropp=el("div",{class:"op-kropp"});app.replaceChildren();pageTop(app,false,"notat");app.append(el("div",{class:"op"},kropp));tegn()}
-const tegn=()=>{nr++;V.fane==="ord"?ordbok():notater(V.fane==="stikk")};
+const tegn=()=>{nr++;V.fane==="ord"?ordbok():V.fane==="oppg"?oppgaver():notater(V.fane==="stikk")};
 function sok(ph,f){let t=0;return el("input",{type:"search",class:"op-sok op-nop",placeholder:ph,"aria-label":ph,value:V.q,autocomplete:"off",oninput:e=>{V.q=e.target.value;clearTimeout(t);t=setTimeout(f,120)}})}
 
 /* ---------- ordbok ---------- */
@@ -4525,10 +4525,11 @@ async function notater(bareStikk){const n=nr;kropp.replaceChildren(el("p",{class
 let OPPG=null;
 const ren=h=>{const d=document.createElement("div");d.innerHTML=String(h||"").replace(/<\/(p|li|div|tr|h\d)>|<br\s*\/?>/gi," $&");return d.textContent.replace(/\s+/g," ").trim()};
 const flat=h=>String(h||"").replace(/<[^>]+>/g," ").replace(/&[a-z]+;/g," ").replace(/\*\*/g,"").toLowerCase();
-function finnOppg(q){const w=deler(q);if(!w.length)return [];
-  if(!OPPG)OPPG=BANK.map(b=>({b,q:shared.get(b.id)})).filter(x=>x.q).map(x=>({...x,t:flat(x.q.title),s:flat(x.q.stem+" "+(x.q.options||[]).map(o=>o.t).join(" ")),a:flat(x.q.fasit)}));
-  const pool=new Set(window.FANER?FANER.pool().map(b=>b.id):BANK.map(b=>b.id)),R=[[],[],[]];
-  for(const x of OPPG){if(!pool.has(x.b.id))continue;const i=har(x.s,w)?(har(x.t,w)?0:1):har(x.t+" "+x.s+" "+x.a,w)?2:-1;if(i>=0)R[i].push({b:x.b,q:x.q,fasit:i===2})}
+/* alle oppgavene man kan øve på, uten dem man har valgt bort */
+function alleOppg(){if(!OPPG)OPPG=BANK.map(b=>({b,q:shared.get(b.id)})).filter(x=>x.q).map(x=>({...x,t:flat(x.q.title),s:flat(x.q.stem+" "+(x.q.options||[]).map(o=>o.t).join(" ")),a:flat(x.q.fasit)}));
+  const pool=new Set(window.FANER?FANER.pool().map(b=>b.id):BANK.map(b=>b.id));return OPPG.filter(x=>pool.has(x.b.id))}
+function finnOppg(q){const w=deler(q),R=[[],[],[]];if(!w.length)return [];
+  for(const x of alleOppg()){const i=har(x.s,w)?(har(x.t,w)?0:1):har(x.t+" "+x.s+" "+x.a,w)?2:-1;if(i>=0)R[i].push({b:x.b,q:x.q,fasit:i===2})}
   return R.flat()}
 /* én oppgave: spørsmålet først, og fasiten når man ber om den */
 function oppgRad(x){const q=x.q,t=ren(typeof md==="function"?md(q.stem):q.stem),d=el("details",{class:"op-n op-oppg"},el("summary",{},el("b",{text:t.length>150?t.slice(0,t.lastIndexOf(" ",150))+" …":t}),
@@ -4541,6 +4542,17 @@ function oppgRad(x){const q=x.q,t=ren(typeof md==="function"?md(q.stem):q.stem),
     d.append(kropp)});
   return d}
 
+/* «Øv på …» for en liste med oppgaver. før = lukker vinduet først */
+function ovKnapp(P,f){const n=P.length,m=n>50?15:n;return el("button",{class:"op-ov",onclick:()=>{if(f)f();startSession(shuffle(P.map(x=>x.b)).slice(0,m),{scope:{ids:P.map(x=>x.b.id)},f:newFlt({count:m===n?-1:m})})},text:n===1?"Øv på denne":m===n?`Øv på alle ${n}`:`Øv på ${m} av ${tall(n)}`})}
+/* fanen «Oppgaver»: alle oppgavene i én liste, med søk og tema */
+function oppgaver(){let vis=20;const tema=t=>String(t).replace(/^Tema [\d–-]+: /,""),alle=alleOppg(),T=[...new Set(alle.map(x=>x.q.tema))].sort((a,b)=>kol.compare(tema(a),tema(b)));if(!T.includes(V.otema))V.otema="";
+  const velg=el("select",{class:"lk-sel op-velg","aria-label":"Tema",onchange:e=>{V.otema=e.target.value;vis=20;mal()}},el("option",{value:"",text:"Alle temaer"}),T.map(t=>el("option",{value:t,selected:t===V.otema,text:tema(t)})));
+  const antall=el("p",{class:"hint",role:"status"}),liste=el("div",{class:"op-liste"}),mer=el("div"),ov=el("div");
+  const mal=()=>{const q=V.q.trim(),R=(q?finnOppg(q):alle).filter(x=>!V.otema||x.q.tema===V.otema),n=R.length;
+    antall.textContent=n?n===1?"1 oppgave":`${tall(n)} oppgaver`:"Ingen oppgaver passer. Prøv et annet ord eller et annet tema.";ov.replaceChildren(n&&(q||V.otema)?ovKnapp(R):"");liste.replaceChildren(...R.slice(0,vis).map(oppgRad));
+    const flere=()=>{if(n>vis)mer.replaceChildren(el("button",{onclick:()=>{const L=R.slice(vis,vis+30).map(oppgRad);vis+=30;liste.append(...L);flere();L[0].firstChild.focus({preventScroll:true})},text:`Vis flere (${tall(n-vis)} til)`}));else mer.replaceChildren()};flere()};
+  kropp.replaceChildren(el("p",{class:"hint op-nop",text:"Trykk på en oppgave for å lese den og se fasiten."}),el("div",{class:"op-rad op-nop"},sok("Søk i oppgaver og fasit",()=>{vis=20;mal()}),velg),el("div",{class:"op-antov"},antall,ov),liste,mer);mal()}
+
 /* ---------- «Slå opp» over siden man er på ---------- */
 /* Et vindu med ett søk i ord, egne notater og oppgaver. Midt i et sett eller en eksamen er oppgavene ikke med, for der kan svaret stå. Siden under blir stående, så et oppgavesett eller et notat man skriver på, forsvinner ikke. */
 let lukkPanel=null;
@@ -4550,14 +4562,14 @@ function panel(){if(lukkPanel)return;const fra=document.activeElement,sel=getSel
   const hele=(fane,tekst)=>el("button",{class:"link",onclick:()=>{const q=inn.value.trim();lukk(true);if(NOTAT())LEKW.lagre();render(fane,q)},text:tekst});
   const snutt=(x,w)=>{const s=[x.sum,x.stikk].filter(Boolean).map(e=>e.textContent).join(" ").replace(/\s+/g," "),i=Math.max(0,s.toLowerCase().indexOf(w[0])-40);return (i?"… ":"")+s.slice(i,i+130)+(s.length>i+130?" …":"")};
   const mal=()=>{const q=inn.value.trim(),w=deler(q);
-    if(!w.length){ut.replaceChildren(el("p",{class:"hint",text:NOTAT()?"Skriv et ord, en forkortelse eller noe fra notatene dine.":"Skriv et ord eller en forkortelse."}),fri?el("div",{class:"op-hele"},hele("ord","Hele ordboka →"),NOTAT()?[hele("stikk","Alle stikkordene →"),hele("notat","Alle notatene →")]:""):"");return}
+    if(!w.length){ut.replaceChildren(el("p",{class:"hint",text:NOTAT()?"Skriv et ord, en forkortelse eller noe fra notatene dine.":"Skriv et ord eller en forkortelse."}),fri?el("div",{class:"op-hele"},hele("ord","Hele ordboka →"),NOTAT()?[hele("stikk","Alle stikkordene →"),hele("notat","Alle notatene →"),hele("oppg","Alle oppgavene →")]:""):"");return}
     const O=finnOrd(q),N=A.map(x=>({...x,...x.lag()})).filter(x=>{const s=(x.tittel+" "+[x.sum,x.stikk].filter(Boolean).map(e=>e.textContent).join(" ")).toLowerCase();return har(s,w)});
-    const P=oppg?finnOppg(q):[],n=P.length,m=n>50?15:n;
+    const P=oppg?finnOppg(q):[],n=P.length;
     ut.replaceChildren(
       N.length?el("section",{},el("h3",{text:"Notatene dine"}),N.slice(0,5).map(x=>el("details",{class:"op-n"},el("summary",{},el("b",{text:x.tittel}),el("span",{class:"hint",text:snutt(x,w)})),el("div",{class:"op-not"},x.sum||"",x.stikk||"",fri&&x.apne?el("button",{class:"link",onclick:()=>{lukk(true);x.apne()},text:"Åpne forelesningen →"}):"")))):"",
       O.length?el("section",{},el("h3",{text:"Ord"}),el("dl",{class:"op-ord"},O.slice(0,vis).map(r=>el("div",{},el("dt",{text:r.o.slice(0,4).join(" / ")}),el("dd",{text:r.f})))),O.length>vis?el("button",{class:"link",onclick:()=>{vis+=40;mal()},text:`Vis flere (${tall(O.length-vis)} til)`}):""):"",
       n?el("section",{class:"op-opps"},el("h3",{text:n===1?"1 oppgave":`${tall(n)} oppgaver`}),P.slice(0,visO).map(oppgRad),n>visO?el("button",{class:"link op-flere",onclick:e=>{const f=visO;visO+=10;const L=P.slice(f,visO).map(oppgRad);e.target.before(...L);L[0].firstChild.focus();if(n>visO)e.target.textContent=`Vis flere (${tall(n-visO)} til)`;else e.target.remove()},text:`Vis flere (${tall(n-visO)} til)`}):"",
-        el("div",{},el("button",{class:"op-ov",onclick:()=>{lukk(true);if(NOTAT())LEKW.lagre();startSession(shuffle(P.map(x=>x.b)).slice(0,m),{scope:{ids:P.map(x=>x.b.id)},f:newFlt({count:m===n?-1:m})})},text:n===1?"Øv på denne":m===n?`Øv på alle ${n}`:`Øv på ${m} av ${tall(n)}`}))):"",
+        el("div",{},ovKnapp(P,()=>{lukk(true);if(NOTAT())LEKW.lagre()}))):"",
       !O.length&&!N.length&&!n?el("p",{class:"hint",text:"Ingen treff. Prøv et annet ord eller en kortere del av ordet."}):"")};
   const tast=e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();lukk();return}
     if(e.key==="Tab"){const F=[...boks.querySelectorAll("button,input,summary,a[href],[tabindex='0']")].filter(x=>x.offsetParent),i=F.indexOf(document.activeElement),n=e.shiftKey?(i<=0?F.length-1:-1):(i===F.length-1?0:-1);if(n>=0){e.preventDefault();F[n].focus()}}
@@ -4589,9 +4601,10 @@ document.head.append(el("style",{text:`
 .op-ptopp{position:sticky;top:0;z-index:2;display:flex;gap:8px;align-items:center;background:inherit;padding:16px 0 10px}.op-ptopp .op-sok{flex:1;font-size:16px}.op-ptopp .op-sok:focus{outline:2px solid var(--ink);outline-offset:-1px;box-shadow:none}.op-ptopp .op-sok::-webkit-search-cancel-button{display:none}.op-treff h3{font-size:.85rem;color:var(--muted);margin:14px 0 6px}.op-treff .op-ord>div{grid-template-columns:1fr}.op-hele{display:grid;justify-items:start}.op-hele .link{padding:0;min-height:40px}
 .op-n{background:var(--card,#fff);border:1px solid var(--line);border-radius:12px;margin-bottom:8px}.op-n summary{cursor:pointer;padding:10px 14px;list-style:none}.op-n summary::-webkit-details-marker{display:none}.op-n summary .hint{display:block;margin:2px 0 0}.op-n[open] summary .hint{display:none}.op-n .op-not{border:none;padding:0 14px 12px;margin:0}
 .op-om{display:block;margin-top:3px;font-size:.84rem;color:var(--muted)}.op-oppg summary b{font-weight:600;line-height:1.4}.op-oppg[open] summary b{display:none}.op-oppg[open] summary .op-om{margin:0}.op-ok .opt{cursor:default}.op-ok .fasit{margin-top:12px}.op-ok .opt{border-radius:12px}.op-kl{margin-top:8px}.op-ok>button{display:block}.op-ok>button,.op-ov{margin-top:10px;min-height:40px;padding:6px 14px}.op-opps .link{display:block}
+.op-antov{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:6px 0 10px;min-height:44px}.op-antov .hint,.op-antov .op-ov{margin:0}
 .op-apen .gltip{z-index:9500}.op-lup{display:inline-flex;align-items:center;justify-content:center}html.op-apen{overflow:hidden;scrollbar-gutter:stable}
 @media (min-width:900px){body:has(.op-tilb) main{max-width:900px}}
-@media (max-width:560px){.op-ord>div{grid-template-columns:1fr}.op-velg{flex:1 1 100%}}
+@media (max-width:560px){.op-sub{gap:clamp(6px,4vw,20px)}@media (max-width:350px){.op-sub button{padding:8px 0;font-size:.92rem}}.op-ord>div{grid-template-columns:1fr}.op-velg{flex:1 1 100%}}
 @media print{body:has(.op)>*:not(#app),.op-nop{display:none!important}body:has(.op),html:has(.op){background:none!important}body:has(.op) main{max-width:none;padding:0}.op-bareut{display:block}.op-not{border:none;padding:0;margin:0 0 14px}.op-not h3,.op-not h4,.op-dok h2{break-after:avoid}}
 `}));
 window.OPPSLAG={panel,knapp,render,notater:notatside,ordliste,finnOrd};
@@ -4848,7 +4861,7 @@ function alle(){const nr=t=>parseInt((/^Tema (\d+)/.exec(t)||[])[1]||0),R=temaer
 
 /* ---------- oppslag ---------- */
 const O=window.OPPSLAG,opn=(f,q)=>()=>O.render(f,q||"");
-const oppslag=()=>P6?kort("Oppslag",hint("Bla og søk i alt som er samlet på ett sted."),el("div",{class:"wg-op"},[["ord","Ordbok"],["stikk","Mine stikkord"],["notat","Mine notater"]].map(([f,t])=>el("button",{onclick:opn(f),text:t}))))
+const oppslag=()=>P6?kort("Oppslag",hint("Bla og søk i alt som er samlet på ett sted."),el("div",{class:"wg-op"},[["ord","Ordbok"],["stikk","Mine stikkord"],["notat","Mine notater"],["oppg","Alle oppgaver"]].map(([f,t])=>el("button",{onclick:opn(f),text:t}))))
   :kort("Ordbok",hint("Alle ord og forkortelser som er forklart på siden."),el("div",{class:"wg-op"},el("button",{onclick:opn("ord"),text:"Åpne ordboka"})));
 /* ett felt som finner ord, egne notater og oppgaver */
 let sokQ="";

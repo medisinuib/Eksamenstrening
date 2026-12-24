@@ -1,4 +1,5 @@
 [
+{"d": null, "k": null, "p": "I «Slå opp» og «Oppslag» kunne du bla i ordbok, stikkord og notater, men ikke i alle oppgavene.", "e": "«Oppslag» har fått fanen «Oppgaver». Der kan du søke i alle oppgavene, velge tema, lese dem, se fasiten og øve på dem du finner. Du kommer dit fra «Alle oppgavene» i «Slå opp».", "f": 0},
 {"d": null, "k": null, "p": "Når du øvde OSKE alene, sto pasientens svar skrevet til pasienten («Du er 70 år»), selv om det er du som undersøker.", "e": "Nå står det «Pasienten er 70 år» når du øver alene. «Du» brukes bare om deg som leser.", "f": 0},
 {"d": null, "k": null, "p": "Ble siden lastet på nytt midt i en OSKE-stasjon, kom du til «I dag», og den som var pasient, mistet informasjonen.", "e": "Siden åpner nå rett på det samme stedet, både for pasient, student og sensor. Går du ut, ligger det en «Fortsett der du slapp»-knapp på OSKE-siden.", "f": 0},
 {"d": null, "k": null, "p": "«Gjett diagnosen» kunne ikke legges på dine egne faner.", "e": "Du kan nå velge boksen «Dagens pasient» når du lager eller endrer en fane.", "f": 0},
