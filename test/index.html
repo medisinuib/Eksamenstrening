@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
-(function(){var V='13b5beedb4a1',rort=false;function B(){return window.BANKV||''}
+(function(){var V='898ad8756678',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -467,15 +467,19 @@ function pageTop(A,oldBody,act){HOME=act;
   {let hid=false;try{hid=!!localStorage.getItem("disclHidden")}catch(e){}if(!hid){const dp=el("div",{class:"hint disclaimer discl"},el("span",{text:"Laget av en medstudent, ikke offisielt fra UiB. Oppgavene fra forelesningene og alle forklaringene er skrevet med hjelp av KI og kan inneholde feil. Ser du noe rart, si fra med 💬-knappen nede til høyre."}),el("button",{class:"ghost","aria-label":"Skjul (teksten står alltid nederst på siden)",title:"Skjul. Teksten står alltid nederst på siden.",onclick:()=>{try{localStorage.setItem("disclHidden","1")}catch(e){}dp.remove()},text:"✕"}));A.append(dp)}}
   if(!oldBody)A.append(navTabs(act));
 }
-/* Endringsloggen ligger i oppdateringer.json. Nye rader legges øverst; uten dato vises de under «Kommer snart». */
+/* Endringsloggen ligger i oppdateringer.json. Nye rader legges øverst; uten dato vises de under «Kommer snart».
+   På testsiden setter deploy_test.py feltet t (dag og klokkeslett) på radene uten dato, for der er alt det nye allerede gjort. */
 async function renderUpdates(){
   let R;try{const x=await fetch("oppdateringer.json?t="+Date.now());if(!x.ok)throw 0;R=await x.json()}catch(e){return toast("Fikk ikke hentet oppdateringene. Sjekk nettet og prøv igjen.")}
-  let all=false;setFab("Oppdateringer","Annet",false,"Gi tilbakemelding");
+  const alle={};setFab("Oppdateringer","Annet",false,"Gi tilbakemelding");
   const box=el("div"),dato=d=>new Date(d+"T12:00").toLocaleDateString("no",{day:"numeric",month:"long",year:"numeric"}),uf=p=>p.replace(/^(?:(?:Tilbakemelding|Mål|Problem): *)?(.)/,(m,b)=>b.toUpperCase());
   const tab=L=>el("table",{class:"updt"},el("thead",{},el("tr",{},["Når","Problem, mål eller tilbakemelding","Endring"].map(t=>el("th",{scope:"col",text:t})))),
-    el("tbody",{},L.map(x=>el("tr",{},el("td",{class:"updn"},x.d?dato(x.d):"Kommer",x.k?el("span",{text:"kl. "+x.k.replace(":",".")}):""),el("td",{text:uf(x.p)}),el("td",{text:x.e})))));
-  const paint=()=>{const K=R.filter(x=>!x.d),F=R.filter(x=>x.d),V=all?F:F.slice(0,15);
-    box.replaceChildren(...[K.length?el("h2",{text:"Kommer snart"}):"",K.length?tab(K):"",el("h2",{text:"Gjort"}),tab(V),F.length>V.length?el("button",{style:"margin-top:12px",onclick:()=>{all=true;paint()},text:`Vis alle (${F.length})`}):""].filter(Boolean))};
+    el("tbody",{},L.map(x=>el("tr",{},el("td",{class:"updn"},x.d?dato(x.d):x.t?dato(x.t.slice(0,10)):"Kommer",x.k||x.t?el("span",{text:"kl. "+(x.k||x.t.slice(11)).replace(":",".")}):""),el("td",{text:uf(x.p)}),el("td",{text:x.e})))));
+  /* høyst 15 rader av gangen under hver overskrift */
+  const del=(tit,F,hint)=>{if(!F.length)return [];const V=alle[tit]?F:F.slice(0,15);
+    return [el("h2",{text:tit}),hint?el("p",{class:"hint",text:hint}):"",tab(V),F.length>V.length?el("button",{style:"margin-top:12px",onclick:()=>{alle[tit]=true;paint()},text:`Vis alle (${F.length})`}):""]};
+  const paint=()=>{const T=R.filter(x=>!x.d&&x.t).sort((a,b)=>a.t<b.t?1:a.t>b.t?-1:0);
+    box.replaceChildren(...[...del("Kommer snart",R.filter(x=>!x.d&&!x.t)),...del("Gjort på testsiden",T,"Dette er ferdig og kan prøves her. Det kommer på den vanlige siden senere."),...del(T.length?"Gjort på den vanlige siden":"Gjort",R.filter(x=>x.d))].filter(Boolean))};
   app.replaceChildren(el("button",{class:"link",onclick:()=>goHome(),text:"← Tilbake"}),el("h1",{text:"Nyeste oppdateringer"}),
     el("p",{text:"Her er en oversikt over de viktigste endringene på siden. Siden lages av en medstudent og blir bedre av tilbakemeldinger fra oss som bruker den. Ser du noe som er feil, eller savner du noe, så si fra med 💬-knappen nede til høyre. Plutselig havner forslaget ditt her!"}),
     el("p",{class:"hint"},"Vil du se hvordan siden er laget? ",el("a",{href:"https://github.com/medisinuib/Eksamenstrening",target:"_blank",rel:"noopener",text:"All koden ligger åpent på GitHub"}),", også hver enkelt endring."),box);
