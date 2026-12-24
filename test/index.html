@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
-(function(){var V='898ad8756678',rort=false;function B(){return window.BANKV||''}
+(function(){var V='be49eba16462',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -5655,6 +5655,18 @@ const ant=(n,a,b)=>`${n} ${n===1?a:b}`,poeng=(p,m)=>`${p} av ${m} poeng`;
 const trekk=L=>L[Math.floor(Math.random()*L.length)];
 const rydd=g=>{if(g.nu&&(!Array.isArray(g.nu.ids)||g.nu.ids.some(i=>!st(i)))){g.nu=null;skriv(g)}if(g.med&&(!Array.isArray(g.med.ids)||g.med.ids.some(i=>!st(i)))){g.med=null;skriv(g)}if(g.sist&&!st(g.sist.id)){g.sist=null;skriv(g)}return g};
 
+/* ---------- lagring på kontoen (sync.js) ---------- */
+/* Bare forsøkene (kryss, poeng og refleksjon) følger kontoen. Runden som pågår, og «Repeter» blir på enheten.
+   Et forsøk kjennes igjen på tidspunkt og stasjon. Er refleksjonen endret på to enheter, gjelder den nyeste (feltet e).
+   til() tar de nyeste forsøkene, høyst 150 000 tegn, så det er plass til notatene i det samme dokumentet. */
+const tilSky=()=>{if(window.FBSYNC)FBSYNC.changed()};
+const synk={slaa(a,b){const m=new Map();for(const x of [...(a||[]),...(b||[])]){if(!x||typeof x.d!=="number"||typeof x.id!=="string")continue;const k=x.d+"|"+x.id,y=m.get(k);if(!y||(x.e||0)>(y.e||0))m.set(k,x)}
+    const L=[...m.values()].sort((x,y)=>x.d-y.d||(x.id<y.id?-1:1));let n=0,i=L.length;while(i>0&&(n+=JSON.stringify(L[i-1]).length)<150000)i--;return L.slice(i)},
+  til:()=>synk.slaa(les().h),
+  fra(H){const g=les(),m=new Map(g.h.map(x=>[x.d+"|"+x.id,x])),dag=ms=>{const d=new Date(ms);return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
+    for(const x of H){const k=x.d+"|"+x.id,y=m.get(k);if(!y||(x.e||0)>(y.e||0))m.set(k,x)}g.h=[...m.values()].sort((x,y)=>x.d-y.d).slice(-1000);
+    const n={};for(const x of g.h){n[x.id]=(n[x.id]||0)+1;const o=g.r[x.id];if(!o||dag(x.d)>=o.d)g.r[x.id]={d:dag(x.d),p:x.p,m:x.m,n:Math.max(o?o.n:0,n[x.id])}}skriv(g)}};
+
 /* ---------- der man er nå, hvis siden lastes på nytt ---------- */
 const HER="oskeher";let herEl=null;
 function husk(v){herEl=app.firstElementChild;try{sessionStorage.setItem(HER,JSON.stringify({...v,t:Date.now()}))}catch(e){}}
@@ -5735,18 +5747,19 @@ function historikk(g){const H=g.h.filter(x=>st(x.id));if(!H.length)return "";
   return el("section",{class:"card sp-hist"},el("h3",{text:"Slik har det gått"}),el("p",{class:"hint",text:"Åpne et forsøk for å se hva du fikk med deg, og hva som manglet."}),el("ul",{class:"sp-liste os-trykk"},G.slice(0,5).map(rad)),G.length>5?SPILL.mer(`Vis ${G.length-5} eldre`,el("ul",{class:"sp-liste os-trykk"},G.slice(5).map(rad))):"")}
 /* egne ord til ett forsøk (felt n) eller en hel prøve-OSKE (felt rn på den første stasjonen). Lagres mens man skriver. */
 function refleksjon(d,felt){const x=les().h.find(x=>x.d===d);if(!x)return "";const v=x[felt]||["",""],ok=el("span",{class:"hint",role:"status"});
-  const f=(i,navn)=>{const id="osr"+i,a=el("textarea",{id,rows:"3",maxlength:"2000",oninput:()=>{v[i]=a.value;const g=les(),y=g.h.find(y=>y.d===d);if(!y)return;if(v[0].trim()||v[1].trim())y[felt]=v;else delete y[felt];skriv(g);ok.textContent="Lagret"}});a.value=v[i];return el("div",{},el("label",{for:id,text:navn}),a)};
-  return el("section",{class:"card os-ref"},el("h3",{text:"Min refleksjon"}),el("p",{class:"hint",text:"Valgfritt. Skriv gjerne etter at du har fått tilbakemelding. Lagres bare i denne nettleseren."}),f(0,"Dette gikk bra"),f(1,"Dette vil jeg gjøre annerledes neste gang"),ok)}
+  const f=(i,navn)=>{const id="osr"+i,a=el("textarea",{id,rows:"3",maxlength:"2000",oninput:()=>{v[i]=a.value;const g=les(),y=g.h.find(y=>y.d===d);if(!y)return;if(v[0].trim()||v[1].trim())y[felt]=v;else delete y[felt];y.e=Date.now();skriv(g);tilSky();ok.textContent="Lagret"}});a.value=v[i];return el("div",{},el("label",{for:id,text:navn}),a)};
+  return el("section",{class:"card os-ref"},el("h3",{text:"Min refleksjon"}),el("p",{class:"hint",text:"Valgfritt. Skriv gjerne etter at du har fått tilbakemelding. Ikke skriv navn eller annet privat. "+(window.FBSYNC&&FBSYNC.on()?"Lagres på kontoen din.":window.FBSYNC?"Lagres i denne nettleseren. Logg inn for å ha det på alle enheter.":"Lagres i denne nettleseren.")}),f(0,"Dette gikk bra"),f(1,"Dette vil jeg gjøre annerledes neste gang"),ok)}
+/* hele sjekklisten, med det som ble krysset av og det som ikke ble det */
+const punkter=(s,kr)=>{let n=0;return el("div",{class:"os-pkt"},el("h3",{text:"Punkt for punkt"}),el("p",{class:"hint",text:"✓ krysset av, ✗ ikke krysset av"}),s.s.map(x=>el("div",{class:"os-p"},el("b",{text:x[0]}),el("ul",{},x.slice(1).map(t=>{const v=!!kr[n++];return el("li",{class:v?"ja":"nei"},el("span",{role:"img","aria-label":v?"Krysset av":"Ikke krysset av",text:v?"✓":"✗"}),el("span",{text:t}))})))))};
 /* en hel prøve-OSKE. r = runden */
 function rundeside(r){stopp();const L=les().h.filter(x=>x.r===r&&st(x.id));if(!L.length)return render();setFab("OSKE","Annet",false,"Gi tilbakemelding");
   app.replaceChildren(el("div",{class:"gj os"},tilb(),el("div",{class:"card gj-pas"},el("p",{class:"gj-res",text:nar(L[0].d)}),el("h2",{class:"gj-dx",tabindex:"-1",text:"Prøve-OSKE: "+poeng(sum(L.map(x=>x.p)),sum(L.map(x=>x.m)))}),
     el("ul",{class:"sp-liste os-trykk"},L.map(x=>trykkrad(st(x.id).t,()=>gjennom(x.d),poeng(x.p,x.m))))),refleksjon(L[0].d,"rn")));husk({v:"hr",d:r});app.querySelector(".gj-dx").focus({preventScroll:true});scrollTo(0,0)}
 /* én tidligere gjennomføring. d = tidspunktet, som er unikt */
 function gjennom(d){stopp();const g=les(),x=g.h.find(x=>x.d===d),s=x&&st(x.id);if(!s)return render();setFab("OSKE: "+s.t,"Annet",false,"Gi tilbakemelding om denne stasjonen");
-  const kr=x.k&&lesKode(s,x.k),D=deler(s),L=v=>el("ul",{class:"gj-naer"},D.filter((_,i)=>!!kr[i]===v).map(y=>el("li",{},el("b",{text:y.h+": "}),y.t))),andre=g.h.filter(y=>y.id===x.id&&y.d!==d).reverse();
+  const kr=x.k&&lesKode(s,x.k),andre=g.h.filter(y=>y.id===x.id&&y.d!==d).reverse();
   app.replaceChildren(el("div",{class:"gj os"},x.r?el("button",{class:"link gj-tilb",onclick:()=>rundeside(x.r),text:"← Tilbake til hele prøven"}):tilb(),el("div",{class:"card gj-pas"},el("p",{class:"gj-res",text:[nar(d),HVN[x.hv]].filter(Boolean).join(" · ")}),el("h2",{class:"gj-dx",tabindex:"-1",text:s.t}),el("p",{class:"os-hp",text:poeng(x.p,x.m)}),
-    !kr?el("p",{class:"hint",text:x.k?"Sjekklisten er endret siden den gangen, så kryssene kan ikke vises.":"Kryssene ble ikke lagret den gangen. Fra nå av blir de det."}):x.p<x.m?[el("h3",{text:"Dette manglet"}),L(false)]:el("p",{text:"Du fikk med deg alt."}),
-    kr&&x.p?el("details",{},el("summary",{text:`Dette fikk du med deg (${x.p})`}),L(true)):"",el("details",{},el("summary",{text:"Se oppgaven"}),el("p",{text:s.o}),s.g.length?liste(s.g):"",s.q.length?el("ol",{},s.q.map(t=>el("li",{text:t}))):"",s.tab?tabell(s.tab):"")),refleksjon(d,"n"),
+    !kr?el("p",{class:"hint",text:x.k?"Sjekklisten er endret siden den gangen, så kryssene kan ikke vises.":"Kryssene ble ikke lagret den gangen. Fra nå av blir de det."}):[x.p<x.m?"":el("p",{text:"Du fikk med deg alt."}),punkter(s,kr)],el("details",{},el("summary",{text:"Se oppgaven"}),el("p",{text:s.o}),s.g.length?liste(s.g):"",s.q.length?el("ol",{},s.q.map(t=>el("li",{text:t}))):"",s.tab?tabell(s.tab):"")),refleksjon(d,"n"),
     andre.length?el("section",{class:"card sp-hist os-andre"},el("h3",{text:"Andre ganger du har gjort stasjonen"}),el("ul",{class:"sp-liste os-trykk"},andre.map(y=>trykkrad(poeng(y.p,y.m),()=>gjennom(y.d),nar(y.d))))):"",
     el("button",{class:"primary os-neste",onclick:()=>startAlene(s),text:"Ta stasjonen på nytt"}),forklaring(s)));husk({v:"hist",d});app.querySelector(".gj-dx").focus({preventScroll:true});scrollTo(0,0)}
 
@@ -5831,12 +5844,12 @@ function sjekk(nu){const s=st(nu.ids[nu.i]);setFab("OSKE: "+s.t,"Annet",false,"G
 function lagre(nu){if(!nu.sm)nu.hd=noter(nu.ids[nu.i],kryss(nu,st(nu.ids[nu.i])),nu.ids.length>1?"prove":nu.to?"to":"alene",nu.ids.length>1&&nu.t0)}
 function noter(id,kr,hv,runde){const g=les(),s=st(id),D=dagNr(),o=g.r[id];g.r[id]={d:D,p:sum(kr),m:kr.length,n:(o?o.n:0)+1};
   g.h=[...g.h,{d:Math.max(Date.now(),(g.h.length?g.h[g.h.length-1].d:0)+1),id,p:sum(kr),m:kr.length,k:kode(kr),hv,...(runde?{r:runde}:{})}].slice(-1000);
-  deler(s).forEach((x,i)=>{const k=[id,x.i,x.j].join("|");if(!kr[i])g.gl[k]={s:0,d:D+TRINN[0]}});skriv(g);return g.h[g.h.length-1].d}
+  deler(s).forEach((x,i)=>{const k=[id,x.i,x.j].join("|");if(!kr[i])g.gl[k]={s:0,d:D+TRINN[0]}});skriv(g);tilSky();return g.h[g.h.length-1].d}
 function slutt(nu){const S=nu.ids.map(id=>({s:st(id),kr:kryss(nu,st(id))})),p=S.reduce((a,x)=>a+sum(x.kr),0),m=S.reduce((a,x)=>a+x.kr.length,0),glemt=m-p,en=S.length===1;setFab("OSKE","Annet",false,"Gi tilbakemelding");
   const g=les();if(g.nu&&g.nu.fase==="slutt"){g.nu=null;skriv(g)}
   app.replaceChildren(el("div",{class:"gj os"},el("div",{class:"card gj-pas"},el("p",{class:"gj-res",text:nu.sm&&en?"Stasjonen er ferdig":en?S[0].s.t:"Prøve-OSKE er ferdig"}),el("h2",{class:"gj-dx",tabindex:"-1",text:poeng(p,m)}),
     en?"":el("ul",{class:"os-res"},S.map(x=>el("li",{},el("span",{text:x.s.t}),el("b",{text:poeng(sum(x.kr),x.kr.length)})))),
-    nu.sm?el("p",{text:"Resultatet er ikke lagret på denne telefonen. La studenten skanne koden for å ta det med seg."}):el("p",{class:"hint",text:glemt?`${ant(glemt,"sjekkpunkt","sjekkpunkter")} du ikke krysset av, kommer tilbake under «Repeter», første gang i morgen.`:"Du fikk med deg alt."})),
+    nu.sm?el("p",{text:"Resultatet er ikke lagret på denne telefonen. La studenten skanne koden for å ta det med seg."}):el("p",{class:"hint",text:glemt?`${ant(glemt,"sjekkpunkt","sjekkpunkter")} du ikke krysset av, kommer tilbake under «Repeter», første gang i morgen.`:"Du fikk med deg alt."}),en?punkter(S[0].s,S[0].kr):""),
     nu.sm?delBoks(en?"Resultatet til studenten":"Resultatet for hele runden","#oskeres="+S.map(x=>x.s.id+"."+kode(x.kr)).join(".")):en?refleksjon(nu.hd,"n"):refleksjon((g.h.find(x=>x.r&&x.r===nu.t0)||{}).d,"rn"),
     el("div",{class:"gj-knapper"},(nu.sm||nu.to)&&en?el("button",{class:"primary",onclick:()=>{const s=neste(J.st.filter(s=>s.kat!=="Tolkning"&&s.p.length&&s.id!==S[0].s.id));nu.to?delRolle(s,ROLLE.ss.ny):nu.pas?delRolle(s,ROLLE.sp.ny):rolle(s,true)},text:"Bytt roller og ta en ny"}):"",el("button",{class:(nu.sm||nu.to)&&en?"":"primary",onclick:()=>render(),text:"Til OSKE-siden"}))));husk({v:"slutt",nu});app.querySelector(".gj-dx").focus({preventScroll:true});scrollTo(0,0)}
 
@@ -5904,7 +5917,9 @@ const lydHint=()=>el("p",{class:"hint",text:"Ha lyden på, slå av lydløs og la
 
 /* ---------- prøve-OSKE ---------- */
 function proveValg(){let n=4;const V=(navn,L,f)=>{const w=el("div",{class:"seg",role:"group","aria-label":navn},L.map(([v,t],i)=>el("button",{"aria-pressed":i===0?"true":"false",onclick:e=>{w.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b===e.currentTarget)));f(v);oppd()},text:t})));return el("div",{class:"os-rad"},el("span",{text:navn}),w)};
-  let sm=0,pas=0,to=0,etter=1,hvor=0;const tid=el("p",{class:"hint"}),tb=el("input",{type:"checkbox",onchange:()=>oppd()}),tbr=el("label",{class:"os-valg",hidden:true},tb,el("span",{text:"Fem minutter tilbakemelding etter hver stasjon"})),oppd=()=>{sm=hvor===3||hvor===2&&!to?1:0;pas=hvor===2&&!to?1:0;rv.hidden=hvor!==2;tbr.hidden=!sm;sjv.hidden=!!sm;const m=n*(10+(sm&&tb.checked?5:0));tid.textContent=`${sm||!etter?"Neste stasjon starter av seg selv. ":"Neste stasjon starter når du er ferdig med sjekklisten. "}Det tar ${m>=60?Math.floor(m/60)+(m<120?" time":" timer")+(m%60?" og "+m%60+" minutter":""):m+" minutter"}, og sjekklistene kommer i tillegg.`};
+  let sm=0,pas=0,to=0,etter=1,hvor=0;const tid=el("div",{class:"os-tidb"}),tb=el("input",{type:"checkbox",onchange:()=>oppd()}),tbr=el("label",{class:"os-valg",hidden:true},tb,el("span",{text:"Fem minutter tilbakemelding etter hver stasjon"})),oppd=()=>{sm=hvor===3||hvor===2&&!to?1:0;pas=hvor===2&&!to?1:0;rv.hidden=hvor!==2;tbr.hidden=!sm;sjv.hidden=!!sm;const eget=!sm,m=n*(etter&&eget||sm&&tb.checked?15:10),T=v=>v<=60?v+" minutter":Math.floor(v/60)+(v<120?" time":" timer")+(v%60?" og "+v%60+" minutter":""),rad=(a,b)=>el("li",{},el("span",{text:a}),el("b",{text:b}));
+    tid.replaceChildren(el("b",{class:"os-tb",text:"Hver stasjon"}),el("ul",{},rad("Lese oppgaven","2 min"),rad("Løse oppgaven","8 min"),eget&&etter?rad("Krysse av på sjekklisten og vurdere deg selv","ca. 5 min"):sm&&tb.checked?rad("Tilbakemelding fra sensor","5 min"):""),
+      el("p",{},el("b",{text:`${n} stasjoner tar ${eget&&etter?"omtrent ":""}${T(m)}.`}),eget&&etter?" Du bruker den tiden du trenger på sjekklisten. Neste stasjon starter når du går videre.":eget?` Stasjonene kommer rett etter hverandre, som på eksamen. Etterpå fyller du ut alle sjekklistene. Regn med omtrent ${T(n*5)} til det.`:tb.checked?" Sensor krysser av underveis. Neste stasjon starter av seg selv etter tilbakemeldingen.":" Sensor krysser av underveis. Neste stasjon starter av seg selv, og dere går gjennom resultatet til slutt."))};
   const sjv=V("Sjekklisten kommer",[[1,"Etter hver stasjon"],[0,"Til slutt"]],v=>etter=v),rv=V("Hvem er du",[[1,"Student"],[0,"Sensor og pasient"]],v=>{to=v});to=1;
   app.replaceChildren(el("div",{class:"gj os"},tilb(),el("div",{class:"card gj-pas"},el("h2",{class:"os-t",text:"Prøve-OSKE"}),el("p",{text:"Stasjonene er en blanding av undersøkelser, samtaler, prosedyrer og tolkning. På eksamen er det vanligvis 8 til 16 stasjoner."}),
     V("Antall stasjoner",[[4,"4"],[8,"8"],[12,"12"],[16,"16"]],v=>n=v),V("Hvem er med",[[0,"Bare jeg"],[2,"Vi er to"],[3,"Vi er tre"]],v=>{hvor=v}),rv,sjv,tbr,tid,el("p",{class:"hint",text:"På eksamen får du ikke tilbakemelding underveis."}),lydHint(),
@@ -5930,11 +5945,11 @@ async function lenke(h=location.hash){const m=h.match(/^#oske(res|runde)?=([a-z0
   stopp();const boks=el("div",{class:"gj os"});app.replaceChildren(boks);husk({v:"lenke",h});if(!await klar(boks,()=>lenke(h)))return true;const D=m[2].split("."),ut=()=>{render();toast("Lenken virker ikke lenger");return true};
   if(m[1]!=="res"){const rk=D.length>1&&!st(D[D.length-1])&&ROLLE[D[D.length-1]]?D.pop():"";if(!D.every(st)||(!m[1]&&D.length>1)||m[1]&&rk&&rk!=="ps"&&rk!=="se")return ut();m[1]?rundeRolle(D,rk):rk?spill(st(D[0]),rk):rolle(st(D[0]),true);return true}
   const R=[];if(D.length%2)return ut();for(let i=0;i<D.length;i+=2){const s=st(D[i]),kr=s&&lesKode(s,D[i+1]);if(!kr)return ut();R.push({s,kr})}
-  const en=R.length===1,alle=R.flatMap(x=>x.kr),mangler=x=>deler(x.s).filter((_,i)=>!x.kr[i]),liste1=L=>el("ul",{class:"gj-naer"},L.map(x=>el("li",{},el("b",{text:x.h+": "}),x.t)));setFab(en?"OSKE: "+R[0].s.t:"OSKE","Annet",false,"Gi tilbakemelding om denne stasjonen");
+  const en=R.length===1,alle=R.flatMap(x=>x.kr);setFab(en?"OSKE: "+R[0].s.t:"OSKE","Annet",false,"Gi tilbakemelding om denne stasjonen");
   boks.replaceChildren(el("div",{class:"card gj-pas"},el("p",{class:"gj-res",text:en?R[0].s.t:"Prøve-OSKE"}),el("h2",{class:"gj-dx",text:poeng(sum(alle),alle.length)}),
-    en?(mangler(R[0]).length?[el("h3",{text:"Dette manglet"}),liste1(mangler(R[0]))]:el("p",{text:"Du fikk med deg alt."})):"",
+    en?punkter(R[0].s,R[0].kr):"",
     el("p",{class:"hint",text:"Vil du lagre resultatet på denne telefonen? Da kommer det som manglet, tilbake under «Repeter»."}),el("div",{class:"gj-knapper"},el("button",{class:"primary",onclick:()=>{const T=Date.now();let d;R.forEach(x=>{d=noter(x.s.id,x.kr,en?"to":"prove",!en&&T)});const g=les();g.med=null;g.sist=null;skriv(g);en?gjennom(d):rundeside(T);toast("Lagret")},text:"Lagre"}),el("button",{onclick:()=>render(),text:"Ikke lagre"}))),
-    ...(en?[forklaring(R[0].s)]:R.map(x=>el("details",{class:"card os-mini"},el("summary",{text:`${x.s.t}: ${poeng(sum(x.kr),x.kr.length)}`}),mangler(x).length?[el("h3",{text:"Dette manglet"}),liste1(mangler(x))]:el("p",{text:"Du fikk med deg alt."}),forklaring(x.s)))));return true}
+    ...(en?[forklaring(R[0].s)]:R.map(x=>el("details",{class:"card os-mini"},el("summary",{text:`${x.s.t}: ${poeng(sum(x.kr),x.kr.length)}`}),punkter(x.s,x.kr),forklaring(x.s)))));return true}
 addEventListener("hashchange",()=>{lenke()});
 
 document.head.append(el("style",{text:`
@@ -5943,6 +5958,8 @@ document.head.append(el("style",{text:`
 .os-t{font-size:1.25rem;margin:0 0 6px}.os-o{font-size:1.1rem;margin:0}.os .gj-pas ul,.os .gj-pas ol,.os-mini ul,.os-mini ol,.os-funn ul{padding-left:22px;margin:4px 0 0}.os .gj-pas li,.os-mini li,.os-funn li{margin:5px 0}.os .gj-pas{margin-bottom:12px}
 .os-neste{display:block;margin-top:14px;min-height:48px}.os-nr{margin:0 0 6px}.os-urk[hidden]{display:none}.os-urk{margin:0 0 12px}.os-dropp{padding-left:0!important;color:var(--ink)!important;text-decoration:underline}
 .os-funn,.os-mini{margin-bottom:12px}.os-funn details{margin-bottom:10px;padding:10px 16px}.os details>summary{cursor:pointer;min-height:36px;padding:6px 0;font-weight:600}.os-mini{padding:8px 16px}.os-alle h3{font-size:1rem;margin:14px 0 2px}.os-pleier h3{font-size:1rem;margin:14px 0 2px}.os-pleier p{margin:4px 0 8px}.os .os-pleier{margin:-6px 0 14px}.os-pleier ul{list-style:disc;margin:4px 0 8px;padding-left:20px}.os-pleier li{display:list-item;border:0;padding:1px 0}.os-pleier table{border-collapse:collapse;width:100%;max-width:520px;margin:8px 0}.os-pleier th,.os-pleier td{padding:5px 0 5px 12px;border-top:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}.os-pleier thead th{border-top:0}.os-pleier tr>:first-child{text-align:left;padding-left:0}.os-pleier tbody th{font-weight:400}.os .os-fold{margin:0 0 12px;padding:14px 18px}.os .os-fold>summary{display:flex;align-items:center;gap:14px;list-style:none;padding:0;min-height:44px}.os-fold>summary::-webkit-details-marker{display:none}.os-fold>summary>div{flex:1;min-width:0}.os-fold>summary b{display:block;font-weight:600;font-size:1.05rem}.os-fold>summary .hint{display:block;font-weight:400;margin-top:2px}.os-vis{flex:none;box-sizing:border-box;min-width:92px;padding:9px 14px;text-align:center;font-weight:600;color:var(--acc-ink);border:1px solid var(--line);border-radius:10px}.os-vis::before{content:"Vis ▾"}.os-fold[open] .os-vis::before{content:"Skjul ▴"}.os-fold>summary:hover .os-vis{border-color:var(--acc-ink)}.os-fold[open]>summary{margin-bottom:10px}.os-alle ul{list-style:none;margin:4px 0 0;padding:0}.os-alle li{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);padding:3px 0}.os-trykk li{position:relative;flex-wrap:nowrap;align-items:center;padding:8px 6px;margin:0 -6px;border-radius:0}.os-trykk li>div{flex:1;min-width:0}.os-trykk .link{display:block;min-height:0;padding:0;font-size:1rem;font-weight:600}.os-trykk .link::after{content:"";position:absolute;inset:0}.os-trykk .hint{display:block}.os-se{flex:none;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-weight:600;color:var(--acc-ink);font-size:.9rem}.os-trykk .os-ng{margin:0!important}@media (hover:hover){.os-trykk li:hover{background:var(--acc-soft)}.os-trykk li:hover .os-se{border-color:var(--acc-ink)}}
+.os-pkt h3{margin-bottom:0}.os-pkt .os-p>b{padding-top:3px}.os .gj-pas .os-pkt ul,.os-mini .os-pkt ul{list-style:none;padding:0;margin:0}.os .os-pkt li{display:flex;gap:10px;margin:0!important;padding:3px 0}.os-pkt li>span:first-child{flex:none;width:1.1em;font-weight:700;text-align:center}.os-pkt .ja>span:first-child{color:var(--ok)}.os-pkt .nei>span:first-child{color:var(--bad)}.os-pkt .nei>span:last-child{font-weight:600}
+.os-tidb{margin:16px 0 10px;padding:12px 14px;border:1px solid var(--line);border-radius:12px}.os .gj-pas .os-tidb ul{list-style:none;padding:0;margin:4px 0 8px}.os .os-tidb li{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:5px 0;margin:0!important}.os-tidb li b{white-space:nowrap}.os-tidb p{margin:0}
 .os-dl{margin:4px 0}.os-dl dt{font-weight:600;margin-top:8px}.os-dl dd{margin:2px 0 0}
 .os-tab{overflow-x:auto;margin:12px 0 4px}.os-tab table{border-collapse:collapse;min-width:min(100%,420px)}.os-tab th,.os-tab td{text-align:left;padding:7px 14px 7px 0;border-bottom:1px solid var(--line)}.os-tab th{color:var(--muted);font-weight:600}
 .os-sjh{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.os-p{border-top:1px solid var(--line);padding:9px 0;display:grid;grid-template-columns:minmax(120px,190px) 1fr;gap:4px 14px}.os-p>b{padding-top:5px}.os-p label{display:flex;gap:10px;padding:5px 0;cursor:pointer;min-height:34px}.os-p input,.os-valg input{width:22px;height:22px;flex:none;margin:0;accent-color:#2f2942}
@@ -5959,7 +5976,7 @@ document.head.append(el("style",{text:`
 @media (max-width:640px){.lk-sub[aria-label="Øv"]{gap:10px!important}.lk-sub[aria-label="Øv"] button{font-size:.86rem!important}}
 @media (max-width:400px){.lk-sub[aria-label="Øv"]{gap:8px!important}.lk-sub[aria-label="Øv"] button{font-size:.78rem!important}}
 `}));
-window.OSKE={render,lenke,fortsett};
+window.OSKE={render,lenke,fortsett,synk};
 })();
 
 </script>
@@ -6133,17 +6150,20 @@ F.hold=readHold();if(F.hold)F.gone=true;
 const _set=store.set;
 store.set=function(k,v){if(F.gone)return;if(k==="lmg"&&!F.applying)_set("lmgt",Date.now());_set(k,v);if(KEYS[k]&&!F.applying)schedule()};
 async function local(){const o={q:qhist,s:shist,r:CLOUD.resetAt||0};
-  if(window.LEKSYNC){o.chk=store.get("lchk",{});o.mg=store.get("lmg",null);o.mgt=store.get("lmgt",0);o.notes=await LEKSYNC.notes()}return o}
+  if(window.LEKSYNC){o.chk=store.get("lchk",{});o.mg=store.get("lmg",null);o.mgt=store.get("lmgt",0);o.notes=await LEKSYNC.notes()}
+  if(window.OSKE&&OSKE.synk){const h=OSKE.synk.til();if(h.length)o.os=h}return o}
 function mergeChk(a,b){const o=Object.assign({},a||{});for(const[k,v]of Object.entries(b||{}))if(typeof v==="number"&&(!(k in o)||Math.abs(v)>Math.abs(o[k])))o[k]=v;return o}
 function mergeNotes(a,b){const o=Object.assign({},a||{});for(const[k,n]of Object.entries(b||{}))if(n&&typeof n==="object"&&(!o[k]||(n.t||0)>(o[k].t||0)))o[k]=n;return o}
 function merge(R,L){if(!R)return L;const r=Math.max(+R.r||0,L.r||0),o={r,q:mergeQ(R.q,L.q,r),s:mergeS(R.s,L.s,r)};
   if(L.chk||R.chk){o.chk=mergeChk(R.chk,L.chk);const ny=(+R.mgt||0)>(L.mgt||0)||(L.mg==null&&R.mg!=null);o.mg=ny?R.mg:L.mg;o.mgt=ny?(+R.mgt||0):(L.mgt||0);o.notes=mergeNotes(R.notes,L.notes)}
+  if(L.os||R.os)o.os=window.OSKE&&OSKE.synk?OSKE.synk.slaa(R.os,L.os):R.os||L.os; /* OSKE-forsøkene, bare MED6 */
   return o}
 const sort=x=>x&&typeof x==="object"&&!Array.isArray(x)?Object.keys(x).sort().reduce((a,k)=>(a[k]=sort(x[k]),a),{}):x;
 const same=(a,b)=>JSON.stringify(sort(a))===JSON.stringify(sort(b));
 async function apply(M,L){if(same(M,L))return false;F.applying=true;
   try{CLOUD.resetAt=M.r;_set("resetAt",M.r);qhist=M.q;shist=M.s;store.set("q",qhist);store.set("sessions",shist);
-    if(M.chk&&window.LEKSYNC){_set("lchk",M.chk);if(M.mg!=null)_set("lmg",M.mg);_set("lmgt",M.mgt||0);await LEKSYNC.setNotes(M.notes||{})}}
+    if(M.chk&&window.LEKSYNC){_set("lchk",M.chk);if(M.mg!=null)_set("lmg",M.mg);_set("lmgt",M.mgt||0);await LEKSYNC.setNotes(M.notes||{})}
+    if(M.os&&window.OSKE&&OSKE.synk)OSKE.synk.fra(M.os)}
   finally{F.applying=false}
   return true}
 const pack=async o=>{const js=JSON.stringify(o);return window.CompressionStream?"Z"+b64e(await zip(js)):"J"+js};
