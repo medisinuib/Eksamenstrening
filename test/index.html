@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
-(function(){var V='911abfe74391',rort=false;function B(){return window.BANKV||''}
+(function(){var V='5929c5e0209f',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -5636,7 +5636,7 @@ function kort(t,tekst,knapp,...ekstra){return el("div",{class:"card gj-kort"},el
 async function render(){glem();stopp();app.replaceChildren();pageTop(app,false,"oske");setFab("OSKE","Annet",false,"Gi tilbakemelding");
   const boks=el("div",{class:"gj os"});app.append(boks);if(await klar(boks,render))oversikt(boks)}
 function oversikt(boks){const g=rydd(les()),F=forfalt(g),senere=Object.entries(g.gl).filter(([k,v])=>v.d>dagNr()&&st(k.split("|")[0])&&del(k)).length,nu=g.nu,gjort=J.st.filter(s=>g.r[s.id]).length;
-  boks.append(el("p",{class:"gj-intro",text:"OSKE er den praktiske eksamenen. Du får to minutter til å lese oppgaven og åtte minutter til å løse den."}));
+  boks.append(el("p",{class:"gj-intro",text:"OSKE er den praktiske eksamenen. Du får to minutter til å lese oppgaven og åtte minutter til å løse den. Stasjonene her er øvingsoppgaver, ikke ekte eksamensoppgaver."}),pleier());
   if(nu)boks.append(kort("Fortsett der du slapp",nu.ids.length>1?`Prøve-OSKE, stasjon ${Math.min(nu.i+1,nu.ids.length)} av ${nu.ids.length}`:st(nu.ids[0]).t,el("button",{class:"primary",onclick:()=>{lydPa();vis()},text:"Fortsett"}),el("button",{class:"link os-dropp",onclick:()=>{const x=les();x.nu=null;skriv(x);render()},text:"Avslutt runden uten å lagre"})));
   if(g.med&&!nu)boks.append(kort("Fortsett der du slapp",`Prøve-OSKE som ${g.med.r}, stasjon ${g.med.i+1} av ${g.med.ids.length}`,el("button",{class:"primary",onclick:visMed,text:"Fortsett"}),el("button",{class:"link os-dropp",onclick:()=>{const x=les();x.med=null;skriv(x);render()},text:"Forlat runden"})));
   if(g.sist&&!nu)boks.append(kort("Fortsett der du slapp",`${st(g.sist.id).t}, som ${g.sist.r}`,el("button",{class:"primary",onclick:()=>visRolle(st(g.sist.id),g.sist.r,null,g.sist.rk),text:"Fortsett"}),el("button",{class:"link os-dropp",onclick:()=>{const x=les();x.sist=null;skriv(x);render()},text:"Forlat stasjonen"})));
@@ -5652,6 +5652,18 @@ function oversikt(boks){const g=rydd(les()),F=forfalt(g),senere=Object.entries(g
   for(const k of KAT)d.append(el("h3",{text:KATN[k]}),el("ul",{},J.st.filter(s=>s.kat===k).map(s=>el("li",{},el("button",{class:"link",onclick:()=>startAlene(s),text:s.t}),g.r[s.id]?el("span",{class:"hint",text:poeng(g.r[s.id].p,g.r[s.id].m)}):""))));
   boks.append(d,el("p",{class:"hint os-om",text:"Stasjonene er laget av KI til denne siden og er ikke UiB sine. Ingen lege har kontrollert dem. Kildene står i sjekklisten."}))}
 function neste(L){const g=les(),ny=L.filter(s=>!g.r[s.id]);if(ny.length)return trekk(ny);const m=Math.min(...L.map(s=>g.r[s.id].d));return trekk(L.filter(s=>g.r[s.id].d===m))}
+
+/* ---------- hva som pleier å komme ---------- */
+/* Telt i med6/oske/kilder/tell_temaer.py: 187 stasjoner i 16 sett (2018 til våren 2026). Prosent siste tre år (56 stasjoner i 5 sett, fra 2024) og alle år. Temaer under 5 % i begge står i teksten under tabellen. */
+const PLEIER=[["Røntgen, CT og ultralyd",7,10],["Akuttmedisin og prosedyrer",9,9],["Hjerte og kar",11,9],["Ortopedi",9,9],["Anatomi",9,7],["Vev og sykdom i mikroskop",7,7],["Allmennmedisin og samtale",7,6],["Geriatri",7,6],["Lunge",7,6],["Mage og tarm",7,6],["Genetikk",5,4],["Infeksjon",5,2]];
+function pleier(){const pst=n=>n+" %";
+  return el("details",{class:"gj-mott os-pleier"},el("summary",{text:"Hva pleier å komme på OSKE?"}),
+    el("p",{text:"Tallene er fra 187 stasjoner i 16 eksamenssett, fra 2018 til våren 2026. Et sett har som regel rundt tolv stasjoner."}),
+    el("table",{},el("thead",{},el("tr",{},el("th",{scope:"col",text:"Tema"}),el("th",{scope:"col",text:"Siste tre år"}),el("th",{scope:"col",text:"Alle år"}))),el("tbody",{},PLEIER.map(([n,s,a])=>el("tr",{},el("th",{scope:"row",text:n}),el("td",{text:pst(s)}),el("td",{text:pst(a)}))))),
+    el("p",{class:"hint",text:"Sjeldnere: nakke, rygg og nerver, mikrobiologi, revmatologi, fysiologi, barn, blodsykdommer, farmakologi og hormoner. De siste tre årene er bare 56 stasjoner, så én stasjon utgjør nesten 2 %."}),
+    el("h3",{text:"Varierer det fra år til år?"}),el("p",{text:"Lite for de store temaene. Ortopedi har vært med i alle settene, og akuttmedisin, hjerte og kar og bilder i nesten alle. De fleste temaene har null til to stasjoner per eksamen. De små temaene varierer mer: barn var sist med i 2020 og revmatologi i 2022, mens infeksjon har kommet oftere siden 2023."}),
+    el("h3",{text:"Hva skal du gjøre på stasjonene?"}),el("p",{text:"På omtrent 36 % tolker du bilder, prøvesvar eller preparater. På 29 % undersøker du en pasient, på 15 % snakker du med en pasient eller vurderer en sykehistorie, på 14 % gjør du en prosedyre eller test, og 5 % er akutte situasjoner."}),
+    el("h3",{text:"Oppgavene på denne siden"}),el("p",{text:"De er laget for å ligne på tidligere eksamener i tema og nivå. Bilder er med oftere her enn på eksamen, rundt 20 % mot 10 %. Stoffet er fra MED1 til MED6, mest fra MED5 og MED6. Omtrent en firedel bygger på MED1 til MED4."}))}
 
 /* ---------- historikken ---------- */
 const HVN={alene:"Alene",to:"Sammen med andre",prove:"Prøve-OSKE"};
@@ -5873,7 +5885,7 @@ document.head.append(el("style",{text:`
 .os-hud{position:sticky;top:var(--st,0px);z-index:20;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 10px;margin-bottom:12px;gap:8px}.os-hud .ghost{border:0}.os-kl{flex:1;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;min-width:0}.os-fase{color:var(--muted)}.os-tid{font-size:1.5rem;font-variant-numeric:tabular-nums}.os-hud.snart .os-tid{color:#b3261e}.os-ht{flex:1;min-width:0}.os-hud .link{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 .os-t{font-size:1.25rem;margin:0 0 6px}.os-o{font-size:1.1rem;margin:0}.os .gj-pas ul,.os .gj-pas ol,.os-mini ul,.os-mini ol,.os-funn ul{padding-left:22px;margin:4px 0 0}.os .gj-pas li,.os-mini li,.os-funn li{margin:5px 0}.os .gj-pas{margin-bottom:12px}
 .os-neste{display:block;margin-top:14px;min-height:48px}.os-nr{margin:0 0 6px}.os-urk[hidden]{display:none}.os-urk{margin:0 0 12px}.os-dropp{padding-left:0!important;color:var(--ink)!important;text-decoration:underline}
-.os-funn,.os-mini{margin-bottom:12px}.os-funn details{margin-bottom:10px;padding:10px 16px}.os details>summary{cursor:pointer;min-height:36px;padding:6px 0;font-weight:600}.os-mini{padding:8px 16px}.os-alle h3{font-size:1rem;margin:14px 0 2px}.os details.os-alle>summary{font-weight:400}
+.os-funn,.os-mini{margin-bottom:12px}.os-funn details{margin-bottom:10px;padding:10px 16px}.os details>summary{cursor:pointer;min-height:36px;padding:6px 0;font-weight:600}.os-mini{padding:8px 16px}.os-alle h3{font-size:1rem;margin:14px 0 2px}.os .os-pleier{margin:-6px 0 14px}.os-pleier h3{font-size:1rem;margin:14px 0 2px}.os-pleier p{margin:4px 0 8px}.os-pleier table{border-collapse:collapse;width:100%;max-width:520px;margin:8px 0}.os-pleier th,.os-pleier td{padding:5px 0 5px 12px;border-top:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}.os-pleier thead th{border-top:0}.os-pleier tr>:first-child{text-align:left;padding-left:0}.os-pleier tbody th{font-weight:400}.os details.os-alle>summary{font-weight:400}
 .os-dl{margin:4px 0}.os-dl dt{font-weight:600;margin-top:8px}.os-dl dd{margin:2px 0 0}
 .os-tab{overflow-x:auto;margin:12px 0 4px}.os-tab table{border-collapse:collapse;min-width:min(100%,420px)}.os-tab th,.os-tab td{text-align:left;padding:7px 14px 7px 0;border-bottom:1px solid var(--line)}.os-tab th{color:var(--muted);font-weight:600}
 .os-sjh{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.os-p{border-top:1px solid var(--line);padding:9px 0;display:grid;grid-template-columns:minmax(120px,190px) 1fr;gap:4px 14px}.os-p>b{padding-top:5px}.os-p label{display:flex;gap:10px;padding:5px 0;cursor:pointer;min-height:34px}.os-p input,.os-valg input{width:22px;height:22px;flex:none;margin:0;accent-color:#2f2942}
