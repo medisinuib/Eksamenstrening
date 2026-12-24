@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
-(function(){var V='c8caab45d5d2',rort=false;function B(){return window.BANKV||''}
+(function(){var V='5cf1210a9ec9',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -1616,16 +1616,17 @@ const nyId=(w,h)=>`b${w}x${h}-`+Array.from(crypto.getRandomValues(new Uint8Array
 
 /* Gjør bildet mindre og lagrer det. Bildet tegnes på nytt, så sted og kamera fra telefonen blir ikke med. */
 const blob=(c,t)=>new Promise(ok=>c.toBlob(ok,t,.86));
-async function fra(fil){const u=URL.createObjectURL(fil);
-  try{const im=new Image();im.src=u;await im.decode();const W=im.naturalWidth,H=im.naturalHeight;if(!W||!H)throw 0;
+async function fra(fil){const u=URL.createObjectURL(fil);try{return await tegn(u)}finally{URL.revokeObjectURL(u)}}
+/* del = [x0, y0, x1, y1] som andeler av bildet når bare et utsnitt skal med */
+async function tegn(u,del=[0,0,1,1]){
+  try{const im=new Image();im.src=u;await im.decode();const X=Math.round(im.naturalWidth*del[0]),Y=Math.round(im.naturalHeight*del[1]),W=Math.round(im.naturalWidth*del[2])-X,H=Math.round(im.naturalHeight*del[3])-Y;if(!(W>0&&H>0))throw 0;
     const s=Math.min(1,MAKS/Math.max(W,H)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(W*s));c.height=Math.max(1,Math.round(H*s));
-    const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.imageSmoothingQuality="high";g.drawImage(im,0,0,c.width,c.height);
+    const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.imageSmoothingQuality="high";g.drawImage(im,X,Y,W,H,0,0,c.width,c.height);
     let b=await blob(c,"image/webp");if(!b||b.type!=="image/webp")b=await blob(c,"image/jpeg");if(!b)throw 0;
     const id=nyId(c.width,c.height);
     if(!await legg(id,b.type,await b.arrayBuffer())){toast("Fikk ikke lagret bildet. Nettleseren kan være full.",5000);return null}
     URLER.set(id,URL.createObjectURL(b));varig();return id}
-  catch(e){toast("Klarte ikke å lese bildet. Prøv PNG eller JPG.",4000);return null}
-  finally{URL.revokeObjectURL(u)}}
+  catch(e){toast("Klarte ikke å lese bildet. Prøv PNG eller JPG.",4000);return null}}
 /* ber nettleseren om ikke å rydde bort lageret når det er lite plass. Firefox spør brukeren, så der lar vi være. */
 function varig(){try{if(navigator.storage&&navigator.storage.persist&&!/Firefox/.test(navigator.userAgent))navigator.storage.persist().catch(()=>{})}catch(e){}}
 const bildefiler=dt=>dt?[...(dt.files||[])].filter(f=>/^image\//.test(f.type)):[];
@@ -1637,9 +1638,18 @@ const SVG=(w,h,t)=>"data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://
 const rute=(a,b)=>SVG(360,120,`<rect x="1" y="1" width="358" height="118" rx="10" fill="#f6f5f7" stroke="#b9b3c6" stroke-dasharray="6 5"/><g font-family="system-ui,sans-serif" text-anchor="middle" fill="#4b465a"><text x="180" y="56" font-size="16" font-weight="600">${a}</text><text x="180" y="80" font-size="13">${b}</text></g>`);
 const MANGLER="Bildet ligger på en annen enhet",BORTE=rute(MANGLER,"Du kan flytte det med en sikkerhetskopi"),TREGT=rute("Får ikke hentet bildet nå","Last siden på nytt");
 const tekst={borte:"Bilder lagres bare i nettleseren der du la dem inn. Lag en sikkerhetskopi der, og hent den inn her.",tregt:"Nettleseren svarer ikke. Lukk andre faner med Medisinøving, og last siden på nytt."};
+/* Størrelsen i notatet: data-str er prosent av den vanlige størrelsen. Uten data-str er den 100. */
+const TRINN=[25,50,75,100,150],gyldigStr=x=>/^\d{2,3}$/.test(x||"")&&+x>=10&&+x<=150&&+x!==100,str=i=>gyldigStr(i.dataset.str)?+i.dataset.str:100;
+const vanlig=([w,h])=>Math.min(460,w,360*w/h),bredde=(id,s)=>{const m=maal(id);return Math.round(Math.min(m[0],vanlig(m)*s/100))};
+function maalSett(i){const s=i._st?100:str(i);i.style.maxWidth=s===100?"":`min(100%,${bredde(i.dataset.bilde,s)}px)`;i.style.maxHeight=s>100?"none":"";if(!i.getAttribute("style"))i.removeAttribute("style")}
+/* neste trinn opp (1) eller ned (-1), regnet fra det som vises: på mobil er feltet ofte smalere enn bildet. null = kan ikke endres mer */
+function trinn(i,v){if(i._st)return null;const id=i.dataset.bilde,s=str(i),plass=i.parentElement&&i.parentElement.clientWidth||1e4,b=Math.min(plass,bredde(id,s));
+  if(v<0)return TRINN.filter(x=>x<s&&bredde(id,x)<b&&bredde(id,x)>=40).pop()||null;
+  return b>=plass?null:TRINN.find(x=>x>s&&bredde(id,x)>b)||null}
+function endreStr(i,v){const n=trinn(i,v);if(!n)return false;if(n===100)i.removeAttribute("data-str");else i.setAttribute("data-str",n);maalSett(i);return true}
 /* henter bildene inn i et element. Bare src endres, så notatet og angrehistorikken er like. */
-function fyll(rot){for(const i of rot.querySelectorAll("img[data-bilde]")){const id=i.dataset.bilde,m=maal(id);if(!m||i._b===id&&i.src)continue;i._b=id;
-    const sett=(s,st)=>{i._st=st;i.src=s};if(URLER.has(id)){sett(URLER.get(id));continue}
+function fyll(rot){for(const i of rot.querySelectorAll("img[data-bilde]")){const id=i.dataset.bilde,m=maal(id);if(!m||i._b===id&&i.src)continue;i._b=id;i._st=null;if(i.dataset.str||i.style.maxWidth)maalSett(i);
+    const sett=(s,st)=>{i._st=st;i.src=s;if(st&&i.dataset.str)maalSett(i)};if(URLER.has(id)){sett(URLER.get(id));continue}
     sett(SVG(m[0],m[1]));url(id).then(u=>{if(i._b!==id)return;u?sett(u):sett(u===null?BORTE:TREGT,u===null?"borte":"tregt")})}
   return rot}
 const lag=(id,a)=>{const s=el("span",{class:"bi"},el("img",{"data-bilde":id,alt:"Bilde",...a}));fyll(s);return s.firstChild};
@@ -1648,6 +1658,29 @@ function stort(i){if(i._st)return toast(tekst[i._st],6000);const id=i.dataset.bi
   const d=el("dialog",{class:"bi-dlg","aria-label":"Bildet i stor visning"},el("div",{class:"bi-dlt"},el("button",{onclick:()=>d.close(),text:"Lukk"})),el("div",{class:"bi-dlb"},im));
   d.addEventListener("click",e=>{if(e.target===im)d.classList.toggle("hel");else if(e.target===d||e.target.className==="bi-dlb")d.close()});
   d.addEventListener("close",()=>{d.remove();if(i.isConnected&&i.tabIndex===0)i.focus({preventScroll:true})});document.body.append(d);d.showModal()}
+/* Beskjæring: dra i kantene eller hjørnene, eller flytt hele ruten. Utsnittet blir et nytt bilde, så det gamle kan hentes tilbake med «Angre».
+   Gir navnet på det nye bildet, eller null når ingenting er endret. */
+function beskjaer(i){if(i._st){toast(tekst[i._st],6000);return Promise.resolve(null)}
+  return new Promise(ferdig=>{let R=[0,0,1,1],svar=null;const im=el("img",{src:i.src,alt:i.alt,draggable:"false"}),NAVNET={nv:"Hjørnet øverst til venstre",n:"Kanten øverst",no:"Hjørnet øverst til høyre",o:"Kanten til høyre",so:"Hjørnet nederst til høyre",s:"Kanten nederst",sv:"Hjørnet nederst til venstre",v:"Kanten til venstre"};
+    const rute=el("div",{class:"bi-rute"},...Object.keys(NAVNET).map(k=>el("button",{type:"button",class:"bi-h "+k,"data-k":k,"aria-label":NAVNET[k]+". Flytt med piltastene."}))),flate=el("div",{class:"bi-flate"},im,rute);
+    const lagre=el("button",{class:"primary",onclick:async()=>{lagre.disabled=true;svar=await tegn(i.src,R);if(svar)d.close();else mal()},text:"Beskjær"});
+    const d=el("dialog",{class:"bi-dlg bi-besk","aria-label":"Beskjær bildet"},el("div",{class:"bi-dlt"},el("span",{text:"Dra i kantene for å velge hva som skal være med."}),el("button",{onclick:()=>d.close(),text:"Avbryt"}),lagre),el("div",{class:"bi-dlb"},flate));
+    const mal=()=>{Object.assign(rute.style,{left:R[0]*100+"%",top:R[1]*100+"%",right:(1-R[2])*100+"%",bottom:(1-R[3])*100+"%"});lagre.disabled=R[0]<.002&&R[1]<.002&&R[2]>.998&&R[3]>.998};
+    /* k = hvilke kanter som flyttes, dx og dy = andeler av bildet, S = ruten da man begynte */
+    const flytt=(k,dx,dy,S)=>{const q=flate.getBoundingClientRect(),mx=Math.min(1,28/q.width),my=Math.min(1,28/q.height),k01=(x,a,b)=>Math.max(a,Math.min(b,x));R=[...S];
+      if(!k){dx=k01(dx,-S[0],1-S[2]);dy=k01(dy,-S[1],1-S[3]);R=[S[0]+dx,S[1]+dy,S[2]+dx,S[3]+dy]}
+      if(/v/.test(k))R[0]=k01(S[0]+dx,0,S[2]-mx);if(/o/.test(k))R[2]=k01(S[2]+dx,S[0]+mx,1);
+      if(/n/.test(k))R[1]=k01(S[1]+dy,0,S[3]-my);if(/s/.test(k))R[3]=k01(S[3]+dy,S[1]+my,1);mal()};
+    let D=null;rute.addEventListener("pointerdown",e=>{if(D||e.button)return;e.preventDefault();const h=e.target.closest(".bi-h");if(h)h.focus();D={id:e.pointerId,k:h?h.dataset.k:"",x:e.clientX,y:e.clientY,S:[...R]};rute.setPointerCapture(e.pointerId)});
+    rute.addEventListener("pointermove",e=>{if(!D||e.pointerId!==D.id)return;const q=flate.getBoundingClientRect();flytt(D.k,(e.clientX-D.x)/q.width,(e.clientY-D.y)/q.height,D.S)});
+    for(const t of ["pointerup","pointercancel"])rute.addEventListener(t,e=>{if(D&&e.pointerId===D.id)D=null});
+    rute.addEventListener("keydown",e=>{const v={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key],h=e.target.closest(".bi-h");if(!v||!h)return;e.preventDefault();const s=e.shiftKey?.1:.02;flytt(h.dataset.k,v[0]*s,v[1]*s,[...R])});
+    d.addEventListener("close",()=>{d.remove();ferdig(svar)});document.body.append(d);mal();d.showModal()})}
+/* bytter bildet med et utsnitt. Utsnittet får samme målestokk som før, men blir ikke så lite at det ikke kan leses. */
+async function beskjaerI(i){const for_=i.dataset.bilde,fs=i.dataset.str,id=await beskjaer(i);if(!id)return false;if(!i.isConnected||i.dataset.bilde!==for_){toast("Notatet ble endret mens du beskar bildet. Prøv igjen.",5000);return false}
+  const a=maal(for_),b=maal(id),v=vanlig(b),w=Math.max(Math.min(200,v),Math.min(v,bredde(for_,str(i))*b[0]/a[0])),s=Math.max(10,Math.round(w/v*100));
+  i.setAttribute("data-bilde",id);if(s<97)i.setAttribute("data-str",s);else i.removeAttribute("data-str");fyll(i.parentElement);
+  toast("Bildet er beskåret.",8000);const t=document.getElementById("toast"),k=el("button",{class:"link bi-angre",onclick:()=>{t.classList.remove("show");toast._til=0;if(!i.isConnected||i.dataset.bilde!==id)return;i.setAttribute("data-bilde",for_);if(fs)i.setAttribute("data-str",fs);else i.removeAttribute("data-str");fyll(i.parentElement)},text:"Angre"});t.append(" ",k);return true}
 const aapnes=t=>{const i=t&&t.closest?t.closest("img[data-bilde]"):null;return i&&!i.closest(".lk-rich,.bi-mini,.tt-skjult")?i:null};
 document.addEventListener("click",e=>{const i=aapnes(e.target);if(!i)return;e.preventDefault();e.stopPropagation();stort(i)},true);
 document.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;const i=aapnes(e.target);if(!i)return;e.preventDefault();e.stopPropagation();stort(i)},true);
@@ -1701,11 +1734,19 @@ img[data-bilde]{display:block;width:auto;height:auto;max-width:min(100%,460px);m
 .bi-dlg{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#17141f;overflow:hidden}.bi-dlg[open]{display:flex;flex-direction:column}
 .bi-dlt{display:flex;justify-content:flex-end;padding:10px 12px;flex:none}.bi-dlb{flex:1;min-height:0;overflow:auto;display:flex;padding:0 12px 12px}
 .bi-dlb img{margin:auto;max-width:100%;max-height:100%;background:#fff;cursor:zoom-in}.bi-dlg.hel .bi-dlb img{max-width:none;max-height:none;cursor:zoom-out}
+.bi-angre{color:inherit;font:inherit;font-weight:700;text-decoration:underline;min-height:0;padding:8px;margin:-8px 0}.toast.show .bi-angre{pointer-events:auto}.toast:has(.bi-angre){white-space:nowrap}
+.bi-dlt{gap:8px;align-items:center}.bi-besk .bi-dlt span{color:#fff;margin-right:auto;font-size:.95rem}.bi-besk .bi-dlt button{flex:none}
+.bi-besk .bi-dlb{overflow:hidden;padding:18px 24px 28px;container-type:size}.bi-flate{position:relative;margin:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.bi-besk .bi-dlb img{display:block;max-width:100cqw;max-height:100cqh;cursor:default;-webkit-touch-callout:none;pointer-events:none}
+.bi-flate::before{content:"";position:absolute;inset:0}.bi-rute{position:absolute;outline:2px solid #fff;cursor:move;touch-action:none;box-shadow:0 0 0 200vmax rgb(23 20 31 / .62)}.bi-flate{clip-path:inset(-16px)}
+.bi-h,.bi-h:hover{position:absolute;width:44px;height:44px;min-height:0;padding:0;border:0;background:none;box-shadow:none;transform:translate(-50%,-50%);touch-action:none}
+.bi-h::after{content:"";position:absolute;inset:14px;border-radius:50%;background:#fff;border:2px solid #3b3650}.bi-h:focus-visible{outline:none}.bi-h:focus-visible::after{inset:11px}
+.bi-h.nv,.bi-h.v,.bi-h.sv{left:0}.bi-h.n,.bi-h.s{left:50%;cursor:ns-resize}.bi-h.no,.bi-h.o,.bi-h.so{left:100%}.bi-h.nv,.bi-h.n,.bi-h.no{top:0}.bi-h.v,.bi-h.o{top:50%;cursor:ew-resize}.bi-h.sv,.bi-h.s,.bi-h.so{top:100%}.bi-h.nv,.bi-h.so{cursor:nwse-resize;z-index:1}.bi-h.no,.bi-h.sv{cursor:nesw-resize;z-index:1}
 .bi-kopi{width:min(480px,calc(100vw - 24px));border:0;border-radius:16px;padding:18px 20px;color:inherit;background:#fff;box-shadow:0 12px 40px rgba(0,0,0,.25)}.bi-kopi::backdrop{background:rgba(30,25,50,.45)}
 .bi-kh{display:flex;justify-content:space-between;align-items:center;gap:12px}.bi-kh h2{margin:0;font-size:1.15rem}.bi-kopi p{margin:10px 0}.bi-kn{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
-@media print{img[data-bilde]{max-height:12cm;break-inside:avoid}}
+@media print{img[data-bilde]{max-height:12cm!important;break-inside:avoid}}
 `}));
-window.BILDER={gyldig,fra,velg,bildefiler,fyll,lag,stort,kopi,rydd,antall,clear,_les:les,_lagKopi:lagKopi,_hentKopi:hentKopi,
+window.BILDER={gyldig,gyldigStr,trinn,endreStr,beskjaer,beskjaerI,fra,velg,bildefiler,fyll,lag,stort,kopi,rydd,antall,clear,_les:les,_lagKopi:lagKopi,_hentKopi:hentKopi,
   /* henvisningene i en notattekst */
   iTekst:h=>[...String(h||"").matchAll(/data-bilde="([^"]+)"/g)].map(m=>m[1]).filter(gyldig)};
 })();
@@ -2127,7 +2168,7 @@ function sanitizeHtml(html){
       if(child.nodeType!==1)continue;
       const tag=child.tagName;
       if(RICH_DROP[tag])continue;
-      if(tag==="IMG"){const id=child.getAttribute("data-bilde");if(BILDER.gyldig(id)){const i=document.createElement("img");i.setAttribute("data-bilde",id);i.setAttribute("alt","Bilde i notatet");dst.append(i)}continue}
+      if(tag==="IMG"){const id=child.getAttribute("data-bilde");if(BILDER.gyldig(id)){const i=document.createElement("img");i.setAttribute("data-bilde",id);const s=child.getAttribute("data-str");if(BILDER.gyldigStr(s))i.setAttribute("data-str",s);i.setAttribute("alt","Bilde i notatet");dst.append(i)}continue}
       if(!RICH_TAGS[tag]){walk(child,dst);continue} /* ukjent tag: behold bare teksten */
       const e=document.createElement(tag.toLowerCase());
       if(tag==="SPAN"||tag==="B"||tag==="STRONG"||tag==="I"||tag==="EM"||tag==="U"||tag==="S"){const st=cleanStyle(child.getAttribute("style"));if(st)e.setAttribute("style",st)}
@@ -2206,7 +2247,7 @@ function richRestore(){
 /* Egen angre-historikk for notatfeltene. Tabeller og toggler settes inn direkte i DOM, og da
    kjenner nettleserens egen angre-funksjon dem ikke. Derfor tas et øyeblikksbilde etter hver
    endring (ren skriving innen 0,7 s slås sammen), og Cmd/Ctrl+Z går tilbake i dem. */
-const UH=new WeakMap(),uhNaa=ed=>ed.innerHTML.replace(/(<img [^>]*?) src="[^"]*"/g,"$1"); /* adressen til et bilde er ikke en endring */
+const UH=new WeakMap(),uhNaa=ed=>ed.innerHTML.replace(/<img [^>]*>/g,x=>x.replace(/ (src|style)="[^"]*"/g,"")); /* adressen til et bilde er ikke en endring, og stilen settes ut fra data-str */
 function uhGet(ed){let h=UH.get(ed);if(!h){h={s:[uhNaa(ed)],r:[],t:0};UH.set(ed,h)}return h}
 function uhRecord(ed){
   const h=uhGet(ed),cur=uhNaa(ed);
@@ -2274,16 +2315,19 @@ async function bildeInn(ed,filer){
       if(!q||q.tagName!=="P"){q=el("p",{},el("br"));p.after(q)}r.setStart(q,0)}else r.setStartAfter(i);
     r.collapse(true)}
   if(!r||!ed.isConnected)return;BILDER.fyll(ed);if(document.activeElement===ed||document.activeElement===document.body){s.removeAllRanges();s.addRange(r);ed.focus({preventScroll:true});richSaveSel(ed)}}
-/* To små knapper på bildet i redigeringen, bare når musen er over det eller man trykker på det. */
-let bildeVerk=null;
+/* Små knapper på bildet i redigeringen, bare når musen er over det eller man trykker på det.
+   De blir stående i ro mens man endrer størrelsen, så man kan trykke flere ganger. */
+let bildeVerk=null,bildeVerkRo=0;
 function bildeVerkSkjul(){if(bildeVerk){bildeVerk.remove();bildeVerk=null}}
 function bildeVerkVis(i){if(bildeVerk&&bildeVerk._i===i)return;bildeVerkSkjul();const ed=i.closest(".lk-rich"),q=i.getBoundingClientRect(),ikkeFokus=e=>e.preventDefault();
-  bildeVerk=el("div",{class:"lk-biv",onmousedown:ikkeFokus},el("button",{type:"button",onclick:()=>{bildeVerkSkjul();BILDER.stort(i)},text:"Vis stort"}),
-    el("button",{type:"button",onclick:()=>{const p=i.parentElement;bildeVerkSkjul();i.remove();if(p&&p!==ed&&!p.childNodes.length)p.append(el("br"))},text:"Fjern"}));
-  bildeVerk._i=i;document.body.append(bildeVerk);const b=bildeVerk.getBoundingClientRect();
-  bildeVerk.style.left=Math.max(6,Math.min(q.right-b.width-6,innerWidth-b.width-6))+"px";bildeVerk.style.top=Math.max(6,Math.min(q.top+6,innerHeight-b.height-6))+"px"}
+  const kn=(t,f)=>el("button",{type:"button",onclick:f,text:t}),str=(t,v)=>{const b=kn(t,()=>{bildeVerkRo=Date.now();BILDER.endreStr(i,v);oppdater()});b._v=v;return b},S=[str("Mindre",-1),str("Større",1)],oppdater=()=>S.forEach(b=>{b.disabled=!BILDER.trinn(i,b._v)});oppdater();
+  bildeVerk=el("div",{class:"lk-biv",onmousedown:ikkeFokus},...S,kn("Beskjær",()=>{bildeVerkSkjul();BILDER.beskjaerI(i)}),kn("Vis stort",()=>{bildeVerkSkjul();BILDER.stort(i)}),
+    kn("Fjern",()=>{const p=i.parentElement;bildeVerkSkjul();i.remove();if(p&&p!==ed&&!p.childNodes.length)p.append(el("br"))}));
+  bildeVerk._i=i;document.body.append(bildeVerk);const b=bildeVerk.getBoundingClientRect(),liten=q.height<b.height*3||q.width<b.width+12; /* dekker ikke et lite bilde, men står inntil det */
+  bildeVerk.style.left=Math.max(6,Math.min(liten?q.left:q.right-b.width-6,innerWidth-b.width-6))+"px";
+  bildeVerk.style.top=Math.max(6,Math.min(liten?(q.bottom+b.height<innerHeight-6?q.bottom-1:q.top-b.height+1):q.top+6,innerHeight-b.height-6))+"px"}
 document.addEventListener("pointerover",e=>{const t=e.target,i=t&&t.closest?t.closest(".lk-rich img[data-bilde]"):null;if(i)bildeVerkVis(i);else if(bildeVerk&&!bildeVerk.contains(t))bildeVerkSkjul()});
-document.addEventListener("scroll",bildeVerkSkjul,true);document.addEventListener("keydown",bildeVerkSkjul,true);
+document.addEventListener("scroll",()=>{if(Date.now()-bildeVerkRo>300)bildeVerkSkjul()},true);document.addEventListener("keydown",bildeVerkSkjul,true);
 /* Sletter man alt, blir en tom toggle/liste/overskrift ellers liggende igjen */
 function richReset(ed){
   if(ed.textContent.trim()||ed.querySelector("table,img")||!ed.querySelector("details,ul,ol,h1,h2,h3"))return;
@@ -3308,7 +3352,7 @@ function noteBox(it){
     autoEd=[ed1,ed2];autoDirty=false;richEd=null;richSel=null;if(ki&&!hasMine)KORT.init=[ed1,ed2].map(e=>htmlEmpty(e.innerHTML)?"":sanitizeHtml(e.innerHTML));
     const markDirty=()=>{autoDirty=true};
     const hint=el("p",{class:"hint",text:"Bildene ligger bare i denne nettleseren. De synkes ikke og deles ikke. Ikke legg inn bilder av pasienter eller fra journalen."}),bildeHint=()=>{hint.hidden=!ed1.querySelector("img")&&!ed2.querySelector("img")};bildeHint();
-    for(const e of [ed1,ed2])new MutationObserver(M=>{if(M.every(m=>m.attributeName==="src"))return;markDirty();uhRecord(e);bildeHint()}).observe(e,{childList:true,subtree:true,characterData:true,attributes:true});
+    for(const e of [ed1,ed2])new MutationObserver(M=>{if(M.every(m=>m.attributeName==="src"||m.attributeName==="style"&&m.target.nodeName==="IMG"))return;markDirty();uhRecord(e);bildeHint()}).observe(e,{childList:true,subtree:true,characterData:true,attributes:true});
     const save=async()=>{
       const sum=htmlEmpty(ed1.innerHTML)?"":sanitizeHtml(ed1.innerHTML);
       const stikk=htmlEmpty(ed2.innerHTML)?"":sanitizeHtml(ed2.innerHTML);
@@ -3588,7 +3632,7 @@ body:has(.lk-note.lk-full) .toast{z-index:9300}
 .lk-rtext ul,.lk-rtext ol{margin:4px 0 8px 18px;padding:0}
 .lk-rtext li{margin:2px 0}
 .lk-nbtn{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}.lk-nbtn .small{min-height:32px;font-size:.82rem;padding:0 10px;border-radius:9px}
-.lk-biv{position:fixed;z-index:9550;display:flex;gap:4px}.lk-biv button{min-height:30px;padding:0 10px;font-size:.82rem;border-radius:8px;background:rgb(255 255 255 / .95);box-shadow:0 1px 5px rgba(0,0,0,.18)}@media(pointer:coarse){.lk-biv button{min-height:40px;padding:0 14px}}
+.lk-biv{position:fixed;z-index:9550;display:flex;flex-wrap:wrap;gap:4px;max-width:calc(100vw - 12px)}.lk-biv button:disabled{color:#6b6779;background:rgb(240 239 243 / .95)}.lk-biv button{min-height:30px;padding:0 10px;font-size:.82rem;border-radius:8px;background:rgb(255 255 255 / .95);box-shadow:0 1px 5px rgba(0,0,0,.18)}@media(pointer:coarse){.lk-biv button{min-height:40px;padding:0 10px}}
 .lk-gal{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 8px}
 .lk-del{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}.lk-del label{display:flex;gap:8px;align-items:center;cursor:pointer;font-size:.92rem}.lk-del input{width:auto;margin:0;flex:none}.lk-del p{margin:4px 0}
 .lk-im{position:relative}.lk-im img{width:130px;height:88px;object-fit:cover;border-radius:8px;border:1px solid var(--line);cursor:zoom-in;display:block}
@@ -4999,12 +5043,12 @@ function idagSide(){const s=naa();render(finn(s).id==="std"?"std":s)}
 function rad(){const s=naa(),o=finn(s).id==="std",B=el("div",{class:"lk-sub",role:"tablist","aria-label":"I dag"},el("button",{role:"tab","aria-selected":o?"true":"false",class:o?"on":"",onclick:()=>{if(!o){E=null;til("std")}},text:"Oversikt"}));deco(B,s);if(o&&!erNy())B.querySelector(".wg-act").prepend(visValg());return B}
 /* fanen lagres med en gang og blir liggende til den slettes, også om den er tom */
 function ny(){const N=list().map(f=>f.n);let n="Min side",i=2;while(N.includes(n))n="Min side "+i++;const id=Date.now().toString(36);put({id,n,w:[]});E={id};til("w:"+id)}
-/* legger egne faner og «+» bak de vanlige underfanene */
+/* legger egne faner bak de vanlige underfanene, og «+ Ny fane» rett etter den siste */
 function deco(bar,act){const A=list();bar.classList.add("wg-sub");
   for(const f of A){const k="w:"+f.id,on=act===k;bar.append(el("button",{role:"tab","aria-selected":on?"true":"false",class:on?"on":"",onclick:()=>{if(!on){E=null;til(k)}},text:f.n}))}
   const own=A.find(f=>"w:"+f.id===act);
-  bar.append(el("span",{class:"wg-act"},own&&!E?el("button",{title:"Endre navn og innhold",onclick:()=>{E={id:own.id};til(act)},text:"Endre"}):"",
-    A.length<MAX&&!E?el("button",{title:"Lag en egen fane med det du vil se",onclick:ny,text:A.length?"+ Ny fane":"+ Egen fane"}):""))}
+  if(A.length<MAX&&!E)bar.append(el("button",{class:"wg-ny",title:"Lag en egen fane med det du vil se",onclick:ny,text:"+ Ny fane"}));
+  bar.append(el("span",{class:"wg-act"},own&&!E?el("button",{title:"Endre navn og innhold",onclick:()=>{E={id:own.id};til(act)},text:"Endre"}):""))}
 const navTop=()=>{const n=document.querySelector(".navtabs");return n?n.getBoundingClientRect().top:null};
 function hold(top){if(top==null){scrollTo(0,0);return}const n=document.querySelector(".navtabs"),fix=()=>{if(n.isConnected){const d=n.getBoundingClientRect().top-top;if(Math.abs(d)>1)scrollBy(0,d)}};
   /* boksene fylles litt etter hverandre: hold på høyden til de er fylt, eller til en annen side tegnes */
@@ -5089,7 +5133,7 @@ document.head.append(el("style",{text:`
 .lk-sub button{background:none;border:none;border-radius:0;padding:8px 2px;min-height:40px;color:var(--muted);font-weight:600;border-bottom:2.5px solid transparent;margin-bottom:-1px}
 .lk-sub button.on{color:var(--ink);border-bottom-color:var(--ink)}
 .rl{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;padding:12px 18px;margin-bottom:14px}.rl>div:first-child{flex:1 1 240px;min-width:0}.rl .hint{margin:2px 0 0}.rl-kn{display:flex;gap:8px;flex-wrap:wrap}.rl-kn button{min-height:40px;padding:6px 14px;font-size:.92rem}.rk-prog{margin-bottom:18px;min-height:150px}.rk-prog>.card{margin:0}
-.wg-sub{flex-wrap:wrap;row-gap:0}.wg-act{margin-left:auto;display:flex;gap:16px}.lk-sub .wg-act button{font-weight:400;font-size:.88rem}.wg-act button:hover{color:var(--ink)}
+.wg-sub{flex-wrap:wrap;row-gap:0}.wg-act{margin-left:auto;display:flex;gap:16px}.lk-sub .wg-act button,.lk-sub .wg-ny{font-weight:400;font-size:.88rem}.wg-act button:hover,.wg-ny:hover{color:var(--ink)}
 .wg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch}.wg-w{min-width:0}.wg-w.bred{grid-column:1/-1}
 .wg-grid.pakk{grid-auto-rows:2px;grid-auto-flow:row dense;row-gap:0;align-items:start}.wg-w>.card{margin:0!important}.wg-c{padding:16px 18px}.wg-c .hint{margin:2px 0 0}.wg-c>.exwh,.wg-w>.card>.exwh{margin-bottom:8px}.wg-c .primary{margin-top:12px}
 .id-rad{flex-wrap:wrap;align-items:center;padding:9px 0}.id-rad .wg-ot{flex:1 1 210px}.id-tit{font-weight:600}.id-kn{display:flex;gap:8px;margin-left:auto}.id-kn button,.wg-c .id-kn .primary{margin:0;min-height:40px;padding:6px 14px;font-size:.92rem}
