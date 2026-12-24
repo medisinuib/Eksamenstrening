@@ -9,8 +9,8 @@
 <meta name="theme-color" content="#6d4aff">
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
-/* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. */
-(function(){var V='1cd0b3ecb302',rort=false;function B(){return window.BANKV||''}
+/* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
+(function(){var V='cc753f447637',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -18,7 +18,7 @@ b.textContent='Ny versjon av siden er klar \u2013 trykk for \u00e5 oppdatere';
 b.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99999;padding:12px 18px;border:0;border-radius:999px;background:#6d4aff;color:#fff;font:600 15px system-ui,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.25);cursor:pointer;max-width:calc(100% - 32px)';
 b.onclick=function(){last(nv)};document.body.appendChild(b)}
 function sjekk(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
-if(!j||!j.v)return;if(j.v===V&&(!B()||j.b===B()))return;if(!rort)last(j.v+j.b);else banner(j.v+j.b)}).catch(function(){})}
+if(!j||!j.v)return;if(j.v===V&&(!B()||j.b===B()))return;if(rort)banner(j.v+j.b);else if(!document.querySelector('.hud'))last(j.v+j.b)}).catch(function(){})}
 addEventListener('load',sjekk);
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')sjekk()});
 setInterval(sjekk,30*60*1000);})();
@@ -4022,7 +4022,7 @@ gear();tick();later();
 "use strict";
 const STEG=[1,3,7,16,35,90,180],PER=15,PKEY="fkAntall"; /* dager til kortet kommer igjen; antall kort per økt hvis brukeren ikke har valgt noe annet */
 let per=(()=>{try{const n=parseInt(localStorage.getItem(PKEY));return n>0&&n<=200?n:PER}catch(e){return PER}})();
-const D={ready:null,db:null,stokker:new Map(),kort:new Map(),rep:new Map(),logg:new Map(),tema:[],ordOK:false};
+const D={ready:null,db:null,stokker:new Map(),kort:new Map(),rep:new Map(),logg:new Map(),tema:[],fra:{},ordOK:false};
 const NIVA=[["g","Grunnord","Vanlige ord du trolig kan, som arterie og peroral."],["k","Kjernestoff","Fagord som er nyttige til eksamen."],["d","Detaljer","Sjeldne ord, handelsnavn og smale begreper."]];
 const NKEY="fkNiva";
 let nivaa=(()=>{try{const v=(localStorage.getItem(NKEY)||"").replace(/[^gkd]/g,"");return v||"k"}catch(e){return "k"}})();
@@ -4047,8 +4047,8 @@ function load(){return D.ready||(D.ready=(async()=>{await openDB();const [s,k,r,
 async function loadWords(){if(D.ordOK)return;try{const r=await fetch("flashkort.json?b="+(window.BANKV||""),{cache:"no-cache"});if(!r.ok)throw 0;const A=await r.json(),J=A[EMNE]||[],N={};for(const x in A.niva||{})for(const w of A.niva[x])N[w]=x;
     const G={};for(const[k,f]of Object.entries(window.GLOS||{}))(G[f]=G[f]||[]).push(k); /* ord med samme forklaring er ett kort */
     const DL=(A.deler||{})[EMNE]||{};
-    D.tema=J.map(([navn,ord])=>{const K=ord.map(k=>{if(!GLOS[k])return null;const sett=new Set(),like=G[GLOS[k]].filter(x=>{const l=x.toLowerCase();return !sett.has(l)&&sett.add(l)});
-      return {id:"o:"+k.toLowerCase(),f:[k,...like.filter(x=>x.toLowerCase()!==k.toLowerCase())].slice(0,3).join(" / "),b:GLOS[k],fra:navn,niva:N[k]||"k"}});return {navn,kort:K.filter(Boolean),deler:(DL[navn]||[]).map(([n,I])=>({navn:n,kort:I.map(i=>K[i]).filter(Boolean)}))}});D.ordOK=true}catch(e){D.tema=[]}}
+    const flat=[];D.tema=J.map(([navn,ord])=>{const K=ord.map(k=>{if(!GLOS[k])return null;const sett=new Set(),like=G[GLOS[k]].filter(x=>{const l=x.toLowerCase();return !sett.has(l)&&sett.add(l)});
+      return {id:"o:"+k.toLowerCase(),f:[k,...like.filter(x=>x.toLowerCase()!==k.toLowerCase())].slice(0,3).join(" / "),b:GLOS[k],fra:navn,niva:N[k]||"k"}});flat.push(...K);return {navn,kort:K.filter(Boolean),deler:(DL[navn]||[]).map(([n,I])=>({navn:n,kort:I.map(i=>K[i]).filter(Boolean)}))}});D.fra=Object.fromEntries(Object.entries((A.fra||{})[EMNE]||{}).map(([d,I])=>[d,I.map(i=>flat[i]).filter(Boolean)]));D.ordOK=true}catch(e){D.tema=[]}}
 async function clear(){await load();if(D.db){const ok=await new Promise(res=>{const tx=D.db.transaction(STORES,"readwrite");STORES.forEach(s=>tx.objectStore(s).clear());tx.oncomplete=()=>res(true);tx.onerror=tx.onabort=()=>res(false)});if(!ok)throw new Error("Flashkort kunne ikke slettes")}
   D.stokker.clear();D.kort.clear();D.rep.clear();D.logg.clear();nivaa="k";try{localStorage.removeItem(NKEY);localStorage.removeItem(PKEY);per=PER;Object.keys(localStorage).filter(k=>k.startsWith("fkSess:")).forEach(k=>localStorage.removeItem(k))}catch(e){}R=null}
 
@@ -4072,12 +4072,9 @@ const dueAll=()=>uniq([...ownCards(),...words()]).filter(isDue);
 function setKan(id,på){const r=D.rep.get(id);let n;if(på)n={...(r||{id}),kan:true};else if(r&&r.due!=null){n={...r};delete n.kan}
   n?D.rep.set(id,n):D.rep.delete(id);save([["rep",n?"put":"delete",n||id]])}
 /* hvor kortene i en økt hentes fra. Navnet lagres med økten: alle | due | egne | t:<tema> | l:<tema>|<lite tema> | f:<forelesninger som JSON> | s:<stokk-id> */
-/* ordene i de valgte nivåene som er brukt i oppgavene fra en forelesning (d = navnene i banken), de vanligste først */
-const ordTekst=new Map();
-function fraOppgaver(d){const k=JSON.stringify(d);let T=ordTekst.get(k);
-  if(!T){T=BANK.filter(b=>d.includes(b.d)).map(b=>" "+[b.title,b.stem,...(b.options||[]).map(o=>typeof o==="string"?o:JSON.stringify(o)),b.fasit].filter(Boolean).join(" ").replace(/<[^>]*>/g," ").toLowerCase().replace(/[^\p{L}\p{N}+%-]+/gu," ")+" ");ordTekst.set(k,T)}
-  const rens=o=>" "+o.toLowerCase().replace(/[^\p{L}\p{N}+%-]+/gu," ").trim()+" ";
-  return vis(words()).map(c=>{const F=c.f.split(" / ").map(rens);return [c,T.filter(t=>F.some(f=>t.includes(f))).length]}).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).map(x=>x[0])}
+/* ordene i de valgte nivåene som er brukt i oppgavene fra en forelesning (d = navnene i banken), de mest særegne for forelesningen først.
+   Lista lages når siden bygges (flashtema.py), fordi BANK på siden ikke har hele teksten til oppgavene. */
+function fraOppgaver(d){const L=d.map(x=>D.fra[x]||[]),ut=[];for(let i=0;L.some(l=>i<l.length);i++)L.forEach(l=>l[i]&&ut.push(l[i]));return vis(uniq(ut))}
 function kilde(src){if(src.startsWith("f:")){const d=JSON.parse(src.slice(2)),g=()=>fraOppgaver(d);g.src=src;return g}const id=src.slice(2),[tn,ln]=id.split("|"),f=src==="alle"?mixed:src==="due"?dueAll:src==="egne"?()=>ownCards():src[0]==="s"?()=>ownCards(id):src[0]==="l"?()=>vis((((D.tema.find(t=>t.navn===tn)||{}).deler||[]).find(l=>l.navn===ln)||{kort:[]}).kort):()=>vis((D.tema.find(t=>t.navn===id)||{kort:[]}).kort);
   const get=()=>f();get.src=src;return get}
 /* neste steg etter et svar */
