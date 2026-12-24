@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. */
-(function(){var V='d8426fedc708',rort=false;function B(){return window.BANKV||''}
+(function(){var V='2db68a90bac5',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -4894,7 +4894,7 @@ if(EMNE==="med5")return;
 const MIN=60000,TID={les:2*MIN,gjor:8*MIN,tb:5*MIN},TRINN=[1,3,7,16,35],KAT=["Undersøkelse","Samtale","Prosedyre","Akutt","Tolkning"];
 const KATN={"Undersøkelse":"Undersøkelser",Samtale:"Samtaler",Prosedyre:"Prosedyrer",Akutt:"Akutte situasjoner",Tolkning:"Tolkning"};
 let J=null,henter=null,klokke=0,lydK=null,vaken=null,kat="";
-const les=()=>{const g=store.get("oske",null)||{};return {r:g.r||{},gl:g.gl||{},nu:g.nu||null,med:g.med||null,lyd:g.lyd===0?0:1}},skriv=g=>store.set("oske",g);
+const les=()=>{const g=store.get("oske",null)||{};return {r:g.r||{},gl:g.gl||{},nu:g.nu||null,sk:g.sk||null,med:g.med||null,lyd:g.lyd===0?0:1}},skriv=g=>store.set("oske",g);
 const dagNr=()=>{const q=new URLSearchParams(location.search).get("idag"),d=q?new Date(q+"T12:00"):new Date();return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
 const st=id=>J.st.find(s=>s.id===id),deler=s=>s.s.flatMap((x,i)=>x.slice(1).map((t,j)=>({i,j,h:x[0],t})));
 const ant=(n,a,b)=>`${n} ${n===1?a:b}`,poeng=(p,m)=>`${p} av ${m} poeng`;
@@ -5044,8 +5044,17 @@ function visMed(){const m=rydd(les()).med;m?visRolle(st(m.ids[m.i]),m.r,m):rende
 function rundeRolle(ids){stopp();setFab("OSKE","Annet",false,"Gi tilbakemelding");const velg=r=>()=>{const g=les();g.med={ids,i:0,r};skriv(g);visMed()};
   app.replaceChildren(el("div",{class:"gj os"},tilb(),el("div",{class:"card gj-pas"},el("h2",{class:"os-t",text:"Prøve-OSKE sammen"}),el("p",{text:`Runden har ${ids.length} stasjoner. Sensor styrer klokka på sin telefon. Velg rollen din.`}),el("div",{class:"os-roller"},[["Student","Du løser oppgavene.","student"],["Pasient","Du får vite hva du skal svare.","pasient"]].map(([n,t,r])=>el("button",{onclick:velg(r)},el("b",{text:n}),el("span",{class:"hint",text:t})))))));scrollTo(0,0)}
 function delRunde(nu){app.replaceChildren(el("div",{class:"gj os"},el("button",{class:"link gj-tilb",onclick:proveValg,text:"← Tilbake"}),el("div",{class:"card gj-pas"},el("h2",{class:"os-t",text:"Du er sensor"}),el("p",{text:(nu.pas?"La studenten":"La studenten og pasienten")+" skanne koden én gang. Den gjelder for hele runden."+(nu.pas?" Du spiller pasienten også.":"")}),delBoks("Koden for runden",rundeLenke(nu.ids)),el("button",{class:"primary os-neste",onclick:()=>start(nu),text:"Start når alle er klare"}))));scrollTo(0,0)}
-function visRolle(s,r,m){setFab("OSKE: "+s.t,"Annet",false,"Gi tilbakemelding om denne stasjonen");const siste=m&&m.i>=m.ids.length-1;app.replaceChildren(el("div",{class:"gj os"},el("div",{class:"hud os-hud"},el("button",{class:"ghost","aria-label":"Gå ut",onclick:()=>render(),text:"✕"}),el("b",{class:"os-ht",text:r==="student"?"Student":"Pasient"}),el("span",{class:"hint",text:m?`Stasjon ${m.i+1} av ${m.ids.length}`:"Sensor styrer klokka"})),
-    r==="pasient"?pasBoks(s):kandidat(s,false),r==="student"&&(s.b||s.tab||!s.g.length)?el("details",{class:"card os-mini"},el("summary",{text:"Åpne når sensor sier start"}),s.b?bilde(s.b,null):"",s.tab?tabell(s.tab):"",s.q.length?[el("h3",{text:"Spørsmål"}),el("ol",{},s.q.map(t=>el("li",{text:t})))]:""):"",
+/* Telefonene snakker ikke sammen, så studenten starter sin egen klokke når sensor sier start. Den er uten lyd, for signalet kommer fra sensor.
+   sk = {id, fase, slutt} ligger i store og tåler at telefonen låses eller siden lastes på nytt. */
+function studentUr(s){const tid=el("b",{class:"os-tid",role:"timer"}),navn=el("span",{class:"os-fase"}),ur=el("div",{class:"os-kl"},navn,tid),knapp=el("button",{class:"primary os-neste os-urk"});let sk=les().sk;if(!sk||sk.id!==s.id||sk.slutt<Date.now()-36e5)sk=null;
+  const sett=(f,slutt)=>{sk={id:s.id,fase:f,slutt};const g=les();g.sk=sk;skriv(g);tegn()},apne=()=>{const d=app.querySelector(".os-start");if(d&&!d.dataset.apnet){d.dataset.apnet="1";d.open=true}},
+    tegn=()=>{if(sk&&sk.fase==="les"&&sk.slutt<=Date.now()){sk={...sk,fase:"gjor",slutt:sk.slutt+TID.gjor};const g=les();g.sk=sk;skriv(g)}
+      const igjen=sk?sk.slutt-Date.now():TID.les;tid.textContent=mmss(igjen);navn.textContent=!sk?"Ikke startet":igjen<=0?"Tiden er ute":FN[sk.fase];const h=app.querySelector(".os-hud");if(h)h.classList.toggle("snart",!!sk&&sk.fase==="gjor"&&igjen<=2*MIN);
+      knapp.hidden=!!sk&&sk.fase==="gjor";knapp.textContent=sk?"Start oppgaven nå":"Start klokka når sensor sier start";if(sk&&sk.fase==="gjor")apne()};
+  knapp.onclick=()=>sk?sett("gjor",Date.now()+TID.gjor):sett("les",Date.now()+TID.les);tegn();queueMicrotask(tegn); /* andre gang når siden er satt inn */
+  klokke=setInterval(()=>{if(!tid.isConnected)return stopp();tegn()},250);holdVaken(true);return {ur,knapp}}
+function visRolle(s,r,m){stopp();setFab("OSKE: "+s.t,"Annet",false,"Gi tilbakemelding om denne stasjonen");const siste=m&&m.i>=m.ids.length-1,{ur,knapp}=r==="student"?studentUr(s):{};app.replaceChildren(el("div",{class:"gj os"},el("div",{class:"hud os-hud"},el("button",{class:"ghost","aria-label":"Gå ut",onclick:()=>render(),text:"✕"}),el("b",{class:"os-ht",text:r==="student"?"Student":"Pasient"}),r==="student"?ur:"",el("span",{class:"hint",text:m?`Stasjon ${m.i+1} av ${m.ids.length}`:r==="student"?"":"Sensor styrer klokka"})),
+    r==="pasient"?pasBoks(s):[kandidat(s,false),knapp],r==="student"&&(s.b||s.tab||!s.g.length)?el("details",{class:"card os-mini os-start"},el("summary",{text:"Åpne når oppgaven starter"}),s.b?bilde(s.b,null):"",s.tab?tabell(s.tab):"",s.q.length?[el("h3",{text:"Spørsmål"}),el("ol",{},s.q.map(t=>el("li",{text:t})))]:""):"",
     m?el("button",{class:"os-neste",onclick:()=>{const g=les();if(siste)g.med=null;else g.med={...m,i:m.i+1};skriv(g);siste?render():visMed()},text:siste?"Runden er ferdig":"Neste stasjon, når sensor sier fra"}):"",
     el("p",{class:"hint",text:r==="student"&&(!m||siste)?"Etterpå kan du skanne resultatet fra telefonen til sensor.":""})));scrollTo(0,0)}
 function sensorStart(s,pas){const tb=el("input",{type:"checkbox"});tb.checked=true;
@@ -5055,10 +5064,11 @@ const lydHint=()=>el("p",{class:"hint",text:"Ha skjermen på og lyden på. Er te
 
 /* ---------- prøve-OSKE ---------- */
 function proveValg(){let n=4;const V=(navn,L,f)=>{const w=el("div",{class:"seg",role:"group","aria-label":navn},L.map(([v,t],i)=>el("button",{"aria-pressed":i===0?"true":"false",onclick:e=>{w.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b===e.currentTarget)));f(v);oppd()},text:t})));return el("div",{class:"os-rad"},el("span",{text:navn}),w)};
-  let sm=0,pas=0,etter=0;const tid=el("p",{class:"hint"}),tb=el("input",{type:"checkbox",onchange:()=>oppd()}),tbr=el("label",{class:"os-valg",hidden:true},tb,el("span",{text:"Fem minutter tilbakemelding etter hver stasjon"})),oppd=()=>{tbr.hidden=!sm;const m=n*(10+(sm&&tb.checked?5:0));tid.textContent=`Det tar ${m>=60?Math.floor(m/60)+(m<120?" time":" timer")+(m%60?" og "+m%60+" minutter":""):m+" minutter"}, og sjekklistene kommer i tillegg.`};
-  app.replaceChildren(el("div",{class:"gj os"},tilb(),el("div",{class:"card gj-pas"},el("h2",{class:"os-t",text:"Prøve-OSKE"}),el("p",{text:"Stasjonene er en blanding av undersøkelser, samtaler, prosedyrer og tolkning. Neste stasjon starter av seg selv. På eksamen er det vanligvis 8 til 16 stasjoner."}),
-    V("Antall stasjoner",[[4,"4"],[8,"8"],[12,"12"],[16,"16"]],v=>n=v),V("Hvem er med",[[0,"Bare jeg"],[2,"Vi er to"],[3,"Vi er tre"]],v=>{sm=v?1:0;pas=v===2?1:0}),V("Sjekklisten kommer",[[0,"Til slutt"],[1,"Etter hver stasjon"]],v=>etter=v),tbr,tid,el("p",{class:"hint",text:"På eksamen får du ikke tilbakemelding underveis."}),lydHint(),
-    el("button",{class:"primary os-neste",onclick:()=>spor(()=>{const nu={ids:trekkProve(n),sm,tb:sm&&tb.checked?1:0,etter};if(sm){nu.pas=pas;delRunde(nu)}else start(nu)}),text:"Start"}))));oppd();scrollTo(0,0)}
+  let sm=0,pas=0,etter=1;const tid=el("p",{class:"hint"}),tb=el("input",{type:"checkbox",onchange:()=>oppd()}),tbr=el("label",{class:"os-valg",hidden:true},tb,el("span",{text:"Fem minutter tilbakemelding etter hver stasjon"})),oppd=()=>{tbr.hidden=!sm;sjv.hidden=!!sm;const m=n*(10+(sm&&tb.checked?5:0));tid.textContent=`${sm||!etter?"Neste stasjon starter av seg selv. ":"Neste stasjon starter når du er ferdig med sjekklisten. "}Det tar ${m>=60?Math.floor(m/60)+(m<120?" time":" timer")+(m%60?" og "+m%60+" minutter":""):m+" minutter"}, og sjekklistene kommer i tillegg.`};
+  const sjv=V("Sjekklisten kommer",[[1,"Etter hver stasjon"],[0,"Til slutt"]],v=>etter=v);
+  app.replaceChildren(el("div",{class:"gj os"},tilb(),el("div",{class:"card gj-pas"},el("h2",{class:"os-t",text:"Prøve-OSKE"}),el("p",{text:"Stasjonene er en blanding av undersøkelser, samtaler, prosedyrer og tolkning. På eksamen er det vanligvis 8 til 16 stasjoner."}),
+    V("Antall stasjoner",[[4,"4"],[8,"8"],[12,"12"],[16,"16"]],v=>n=v),V("Hvem er med",[[0,"Bare jeg"],[2,"Vi er to"],[3,"Vi er tre"]],v=>{sm=v?1:0;pas=v===2?1:0}),sjv,tbr,tid,el("p",{class:"hint",text:"På eksamen får du ikke tilbakemelding underveis."}),lydHint(),
+    el("button",{class:"primary os-neste",onclick:()=>spor(()=>{const nu={ids:trekkProve(n),sm,tb:sm&&tb.checked?1:0,etter:sm?0:etter};if(sm){nu.pas=pas;delRunde(nu)}else start(nu)}),text:"Start"}))));oppd();scrollTo(0,0)}
 /* fast blanding av typer, og stasjoner man ikke har gjort kommer først */
 function trekkProve(n){const g=les(),M=["Undersøkelse","Tolkning","Samtale","Prosedyre","Tolkning","Undersøkelse","Akutt","Tolkning"],P={};for(const k of KAT)P[k]=shuffle(J.st.filter(s=>s.kat===k)).sort((a,b)=>(g.r[a.id]?1:0)-(g.r[b.id]?1:0));
   const u=[];for(let i=0;u.length<n;i++){const s=P[M[i%M.length]].shift();if(s)u.push(s.id)}return shuffle(u)}
@@ -5090,12 +5100,12 @@ addEventListener("hashchange",()=>{lenke()});
 document.head.append(el("style",{text:`
 .os-hud{position:sticky;top:0;z-index:20;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 10px;margin-bottom:12px;gap:8px}.os-hud .ghost{border:0}.os-kl{flex:1;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;min-width:0}.os-fase{color:var(--muted)}.os-tid{font-size:1.5rem;font-variant-numeric:tabular-nums}.os-hud.snart .os-tid{color:#b3261e}.os-ht{flex:1;min-width:0}.os-hud .link{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 .os-t{font-size:1.25rem;margin:0 0 6px}.os-o{font-size:1.1rem;margin:0}.os .gj-pas ul,.os .gj-pas ol,.os-mini ul,.os-mini ol,.os-funn ul{padding-left:22px;margin:4px 0 0}.os .gj-pas li,.os-mini li,.os-funn li{margin:5px 0}.os .gj-pas{margin-bottom:12px}
-.os-neste{display:block;margin-top:14px;min-height:48px}.os-nr{margin:0 0 6px}.os-dropp{padding-left:0!important;color:var(--ink)!important;text-decoration:underline}
+.os-neste{display:block;margin-top:14px;min-height:48px}.os-nr{margin:0 0 6px}.os-urk[hidden]{display:none}.os-urk{margin:0 0 12px}.os-dropp{padding-left:0!important;color:var(--ink)!important;text-decoration:underline}
 .os-funn,.os-mini{margin-bottom:12px}.os-funn details{margin-bottom:10px;padding:10px 16px}.os details>summary{cursor:pointer;min-height:36px;padding:6px 0;font-weight:600}.os-mini{padding:8px 16px}.os-alle h3{font-size:1rem;margin:14px 0 2px}.os details.os-alle>summary{font-weight:400}
 .os-dl{margin:4px 0}.os-dl dt{font-weight:600;margin-top:8px}.os-dl dd{margin:2px 0 0}
 .os-tab{overflow-x:auto;margin:12px 0 4px}.os-tab table{border-collapse:collapse;min-width:min(100%,420px)}.os-tab th,.os-tab td{text-align:left;padding:7px 14px 7px 0;border-bottom:1px solid var(--line)}.os-tab th{color:var(--muted);font-weight:600}
 .os-sjh{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.os-p{border-top:1px solid var(--line);padding:9px 0;display:grid;grid-template-columns:minmax(120px,190px) 1fr;gap:4px 14px}.os-p>b{padding-top:5px}.os-p label{display:flex;gap:10px;padding:5px 0;cursor:pointer;min-height:34px}.os-p input,.os-valg input{width:22px;height:22px;flex:none;margin:0;accent-color:#2f2942}
-.os-valg{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}.os-valg[hidden]{display:none}.os-taler{margin-bottom:12px}.os-taler b{font-size:1.2rem}.os-taler p{margin:4px 0 0}
+.os-valg{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}.os-rad[hidden],.os-valg[hidden]{display:none}.os-taler{margin-bottom:12px}.os-taler b{font-size:1.2rem}.os-taler p{margin:4px 0 0}
 .os-res{list-style:none;padding:0!important}.os-res li{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:7px 0;margin:0!important}.os-res b{white-space:nowrap}
 .os-delb{margin-bottom:12px;text-align:center}.os-qr{width:min(220px,70vw);margin:8px auto;background:#fff;border-radius:10px}.os-qr svg{display:block;width:100%;height:auto}
 .os-roller{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:8px}.os-roller button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:12px 14px;gap:2px;height:auto}
