@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. */
-(function(){var V='eab9dd944597',rort=false;function B(){return window.BANKV||''}
+(function(){var V='b41542ebe795',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -1579,6 +1579,8 @@ function moveUI(){
   all.forEach(v=>{if(v&&v.id&&v.tema)shared.set(v.id,v)});
   BANK=[...shared.values()].filter(v=>!v.ax).map(v=>({id:v.id,title:v.title,tema:v.tema,type:v.type,kilde:v.kilde,g:!!v.g,u:!!v.utenfor,us:!!v.usikker,c:!!v.claude,d:v.d||""}));
   const so=document.getElementById("sistoppd");if(so&&ver.t)so.textContent="Sist oppdatert "+ver.t;
+  /* oppgavene kan være klare (fra hurtiglageret) før resten av siden er lest. Da finnes ikke STRUKTUR ennå, og den gamle forsiden ville blitt vist. */
+  if(document.readyState==="loading")await new Promise(r=>document.addEventListener("DOMContentLoaded",r,{once:true}));
   window.STRUKTUR?STRUKTUR.start():renderSetup();
   if(window.MOVE)moveUI();
   cloudInit();
