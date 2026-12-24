@@ -1,4 +1,11 @@
 [
+ {
+  "d": null,
+  "k": null,
+  "p": "Ikke alle vil ha konfetti og lyd når de svarer riktig.",
+  "e": "Jubling kan slås av og på under Innstillinger.",
+  "f": 1
+ },
 {"d": null, "k": null, "p": "Det sto ikke på OSKE-siden hvilke temaer som pleier å komme på eksamen.", "e": "Øverst på OSKE-siden ligger «Hva pleier å komme på OSKE?», med fordelingen av temaer de siste tre årene og siden 2018.", "f": 0},
 {"d": null, "k": null, "p": "Du kunne ikke se hvilke OSKE-stasjoner du hadde gjort før, og hvordan det gikk.", "e": "OSKE-siden har fått «Slik har det gått». Trykk på «Se detaljer» for å se hva du fikk med deg, og hva som manglet. Til hvert forsøk kan du skrive en kort refleksjon: hva som gikk bra, og hva du vil gjøre annerledes neste gang.", "f": 0},
 {"d": null, "k": null, "p": "Bilder i notatene kunne ikke beskjæres eller gjøres mindre.", "e": "Hold musen over bildet når du skriver, eller trykk på det på mobil. Da kan du velge «Mindre», «Større» eller «Beskjær».", "f": 0},

@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
-(function(){var V='706d786b5625',rort=false;function B(){return window.BANKV||''}
+(function(){var V='e06a59f35d4c',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -3728,7 +3728,7 @@ window.LEKW={get flId(){return FL?FL.it.id:null},flTil(id,fra){const it=(LK.item
 const CFGK="trivsel",TK="trivselTimer",MIN=60e3,LONG=15,EVERY=4;
 const read=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||"null");return v&&typeof v==="object"?Object.assign({},d,v):Object.assign({},d)}catch(e){return Object.assign({},d)}};
 const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-const DEF={farge:"lilla",dyr:false,art:"katt",klokke:false,work:45,brk:15};
+const DEF={farge:"lilla",dyr:false,art:"katt",klokke:false,work:45,brk:15,jubel:true};
 const TDEF={ph:"idle",end:0,left:0,n:0,last:0,due:false,lang:false};
 let C=read(CFGK,DEF),T=read(TK,TDEF);
 const app=document.getElementById("app");
@@ -3818,9 +3818,11 @@ const css=mk("style",{id:"tv-css"});css.textContent=`
 .tv-sw button[aria-pressed=true],.tv-arts button[aria-pressed=true]{border:2px solid var(--acc);font-weight:600}
 .tv-arts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
 .tv-arts button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 2px;font-size:.82rem}
-.tv-nums{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px}
+.tv-nums{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:8px}
+.tv-om{margin:0}
+.tv-timer{display:flex;gap:4px;align-items:center}.tv-fjern{border:0;background:none;color:var(--muted);min-width:40px;padding:0}
 .tv-nums label{display:flex;flex-direction:column;font-size:.85rem;color:var(--muted);gap:4px}
-.tv-nums input{width:92px;min-height:42px;font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--card)}
+.tv-nums input{width:80px;min-height:42px;font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--card)}
 .tv-clock{position:fixed;top:12px;right:14px;z-index:30;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 .tv-clock[hidden]{display:none}
 .tv-pill{display:flex;align-items:center;gap:6px;border-radius:999px;background:var(--card);box-shadow:0 4px 14px rgba(0,0,0,.12);font-weight:700;font-variant-numeric:tabular-nums}
@@ -3872,18 +3874,29 @@ function settings(){
   const draw=()=>{const f=box.scrollTop;box.replaceChildren(
     mk("div",{class:"tv-head"},mk("h2",{text:"Innstillinger"}),mk("button",{"aria-label":"Lukk",text:"✕",onclick:close})),
     mk("h3",{text:"Pausetimer"}),
-    toggle("Vis pausetimer i hjørnet",C.klokke,v=>{setCfg({klokke:v});draw()}),
-    mk("div",{class:"tv-nums"},num("Arbeid (minutter)","work",180),num("Pause (minutter)","brk",60)),
-    mk("p",{class:"hint",text:"Du starter hver økt selv. Faste pauser gjør det lettere å holde konsentrasjonen."}),
+    mk("p",{class:"hint tv-om",text:"Faste pauser gjør det lettere å holde konsentrasjonen."}),
+    mk("div",{class:"tv-nums"},num("Arbeid (min)","work",180),num("Pause (min)","brk",60),timerKnapper(close,draw)),
     mk("h3",{text:"Temafarge"}),
     mk("div",{class:"tv-sw","data-tvkeep":""},THEMES.map(t=>mk("button",{"aria-pressed":String(C.farge===t[0]),"data-farge":t[0],onclick:()=>{setCfg({farge:t[0]});draw()}},mk("i",{style:"background:"+t[4]}),t[1]))),
     mk("h3",{text:"Motivasjonsdyr"}),
     toggle("La et dyr holde deg med selskap",C.dyr,v=>{setCfg({dyr:v});draw()}),
     C.dyr?mk("div",{class:"tv-arts"},Object.entries(ART).map(([k,a])=>mk("button",{"aria-pressed":String(C.art===k),"data-art":k,onclick:()=>{setCfg({art:k});draw()}},animal(k,3),a.navn))):"",
+    mk("h3",{text:"Jubling"}),
+    toggle("Jubling når du svarer riktig",C.jubel,v=>{setCfg({jubel:v});draw()}),
     mk("h3",{text:"Rekke med lesedager"}),
     toggle("Vis hvor mange dager på rad jeg har lest",rekke().paa===true,v=>{write("rekke",Object.assign(rekke(),{paa:v}));if(window.FANER)FANER.redraw()}),
     mk("p",{class:"hint",text:"Bare du ser den. Helger, røde dager og ferier er fri, og én fridag i uka tåles alltid."}));box.scrollTop=f};
   draw();dlg=mk("div",{class:"tv-bg",onclick:e=>{if(e.target===dlg)close()}},box);document.body.append(dlg);document.addEventListener("keydown",esc,true);box.querySelector("button").focus()}
+
+/* «Start timer» og kryss ved siden av minuttene */
+function timerKnapper(close,draw){
+  T=read(TK,TDEF);const gaar=T.ph==="work"||T.ph==="held";
+  const b=mk("button",{class:"primary tv-start",text:!gaar?"Start timer":C.klokke?"Timeren går":"Vis timeren",onclick:()=>{const g=T.ph==="work"||T.ph==="held";setCfg({klokke:true});if(!g)start();close()}});
+  b.disabled=gaar&&C.klokke;
+  return mk("div",{class:"tv-timer"},b,gaar||C.klokke?mk("button",{class:"tv-fjern","aria-label":"Fjern timeren",title:"Fjern timeren",text:"✕",onclick:()=>{stop();setCfg({klokke:false});draw()}}):"")}
+
+/* ---------- jubling ved riktig svar: kan slås av ---------- */
+for(const navn of ["reward","confetti"]){const f=window[navn];if(typeof f==="function")window[navn]=function(){if(C.jubel!==false)return f.apply(this,arguments)}}
 
 /* ---------- pausetimer ---------- */
 const TIPS=["Gå deg en tur","Snakk med en venn","Syng favorittsangen din","Send melding til noen du er glad i","Snurr på stolen","Se ut av vinduet og finn noe langt unna","Drikk et stort glass vann","Åpne vinduet og pust inn frisk luft","Strekk armene mot taket","Gå opp og ned en trapp","Dans til én hel sang","Lag deg en kopp te eller kaffe","Spis en frukt","Rull med skuldrene ti ganger","Ta ti knebøy","Gå ut og kjenn hva slags vær det er","Lukk øynene i to minutter","Pust rolig: fire sekunder inn, seks ut","Vann en plante","Ring noen hjemme","Rydd bare pulten din","Legg deg på gulvet og strekk ryggen","Si noe hyggelig til noen i nærheten","Gå en runde uten mobilen","Tegn en liten krusedull","Klapp et dyr, om du finner et","Tenk på tre ting du fikk til i dag","Vask ansiktet med kaldt vann","Stå på ett bein og se hvor lenge du klarer det","Hent post eller bær ut søpla"];
