@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. */
-(function(){var V='fd50fc6f07b6',rort=false;function B(){return window.BANKV||''}
+(function(){var V='b4f421d22aa6',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -4806,7 +4806,7 @@ async function okta(){const T=iDag(),v=P6?await L.items().catch(()=>null):null,e
   const rader=m==="oske"?[["Se over notatene fra kurs og smågrupper",15,notater,""],["Gjør en undersøkelse høyt på en medstudent, og bytt",25,window.OSKE?()=>til("oske"):null,""],rep(2,10,6)||["Blandet øving",10,()=>startOv({kind:"total",label:"alle temaer",make:()=>mixTotal(totSets(p),6),all:()=>p}),"6 oppgaver"]]
     :m==="oppg"?(S1?[S1,bl(15),les("Se på notatet til det du bommet på")]:[null,bl(25),les("Se på notatet til det du bommet på")])
     :m==="kort"?[S1,bl(15),lek&&FLASH.fraOppgaver(lek.ds).length?["Øv på ordene fra det du bommet på",10,()=>FLASH.start("f:"+JSON.stringify(lek.ds),lek.t),lek.t]:["Lag egne kort av det du bommet på",10,()=>{FLASH.render();scrollTo(0,0)},""]]
-    :[["Test deg selv på egne tabeller og stikkord",15,notater,"Si det høyt før du ser etter"],bl(15),les("Fyll ut notatet der du bommet")];
+    :[["Gjenfortell notatene dine",15,notater,"Velg et tema, si høyt det du husker, og se etter etterpå"],bl(15),les("Fyll ut notatet der du bommet")];
   const start=(i,f)=>()=>{store.set("okt",{d:T,s:[...new Set([...gj,m+i])]});f()};
   return kort(oske?"Forslag til øving før OSKE, 50 minutter":"Forslag til en økt på 50 minutter",
     oske?"":el("div",{class:"wg-maate"},el("span",{class:"hint",id:"wgmaate",text:"Jeg liker best"}),el("div",{class:"seg",role:"group","aria-labelledby":"wgmaate"},[["oppg","Oppgaver"],["kort","Flashkort"],...(P6?[["not","Notater og tabeller"]]:[])].map(([k,t])=>el("button",{"aria-pressed":m===k?"true":"false",onclick:()=>{store.set("oktvalg",k);document.querySelectorAll(".wg-w[data-t=okta]").forEach(b=>fyll(b,def("okta")))},text:t})))),
