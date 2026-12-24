@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
-(function(){var V='22f3cdd50d5b',rort=false;function B(){return window.BANKV||''}
+(function(){var V='849b8f8fcfe3',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -5177,7 +5177,7 @@ window.GJETT={render,widget};
 
 </script>
 <script>
-window.OSKEV="fbc514886c";
+window.OSKEV="b6aafbb2f5";
 /* OSKE-øving (MED6): øv alene, øv sammen, prøve-OSKE, tolkning og «Repeter».
    Settes inn av build_split.py etter gjett.js og før struktur.js, som viser siden som underfane under «Øv».
    Stasjonene ligger i oske_med6.json, som lages av med6/oske/lag.py (tekst, kilder og bilder ligger der).
@@ -5307,9 +5307,9 @@ const tabell=T=>el("div",{class:"os-tab"},el("table",{},el("thead",{},el("tr",{}
 const liste=(L,k)=>el("ul",{class:k||""},L.map(t=>el("li",{text:t})));
 function kandidat(s,full,to){return el("div",{class:"card gj-pas os-kand"},el("h2",{class:"os-t",text:s.t}),el("p",{class:"os-o",text:s.o}),s.g.length?[el("h3",{text:"Dette skal du gjøre"}),liste(s.g)]:"",s.u?el("p",{class:"hint",text:"Utstyr: "+s.u+"."}):"",
   full?[s.b?bilde(s.b,null):"",s.tab?tabell(s.tab):"",s.q.length?[el("h3",{text:s.g.length&&!to?"Spørsmål fra sensor":"Spørsmål"}),el("ol",{},s.q.map(t=>el("li",{text:t})))]:""].flat():s.b||s.tab||!s.g.length?el("p",{class:"hint",text:(s.b?"Bildet og spørsmålene":s.tab?"Prøvesvarene og spørsmålene":"Spørsmålene")+" kommer når oppgaven starter."}):"")}
-/* alene: funnene og pasientens svar ligger lukket, så man først gjør undersøkelsen eller stiller spørsmålet høyt */
+/* alene: s.pa er pasientens svar skrevet om pasienten («Pasienten er 70 år»), ikke til den som spiller pasienten. Funnene og svarene ligger lukket, så man først gjør undersøkelsen eller stiller spørsmålet høyt */
 function funnBoks(s,to){if(!s.f.length&&(to||!pasP(s).length))return "";return el("div",{class:"os-funn"},s.f.length?el("details",{class:"card"},el("summary",{text:"Se hva du finner"}),el("p",{class:"hint",text:"Åpne når du har sagt høyt hva du undersøker."}),funnListe(s)):"",
-  !to&&pasP(s).length&&s.kat!=="Prosedyre"?el("details",{class:"card"},el("summary",{text:"Se hva pasienten svarer"}),el("p",{class:"hint",text:"Åpne når du har stilt spørsmålene dine høyt."}),liste(pasP(s))):"")}
+  !to&&pasP(s).length&&s.kat!=="Prosedyre"?el("details",{class:"card"},el("summary",{text:/^(Du snakker med en pårørende|Forelderen|Babyen)/.test(s.pa[0])?"Se hva den pårørende svarer":"Se hva pasienten svarer"}),el("p",{class:"hint",text:"Åpne når du har stilt spørsmålene dine høyt."}),liste(s.pa)):"")}
 /* linjene som begynner med «Sykepleier (sensor):» spilles av sensor og vises aldri for pasienten */
 const SYK=/^Sykepleier \(sensor\): /,pasP=s=>s.p.filter(t=>!SYK.test(t)),sykP=s=>s.p.filter(t=>SYK.test(t)).map(t=>t.replace(SYK,""));
 const funnListe=s=>el("dl",{class:"os-dl"},s.f.flatMap(([a,b])=>[el("dt",{text:a}),el("dd",{text:b})]));
