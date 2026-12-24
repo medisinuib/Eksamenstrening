@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
-(function(){var V='391ee43d2cbb',rort=false;function B(){return window.BANKV||''}
+(function(){var V='9b179b6d1f23',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -4028,7 +4028,7 @@ gear();tick();later();
    Bruker appens globale: el, app, pageTop, setFab, toast, shuffle, GLOS, GROUPS, EMNE, BANKV.
    Kort fra ordlista: flashkort.json (tema -> ord, laget av flashtema.py ved bygging) og forklaringene i GLOS.
    Alt brukeren lager eller svarer, ligger bare lokalt i IndexedDB "medisinoving-flashkort":
-     stokker {id,navn,emne,t}   kort {id,s:stokk-id,f:forside,b:bakside,fi,bi:bilde på forsiden og baksiden (bilder.js),g:Anki-id,t:laget,e:endret} (ren tekst)
+     stokker {id,navn,emne,t,tema:kilden til temaet kortene blandes inn i, f.eks. l:<tema>|<lite tema>}   kort {id,s:stokk-id,f:forside,b:bakside,fi,bi:bilde på forsiden og baksiden (bilder.js),g:Anki-id,t:laget,e:endret} (ren tekst)
      rep {id,box,due,d}  (id = "o:<ord>" eller "k:<kort-id>", due og d er dagnummer)   logg {d:"2026-12-23",n,k}
      kan:true i rep betyr «Kan fra før»: kortet er tatt bort til brukeren tar det med igjen.
    Hvert ord har et nivå: g Grunnord, k Kjernestoff, d Detaljer. Valgte nivåer ligger i localStorage "fkNiva".
@@ -4075,13 +4075,15 @@ const dayNo=(d=new Date())=>Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.g
 const repId=c=>c.id;
 const own=k=>({id:"k:"+k.id,f:k.f,b:k.b,fi:k.fi,bi:k.bi,fra:(D.stokker.get(k.s)||{}).navn||"Egne kort"});
 const ownCards=s=>[...D.kort.values()].filter(k=>!s||k.s===s).sort((a,b)=>a.t-b.t).map(own);
+/* egne kort som er lagt i et tema. Et fag har også kortene i de små temaene sine. */
+const temaKort=src=>[...D.stokker.values()].filter(s=>s.tema&&s.emne===EMNE&&(!src||s.tema===src||src[0]==="t"&&s.tema.startsWith("l:"+src.slice(2)+"|"))).flatMap(s=>ownCards(s.id));
 const uniq=l=>{const m=new Map();l.forEach(c=>m.has(c.id)||m.set(c.id,c));return [...m.values()]};
 const words=()=>uniq(D.tema.flatMap(t=>t.kort));
 const kan=c=>!!(D.rep.get(repId(c))||{}).kan;
 const known=()=>words().filter(kan);
 const vis=l=>l.filter(c=>nivaa.includes(c.niva)&&!kan(c)); /* kortene i de valgte nivåene */
 /* alle temaer: det første ordet fra hvert tema, så det andre, og så videre */
-const mixed=()=>{const T=D.tema.map(t=>vis(t.kort)),L=[];for(let i=0;T.some(t=>i<t.length);i++)T.forEach(t=>t[i]&&L.push(t[i]));return uniq(L)};
+const mixed=(egne=[])=>{const T=[egne,...D.tema.map(t=>vis(t.kort))],L=[];for(let i=0;T.some(t=>i<t.length);i++)T.forEach(t=>t[i]&&L.push(t[i]));return uniq(L)};
 const isDue=c=>{const r=D.rep.get(repId(c));return !!r&&!r.kan&&r.due<=dayNo()};
 const isNew=c=>!D.rep.has(repId(c));
 const dueAll=()=>uniq([...ownCards(),...words()]).filter(isDue);
@@ -4092,7 +4094,7 @@ function setKan(id,på){const r=D.rep.get(id);let n;if(på)n={...(r||{id}),kan:t
 /* ordene i de valgte nivåene som er brukt i oppgavene fra en forelesning (d = navnene i banken), de mest særegne for forelesningen først.
    Lista lages når siden bygges (flashtema.py), fordi BANK på siden ikke har hele teksten til oppgavene. */
 function fraOppgaver(d){const L=d.map(x=>D.fra[x]||[]),ut=[];for(let i=0;L.some(l=>i<l.length);i++)L.forEach(l=>l[i]&&ut.push(l[i]));return vis(uniq(ut))}
-function kilde(src){if(src.startsWith("f:")){const d=JSON.parse(src.slice(2)),g=()=>fraOppgaver(d);g.src=src;return g}const id=src.slice(2),[tn,ln]=id.split("|"),f=src==="alle"?mixed:src==="due"?dueAll:src==="egne"?()=>ownCards():src[0]==="s"?()=>ownCards(id):src[0]==="l"?()=>vis((((D.tema.find(t=>t.navn===tn)||{}).deler||[]).find(l=>l.navn===ln)||{kort:[]}).kort):()=>vis((D.tema.find(t=>t.navn===id)||{kort:[]}).kort);
+function kilde(src){if(src.startsWith("f:")){const d=JSON.parse(src.slice(2)),g=()=>fraOppgaver(d);g.src=src;return g}const id=src.slice(2),[tn,ln]=id.split("|"),f=src==="alle"?()=>mixed(temaKort()):src==="due"?dueAll:src==="egne"?()=>ownCards():src[0]==="s"?()=>ownCards(id):src[0]==="l"?()=>temaKort(src).concat(vis((((D.tema.find(t=>t.navn===tn)||{}).deler||[]).find(l=>l.navn===ln)||{kort:[]}).kort)):()=>temaKort(src).concat(vis((D.tema.find(t=>t.navn===id)||{kort:[]}).kort));
   const get=()=>f();get.src=src;return get}
 /* neste steg etter et svar */
 function plan(r,kunne){const t=dayNo();if(!kunne)return {box:-1,due:t};
@@ -4217,8 +4219,8 @@ function wordTab(){const B=el("div");
   const num=t=>parseInt((t.match(/\d+/)||[999])[0]),rows=el("div"),valg=el("div",{class:"card fk-nivaa",id:"fknivaa",hidden:true}),linje=el("div",{class:"fk-linje"});
   const one=t=>{const get=kilde("t:"+t.navn);return row(t.navn,get(),get,()=>deck({navn:t.navn,cards:get}))};
   /* fag med små tema: raden åpner lista, og «Alle i …» øverst starter en økt med hele faget */
-  const fag=t=>{const L=t.deler.filter(l=>vis(l.kort).length);if(L.length<2)return one(t);
-    const K=vis(t.kort),gj=K.filter(c=>!isNew(c)).length,due=K.filter(isDue).length,under=el("div",{class:"fk-under"});
+  const fag=t=>{const L=t.deler.filter(l=>kilde("l:"+t.navn+"|"+l.navn)().length);if(L.length<2)return one(t);
+    const K=kilde("t:"+t.navn)(),gj=K.filter(c=>!isNew(c)).length,due=K.filter(isDue).length,under=el("div",{class:"fk-under"});
     const apne=el("button",{class:"fk-go fk-apne",onclick:()=>{V.open[t.navn]=!V.open[t.navn];tegn()}},el("span",{class:"fk-navn",text:t.navn}),
       el("span",{class:"hint",text:`${gj} av ${K.length} øvd på · ${L.length} mindre tema`+(due?` · ${due} å repetere`:"")}),el("span",{class:"pbar sm"},el("i",{style:`width:${100*gj/K.length}%`})),el("span",{class:"fk-pil","aria-hidden":"true",text:"›"}));
     const del=(navn,src,tittel)=>{const get=kilde(src);return row(navn,get(),get,()=>deck({navn,cards:get}),tittel)};
@@ -4229,8 +4231,8 @@ function wordTab(){const B=el("div");
     linje.replaceChildren(el("span",{class:"hint"},"Nivå: ",el("b",{text:NIVA.filter(x=>nivaa.includes(x[0])).map(x=>x[1]).join(" og ").replace(/ og (?=.* og )/,", ")}),` (${n} ord) · `,el("span",{class:"fk-per",text:`${nk(per)} per økt`})),
       el("button",{class:"link","aria-expanded":String(!valg.hidden),"aria-controls":"fknivaa",onclick:()=>{valg.hidden=!valg.hidden;paint();linje.querySelector("button").focus({preventScroll:true})},text:valg.hidden?"Endre":"Lukk"}),
       b?link(`Kan fra før (${b})`,()=>deck({navn:"Kan fra før",cards:known,kan:true}),"fk-borte"):"");
-    rows.replaceChildren(el("div",{class:"fk-rows"},row("Alle temaer",mixed(),kilde("alle"))));
-    for(const g of GROUPS){const L=D.tema.filter(t=>g.match(t.navn)&&vis(t.kort).length).sort((a,b)=>num(a.navn)-num(b.navn)||a.navn.localeCompare(b.navn,"no"));if(!L.length)continue;
+    rows.replaceChildren(el("div",{class:"fk-rows"},row("Alle temaer",kilde("alle")(),kilde("alle"))));
+    for(const g of GROUPS){const L=D.tema.filter(t=>g.match(t.navn)&&kilde("t:"+t.navn)().length).sort((a,b)=>num(a.navn)-num(b.navn)||a.navn.localeCompare(b.navn,"no"));if(!L.length)continue;
       if(GROUPS.length>1)rows.append(el("h2",{text:g.name}));rows.append(el("div",{class:"fk-rows"},L.map(fag)))}};
   const tegnAnt=()=>{const a=antallValg(()=>{const ny=tegnAnt();valg.querySelector(".fk-ant").replaceWith(ny);topBox.replaceChildren(today());paint();(ny.querySelector("[aria-pressed=true]")||ny.querySelector("input")).focus({preventScroll:true})});return a};
   const W=words();
@@ -4252,14 +4254,17 @@ function toOwn(){V.sub="egne";render()}
 function deck(d){const s=d.id&&D.stokker.get(d.id);if(d.id&&!s)return toOwn();V.page="deck";
   const navn=s?s.navn:d.navn,get=s?kilde("s:"+s.id):d.cards,L=get();let q="",vis=50;setFab("Flashkort: "+(s?"egne kort":navn),"Annet",false,"Gi tilbakemelding");
   const box=el("div",{class:"fk-list"}),mer=el("div");
+  const src=!s&&d.cards.src||"",tema=/^[tl]:/.test(src)?src:"",igjen=()=>deck(d);
+  const eget=c=>el("button",{class:"fk-li",title:"Endre kortet",onclick:()=>cardForm(D.kort.get(c.id.slice(2)),null,"",s?null:igjen)},rad(c));
   const wordLi=c=>{const li=el("div",{class:"fk-li fk-ord"+(kan(c)!==!!d.kan?" av":"")},el("b",{text:c.f}),el("span",{text:c.b}),
     link(kan(c)?"Ta med igjen":"Kan fra før",()=>{setKan(c.id,!kan(c));const ny=wordLi(c);li.replaceWith(ny);ny.lastChild.focus({preventScroll:true})},"fk-kan"));return li};
   const paint=()=>{const w=q.toLowerCase().split(/\s+/).filter(Boolean),F=L.filter(c=>w.every(x=>(c.f+" "+c.b).toLowerCase().includes(x)));
-    box.replaceChildren(...F.slice(0,vis).map(c=>s?el("button",{class:"fk-li",title:"Endre kortet",onclick:()=>cardForm(D.kort.get(c.id.slice(2)))},rad(c)):wordLi(c)));
+    box.replaceChildren(...F.slice(0,vis).map(c=>c.id[0]==="k"?eget(c):wordLi(c)));
     if(!F.length)box.append(el("p",{class:"hint",text:L.length?"Ingen kort passer.":"Ingen kort ennå."}));
     mer.replaceChildren(F.length>vis?el("button",{onclick:()=>{vis+=200;paint()},text:`Vis flere (${F.length-vis} til)`}):"")};
   page([back("Flashkort",()=>{render();top()}),el("h1",{text:navn}),d.kan?el("p",{class:"hint",text:"Disse kortene kommer ikke igjen når du øver. Trykk «Ta med igjen» for å øve på et kort likevel."}):"",
-    d.kan?"":el("div",{class:"row fk-knapper"},L.length?el("button",{class:"primary",onclick:()=>{start(navn,get);top()},text:"Øv"}):"",s?el("button",{onclick:()=>cardForm(null,s.id),text:"Lag et kort"}):"",s?deckMenu(s):""),
+    d.kan?"":el("div",{class:"row fk-knapper"},L.length?el("button",{class:"primary",onclick:()=>{start(navn,get);top()},text:"Øv"}):"",s?el("button",{onclick:()=>cardForm(null,s.id),text:"Lag et kort"}):tema?el("button",{onclick:()=>cardForm(null,null,tema,igjen),text:"Lag et kort"}):"",s?deckMenu(s):""),
+    s&&s.tema&&s.emne===EMNE?el("p",{class:"hint",text:`Kortene kommer også når du øver på temaet «${temaNavn(s.tema)}».`}):"",
     L.length>8?el("input",{type:"search",class:"fk-inp",placeholder:`Søk i ${nk(L.length)}`,"aria-label":"Søk i kortene",oninput:e=>{q=e.target.value;vis=50;paint()}}):"",box,mer]);paint()}
 function deckMenu(s){const inn=el("input",{class:"fk-inp",value:s.navn,"aria-label":"Navn på kortstokken",maxlength:"120"});
   const del=el("button",{class:"fk-slett",text:"Slett kortstokken"});
@@ -4273,9 +4278,16 @@ function deckMenu(s){const inn=el("input",{class:"fk-inp",value:s.navn,"aria-lab
 
 /* ---------- lage og endre egne kort ---------- */
 const uid=()=>Array.from(crypto.getRandomValues(new Uint8Array(9)),b=>b.toString(36).padStart(2,"0")).join("");
-function stokkFor(navn,ops,lagt){navn=navn.trim().slice(0,120)||"Mine kort";const f=x=>x.navn.toLowerCase()===navn.toLowerCase();let s=[...D.stokker.values()].find(f)||lagt.find(f);
-  if(!s){s={id:uid(),navn,emne:EMNE,t:Date.now()};lagt.push(s);ops.push(["stokker","put",s])}return s}
-function cardForm(k,sid){V.page="form";const sist=sid||(k&&k.s)||cardForm.sist,navn=(D.stokker.get(sist)||{}).navn||([...D.stokker.values()][0]||{}).navn||"Mine kort";
+const temaNavn=src=>src.slice(2).split("|").pop();
+/* kortstokken til et tema. En stokk du alt har med samme navn, blir temaets stokk. */
+function temaStokk(src,ops,lagt){const S=[...D.stokker.values()],n=temaNavn(src),fag=src.slice(2).split("|")[0],lik=x=>S.find(s=>s.navn.toLowerCase()===x.toLowerCase());let s=S.find(x=>x.tema===src&&x.emne===EMNE);if(s)return s;
+  s=lik(n);if(s&&(s.tema||s.emne&&s.emne!==EMNE)){let k=`${n} (${EMNELAB}${fag===n?"":", "+fag})`,i=2;const f=k;while(lik(k))k=f+" "+i++;s={id:uid(),navn:k,emne:EMNE,t:Date.now(),tema:src}}
+  else s=s?{...s,emne:EMNE,tema:src}:{id:uid(),navn:n,emne:EMNE,t:Date.now(),tema:src};
+  lagt.push(s);ops.push(["stokker","put",s]);return s}
+function stokkFor(navn,ops,lagt,tema){navn=navn.trim().slice(0,120)||"Mine kort";const f=x=>x.navn.toLowerCase()===navn.toLowerCase();let s=[...D.stokker.values()].find(f)||lagt.find(f);
+  if(!s){s={id:uid(),navn,emne:EMNE,t:Date.now()};if(tema)Object.assign(s,tema);lagt.push(s);ops.push(["stokker","put",s])}return s}
+/* tema: kortet legges i dette temaet. ut: hvor man går tilbake. */
+function cardForm(k,sid,tema,ut){V.page="form";const sist=sid||(k&&k.s)||cardForm.sist,navn=(D.stokker.get(sist)||{}).navn||([...D.stokker.values()][0]||{}).navn||"Mine kort";
   const dl=el("datalist",{id:"fkdl"},[...D.stokker.values()].map(s=>el("option",{value:s.navn})));
   const [l1,f]=input("fkf","Forside",{class:"fk-inp",rows:"2"}),[l2,b]=input("fkb","Bakside",{rows:"4"}),[l3,st]=input("fks","Kortstokk",{class:"fk-inp",list:"fkdl",value:navn,maxlength:"120",autocomplete:"off"});
   if(k){f.value=k.f;b.value=k.b}const msg=el("p",{class:"hint",role:"status"}),B1={fi:k&&k.fi||"",bi:k&&k.bi||""};let holder=0;
@@ -4287,14 +4299,14 @@ function cardForm(k,sid){V.page="form";const sist=sid||(k&&k.s)||cardForm.sist,n
     for(const x of [felt,W])for(const t of ["dragover","dragleave","drop"])x.addEventListener(t,e=>{if(![...e.dataTransfer.types].includes("Files"))return;e.preventDefault();felt.classList.toggle("over",t==="dragover");if(t!=="drop")return;const F=BILDER.bildefiler(e.dataTransfer);F.length?inn(F):toast("Bare bilder kan legges på kortet.",3000)});
     mal();W.tegn=mal;return W};
   const b1=bildeFelt(f,"fi","forsiden"),b2=bildeFelt(b,"bi","baksiden");
-  const tilbake=()=>{const s=D.stokker.get(k?k.s:sid);s?deck({id:s.id}):toOwn()};
+  const tilbake=()=>{if(ut)return ut();const s=D.stokker.get(k?k.s:sid);s?deck({id:s.id}):toOwn()};
   const lagre=async()=>{const F=f.value.trim(),B=b.value.trim();if(holder)return;if(!F&&!B1.fi||!B&&!B1.bi){msg.textContent="Skriv noe eller legg til et bilde på både forsiden og baksiden.";(F||B1.fi?b:f).focus();return}
-    const ops=[],lagt=[],s=stokkFor(st.value,ops,lagt),x={...(k||{id:uid(),t:Date.now()}),s:s.id,f:F,b:B};for(const n of ["fi","bi"])if(B1[n])x[n]=B1[n];else delete x[n];if(k)x.e=Date.now();ops.push(["kort","put",x]);
+    const ops=[],lagt=[],s=tema?temaStokk(tema,ops,lagt):stokkFor(st.value,ops,lagt),x={...(k||{id:uid(),t:Date.now()}),s:s.id,f:F,b:B};for(const n of ["fi","bi"])if(B1[n])x[n]=B1[n];else delete x[n];if(k)x.e=Date.now();ops.push(["kort","put",x]);
     if(!await save(ops))return;lagt.forEach(y=>D.stokker.set(y.id,y));D.kort.set(x.id,x);cardForm.sist=s.id;
-    if(k){toast("Lagret");deck({id:s.id})}else{f.value=b.value="";B1.fi=B1.bi="";b1.tegn();b2.tegn();msg.textContent=`Lagret i «${s.navn}». Du kan skrive neste kort.`;f.focus()}};
+    if(k){toast("Lagret");ut?ut():deck({id:s.id})}else{f.value=b.value="";B1.fi=B1.bi="";b1.tegn();b2.tegn();msg.textContent=`Lagret i «${tema?temaNavn(tema):s.navn}». Du kan skrive neste kort.`;f.focus()}};
   const del=k?el("button",{class:"fk-slett",onclick:async()=>{if(!toTrykk(del,"Trykk igjen for å slette"))return;
     if(!await save([["kort","delete",k.id],["rep","delete","k:"+k.id]]))return;D.kort.delete(k.id);D.rep.delete("k:"+k.id);toast("Kortet er slettet");tilbake()},text:"Slett kortet"}):"";
-  page([back("Tilbake",tilbake),el("h1",{text:k?"Endre kortet":"Lag et kort"}),el("div",{class:"card fk-form"},l1,f,b1,l2,b,b2,l3,st,dl,
+  page([back("Tilbake",tilbake),el("h1",{text:k?"Endre kortet":"Lag et kort"}),el("div",{class:"card fk-form"},l1,f,b1,l2,b,b2,tema?el("p",{class:"hint",text:`Kortet kommer når du øver på «${temaNavn(tema)}», og ligger også under «Egne kort». Bare du ser det.`}):[l3,st,dl],
     el("div",{class:"row fk-knapper"},el("button",{class:"fk-hoved",onclick:lagre,text:k?"Lagre":"Lagre og lag neste"}),del),msg,el("p",{class:"hint",text:"Ikke skriv pasientopplysninger på kortene, og ikke legg inn bilder av pasienter eller fra journalen. Bildene ligger bare i denne nettleseren."}))]);
   setFab("Flashkort: egne kort","Annet",false,"Gi tilbakemelding");f.focus({preventScroll:true})}
 
@@ -4368,11 +4380,11 @@ function download(S){const a=el("a",{href:URL.createObjectURL(new Blob([exportTe
 async function kopi(){await load();if(!D.db)throw new Error("kortene er ikke lest");return {stokker:[...D.stokker.values()],kort:[...D.kort.values()],rep:[...D.rep.values()].filter(r=>r.id.startsWith("k:")&&D.kort.has(r.id.slice(2)))}}
 /* Kort med samme id oppdateres hvis kopien er nyere. Ingenting slettes. Gir null hvis nettleseren ikke fikk lagret. */
 async function hentKopi(o){await load();const L=x=>Array.isArray(x)?x.filter(y=>y&&typeof y==="object"):[],tekst=x=>typeof x==="string",ops=[],lagt=[],nyK=[],nyR=[],S=new Map(),naa=Date.now(),naar=x=>Math.min(+x.e||+x.t||0,naa);
-  const navn=new Map(L(o.stokker).filter(s=>tekst(s.id)&&tekst(s.navn)).map(s=>[s.id,s.navn]));
+  const navn=new Map(L(o.stokker).filter(s=>tekst(s.id)&&tekst(s.navn)).map(s=>[s.id,s.navn])),temaer=new Map(L(o.stokker).filter(s=>tekst(s.id)&&tekst(s.tema)&&/^[tl]:./.test(s.tema)&&tekst(s.emne)).map(s=>[s.id,{emne:s.emne,tema:s.tema}]));
   for(const k of L(o.kort)){if(!tekst(k.id)||!k.id||!tekst(k.f)||!tekst(k.b))continue;const x={id:k.id,f:k.f,b:k.b,t:Math.min(+k.t||naa,naa)};for(const n of ["fi","bi"])if(BILDER.gyldig(k[n]))x[n]=k[n];
     if(!x.f&&!x.fi||!x.b&&!x.bi)continue;if(tekst(k.g))x.g=k.g;if(k.e)x.e=naar(k);const har=D.kort.get(x.id);
     if(har){const lik=["f","b","fi","bi"].every(n=>(har[n]||"")===(x[n]||""));if(lik||naar(har)>=naar(x))continue;x.s=har.s}
-    else{if(!S.has(k.s))S.set(k.s,D.stokker.has(k.s)?D.stokker.get(k.s):stokkFor(navn.get(k.s)||"",ops,lagt));x.s=S.get(k.s).id}
+    else{if(!S.has(k.s))S.set(k.s,D.stokker.has(k.s)?D.stokker.get(k.s):stokkFor(navn.get(k.s)||"",ops,lagt,temaer.get(k.s)));x.s=S.get(k.s).id}
     ops.push(["kort","put",x]);nyK.push(x)}
   const finnes=new Set([...D.kort.keys(),...nyK.map(k=>k.id)]);
   for(const r of L(o.rep)){if(!tekst(r.id)||!finnes.has(r.id.slice(2))||r.id.slice(0,2)!=="k:"||!["box","due","d"].every(n=>Number.isFinite(r[n]))||r.box<-1||r.box>=STEG.length)continue;const m=D.rep.get(r.id);if(m&&(m.d||0)>=r.d)continue;const x={id:r.id,box:Math.round(r.box),due:r.due,d:Math.min(r.d,dayNo())};ops.push(["rep","put",x]);nyR.push(x)}
