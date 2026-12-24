@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. */
-(function(){var V='c5addbceb9c3',rort=false;function B(){return window.BANKV||''}
+(function(){var V='7a31d5feb814',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -283,8 +283,8 @@ function toast(t,ms){if(toast._til>Date.now()&&!ms)return;toast._til=ms?Date.now
 /* De to siste klikkene. Et dobbeltklikk skal ikke bekrefte en sletting, og ikke treffe det som tegnes under fingeren. */
 const klikk={f:null,n:null};document.addEventListener("click",e=>{klikk.f=klikk.n;klikk.n={t:e.timeStamp,x:e.clientX,y:e.clientY}},true);
 const dobbel=()=>{const {f,n}=klikk;return !!f&&n.t-f.t<450&&Math.abs(n.x-f.x)<40&&Math.abs(n.y-f.y)<40};
-/* Knapp som må trykkes to ganger. Det andre trykket teller først etter litt over et halvt sekund. */
-function toTrykk(b,tekst){const n=klikk.n?klikk.n.t:0;if(b._t==null){b._t=n;b.textContent=tekst;return false}return n-b._t>=600}
+/* Knapp som må trykkes to ganger, med minst et halvt sekund mellom. Raske trykk på rad og en tast som holdes nede, teller ikke. */
+function toTrykk(b,tekst){const n=klikk.n?klikk.n.t:0,f=b._t;b._t=n;if(f==null){b.textContent=tekst;return false}return n-f>=500}
 /* nettleseren har ikke plass til mer: si fra, høyst én gang i minuttet, i stedet for å miste svar i stillhet */
 function fullLager(e){if(!e||!/quota/i.test(e.name+" "+e.message)||Date.now()-(fullLager.t||0)<6e4)return;fullLager.t=Date.now();toast("Lagringsplassen i nettleseren er full. Det du gjør nå, blir ikke lagret.",8000)}
 /* Flere faner kan være åpne samtidig. Før noe lagres, hentes det de andre fanene har lagret, så ingen svar blir overskrevet. */
@@ -532,7 +532,7 @@ function renderSetup(){
   const opts=[10,15].filter(n=>n<av.length);
   const sel=Math.min(S.count,av.length);
   {const custom=!opts.includes(sel)&&sel!==av.length;const inp=el("input",{type:"number",min:"1",max:String(av.length),class:"cnum","aria-label":"Eget antall oppgaver",placeholder:"Antall",value:custom?String(sel):""});
-   const setC=()=>{const v=Math.round(+inp.value);if(v>=1){S.count=av.length?Math.min(v,av.length):v}renderSetup()};inp.addEventListener("change",setC);inp.addEventListener("keydown",e=>{if(e.key==="Enter")setC()});
+   const setC=()=>{const v=Math.round(+inp.value);if(v>=1){S.count=av.length&&v>=av.length?1e6:v}renderSetup()};inp.addEventListener("change",setC);inp.addEventListener("keydown",e=>{if(e.key==="Enter")setC()});
    if(custom)inp.classList.add("on");
    rAnt=row("Antall",el("div",{class:"cntrow"},el("div",{class:"seg",role:"group"},[...opts.map(n=>[n,String(n)]),[av.length,`Alle (${av.length})`]].map(([n,l])=>el("button",{"aria-pressed":sel===n?"true":"false",onclick:()=>{S.count=n===av.length?1e6:n;renderSetup()},text:l}))),inp))}
   box.append(el("h2",{class:"pickh p2",text:"2. Velg oppgaver"}));
@@ -780,22 +780,28 @@ function renderProgress(){
 
 /* ---------- session ---------- */
 /* det man skriver, lagres litt etter siste tastetrykk, og med en gang når siden forlates */
-let kladdT=0;function kladd(id,t){Q.draft[id]=t;kladdSnart()}
+let kladdT=0;function kladd(id,t){Q.draft[id]=t;Q.tid[id]=Date.now();kladdSnart()}
 function kladdSnart(){clearTimeout(kladdT);kladdT=setTimeout(kladdNaa,400)}
 function kladdNaa(){if(!kladdT)return;clearTimeout(kladdT);kladdT=0;if(Q&&Q.i<Q.list.length)saveSess()}
 addEventListener("pagehide",kladdNaa);document.addEventListener("visibilitychange",()=>{if(document.hidden)kladdNaa()});
 /* er samme sett åpent i en annen fane, tas svarene og teksten derfra med */
-function flettSess(){const s=store.get("sess",null);if(!s||s.startedAt!==Q.startedAt)return;for(const f of ["done","draft","egen"])for(const id in s[f]||{})if(!(id in Q[f]))Q[f][id]=s[f][id];Q.best=Math.max(Q.best,s.best||0);Q.res=Q.list.map(m=>Q.done[m.id]).filter(Boolean)}
-function saveSess(){try{if(!Q||!Q.list)return;flettSess();store.set("sess",{ids:Q.list.map(m=>m.id),i:Q.i,done:Q.done,draft:Q.draft,egen:Q.egen,streak:Q.streak,best:Q.best,startedAt:Q.startedAt,ov:Q.ov?{kind:Q.ov.kind,label:Q.ov.label}:null,scope:Q.scope,f:Q.f,at:Date.now()})}catch(e){}}
+function flettSess(){const s=store.get("sess",null);if(!s||s.startedAt!==Q.startedAt)return;for(const id in s.done||{})if(!(id in Q.done))Q.done[id]=s.done[id];
+  /* det som er skrevet sist, gjelder */
+  for(const id of new Set([...Object.keys(s.draft||{}),...Object.keys(s.egen||{})])){const t=(s.tid||{})[id]||0;if(t>(Q.tid[id]||0)||!(id in Q.draft)&&!(id in Q.egen)){for(const f of ["draft","egen"])if((s[f]||{})[id]!=null)Q[f][id]=s[f][id];Q.tid[id]=t}}
+  Q.best=Math.max(Q.best,s.best||0);Q.res=Q.list.map(m=>Q.done[m.id]).filter(Boolean)}
+/* et nyere sett i en annen fane blir ikke overskrevet, og et sett som er avsluttet der, kommer ikke tilbake */
+function saveSess(){try{if(!Q||!Q.list)return;const s=store.get("sess",null);if(s?(s.startedAt||0)>Q.startedAt:Q.lagret)return;flettSess();store.set("sess",{ids:Q.list.map(m=>m.id),i:Q.i,done:Q.done,draft:Q.draft,egen:Q.egen,tid:Q.tid,streak:Q.streak,best:Q.best,startedAt:Q.startedAt,ov:Q.ov?{kind:Q.ov.kind,label:Q.ov.label}:null,scope:Q.scope,f:Q.f,at:Date.now()});Q.lagret=(store.get("sess",null)||{}).startedAt===Q.startedAt}catch(e){}}
+/* skrives det i det samme settet i en annen fane, vises den nyeste teksten her også */
+addEventListener("storage",e=>{if(e.key!==PFX+"sess"||!Q||!Q.list)return;flettSess();const m=Q.list[Q.i],a=document.getElementById("ans");if(m&&a&&!a.readOnly&&Q.draft[m.id]!=null&&a.value!==Q.draft[m.id])a.value=Q.draft[m.id]});
 function clearSess(){try{localStorage.removeItem(PFX+"sess")}catch(e){}}
 function savedSess(){const s=store.get("sess",null);if(!s||!s.ids||!s.ids.length)return null;if(Date.now()-(s.at||0)>60*864e5){clearSess();return null}
   const list=s.ids.map(id=>BANK.find(b=>b.id===id)).filter(Boolean);if(!list.length||s.i>=list.length){clearSess();return null}return {...s,list}}
-function resumeSess(noShow){const s=savedSess();if(!s)return;Q={list:s.list,i:Math.min(s.i,s.list.length-1),res:[],done:s.done||{},draft:s.draft||{},egen:s.egen||{},streak:s.streak||0,best:s.best||0,startedAt:s.startedAt||Date.now()};Q.ov=s.ov&&s.ov.kind?{kind:s.ov.kind,label:s.ov.label||""}:null;
+function resumeSess(noShow){const s=savedSess();if(!s)return;Q={list:s.list,i:Math.min(s.i,s.list.length-1),res:[],done:s.done||{},draft:s.draft||{},egen:s.egen||{},tid:s.tid||{},lagret:true,streak:s.streak||0,best:s.best||0,startedAt:s.startedAt||Date.now()};Q.ov=s.ov&&s.ov.kind?{kind:s.ov.kind,label:s.ov.label||""}:null;
   /* økter lagret før menyen fikk valg: finn omfanget ut fra oppgavene i settet */
   Q.scope=s.scope||(Q.ov&&Q.ov.kind==="total"?{all:1}:Q.ov&&/^forelesningen/.test(Q.ov.label)?{dn:[...new Set(s.list.map(b=>b.d).filter(Boolean))]}:{t:[...new Set(s.list.map(b=>b.tema))]});
   Q.f=s.f||newFlt({mode:Q.ov?"auto":"alle",count:s.list.length});Q.res=Q.list.map(m=>Q.done[m.id]).filter(Boolean);if(!noShow)showQ()}
 function startSession(list,o={}){
-  Q={list,i:0,res:[],done:{},draft:{},egen:{},streak:0,best:0,startedAt:Date.now(),ov:o.ov||null,scope:o.scope||{ids:list.map(b=>b.id)},f:o.f||newFlt({count:-1})};
+  Q={list,i:0,res:[],done:{},draft:{},egen:{},tid:{},streak:0,best:0,startedAt:Date.now(),ov:o.ov||null,scope:o.scope||{ids:list.map(b=>b.id)},f:o.f||newFlt({count:-1})};
   showQ();
 }
 function prefetch(){for(let k=1;k<=2;k++){const m=Q.list[Q.i+k];if(m)getQ(m).catch(()=>{})}}
@@ -806,15 +812,20 @@ function hud(){
   wrap.append(el("div",{class:"hud"},el("button",{class:"ghost","aria-label":"Lagre og gå ut",title:"Økten lagres, og du kan fortsette der du slapp fra forsiden",onclick:()=>{saveSess();Q=null;keyH=null;toast("Økten er lagret. Du kan fortsette fra forsiden.");goHome()},text:"✕"}),el("div",{class:"bar","aria-label":`Oppgave ${done+1} av ${n}`},(()=>{const i=el("i");requestAnimationFrame(()=>i.style.width=pct(done,n)+"%");return i})()),s,window.STRUKTUR?OPPSLAG.knapp(true):"",ovb));if(Q.ovOpen)wrap.append(ovInfo());wrap.append(qnav());return wrap;
 }
 function goTo(i){if(i<0)return;Q.i=i;showQ()}
+/* noen oppgaver er hoppet over: spør før settet avsluttes */
+function slutt(){Q.i=Q.list.length-1;saveSess();keyH=null;const L=Q.list.map((m,i)=>i).filter(i=>!Q.done[Q.list[i].id]),en=L.length===1;setFab("Slutten av settet","",false,"Gi tilbakemelding");
+  const h=el("h2",{class:"qtitle",tabindex:"-1",style:"margin-top:4px;outline:none",text:en?"Én oppgave mangler svar":`${L.length} oppgaver mangler svar`});
+  app.replaceChildren(el("div",{class:"card slutt"},h,el("p",{text:`Når du avslutter, teller bare oppgavene du har svart på. Tekst du har skrevet på ${en?"den som mangler":"de andre"}, blir borte.`}),
+    el("div",{class:"actions"},el("button",{onclick:()=>{if(!dobbel()){Q.res.length?finish():goHome()}},text:"Avslutt og se resultat"}),el("button",{class:"primary",onclick:()=>{if(!dobbel())goTo(L[0])},text:en?"Gå til oppgaven":"Gå til den første"}))));scrollTo(0,0);fokus(h)}
 function qnav(){
   const n=Q.list.length,last=Q.i+1>=n,ans=Q.res.length;
   return el("div",{class:"qnav"},
     el("button",{class:"ghost",disabled:Q.i===0,"aria-label":"Forrige oppgave",onclick:()=>goTo(Q.i-1),text:"← Forrige"}),
     el("span",{class:"qnavtxt",text:(()=>{const got=Q.res.reduce((t,r)=>t+r.score,0),mx=Q.res.reduce((t,r)=>t+r.max,0),tot=Q.list.reduce((t,x)=>{const q=(typeof shared!=="undefined"&&shared.get&&shared.get(x.id))||x;return t+exPts(q)},0);return `Oppgave ${Q.i+1} av ${n} · ${fmt(got)} av ${fmt(mx)} p så langt · totalt ${fmt(tot)} p`})()}),
-    el("button",{class:"ghost","aria-label":last?"Avslutt og se resultat":"Neste oppgave",onclick:e=>{if(!last)return goTo(Q.i+1);if(!ans)return goHome();if(ans<n){const b=e.currentTarget,ny=b._t==null;if(!toTrykk(b,"Avslutt likevel")){if(ny)toast(`${n-ans===1?"Én oppgave":`${n-ans} oppgaver`} mangler svar. Trykk igjen for å avslutte.`,3500);return}}finish()},text:last?(ans?"Se resultat":"Avslutt"):"Neste →"}));
+    el("button",{class:"ghost","aria-label":last?"Avslutt og se resultat":"Neste oppgave",onclick:()=>{if(!last)return goTo(Q.i+1);if(!ans)return goHome();Q.i=n;showQ()},text:last?(ans?"Se resultat":"Avslutt"):"Neste →"}));
 }
 async function showQ(){
-  if(Q.i>=Q.list.length)return finish();
+  if(Q.i>=Q.list.length){if(!Q.res.length||Q.list.every(m=>Q.done[m.id]))return finish();return slutt()}
   saveSess();
   const meta=Q.list[Q.i];
   app.replaceChildren(hud(),el("div",{class:"card loading"},el("div",{},el("div",{class:"spin"}),"Henter oppgaven …")));
@@ -1031,11 +1042,11 @@ function renderSA(q,card){
     let max=q.max,score=null;
     const num=poengfelt();
     const maxIn=el("input",{type:"number",min:"1",step:"1",value:String(max),"aria-label":"Maks poeng"});
-    const big=el("span",{class:"big",text:`– / ${max}`});
+    const big=el("span",{class:"big",text:`– / ${fmt(max)}`});
     const go=el("button",{class:"primary",disabled:true,onclick:submit,text:Q.i+1>=Q.list.length?"Lagre og se resultat 🎯":"Lagre og neste →"});
     function upd(){max=Math.max(1,parseFloat(maxIn.value)||1);const v=tall(num.value);score=v==null?null:Math.min(v,max);big.textContent=`${score==null?"–":fmt(score)} / ${fmt(max)}`;go.disabled=score==null}
     /* egenvurderingen tas vare på som kladden, så den er der etter omlasting og når man blar */
-    const husk=()=>{Q.egen[q.id]={ok:ok.value,miss:miss.value,p:num.value,m:maxIn.value};kladdSnart()},E=Q.egen[q.id];
+    const husk=()=>{Q.egen[q.id]={ok:ok.value,miss:miss.value,p:num.value,m:maxIn.value};Q.tid[q.id]=Date.now();kladdSnart()},E=Q.egen[q.id];
     if(E){ok.value=E.ok||"";miss.value=E.miss||"";num.value=E.p||"";if(E.m)maxIn.value=E.m;upd()}
     for(const f of [ok,miss,num,maxIn])f.addEventListener("input",()=>{if(f===num||f===maxIn)upd();husk()});
     const step=d=>{let v=tall(num.value);if(v==null)v=d>0?0:max+.5;num.value=kom(Math.min(max,Math.max(0,v+d)));upd();husk()};
@@ -1044,13 +1055,13 @@ function renderSA(q,card){
       el("label",{class:"f",for:"miss",text:"✗ Dette manglet jeg"}),miss,
       el("label",{class:"f",text:"Hvor mange poeng tilsvarer det?"}),
       el("div",{class:"pts"},el("button",{"aria-label":"Minus et halvt poeng",onclick:()=>step(-.5),text:"−"}),num,el("button",{"aria-label":"Pluss et halvt poeng",onclick:()=>step(.5),text:"+"}),big,el("span",{class:"hint"},"av maks ",maxIn," poeng")),
-      el("p",{class:"hint",style:"margin:6px 0 0",text:q.maxp?`Maks ${q.maxp} poeng, som i fasiten. Du kan endre maks.`:q.parts.length>1?`Forslag: ett poeng per deloppgave (${q.parts.join(", ")}). Du kan endre maks.`:"Du kan endre maks poeng om oppgaven fortjener det."}),
+      el("p",{class:"hint",style:"margin:6px 0 0",text:q.maxp?`Maks ${fmt(q.maxp)} poeng, som i fasiten. Du kan endre maks.`:q.parts.length>1?`Forslag: ett poeng per deloppgave (${q.parts.join(", ")}). Du kan endre maks.`:"Du kan endre maks poeng om oppgaven fortjener det."}),
       el("div",{class:"actions"},el("button",{onclick:()=>{num.value="0";upd();husk()},text:"Alt feil"}),el("button",{onclick:()=>{num.value=kom(max);upd();husk()},text:"Alt riktig"}),go)
     );
     if(!E)husk();fokus(ok);
     function submit(){
-      if(score==null)return;q.max=max;
-      record(q,score,{answer:ans.value.trim(),ok:ok.value.trim(),miss:miss.value.trim()});
+      if(score==null)return;
+      record({...q,max},score,{answer:ans.value.trim(),ok:ok.value.trim(),miss:miss.value.trim()});
       const f=score/max;reward(f>=.999,f);
       Q.i++;showQ();
     }
@@ -1063,14 +1074,15 @@ const poengfelt=()=>el("input",{type:"text",inputmode:"decimal",autocomplete:"of
 const kom=v=>String(v).replace(".",",");
 function tall(s){s=String(s).trim().replace(",",".");return /^(\d+\.?\d*|\.\d+)$/.test(s)?parseFloat(s):null}
 document.addEventListener("keydown",e=>{
-  if(Q&&app.querySelector(".qnav")&&(e.key==="ArrowLeft"||e.key==="ArrowRight")&&!/TEXTAREA|INPUT/.test(e.target.tagName)){e.preventDefault();const b=app.querySelectorAll(".qnav button")[e.key==="ArrowLeft"?0:1];if(b&&!b.disabled)b.click();return}
+  if(Q&&app.querySelector(".qnav")&&(e.key==="ArrowLeft"||e.key==="ArrowRight")&&!/TEXTAREA|INPUT/.test(e.target.tagName)){e.preventDefault();const b=app.querySelectorAll(".qnav button")[e.key==="ArrowLeft"?0:1];if(b&&!b.disabled&&!(e.repeat&&e.key==="ArrowRight"&&Q.i+1>=Q.list.length))b.click();return}
   if(e.ctrlKey||e.metaKey||e.altKey)return;
-  /* hurtigtastene gjelder bare i et sett, og ikke når man står i et felt eller på en knapp */
-  if(e.repeat||!Q||!app.querySelector(".qnav")||(e.target.closest&&e.target.closest("input,textarea,select,button,a,summary,[contenteditable=true],[aria-modal=true],.gl")&&!e.target.closest(".opt")))return;
+  /* hurtigtastene gjelder bare i et sett, og ikke når man skriver i et felt. Enter på en knapp man har gått til med tastaturet, trykker på knappen. */
+  const t=e.target.closest?e.target:document.body;
+  if(e.repeat||!Q||!app.querySelector(".qnav")||document.querySelector("[aria-modal=true]")||t.closest("input,textarea,select,[contenteditable=true]")||(e.key==="Enter"&&t.closest("button,a,summary")&&t.matches(":focus-visible")))return;
   if(keyH)keyH(e)});
 
 /* ---------- results ---------- */
-function finish(){setFab("Resultatsiden","",false,"Gi tilbakemelding");flettSess();clearTimeout(kladdT);kladdT=0;clearSess();
+function finish(){setFab("Resultatsiden","",false,"Gi tilbakemelding");flettSess();clearTimeout(kladdT);kladdT=0;if((store.get("sess",null)||{}).startedAt===Q.startedAt)clearSess();
   keyH=null;
   if(!Q.res.length)return goHome();
   const skipped=Q.list.length-Q.res.length;
@@ -1384,7 +1396,7 @@ function exReview(){
 function exPrompt(q,ans,pts){const t=s=>{const d=document.createElement("div");d.innerHTML=String(s||"").replace(/<br\s*\/?>|<\/li>|<\/p>|<\/part>/g,"\n");return d.textContent.replace(/\n{3,}/g,"\n\n").trim()};
   return `OPPGAVE (maks ${fmt(q.max)} poeng):\n${t(q.stem)}\n\nMITT SVAR:\n${ans||"(ikke besvart)"}\n\nMITT POENGFORSLAG: ${pts===""||pts==null?"(ikke satt)":pts+" av "+fmt(q.max)}\n\nFASIT:\n${t(q.fasit)}`}
 function exSubmit(auto){exClean();if(!EX)return exHome();
-  if(!auto&&exSubmit.ok&&exSubmit.t!=null&&klikk.n&&klikk.n.t-exSubmit.t<600)return;
+  if(!auto&&exSubmit.ok&&exSubmit.t!=null&&klikk.n){const f=exSubmit.t;exSubmit.t=klikk.n.t;if(klikk.n.t-f<500)return}
   if(!auto&&!exSubmit.ok){exSubmit.ok=1;exSubmit.t=klikk.n?klikk.n.t:null;toast("Trykk «Lever eksamen» én gang til for å levere");setTimeout(()=>{exSubmit.ok=0;exSubmit.t=null},4000);return}
   exSubmit.ok=0;exSubmit.t=null;clearInterval(exShow.t);EX.submitted=Date.now();
   for(const id of EX.ids){const q=shared.get(id);if(q.type==="Flervalg")EX.pts[id]=okAns(q,EX.ans[id])?1:0}
@@ -1395,7 +1407,7 @@ function exGrade(){exClean();if(!EX)return exHome();EX.gi=EX.gi||0;
   if(EX.gi>=sa.length)return exFinish();
   const q=exQ(sa[EX.gi]);setFab(`${q.title} [${q.tema}] (${q.id})`,"",false,"Gi tilbakemelding på denne oppgaven");
   const card=el("div",{class:"card"});
-  card.append(el("div",{class:"meta"},el("span",{class:"tag",text:q.tema}),el("span",{class:"tag plain",text:`${q.max} p`})),el("h2",{class:"qtitle",text:q.title}),paras(q.stem));
+  card.append(el("div",{class:"meta"},el("span",{class:"tag",text:q.tema}),el("span",{class:"tag plain",text:`${fmt(q.max)} p`})),el("h2",{class:"qtitle",text:q.title}),paras(q.stem));
   if(q.img&&q.img.length)card.append(qimgs(q));
   card.append(el("label",{class:"f",text:"Ditt svar"}),el("div",{class:"exans",text:EX.ans[q.id]||"(ikke besvart)"}),fasitBox(q));
   const num=poengfelt();
@@ -1619,10 +1631,15 @@ async function notesNye(){if(!LK.dbok||!DB)return;const N=await dbAll("notes");l
   if(ny&&!LK.editing&&document.querySelector(".lk"))rerender()}
 /* Notatet som er åpent her, er lagret på nytt i en annen fane. Uten ulagret tekst her vises det nyeste. Ellers settes linjene som mangler, inn nederst, så ingenting går tapt. */
 function notatFlett(k,n){const mine=LK.notes[k];LK.notes[k]=n;if(!autoEd||(mine&&mine.sum===n.sum&&mine.stikk===n.stikk))return;
+  /* «Avbryt» skal gå tilbake til det som er lagret i den andre fanen, ikke slette det */
+  if(autoDirty)editSnap={key:k,note:JSON.parse(JSON.stringify(n))};
   if(!autoDirty){editSnap=null;rerender();toast("Notatet er oppdatert med teksten fra en annen fane",3000);return}
-  const tekst=e=>e.textContent.replace(/\s+/g," ").trim();let la=false;
-  ["sum","stikk"].forEach((f,i)=>{const d=el("div");d.innerHTML=n.f?sanitizeHtml(n[f]||""):"";const har=new Set([...autoEd[i].querySelectorAll("*")].map(tekst)),alt=tekst(autoEd[i]);
-    for(const b of [...d.childNodes]){const t=tekst(b);if(t&&!har.has(t)&&!alt.includes(t)){autoEd[i].append(b);la=true}}});
+  /* bare linjer som er nye i den andre fanen, tas med: verken de som står her, eller de som sto der før begge begynte å endre */
+  const tekst=e=>e.textContent.replace(/\s+/g," ").trim(),boks=h=>{const d=el("div");d.innerHTML=sanitizeHtml(h||"");return d},linjer=d=>[...d.childNodes,...d.querySelectorAll("*")].map(tekst);let la=false;
+  const nye=(b,har)=>{const barn=/^(UL|OL)$/.test(b.nodeName)?[...b.children]:b.querySelectorAll?[...b.querySelectorAll("tr")]:[];if(!barn.length){const t=tekst(b);return !!t&&!har.has(t)}
+    let ny=0;for(const x of barn)if(!tekst(x)||har.has(tekst(x)))x.remove();else ny++;return ny>0};
+  ["sum","stikk"].forEach((f,i)=>{if(!n.f)return;const har=new Set([...linjer(autoEd[i]),...linjer(boks(mine&&mine.f?mine[f]:""))]);
+    for(const b of [...boks(n[f]).childNodes])if(nye(b,har)){autoEd[i].append(b);la=true}});
   if(la)toast("Tekst fra en annen fane er lagt til nederst i notatet",4000)}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)notesNye()});addEventListener("focus",()=>notesNye());
 /* Venter høyst 2,5 sekunder på notatene. Timeplan og oppgaver vises uansett, og siden tegnes på nytt når notatene kommer. */
