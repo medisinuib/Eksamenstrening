@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
-(function(){var V='5cf1210a9ec9',rort=false;function B(){return window.BANKV||''}
+(function(){var V='d893f41e9dad',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -5148,7 +5148,7 @@ document.head.append(el("style",{text:`
 .wg-nk{display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:center;margin-top:10px!important}.wg-nk i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
 .wg-alle{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:2px 12px}.wg-t{display:flex;gap:10px;align-items:center;text-align:left;border:none;background:none;padding:6px;border-radius:10px;line-height:1.25}.wg-t:hover{background:#f5f4f8}.wg-t b,.wg-t .hint{display:block}.wg-t b{font-size:.9rem;font-weight:600}
 .wg .ja{background:#12a663}.wg .nei{background:#c9c3d9}.wg .fk-stor{font-size:1.15rem}
-.wg-egne{margin-top:14px}.wg-legg{display:block;margin:14px auto 0;min-height:40px;padding:0 18px;border:1px dashed #bdb5d2;background:none;color:var(--muted);font-size:.9rem}.wg-legg:hover{color:var(--ink);border-color:#8b84a3}.wg-otit{flex:1}
+.wg-egne{margin-top:14px}.wg-legg{display:block;margin:14px 0 0;min-height:40px;padding:0 18px;border:1px dashed #bdb5d2;background:none;color:var(--muted);font-size:.9rem}.wg-legg:hover{color:var(--ink);border-color:#8b84a3}.wg-otit{flex:1}
 .wg-boks{padding:14px 16px}.wg-topp{display:flex;gap:10px;align-items:center;margin-bottom:12px}.wg-topp label{font-weight:600;font-size:.9rem}.wg-navn{flex:1;min-width:0;max-width:240px;min-height:40px;font:inherit;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit}
 .wg-ferdig{margin-left:auto;background:#3b3650;border-color:#3b3650;color:#fff;font-weight:600}.wg-sp{display:block;font-size:.9rem;margin-bottom:8px}
 .wg-gr{font-size:.82rem;color:var(--muted);margin:12px 0 6px}.wg-savn{margin:16px 0 0!important;font-size:.9rem}
