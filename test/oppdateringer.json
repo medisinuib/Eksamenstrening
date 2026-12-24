@@ -1,4 +1,6 @@
 [
+{"d": null, "k": null, "p": "Tilbakeknappen i nettleseren og på telefonen forlot hele siden, også midt i et sett.", "e": "Nå går den ett steg tilbake. Settet lagres, og en eksamen settes på pause.", "f": 0},
+{"d": null, "k": null, "p": "Startet du et nytt sett eller en ny pasient, ble det du holdt på med, borte uten beskjed.", "e": "Nå får du valget mellom å fortsette på det gamle og å starte et nytt.", "f": 0},
 {"d": null, "k": null, "p": "Et raskt dobbelttrykk kunne slette alle svarene, avslutte settet eller svare på neste oppgave.", "e": "Når du sletter, må du nå trykke to ganger med litt pause. Du får også beskjed hvis oppgaver mangler svar når du avslutter.", "f": 0},
 {"d": null, "k": null, "p": "Skrev du 2,5 poeng på et kortsvar, kunne det bli lagret som full pott hvis nettleseren står på engelsk.", "e": "Poengfeltet tar nå imot både komma og punktum.", "f": 0},
 {"d": null, "k": null, "p": "Svar og tekst kunne bli borte når siden var åpen i to faner, eller når den ble lukket midt i et kortsvar.", "e": "Siden tar nå vare på det du har gjort i alle fanene, også notater, og på teksten du holder på å skrive. Er nettleseren full, får du beskjed.", "f": 0},

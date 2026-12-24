@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. */
-(function(){var V='7a31d5feb814',rort=false;function B(){return window.BANKV||''}
+(function(){var V='746672060404',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -800,7 +800,14 @@ function resumeSess(noShow){const s=savedSess();if(!s)return;Q={list:s.list,i:Ma
   /* økter lagret før menyen fikk valg: finn omfanget ut fra oppgavene i settet */
   Q.scope=s.scope||(Q.ov&&Q.ov.kind==="total"?{all:1}:Q.ov&&/^forelesningen/.test(Q.ov.label)?{dn:[...new Set(s.list.map(b=>b.d).filter(Boolean))]}:{t:[...new Set(s.list.map(b=>b.tema))]});
   Q.f=s.f||newFlt({mode:Q.ov?"auto":"alle",count:s.list.length});Q.res=Q.list.map(m=>Q.done[m.id]).filter(Boolean);if(!noShow)showQ()}
-function startSession(list,o={}){
+/* et sett man har begynt på, erstattes ikke uten at man velger det. settIgang() starter uten å spørre. */
+const harTekst=o=>Object.values(o||{}).some(x=>x&&(typeof x!=="string"||x.trim()));
+function startSession(list,o={}){if(Q&&Q.list)kladdNaa();const s=savedSess();if(!s||!(Object.keys(s.done||{}).length||harTekst(s.draft)||harTekst(s.egen)))return settIgang(list,o);
+  keyH=null;const n=s.list.filter(b=>(s.done||{})[b.id]).length,h=el("h2",{class:"qtitle",tabindex:"-1",style:"margin-top:4px;outline:none",text:"Du har et sett som ikke er ferdig"});
+  setFab("Nytt sett","",false,"Gi tilbakemelding");
+  app.replaceChildren(el("button",{class:"link",onclick:()=>{Q=null;goHome()},text:"← Tilbake"}),el("div",{class:"card spor-sett"},h,el("p",{text:`${n?`Du har svart på ${n} av ${s.list.length} oppgaver.`:"Du har skrevet på et svar."} Starter du et nytt sett, kan du ikke fortsette på det gamle.${n?" Svarene du har gitt, teller fortsatt i progresjonen din.":""}`}),
+    el("div",{class:"actions"},el("button",{onclick:()=>{if(!dobbel()){clearSess();settIgang(list,o)}},text:"Start et nytt"}),el("button",{class:"primary",onclick:()=>{if(!dobbel())resumeSess()},text:"Fortsett det gamle"}))));scrollTo(0,0);fokus(h)}
+function settIgang(list,o={}){
   Q={list,i:0,res:[],done:{},draft:{},egen:{},tid:{},streak:0,best:0,startedAt:Date.now(),ov:o.ov||null,scope:o.scope||{ids:list.map(b=>b.id)},f:o.f||newFlt({count:-1})};
   showQ();
 }
@@ -3445,7 +3452,7 @@ function tegnSide(){const it=FL.it=(LK.items||[]).find(x=>x.id===FL.it.id)||FL.i
   app.style.minHeight="";scrollTo(0,y);
   if(n&&window.FLASH)FLASH.load().then(()=>{const l=FLASH.fraOppgaver(it.ds);if(!l.length||!ord.isConnected)return;ord.hidden=false;
     ord.append(el("h3",{text:"Ord"}),el("p",{class:"hint",text:l.length===1?"1 ord fra oppgavene, som flashkort.":l.length+" ord fra oppgavene, som flashkort."}),el("button",{onclick:()=>{lagre();FLASH.start("f:"+JSON.stringify(it.ds),it.t)},text:"Øv på ordene"}))}).catch(()=>{})}
-window.LEKW={get fra(){return FL&&FL.fra!=="fl"?FL.fra:"lek"},hasNote,practise,lagre,timeplan(){lagre();renderLek()},sub(k){LK.sub=k},bar:subTabs,checked,ck,mgSelect,dayLab,hm,isoWeek,D,weekKey,todayStr,nowStr,uncertain,get mg(){return ST.mg},notes:()=>LK.notes,
+window.LEKW={get flId(){return FL?FL.it.id:null},flTil(id,fra){const it=(LK.items||[]).find(x=>x.id===id);if(!it)return STRUKTUR.til("lek");lagre();FL=null;HOME=fra||"lek";apne(it)},get fra(){return FL&&FL.fra!=="fl"?FL.fra:"lek"},hasNote,practise,lagre,timeplan(){lagre();renderLek()},sub(k){LK.sub=k},bar:subTabs,checked,ck,mgSelect,dayLab,hm,isoWeek,D,weekKey,todayStr,nowStr,uncertain,get mg(){return ST.mg},notes:()=>LK.notes,
   get stille(){return LK.dbok?null:notesStille()},
   async items(){await Promise.all([loadData(!LK.items),notesKlar()]);if(!LK.items)return null;if(LK.builtN!==BANK.length)build();return visible()},
   /* oppgavene fra forelesninger som er ferdige, eller som er krysset av */
@@ -4865,7 +4872,11 @@ function tegnOversikt(boks){const g=les(),D=dagens(),fd=g.f[D],pagar=g.nu&&pas(g
 /* ny pasient: først de du ikke har møtt, så de du ikke løste, så resten. Dagens pasient spares til kortet sitt. */
 function neste(){const g=les(),D=dagens(),L=J.kasus.filter(c=>(!tema||c.tema===tema)&&c.id!==D&&c.id!==valgt&&!(g.nu&&g.nu.id===c.id)),A=[L.filter(c=>!g.f[c.id]),L.filter(c=>g.f[c.id]&&!g.f[c.id].r),L].find(x=>x.length);
   if(!A)return toast("Det er ingen flere pasienter i dette temaet");if(A!==L&&L.every(c=>g.f[c.id]))toast("Du har møtt alle. Nå kommer de du ikke løste.");start(A[Math.floor(Math.random()*A.length)].id)}
-function start(id,dag){const g=les();g.nu={id,h:0,g:[],...(dag?{dag:1}:{})};skriv(g);spill();scrollTo(0,0)}
+/* en pasient man har gjettet på, erstattes ikke uten at man velger det */
+function start(id,dag){const n=les().nu,c=n&&pas(n.id);if(!c||!n.h&&!n.g.length)return ny(id,dag);
+  app.replaceChildren(el("div",{class:"gj"},el("button",{class:"link gj-tilb",onclick:()=>render(),text:"← Tilbake"}),el("div",{class:"card gj-pas spor-sett"},el("b",{text:"Du har en pasient du ikke er ferdig med."}),el("p",{text:c.start}),el("p",{class:"hint",text:"Hvis du starter en ny, blir gjettene dine på denne borte."}),
+    el("div",{class:"gj-knapper"},el("button",{class:"primary",onclick:()=>spill(),text:"Fortsett med denne"}),el("button",{onclick:()=>ny(id,dag),text:"Start en ny"})))));scrollTo(0,0)}
+function ny(id,dag){const g=les();g.nu={id,h:0,g:[],...(dag?{dag:1}:{})};skriv(g);spill();scrollTo(0,0)}
 
 /* ---------- pasienten ---------- */
 function topp(nu){return el("div",{class:"hud gj-hud"},el("button",{class:"ghost","aria-label":"Lagre og gå ut",title:"Du kan fortsette senere",onclick:()=>render(),text:"✕"}),el("b",{text:nu.dag?"Dagens pasient":"Gjett diagnosen"}),el("span",{class:"gj-hoyre"},window.OPPSLAG?OPPSLAG.knapp(true):""))}
@@ -5265,6 +5276,44 @@ document.head.append(el("style",{text:`
 @media (max-width:400px){.slaa span{display:none}}
 @media print{.ny:has(.op) #app>:not(.op){display:none!important}}
 `}));
+/* ---------- tilbakeknappen i nettleseren og på telefonen ---------- */
+/* Hver side man åpner, får en plass i historikken, så «tilbake» går ett steg tilbake på siden i stedet for å forlate den.
+   Nivå 0 = en fane, 1 = en forelesning, 2–4 = en side med «← Tilbake», 5 = oppgavesett, flashkort, pasient, stasjon eller eksamen, 9 = et vindu oppå siden.
+   Går man ut av noe med knappene på siden, står plassen igjen som et duplikat, og den hoppes over. */
+(function(){
+const DLG="[aria-modal=true],dialog[open]",UT='button[aria-label="Lagre og gå ut"],button[aria-label="Gå ut"]',knapper=()=>[...app.querySelectorAll("button")];
+const pil=()=>knapper().find(b=>/^← /.test(b.textContent)&&!/^← (Forrige|Avslutt|Tilbake til opp)/.test(b.textContent));
+const midt=()=>document.body.classList.contains("exam")||app.querySelector(UT+",.exrett,.qnav,.spor-sett");
+/* hvor man er nå. null = siden er ikke ferdig tegnet */
+function naa(){if(document.querySelector(DLG))return{l:9,h:HOME};if(midt())return{l:5,h:HOME};
+  if(app.querySelector(".fl"))return{l:1,h:HOME,id:LW.flId,fra:LW.fra};if(app.querySelector(".navtabs"))return{l:0,h:HOME};
+  const b=pil();if(b)return{l:/oppgavelisten/.test(b.textContent)?4:/resultatoversikten/.test(b.textContent)?3:2,h:HOME};
+  return knapper().length?{l:5,h:HOME}:null}
+const lik=(a,b)=>!!a&&!!b&&a.l===b.l&&a.h===b.h&&(a.id||0)===(b.id||0);
+let her=null,i=-1,far=null,hopp=false; /* her = siden denne plassen gjelder, far = plassen før */
+function skriv(v,ny){if(ny){far=her;i++}else if(i<0)i=0;her=v;try{history[ny?"pushState":"replaceState"]({mov:1,i,v,far},"")}catch(e){}}
+function folg(){if(hopp)return;const v=naa();if(!v)return;const s=history.state;
+  if(!s||!s.mov){if(i>=0){far=her;i++}return skriv(v)} /* ny plass som nettleseren har laget selv, for eksempel fra en lenke med # */
+  if(i<0){i=s.i;far=s.far;return skriv(v)} /* siden er lastet på nytt */
+  if(lik(v,her))return;
+  skriv(v,v.l>her.l||her.l<2&&!(her.l===1&&lik(v,far)))}
+function gaaTil(v){if(v.l===1&&LW)LW.flTil(v.id,v.fra);else til(v.h)}
+function lukk(){const d=[...document.querySelectorAll(DLG)].pop();if(d.close)return d.close();
+  const b=[...d.querySelectorAll("button")].find(b=>b.textContent==="Lukk"||b.getAttribute("aria-label")==="Lukk")||d.querySelector(".tv-x");if(b)b.click()}
+function ut(v,m){if(v.l===9)return lukk();
+  if(document.body.classList.contains("exam")){if(EX&&!EX.submitted&&!EX.paused){exPause();toast("Eksamen er satt på pause. Du kan fortsette når du vil.")}document.body.classList.remove("exam");return exHome()}
+  if(v.l===1){const b=app.querySelector(".fl-tilb");if(b&&LW.fra===m.h)return b.click();return gaaTil(m)}
+  const b=app.querySelector(UT)||(app.querySelector(".exrett")?knapper().find(b=>b.textContent==="Lagre og gå ut"):pil());if(b)return b.click();
+  if(app.querySelector(".slutt")){saveSess();toast("Økten er lagret. Du kan fortsette fra forsiden.")}Q=null;keyH=null;gaaTil(m.l<2?m:{l:0,h:m.h})}
+addEventListener("popstate",e=>{const s=e.state;if(!s||!s.mov)return;const fram=s.i>i,v=naa(),m=s.v;i=s.i;her=m;far=s.far;
+  if(!v)return gaaTil({l:0,h:m.h});
+  if(fram){if(m.l<2&&v.l<2)gaaTil(m);const n=naa();if(n&&!lik(n,her))skriv(n);return}
+  if(lik(v,m)||m.l>=2&&m.l>=v.l)return history.back(); /* duplikat, eller noe som er avsluttet */
+  hopp=true;try{if(v.l<=m.l&&v.l<2)gaaTil(m);else ut(v,m);let n=naa();
+    if(n&&!lik(n,m)&&(n.l<=m.l||lik(n,v)&&n.l<9)){gaaTil(m.l<2?m:{l:0,h:m.h});n=naa()}
+    if(n&&!lik(n,m))skriv(n,n.l>m.l)}finally{hopp=false}});
+new MutationObserver(folg).observe(document.body,{childList:true,subtree:true});
+})();
 window.STRUKTUR={til,eksSide,start:()=>window.OSKE&&/^#oske/.test(location.hash)?OSKE.lenke():SIDE.idag()};
 })();
 
