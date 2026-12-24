@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. */
-(function(){var V='746672060404',rort=false;function B(){return window.BANKV||''}
+(function(){var V='b5f381b81bec',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -1618,13 +1618,13 @@ const ST={
 /* notater + bilder i IndexedDB (plass til bilder); faller tilbake til minne */
 let DB=null,GEN=0,lukket=false,apner=null;
 const KANAL=window.BroadcastChannel?new BroadcastChannel("med6-notater"):null; /* sier fra til andre faner når et notat er lagret */
-if(KANAL)KANAL.onmessage=()=>notesNye();
+if(KANAL)KANAL.onmessage=e=>notesNye(e.data);
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
 /* Lageret kan være stille så lenge en annen fane holder på det. Derfor slipper vi det når en annen fane vil slette, og åpner det igjen ved neste lagring. */
 function dbOpen(){const g=GEN;return new Promise(res=>{try{const r=indexedDB.open("medisinoving-med6",1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore("notes");d.createObjectStore("imgs")};r.onsuccess=()=>{const d=r.result;if(g!==GEN){d.close();return res(false)}DB=d;lukket=false;d.onversionchange=()=>{d.close();if(DB===d){DB=null;lukket=true}};res(true)};r.onerror=()=>res(false)}catch(e){res(false)}})}
 function dbAll(s){return new Promise(res=>{if(!DB)return res({});try{const o={},tx=DB.transaction(s),c=tx.objectStore(s).openCursor();c.onsuccess=()=>{const k=c.result;if(k){o[k.key]=k.value;k.continue()}else res(o)};c.onerror=()=>res(o)}catch(e){res({})}})}
-async function dbPut(s,k,v){if(!DB&&lukket)await (apner||(apner=Promise.race([dbOpen(),pause(4000)]).finally(()=>{apner=null})));
-  return new Promise(res=>{if(!DB)return res(false);try{const tx=DB.transaction(s,"readwrite");v==null?tx.objectStore(s).delete(k):tx.objectStore(s).put(v,k);tx.oncomplete=()=>{if(s==="notes"&&KANAL)try{KANAL.postMessage(k)}catch(e){}res(true)};tx.onerror=tx.onabort=()=>res(false)}catch(e){res(false)}})}
+async function dbPut(s,k,v,b){if(!DB&&lukket)await (apner||(apner=Promise.race([dbOpen(),pause(4000)]).finally(()=>{apner=null})));
+  return new Promise(res=>{if(!DB)return res(false);try{const tx=DB.transaction(s,"readwrite");v==null?tx.objectStore(s).delete(k):tx.objectStore(s).put(v,k);tx.oncomplete=()=>{if(s==="notes"&&KANAL)try{KANAL.postMessage({k,b})}catch(e){}res(true)};tx.onerror=tx.onabort=()=>res(false)}catch(e){res(false)}})}
 function dbDelete(){return new Promise((resolve,reject)=>{let done=false;const finish=e=>{if(done)return;done=true;clearTimeout(timer);e?reject(e):resolve()};const timer=setTimeout(()=>finish(new Error("Tidsavbrudd ved sletting av IndexedDB; en annen fane kan ha databasen åpen")),10000);try{const r=indexedDB.deleteDatabase("medisinoving-med6");r.onsuccess=()=>finish();r.onerror=()=>finish(r.error||new Error("IndexedDB-sletting feilet"));r.onblocked=()=>{}}catch(e){finish(e)}})}
 function notesLoad(){return LK.dbp||(LK.dbp=(async()=>{const g=GEN;await dbOpen();const N=await dbAll("notes"),I=await dbAll("imgs");if(g!==GEN)return;
   /* notater som kom fra kontoen mens lageret var stille: den nyeste utgaven gjelder */
@@ -1632,12 +1632,14 @@ function notesLoad(){return LK.dbp||(LK.dbp=(async()=>{const g=GEN;await dbOpen(
   LK.notes=N;LK.imgs=I;LK.dbok=true;for(const k of ny)dbPut("notes",k,N[k]);
   if(LK.sen){LK.sen=false;changed();if(HOME==="notat"){if(!document.activeElement||document.activeElement===document.body)OPPSLAG.notater()}else if(document.querySelector(".lk,.wg"))rerender()}})())}
 /* Et notat kan være endret i en annen fane siden siden ble åpnet. Hent det nyeste når det lagres der, og når man kommer tilbake hit. */
-async function notesNye(){if(!LK.dbok||!DB)return;const N=await dbAll("notes");let ny=false;const ed=LK.editing;
-  if(ed&&N[ed]&&(N[ed].t||0)>((LK.notes[ed]||{}).t||0))notatFlett(ed,N[ed]);
+async function notesNye(m){if(!LK.dbok||!DB)return;const N=await dbAll("notes");let ny=false;const ed=LK.editing;
+  if(ed&&N[ed]&&(N[ed].t||0)>((LK.notes[ed]||{}).t||0))notatFlett(ed,N[ed],!!m&&m.k===ed&&m.b!=null&&m.b<((LK.notes[ed]||{}).t||0));
   for(const k in N)if(k!==LK.editing&&(N[k].t||0)>((LK.notes[k]||{}).t||0)){LK.notes[k]=N[k];ny=true}
   if(ny&&!LK.editing&&document.querySelector(".lk"))rerender()}
 /* Notatet som er åpent her, er lagret på nytt i en annen fane. Uten ulagret tekst her vises det nyeste. Ellers settes linjene som mangler, inn nederst, så ingenting går tapt. */
-function notatFlett(k,n){const mine=LK.notes[k];LK.notes[k]=n;if(!autoEd||(mine&&mine.sum===n.sum&&mine.stikk===n.stikk))return;
+function notatFlett(k,n,samtidig){const mine=LK.notes[k];LK.notes[k]=n;if(!autoEd||(mine&&mine.sum===n.sum&&mine.stikk===n.stikk))return;
+  /* den andre fanen lagret uten å kjenne til det som nettopp ble lagret her: slå sammen, ikke bytt ut */
+  if(samtidig)autoDirty=true;
   /* «Avbryt» skal gå tilbake til det som er lagret i den andre fanen, ikke slette det */
   if(autoDirty)editSnap={key:k,note:JSON.parse(JSON.stringify(n))};
   if(!autoDirty){editSnap=null;rerender();toast("Notatet er oppdatert med teksten fra en annen fane",3000);return}
@@ -1647,7 +1649,8 @@ function notatFlett(k,n){const mine=LK.notes[k];LK.notes[k]=n;if(!autoEd||(mine&
     let ny=0;for(const x of barn)if(!tekst(x)||har.has(tekst(x)))x.remove();else ny++;return ny>0};
   ["sum","stikk"].forEach((f,i)=>{if(!n.f)return;const har=new Set([...linjer(autoEd[i]),...linjer(boks(mine&&mine.f?mine[f]:""))]);
     for(const b of [...boks(n[f]).childNodes])if(nye(b,har)){autoEd[i].append(b);la=true}});
-  if(la)toast("Tekst fra en annen fane er lagt til nederst i notatet",4000)}
+  if(la)toast("Tekst fra en annen fane er lagt til nederst i notatet",4000);
+  if(samtidig)autoFlush()}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)notesNye()});addEventListener("focus",()=>notesNye());
 /* Venter høyst 2,5 sekunder på notatene. Timeplan og oppgaver vises uansett, og siden tegnes på nytt når notatene kommer. */
 function notesKlar(){if(LK.dbok||LK.sen)return Promise.resolve();return Promise.race([notesLoad(),pause(2500).then(()=>{if(!LK.dbok)LK.sen=true})])}
@@ -2975,7 +2978,7 @@ function autoSave(){
   const n=Object.assign({},prev||{},{sum:sum,stikk:stikk,t:Date.now(),title:(prev&&prev.title)||editTitle,f:1});
   LK.notes[key]=n;
   autoDirty=false;
-  dbPut("notes",key,n).then(ok=>{if(!ok&&!autoFeil)toast("Fikk ikke lagret notatet. Kopier teksten før du lukker siden.",8000);autoFeil=!ok;if(ok)lastAuto=Date.now();autoPaint()});
+  dbPut("notes",key,n,(prev&&prev.t)||0).then(ok=>{if(!ok&&!autoFeil)toast("Fikk ikke lagret notatet. Kopier teksten før du lukker siden.",8000);autoFeil=!ok;if(ok)lastAuto=Date.now();autoPaint()});
   changed();
 }
 function autoFlush(){if(autoDirty)autoSave()}
@@ -4817,7 +4820,7 @@ window.FANER={repeterLiten,temaer,pool,utenNr,regnRekke,fri:iso=>fri(nr(iso)),ge
 
 </script>
 <script>
-window.GJETTV="68e90ac503";
+window.GJETTV="19150b3e8c";
 /* «Gjett diagnosen» (MED6): du får en sykehistorie og gjetter diagnosen. Feil svar gir et hint, høyst seks.
    Settes inn av build_split.py etter faner.js og før struktur.js, som viser spillet som fjerde underfane under «Øv».
    Pasientene ligger i gjett_med6.json, som lages av med6/gjett/lag.py (sykehistorier, hint og kildekontroll ligger der).
