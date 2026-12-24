@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. */
-(function(){var V='835351050625',rort=false;function B(){return window.BANKV||''}
+(function(){var V='86b6672a2bbb',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -194,7 +194,7 @@ label.f{display:block;font-weight:600;font-size:.9rem;margin:14px 0 6px}
 .weak{border-top:1px solid var(--line);padding:12px 0}
 .weak:first-child{border-top:none}
 .weak .h{display:flex;justify-content:space-between;gap:10px;font-weight:600}
-.weak .note{margin-top:6px;font-size:.9rem;color:var(--muted)}
+.weak .note{overflow-wrap:anywhere;margin-top:6px;font-size:.9rem;color:var(--muted)}
 .weak .note b{color:var(--ink)}
 a{color:var(--acc)}
 .share{margin-top:16px;background:#fff8ec;border-color:#ffe2b3}
@@ -1021,20 +1021,20 @@ function renderSA(q,card){
     const ok=el("textarea",{id:"ok",placeholder:"F.eks. riktig diagnose, nevnte to risikofaktorer …",style:"min-height:80px"});
     const miss=el("textarea",{id:"miss",placeholder:"F.eks. glemte CT for stadieinndeling, FLOT …",style:"min-height:80px"});
     let max=q.max,score=null;
-    const num=el("input",{type:"number",min:"0",step:"0.5",inputmode:"decimal","aria-label":"Poeng du fikk"});
+    const num=poengfelt();
     const maxIn=el("input",{type:"number",min:"1",step:"1",value:String(max),"aria-label":"Maks poeng"});
     const big=el("span",{class:"big",text:`– / ${max}`});
     const go=el("button",{class:"primary",disabled:true,onclick:submit,text:Q.i+1>=Q.list.length?"Lagre og se resultat 🎯":"Lagre og neste →"});
-    function upd(){max=Math.max(1,parseFloat(maxIn.value)||1);let v=parseFloat(String(num.value).replace(",","."));if(isNaN(v)){score=null}else{score=Math.min(Math.max(0,v),max)}big.textContent=`${score==null?"–":score} / ${max}`;go.disabled=score==null}
+    function upd(){max=Math.max(1,parseFloat(maxIn.value)||1);const v=tall(num.value);score=v==null?null:Math.min(v,max);big.textContent=`${score==null?"–":fmt(score)} / ${fmt(max)}`;go.disabled=score==null}
     num.addEventListener("input",upd);maxIn.addEventListener("input",upd);
-    const step=d=>{let v=parseFloat(num.value);if(isNaN(v))v=d>0?0:max+.5;num.value=String(Math.min(max,Math.max(0,v+d)));upd()};
+    const step=d=>{let v=tall(num.value);if(v==null)v=d>0?0:max+.5;num.value=kom(Math.min(max,Math.max(0,v+d)));upd()};
     after.append(
       el("label",{class:"f",for:"ok",text:"✓ Dette fikk jeg riktig"}),ok,
       el("label",{class:"f",for:"miss",text:"✗ Dette manglet jeg"}),miss,
       el("label",{class:"f",text:"Hvor mange poeng tilsvarer det?"}),
       el("div",{class:"pts"},el("button",{"aria-label":"Minus et halvt poeng",onclick:()=>step(-.5),text:"−"}),num,el("button",{"aria-label":"Pluss et halvt poeng",onclick:()=>step(.5),text:"+"}),big,el("span",{class:"hint"},"av maks ",maxIn," poeng")),
       el("p",{class:"hint",style:"margin:6px 0 0",text:q.maxp?`Maks ${q.maxp} poeng, som i fasiten. Du kan endre maks.`:q.parts.length>1?`Forslag: ett poeng per deloppgave (${q.parts.join(", ")}). Du kan endre maks.`:"Du kan endre maks poeng om oppgaven fortjener det."}),
-      el("div",{class:"actions"},el("button",{onclick:()=>{num.value="0";upd()},text:"Alt feil"}),el("button",{onclick:()=>{num.value=String(max);upd()},text:"Alt riktig"}),go)
+      el("div",{class:"actions"},el("button",{onclick:()=>{num.value="0";upd()},text:"Alt feil"}),el("button",{onclick:()=>{num.value=kom(max);upd()},text:"Alt riktig"}),go)
     );
     setTimeout(()=>ok.focus(),60);
     function submit(){
@@ -1046,6 +1046,10 @@ function renderSA(q,card){
   }
 }
 let keyH=null;
+/* Poengfeltet er et tekstfelt: et tallfelt i en nettleser på engelsk fjerner kommaet, så «2,5» ble til 25 og full pott. */
+const poengfelt=()=>el("input",{type:"text",inputmode:"decimal",autocomplete:"off",maxlength:"5","aria-label":"Poeng du fikk"});
+const kom=v=>String(v).replace(".",",");
+function tall(s){s=String(s).trim().replace(",",".");return /^(\d+\.?\d*|\.\d+)$/.test(s)?parseFloat(s):null}
 document.addEventListener("keydown",e=>{
   if(Q&&app.querySelector(".qnav")&&(e.key==="ArrowLeft"||e.key==="ArrowRight")&&!/TEXTAREA|INPUT/.test(e.target.tagName)){e.preventDefault();const b=app.querySelectorAll(".qnav button")[e.key==="ArrowLeft"?0:1];if(b&&!b.disabled)b.click();return}
   if(e.ctrlKey||e.metaKey||e.altKey)return;
@@ -1379,17 +1383,17 @@ function exGrade(){exClean();if(!EX)return exHome();EX.gi=EX.gi||0;
   card.append(el("div",{class:"meta"},el("span",{class:"tag",text:q.tema}),el("span",{class:"tag plain",text:`${q.max} p`})),el("h2",{class:"qtitle",text:q.title}),paras(q.stem));
   if(q.img&&q.img.length)card.append(qimgs(q));
   card.append(el("label",{class:"f",text:"Ditt svar"}),el("div",{class:"exans",text:EX.ans[q.id]||"(ikke besvart)"}),fasitBox(q));
-  const num=el("input",{type:"number",min:"0",max:String(q.max),step:"0.5",inputmode:"decimal","aria-label":"Poeng du fikk"});
-  if(EX.pts[q.id]!=null)num.value=String(EX.pts[q.id]);else if(!(EX.ans[q.id]||"").trim())num.value="0";
+  const num=poengfelt();
+  if(EX.pts[q.id]!=null)num.value=kom(EX.pts[q.id]);else if(!(EX.ans[q.id]||"").trim())num.value="0";
   const big=el("span",{class:"big"});
-  const val=()=>{const v=parseFloat(String(num.value).replace(",","."));return isNaN(v)?null:Math.min(q.max,Math.max(0,v))};
+  const val=()=>{const v=tall(num.value);return v==null?null:Math.min(q.max,v)};
   const go=el("button",{class:"primary",onclick:()=>{const v=val();if(v==null){toast("Skriv inn poeng");return}EX.pts[q.id]=v;EX.gi++;exSave();exGrade()},text:EX.gi+1>=sa.length?"Lagre og se resultat 🎯":"Lagre og neste →"});
   const upd=()=>{const v=val();big.textContent=`${v==null?"–":fmt(v)} / ${fmt(q.max)}`;go.disabled=v==null};num.addEventListener("input",upd);upd();
-  const step=d=>{let v=val();if(v==null)v=d>0?0:q.max+.5;num.value=String(Math.min(q.max,Math.max(0,v+d)));upd()};
+  const step=d=>{let v=val();if(v==null)v=d>0?0:q.max+.5;num.value=kom(Math.min(q.max,Math.max(0,v+d)));upd()};
   const out=()=>{const v=val();if(v!=null)EX.pts[q.id]=v;exSave();document.body.classList.remove("exam");toast("Rettingen er lagret. Fortsett fra «Mine eksamensforsøk».");exHome()};
   card.append(el("label",{class:"f",text:"Hvor mange poeng tilsvarer det?"}),
     el("div",{class:"pts"},el("button",{"aria-label":"Minus et halvt poeng",onclick:()=>step(-.5),text:"−"}),num,el("button",{"aria-label":"Pluss et halvt poeng",onclick:()=>step(.5),text:"+"}),big,el("span",{class:"hint",text:`av maks ${fmt(q.max)} poeng`})),
-    el("div",{class:"actions"},EX.gi>0?el("button",{onclick:()=>{const v=val();if(v!=null)EX.pts[q.id]=v;EX.gi--;exSave();exGrade()},text:"← Forrige"}):null,el("button",{onclick:()=>{num.value="0";upd()},text:"Alt feil"}),el("button",{onclick:()=>{num.value=String(q.max);upd()},text:"Alt riktig"}),go));
+    el("div",{class:"actions"},EX.gi>0?el("button",{onclick:()=>{const v=val();if(v!=null)EX.pts[q.id]=v;EX.gi--;exSave();exGrade()},text:"← Forrige"}):null,el("button",{onclick:()=>{num.value="0";upd()},text:"Alt feil"}),el("button",{onclick:()=>{num.value=kom(q.max);upd()},text:"Alt riktig"}),go));
   app.replaceChildren(el("div",{class:"extop exrett",style:"margin-bottom:0"},el("h1",{style:"margin:0",text:"Rett kortsvarene"}),el("button",{onclick:out,text:"Lagre og gå ut"})),el("p",{class:"hint",text:`Kortsvar ${EX.gi+1} av ${sa.length}. Flervalg er rettet automatisk. Du kan gå ut når som helst og fortsette rettingen senere fra «Mine eksamensforsøk».`}),card);window.scrollTo(0,0);
 }
 function exStats(e){const by={};let s=0,m=0;for(const id of e.ids){const q=shared.get(id);if(!q)continue;const p=exPts(q),g=e.pts[id]||0;(by[q.tema]=by[q.tema]||{s:0,m:0});by[q.tema].s+=g;by[q.tema].m+=p;s+=g;m+=p}return {s,m,by}}
@@ -4776,7 +4780,7 @@ window.GJETTV="f62a890b82";
 if(EMNE==="med5")return;
 const MAKS=6;let J=null,henter=null,tema="",valgt=null;
 const les=()=>{const g=store.get("gjett",null)||{};return {f:g.f||{},nu:g.nu||null}},skriv=g=>store.set("gjett",g);
-const norm=s=>s.toLowerCase().replace(/[^a-zæøå0-9]+/g,"");
+const norm=s=>s.toLowerCase().replace(/[éèêë]/g,"e").replace(/[áàâ]/g,"a").replace(/[óòô]/g,"o").replace(/ü/g,"u").replace(/ö/g,"ø").replace(/ä/g,"æ").replace(/[^a-zæøå0-9]+/g,"");
 const nyDato=()=>{const p=new URLSearchParams(location.search).get("idag");return p?new Date(p+"T12:00"):new Date()}; /* ?idag= brukes bare i test, som ellers på siden */
 const dagNr=()=>{const d=nyDato();return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
 /* andre faner kan ha lagret noe siden siden ble tegnet: les på nytt før hver lagring */
@@ -4827,7 +4831,7 @@ function bilde(b,ny){return el("figure",{class:"gj-bilde",style:`width:min(100%,
   ny?el("figcaption",{class:"hint",text:b.t+". Kilden står i svaret."}):el("figcaption",{},glossify(el("span",{},b.x)),el("span",{class:"hint"},"Bildekilde: ",b.l?el("a",{href:b.l,target:"_blank",rel:"noopener",text:b.k}):b.k,b.li?[", ",el("a",{href:b.ll,target:"_blank",rel:"noopener",text:b.li})]:"",".")))}
 function hintListe(c,n,ny){return el("ol",{class:"gj-hint"},c.hint.slice(0,n).map((h,i)=>{const B=(c.bilde||[]).filter(b=>b.h===i+1).map(b=>bilde(b,ny));return ny?el("li",{class:i===n-1?"ny":""},h,B):el("li",{},glossify(el("span",{},h)),B)}))}
 function spill(mld){const g=les(),nu=g.nu,c=nu&&pas(nu.id);if(!c)return render();valgt=c.id;setFab("Gjett diagnosen: "+c.dx,"Annet",false,"Gi tilbakemelding om denne pasienten");
-  const igjen=MAKS-nu.h,inp=el("input",{type:"text",id:"gjsvar",autocomplete:"off",autocapitalize:"off",spellcheck:"false",role:"combobox","aria-expanded":"false","aria-controls":"gjliste","aria-autocomplete":"list",placeholder:"Skriv en diagnose"}),liste=el("div",{id:"gjliste",role:"listbox",class:"gj-liste",hidden:true}),status=el("div",{class:"gj-status","aria-live":"polite"});
+  const igjen=MAKS-nu.h,inp=el("input",{type:"text",id:"gjsvar",autocomplete:"off",autocapitalize:"off",spellcheck:"false",role:"combobox","aria-expanded":"false","aria-controls":"gjliste","aria-autocomplete":"list",maxlength:"120",placeholder:"Skriv en diagnose"}),liste=el("div",{id:"gjliste",role:"listbox",class:"gj-liste",hidden:true}),status=el("div",{class:"gj-status","aria-live":"polite"});
   let F=[],m=-1;
   const lukk=()=>{liste.hidden=true;m=-1;inp.setAttribute("aria-expanded","false");inp.removeAttribute("aria-activedescendant")};
   const merk=i=>{m=i;[...liste.children].forEach((e,j)=>e.setAttribute("aria-selected",String(j===m)));if(m>=0)inp.setAttribute("aria-activedescendant","gjo"+m);else inp.removeAttribute("aria-activedescendant")};
@@ -4886,7 +4890,7 @@ document.head.append(el("style",{text:`
 .gj-liste{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 4px);background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px rgb(40 30 70 / .16);padding:4px;max-height:290px;overflow:auto}.gj-liste>div{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:9px 10px;border-radius:8px;cursor:pointer}.gj-liste>div:hover,.gj-liste>div[aria-selected=true]{background:#f0eff4}.gj-liste .hint{margin:0;text-align:right}
 .gj-status p{margin:10px 0 0;padding:9px 12px;border-radius:10px}.gj-feil{background:var(--bad-soft)}.gj-info{background:#f3f2f6}.gj-status .link{min-height:0;padding:0;text-decoration:underline;color:inherit;font:inherit}
 .gj-gjettet{margin:10px 0 0}.gj-valg{display:flex;gap:18px;margin-top:6px}.gj-valg .link{padding:0;color:var(--ink);text-decoration:underline;text-underline-offset:3px;min-height:44px}
-.gj-tilb{padding-left:0;margin-bottom:6px;color:var(--ink)}.gj-res{margin:0;font-weight:700}.gj-pas.riktig .gj-res{color:#0b7a47}.gj-dx{font-size:1.5rem;margin:2px 0 8px;outline:none}.gj-pas h3{font-size:1rem;margin:18px 0 4px}.gj-pas h3+p{margin:0}.gj-fork{margin:0}.gj-naer{margin:0;padding-left:20px}.gj-naer li{margin:4px 0}.gj-kilde{margin:16px 0 0}
+.gj-info{overflow-wrap:anywhere}.gj-tilb{padding-left:0;margin-bottom:6px;color:var(--ink)}.gj-res{margin:0;font-weight:700}.gj-pas.riktig .gj-res{color:#0b7a47}.gj-dx{font-size:1.5rem;margin:2px 0 8px;outline:none}.gj-pas h3{font-size:1rem;margin:18px 0 4px}.gj-pas h3+p{margin:0}.gj-fork{margin:0}.gj-naer{margin:0;padding-left:20px}.gj-naer li{margin:4px 0}.gj-kilde{margin:16px 0 0}
 .gj-knapper{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
 @media (max-width:640px){.lk-sub[aria-label="Øv"]{gap:14px}.lk-sub[aria-label="Øv"] button{font-size:.9rem;line-height:1.2;padding:8px 0}}
 @media (max-width:560px){.gj-kort{flex-wrap:wrap}.gj-kort>div:first-child{flex:1 1 100%}.gj-kort>button{width:100%}.gj-velg select{flex:1}.gj-knapper button{flex:1 1 100%}.gj-start{font-size:1.08rem}}
