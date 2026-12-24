@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. */
-(function(){var V='b41542ebe795',rort=false;function B(){return window.BANKV||''}
+(function(){var V='cfaec20722f9',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -5169,7 +5169,7 @@ window.GJETT={render};
 
 </script>
 <script>
-window.OSKEV="52e102c4d2";
+window.OSKEV="286b8a853d";
 /* OSKE-øving (MED6): øv alene, øv sammen, prøve-OSKE, tolkning og «Repeter».
    Settes inn av build_split.py etter gjett.js og før struktur.js, som viser siden som underfane under «Øv».
    Stasjonene ligger i oske_med6.json, som lages av med6/oske/lag.py (tekst, kilder og bilder ligger der).
@@ -5224,7 +5224,7 @@ function oversikt(boks){const g=rydd(les()),F=forfalt(g),senere=Object.entries(g
   const velg=el("select",{"aria-label":"Type stasjon",onchange:e=>{kat=e.target.value;oppd()}},el("option",{value:"",text:"Alle typer"}),KAT.slice(0,4).map(k=>el("option",{value:k,selected:k===kat,text:KATN[k]})));
   boks.append(kort("Øv alene","Si høyt hva du gjør. Etterpå krysser du av på sjekklisten.",el("button",{class:nu||g.med?"":"primary",onclick:()=>startAlene(neste(L())),text:"Start"}),el("div",{class:"gj-velg"},velg,tell)),
     kort("Øv sammen","Dere er to eller tre, og alle bruker sin egen telefon. Er dere to, kan den andre være pasient uten å kunne medisin.",el("button",{onclick:sammen,text:"Velg stasjon"})),
-    kort("Tolkning","EKG, røntgen, CT, angiografi, mikroskopi og prøvesvar.",el("button",{onclick:()=>startAlene(neste(J.st.filter(s=>s.kat==="Tolkning"))),text:"Start"})),
+    kort("Tolkning","EKG, røntgen, CT, angiografi, mikroskopi, anatomi og prøvesvar.",el("button",{onclick:()=>startAlene(neste(J.st.filter(s=>s.kat==="Tolkning"))),text:"Start"})),
     kort("Prøve-OSKE","Flere stasjoner etter hverandre, med klokke og lyd som på eksamen.",el("button",{onclick:proveValg,text:"Sett opp"})));
   if(F.length||senere)boks.append(kort("Repeter",F.length?`${ant(F.length,"sjekkpunkt","sjekkpunkter")} du glemte, er ${F.length===1?"klart":"klare"}.`:"Ingen er klare i dag. Det du glemte, kommer tilbake senere.",F.length?el("button",{onclick:()=>repeter(),text:"Start"}):""));
   const d=el("details",{class:"gj-mott os-alle"},el("summary",{},`Alle stasjoner (${gjort} av ${J.st.length} gjort)`));
