@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
-(function(){var V='6553c14d7ad2',rort=false;function B(){return window.BANKV||''}
+(function(){var V='aefa916f53c2',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -2069,12 +2069,12 @@ function tableView(list){const t=el("table",{class:"lk-table"});
   t.append(el("thead",{},el("tr",{},["","Dag","Tid","Forelesning","Fag","Foreleser","Oppgaver","Riktig",""].map(h=>el("th",{text:h})))));
   const tb=el("tbody");
   for(const it of list){const ps=it.q.length?pstats(it.q):null;
-    tb.append(el("tr",{class:checked(it)?"done":""},el("td",{},ck(it)),el("td",{text:dayLab(it.d)}),el("td",{class:"nw",text:`${hm(it.s)}–${hm(it.e)}`}),
+    tb.append(el("tr",{class:"lk-rad"+(checked(it)?" done":""),title:"Åpne forelesningen",onclick:e=>{if(!e.target.closest("button,a,.lk-ckcelle")&&!String(getSelection()))LEKW.open(it)}},el("td",{class:"lk-ckcelle",title:""},ck(it)),el("td",{text:dayLab(it.d)}),el("td",{class:"nw",text:`${hm(it.s)}–${hm(it.e)}`}),
       el("td",{},el("span",{class:"lk-tt",text:it.t}),flag(it)||"",uncertain(it)?el("span",{class:"lk-unc",title:"TP sier ikke hvilke M-grupper dette gjelder",text:"Sjekk om dette gjelder deg"}):""),
       el("td",{text:it.tema}),el("td",{class:"lk-small",text:it.st}),
       el("td",{},it.q.length?el("button",{class:"link",onclick:()=>practise(it),text:`${it.q.length} oppg.`}):el("span",{class:"hint",style:"margin:0",text:it.count?"kommer":"–"})),
       el("td",{text:ps&&ps.done?`${Math.round(100*ps.avg)} %`:""}),
-      el("td",{},el("button",{class:"link","aria-label":"Notater",title:"Notater",onclick:()=>LEKW.open(it),text:hasNote(it)?"✎ Notat":"Notat"}))))}
+      el("td",{},el("button",{class:"link","aria-label":"Notater",title:"Åpne forelesningen",onclick:()=>LEKW.open(it)},hasNote(it)?"✎ Notat":"Notat",el("span",{class:"lk-pil","aria-hidden":"true",text:"›"})))))}
   t.append(tb);return el("div",{class:"lk-tablewrap"},t)}
 function ck(it){const c=checked(it);return el("button",{class:"lk-ck"+(c?" on":""),role:"checkbox","aria-checked":c?"true":"false","aria-label":(c?"Fjern avkrysning: ":"Kryss av: ")+it.t,title:c?"Jobbet med (trykk for å fjerne)":"Kryss av når du har jobbet med denne",onclick:e=>{e.stopPropagation();kryss(it);rerender()}},c?"✓":"")}
 function kryss(it){const c=checked(it),o=ST.checks;o[it.id]=c?-Date.now():Date.now();ST.checks=o;if(!c){const v=visible().filter(x=>x.count),dn=v.filter(checked).length;if(dn===v.length)confetti(40);else if(weekDone(it))toast("Hele uka er krysset av!");else toast("Krysset av")}}
@@ -3658,7 +3658,7 @@ body:has(.lk-note.lk-full) .toast{z-index:9300}
 .lk-tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
 .lk-table{width:100%;border-collapse:collapse;font-size:.86rem}.lk-table th,.lk-table td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 .lk-table th{background:#faf8fe;font-size:.78rem;color:var(--muted);font-weight:600}.lk-table tr.done td{background:#f6fdf9}.lk-table .lk-ck{width:24px;height:24px;min-width:24px;min-height:24px;font-size:13px}
-.lk-table .nw,.lk-table td:nth-child(2),.lk-table td:last-child{white-space:nowrap}.lk-small{font-size:.78rem;color:var(--muted)}.lk-table .link{padding:0;min-height:28px;font-size:.84rem}
+.lk-rad{cursor:pointer}.lk-ckcelle{cursor:default}@media (hover:hover){.lk-table tr.lk-rad:hover td{background:#f3effd}}.lk-rad:active td{background:#ece6fa}.lk-pil{display:inline-block;margin-left:6px;font-size:1.15rem;line-height:1}.lk-table .nw,.lk-table td:nth-child(2),.lk-table td:last-child{white-space:nowrap}.lk-small{font-size:.78rem;color:var(--muted)}.lk-table .link{padding:0;min-height:28px;font-size:.84rem}
 .lk-today{margin-bottom:12px}
 .lk-miss{margin-top:18px}.lk-mul{margin:6px 0 0 18px;padding:0;font-size:.9rem}.lk-hrow{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:.9rem}
 .lk-src{font-size:12px;margin-top:16px}
@@ -3879,7 +3879,6 @@ document.head.append(css);
 let dlg=null;
 function setCfg(p){C=Object.assign(read(CFGK,DEF),p);write(CFGK,C);refresh()}
 function refresh(){applyTheme();tick();petKey="";placePet()}
-const rekke=()=>read("rekke",{});
 function toggle(label,on,fn){const i=mk("input",{type:"checkbox"});i.checked=on;i.onchange=()=>fn(i.checked);return mk("label",{class:"toggle"},i,mk("span",{text:label}))}
 function num(label,key,max){const i=mk("input",{type:"number",min:"1",max:String(max),inputmode:"numeric"});i.value=C[key];i.onchange=()=>{const v=Math.min(max,Math.max(1,Math.round(+i.value)||DEF[key]));i.value=v;setCfg({[key]:v})};return mk("label",{},label,i)}
 function settings(){
@@ -3898,10 +3897,7 @@ function settings(){
     toggle("La et dyr holde deg med selskap",C.dyr,v=>{setCfg({dyr:v});draw()}),
     C.dyr?mk("div",{class:"tv-arts"},Object.entries(ART).map(([k,a])=>mk("button",{"aria-pressed":String(C.art===k),"data-art":k,onclick:()=>{setCfg({art:k});draw()}},animal(k,3),a.navn))):"",
     mk("h3",{text:"Jubling"}),
-    toggle("Jubling når du svarer riktig",C.jubel,v=>{setCfg({jubel:v});draw()}),
-    mk("h3",{text:"Rekke med lesedager"}),
-    toggle("Vis hvor mange dager på rad jeg har lest",rekke().paa===true,v=>{write("rekke",Object.assign(rekke(),{paa:v}));if(window.FANER)FANER.redraw()}),
-    mk("p",{class:"hint",text:"Bare du ser den. Helger, røde dager og ferier er fri, og én fridag i uka tåles alltid."}));box.scrollTop=f};
+    toggle("Jubling når du svarer riktig",C.jubel,v=>{setCfg({jubel:v});draw()}));box.scrollTop=f};
   draw();dlg=mk("div",{class:"tv-bg",onclick:e=>{if(e.target===dlg)close()}},box);document.body.append(dlg);document.addEventListener("keydown",esc,true);box.querySelector("button").focus()}
 
 /* «Start timer» og kryss ved siden av minuttene */
@@ -4086,10 +4082,10 @@ let placeT=0;const later=()=>{clearTimeout(placeT);placeT=setTimeout(()=>{gear()
 /* ---------- knapp øverst, og fra «Konto» ---------- */
 const GEAR='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>';
 function gear(){const row=app.querySelector(".toprow");if(!row||row.querySelector(".tv-gear"))return;
-  const b=mk("button",{class:"tv-gear","aria-label":"Innstillinger",title:"Innstillinger: pausetimer, farge, dyr og rekke",onclick:settings});b.innerHTML=GEAR;
-  const m=row.querySelector(".emnemenu");m?row.insertBefore(b,m):row.append(b)}
+  const b=mk("button",{class:"tv-gear","aria-label":"Innstillinger",title:"Innstillinger: pausetimer, farge og dyr",onclick:settings});b.innerHTML=GEAR;
+  const m=row.querySelector(".slaa")||row.querySelector(".emnemenu");m?row.insertBefore(b,m):row.append(b)}
 new MutationObserver(()=>{gear();later()}).observe(app,{childList:true,subtree:true,attributes:true,attributeFilter:["open","hidden"]});
-new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1&&n.classList.contains("fbbg")){const d=n.querySelector('.fbdlg[aria-label="Konto"]');if(d)d.querySelector(".fbh").after(mk("button",{class:"link",text:"Innstillinger: pausetimer, farge, dyr og rekke",onclick:()=>{d.querySelector(".fbh button").click();settings()}}))}}).observe(document.body,{childList:true});
+new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1&&n.classList.contains("fbbg")){const d=n.querySelector('.fbdlg[aria-label="Konto"]');if(d)d.querySelector(".fbh").after(mk("button",{class:"link",text:"Innstillinger: pausetimer, farge og dyr",onclick:()=>{d.querySelector(".fbh button").click();settings()}}))}}).observe(document.body,{childList:true});
 new MutationObserver(()=>{tick();later()}).observe(document.body,{attributes:true,attributeFilter:["class"]});
 addEventListener("resize",later);addEventListener("load",later);
 if(window.ResizeObserver)new ResizeObserver(later).observe(app);
@@ -4775,7 +4771,7 @@ const paaStd=()=>IDAG()&&!E&&!/^w:/.test(naa());
 /* en boks på «Oversikt» som ikke har noe å vise akkurat nå. fyll() skjuler den. */
 const tom=navn=>{const k=kort(navn);k.hidden=true;return k};
 const velgGruppe=(navn,egen)=>{if(navn!=="Forelesninger i dag"&&paaStd())return navn==="Neste undervisningsdag"&&!egen?tom(navn):kort(navn,hint("Kommer når du har valgt M-gruppe."));
-  const k=kort(navn,el("b",{class:"wg-h",text:"Hvilken M-gruppe er du i?"}),hint("Da vises bare undervisningen din."),L.mgSelect());k.classList.add("wg-mg");return k};
+  const k=kort(navn,el("b",{class:"wg-h",text:"Hvilken M-gruppe er du i?"}),hint("Velg M-gruppe, så timeplanen blir riktig."),L.mgSelect());k.classList.add("wg-mg");return k};
 /* liten linje som viser gruppen, og blir til en liste når man vil bytte */
 const gruppe=()=>{const b=el("button",{class:"link wg-bytt",title:"Bytt M-gruppe",onclick:()=>{const s=L.mgSelect();b.replaceWith(s);s.focus()},text:L.mg?`M-gruppe ${L.mg} · bytt`:"Alle grupper · bytt"});return b};
 const okt=(it,dag)=>el("div",{class:"wg-okt"+(L.checked(it)?" done":"")},it.k==="Eksamen"?el("span",{class:"lk-ckph"}):L.ck(it),
@@ -4934,10 +4930,10 @@ async function velkommen(){const v=await L.items().catch(()=>null),T=L.todayStr(
   const A=(v||[]).filter(it=>it.count&&it.d>=T),naa=A.filter(it=>it.d===T&&/naa|snart/.test(tilstand(it)))[0],it=naa||A.filter(it=>it.d===T&&tilstand(it)!=="ferdig")[0]||A.find(it=>it.d>T);
   const trinn=(navn,om,...k)=>el("div",{class:"wg-okt id-rad vk"},el("div",{class:"wg-ot"},el("b",{text:navn}),el("span",{class:"wg-rom",text:om})),el("span",{class:"id-kn"},...k)),p=pool();
   return kort("Velkommen til Medisinøving",el("b",{class:"wg-h",text:"Hva vil du gjøre først?"}),hint("Her kan du øve på oppgaver, skrive notater til forelesningene og se hva du bør repetere."),
+    v?trinn("M-gruppen din","Velg M-gruppe, så timeplanen blir riktig.",L.mgSelect()):"",
     foerStart()?trinn("Øve litt","15 oppgaver fra tidligere MED5-eksamener, som oppvarming.",el("button",{class:"primary",onclick:ovVarm,text:"Øv på 15"}))
       :trinn("Øve litt","15 blandede oppgaver. Du får svar og forklaring med en gang.",el("button",{class:"primary",onclick:()=>startOv({kind:"total",label:"alle temaer",make:N=>mixTotal(totSets(p),N),all:()=>p}),text:"Øv på 15"})),
     it?trinn("Skrive notat",`${naa?"Nå":it.d===T?"I dag":stor(L.dayLab(it.d,true))}: ${it.t}`,el("button",{class:"id-not",onclick:()=>L.skriv(it),text:"Skriv notat"})):"",
-    v?trinn("Se timeplanen din","Velg M-gruppe, så vises bare undervisningen din.",L.mgSelect()):"",
     lenke("Gå rett til siden →",heleSiden))}
 /* borte i en uke eller mer: en liten start med noe man kunne, uten å telle det man gikk glipp av */
 const sistInne=()=>{let t=0;for(const v of Object.values(qhist))if(v.t>t)t=v.t;for(const n of Object.values(P6&&L.notes()||{}))if(n&&n.t>t)t=n.t;return t};
@@ -4948,7 +4944,7 @@ function rolig(){const K=pool().filter(b=>qhist[b.id]&&qhist[b.id].last>=.7).sor
   if(l.length<5)l.push(...shuffle(pool().filter(b=>!har.has(b.id)&&b.type==="Flervalg")).slice(0,5-l.length));startSession(l,{scope:{all:1},f:newFlt({count:5})})}
 
 /* ---------- rekka: lesedager på rad ----------
-   Valgfri og av fra start (Innstillinger). Lagres bare i nettleseren: localStorage "rekke" = {paa,dager:[ISO-dato],feiret}.
+   En boks man selv kan legge til. Lagres bare i nettleseren: localStorage "rekke" = {dager:[ISO-dato],feiret}.
    Én oppgave, ett flashkort, et notat eller en avkrysset forelesning er nok. Helg, røde dager, romjul, påskeuka og juli er fri:
    rekka står stille og kan ikke økes. Én fridag i uka brukes automatisk. */
 const isoD=t=>{const d=new Date(t);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
@@ -4967,12 +4963,13 @@ async function lesedager(){const S=new Set(RK().dager||[]);for(const v of Object
   if(window.FLASH){await FLASH.load();for(const l of FLASH.stats().logg)if(l.n>0)S.add(l.d)}
   return [...S].sort().slice(-600)}
 const MAAL=[5,10,20,40,60,80,100];
-async function rekke(){const v=RK();if(!v.paa)return kort("Rekka di",hint("Rekka er slått av. Du kan slå den på under Innstillinger."));
-  const D=await lesedager(),T=iDagNr(),R=regnRekke(D,T),S=new Set(D.map(nr)),man=T-(T+3)%7;v.dager=D;
+async function rekke(){const v=RK(),D=await lesedager(),T=iDagNr(),R=regnRekke(D,T),S=new Set(D.map(nr)),man=T-(T+3)%7;v.dager=D;
   if(R.n<(v.feiret||0))v.feiret=0;const m=MAAL.filter(x=>x<=R.n).pop();if(m&&m>(v.feiret||0)&&R.idag){v.feiret=m;if(m===R.n)setTimeout(()=>window.TRIVSEL?TRIVSEL.feir(`${m} lesedager på rad. Så bra!`):toast(`${m} lesedager på rad!`),400)}RKput(v);
   return kort("Rekka di",R.n?el("div",{class:"wg-stor",text:ant(R.n,"dag","dager")}):el("b",{class:"wg-h",text:"Ny start"}),
     el("div",{class:"rk-uke",role:"img","aria-label":"Lesedager denne uka: "+(["mandag","tirsdag","onsdag","torsdag","fredag"].filter((_,i)=>S.has(man+i)).join(", ")||"ingen ennå")},["ma","ti","on","to","fr"].map((t,i)=>el("span",{class:(S.has(man+i)?"rk-ja":fri(man+i)?"rk-fri":"")+(man+i===T?" rk-naa":"")},el("i"),t))),
-    hint(R.fri?"I dag er fri, så rekka står stille.":R.idag?"I dag er med.":"Én oppgave, ett flashkort eller et notat er nok i dag."),R.maks>R.n?hint(`Lengste rekke: ${ant(R.maks,"dag","dager")}.`):"")}
+    hint(R.fri?"I dag er fri, så rekka står stille.":R.idag?"I dag er med.":"Én oppgave, ett flashkort eller et notat er nok i dag."),R.maks>R.n?hint(`Lengste rekke: ${ant(R.maks,"dag","dager")}.`):"",R.n<2?hint("Helger, røde dager og ferier er fri, og én fridag i uka tåles alltid."):"")}
+/* rekka var før en bryter i innstillingene. Hadde man slått den på, ligger den nå blant boksene man selv har lagt til på «Oversikt». */
+if(P6&&RK().paa){const v=RK(),o=store.get("oversikt",[]),l=Array.isArray(o)?o:[];if(!l.some(x=>x&&x.t==="rekke"))store.set("oversikt",[...l,{t:"rekke",b:0}]);delete v.paa;RKput(v)}
 /* forslag til en økt på 50 minutter. Man velger om man helst jobber med oppgaver, flashkort eller notater. */
 async function okta(){const T=iDag(),v=P6?await L.items().catch(()=>null):null,e=P6?nesteEks():null,oske=!!e&&e.oske,R=repetisjon(),klar=R.feil.length+R.ok.length,G=store.get("okt",{}),gj=G.d===T?G.s||[]:[],m=oske?"oske":!P6&&store.get("oktvalg","oppg")==="not"?"oppg":store.get("oktvalg","oppg");
   let kortN=0;if(window.FLASH){await FLASH.load();kortN=FLASH.stats().forfalt}
@@ -5052,14 +5049,14 @@ function svakest(){const R=temaer().filter(r=>r.p!=null).sort((a,b)=>a.p-b.p).sl
 const W=[ /* type, navn, bred fra start, lag, finnes, gruppe */
   ["idag","Forelesninger i dag",0,L&&tp(idag,true),P6,"Timeplan og forelesninger"],["timeplan","Neste undervisningsdag",0,L&&tp(neste,true),P6],["uke","Timeplan hele uka",1,L&&tp(uka,true),P6],["eksamen","Dager til eksamen",0,L&&tp(eksamen),P6],
   ["kryss","Forelesninger krysset av",0,L&&tp(kryss,true),P6],["igjen","Ikke krysset av ennå",0,L&&tp(igjen,true),P6],["notater","Siste notater",0,L&&tp(notater),P6],
-  ["ovalt","Blandet øving",0,blandet,true,"Oppgaver"],["repeter","Repeter",0,repeter,true],["oppvarm","Oppvarming fra MED5",0,oppvarm,P6],["nesteuke","Oppvarming til neste uke",0,L&&tp(nesteuke),P6],["okta","Forslag til økt",1,okta,true],["fortsett","Fortsett der du slapp",0,fortsett,true],["bommet","Øv på feil",0,bommet,true],["svakest","Svakeste temaer",0,svakest,true],["uketall","Oppgaver siste sju dager",0,uketall,true],
+  ["ovalt","Blandet øving",0,blandet,true,"Oppgaver"],["repeter","Repeter",0,repeter,true],["oppvarm","Oppvarming fra MED5",0,oppvarm,P6],["nesteuke","Oppvarming til neste uke",0,L&&tp(nesteuke),P6],["okta","Forslag til økt",1,okta,true],["fortsett","Fortsett der du slapp",0,fortsett,true],["bommet","Øv på feil",0,bommet,true],["svakest","Svakeste temaer",0,svakest,true],["uketall","Oppgaver siste sju dager",0,uketall,true],["rekke","Rekke med lesedager",0,rekke,true],
   ["total","Totalprosent",0,()=>{const p=pool();return totCard(p,totSets(p))},true],["anbefalt","Anbefalt nå",0,()=>!P6?recCard(pool()):halvveis()?anbefalt(pool()):kort("Anbefalt nå",hint("Kommer fra midten av semesteret, når dere har hatt mer undervisning.")),true,0,()=>P6&&!halvveis()],
   ["graf","Graf over nye oppgaver",1,()=>firstChart()||kort("Andel riktig på nye oppgaver",hint("Grafen kommer når du har øvd på nye oppgaver i tre ulike dager.")),true],
   ["sirkel","Sirkeldiagram over temaer",0,sirkel,true],["alle","Alle temaer",1,alle,true],["forsok","Mine eksamensforsøk",0,forsok,true],
   ["flash","Flashkort",0,flash,!!window.FLASH,P6?"Flashkort og spill":"Flashkort"],["flashhist","Flashkort per dag",1,flashhist,!!window.FLASH],
   ["runde","Dagens runde",0,()=>SPILL.widget(kort,lenke),P6] /* spill.js lastes etter denne filen */,["gjett","Dagens pasient",0,()=>GJETT.widget(kort),P6],
   ["oppslag",P6?"Oppslag":"Ordbok",0,oppslag,!!O,"Oppslag"],["sok","Søk",0,sok,!!O],["dagens","Dagens ord",0,dagens,!!window.FLASH]
-  ,["skift","Før eksamen",1,skift,P6,0,()=>true],["velkommen","Velkommen",1,velkommen,P6,0,()=>true],["borte","Velkommen tilbake",1,borte,P6,0,()=>true],["rekke","Rekka di",0,rekke,true,0,()=>!RK().paa]
+  ,["skift","Før eksamen",1,skift,P6,0,()=>true],["velkommen","Velkommen",1,velkommen,P6,0,()=>true],["borte","Velkommen tilbake",1,borte,P6,0,()=>true]
 ].filter(w=>w[4]).map(([t,navn,b,lag,,gr,skjult])=>({t,navn,b,lag,gr,skjult}));
 const def=t=>W.find(w=>w.t===t);
 /* tegner i boksen; en widget som feiler, stopper ikke de andre */
@@ -5071,10 +5068,10 @@ const naa=()=>store.get("lsub",P6?"lek":"oppg");
 let fraTil=false;
 function til(sub){store.set("lsub",sub);if(P6)L.sub(sub);fraTil=true;IDAG()?idagSide():renderProgress();fraTil=false}
 /* «I dag» (struktur.js): oversikten er en fast side med de samme boksene, og egne faner ligger ved siden av */
-const std=()=>{if(erNy())return {id:"std",n:"Oversikt",w:[{t:"velkommen",b:1}]};const f=savedSess()?[{t:"fortsett"}]:[],runde=window.SPILL?[{t:"runde"}]:[],rk=RK().paa?[{t:"rekke"}]:[],bo=borteLenge()?[{t:"borte",b:1}]:[],rep=noeAaRepetere()?[{t:"repeter"}]:[];
+const std=()=>{if(erNy())return {id:"std",n:"Oversikt",w:[{t:"velkommen",b:1}]};const f=savedSess()?[{t:"fortsett"}]:[],runde=window.SPILL?[{t:"runde"}]:[],bo=borteLenge()?[{t:"borte",b:1}]:[],rep=noeAaRepetere()?[{t:"repeter"}]:[];
   /* rekkefølgen her er rekkefølgen på siden. Smale bokser (uten b) deler rad, se rader(). */
-  if(!foer())return {id:"std",n:"Oversikt",w:[...bo,...(spor()?[{t:"skift",b:1}]:[]),{t:"idag",b:1},...f,...rep,...(foerStart()?[{t:"oppvarm"},{t:"nesteuke"}]:[{t:"ovalt"},...(foersteUke()?[{t:"oppvarm"}]:[]),...(ukeSlutt()?[{t:"nesteuke"}]:[])]),...rk,...runde,{t:"timeplan",b:1}]};
-  const smaa=[{t:"eksamen"},...f,...rep,{t:"ovalt"},...(temaer().some(r=>r.p!=null)?[{t:"svakest"}]:[]),...(store.get("exams",[]).length?[{t:"forsok"}]:[]),...rk,...runde],o={t:"okta",b:1};
+  if(!foer())return {id:"std",n:"Oversikt",w:[...bo,...(spor()?[{t:"skift",b:1}]:[]),{t:"idag",b:1},...f,...rep,...(foerStart()?[{t:"oppvarm"},{t:"nesteuke"}]:[{t:"ovalt"},...(foersteUke()?[{t:"oppvarm"}]:[]),...(ukeSlutt()?[{t:"nesteuke"}]:[])]),...runde,{t:"timeplan",b:1}]};
+  const smaa=[{t:"eksamen"},...f,...rep,{t:"ovalt"},...(temaer().some(r=>r.p!=null)?[{t:"svakest"}]:[]),...(store.get("exams",[]).length?[{t:"forsok"}]:[]),...runde],o={t:"okta",b:1};
   return {id:"std",n:"Oversikt",w:[...bo,...((nesteEks()||{}).oske?[o,...smaa]:[...smaa,o]),{t:"idag",b:1}]}};
 /* bokser man selv har lagt til under de faste på «Oversikt»: store "oversikt" = [{t,b}]. En boks som allerede er blant de faste, vises ikke to ganger. */
 let EO=false; /* egne bokser på «Oversikt» endres nå */
@@ -5174,10 +5171,9 @@ function dra(e,b,G,ferdig){if(e.button)return;let sist=null,y=e.clientY,x=e.clie
   const slutt=v=>{if(v.pointerId!==e.pointerId)return;paa=false;b.classList.remove("dras");for(const[t,h]of [["pointermove",mv],["pointerup",slutt],["pointercancel",slutt]])document.removeEventListener(t,h);ferdig()};
   document.addEventListener("pointermove",mv);document.addEventListener("pointerup",slutt);document.addEventListener("pointercancel",slutt);requestAnimationFrame(rull)}
 
-/* MED5: egne faner ligger ved siden av «Oppgaver» under «Min progresjon», og rekka øverst der når den er slått på */
+/* MED5: egne faner ligger ved siden av «Oppgaver» under «Min progresjon» */
 if(!P6){const std=renderProgress;
   renderProgress=window.renderProgress=function(){const top=navTop();if(render(naa()))return;std();
-    if(window.STRUKTUR&&RK().paa){const r=el("div",{class:"rk-prog"});app.querySelector(".prow2").before(r);fyll(r,def("rekke"))}
     if(!list().length){app.append(el("p",{class:"wg-ned"},lenke("+ Lag din egen fane",ny)));return}
     const B=el("div",{class:"lk-sub",role:"tablist","aria-label":"Min progresjon"},el("button",{role:"tab","aria-selected":"true",class:"on",text:"Oppgaver"}));deco(B,"oppg");
     app.querySelector(".navtabs").after(B);hold(top)}}
@@ -5186,14 +5182,14 @@ document.head.append(el("style",{text:`
 .lk-sub{display:flex;gap:20px;margin:-8px 0 16px;border-bottom:1px solid var(--line)}
 .lk-sub button{background:none;border:none;border-radius:0;padding:8px 2px;min-height:40px;color:var(--muted);font-weight:600;border-bottom:2.5px solid transparent;margin-bottom:-1px}
 .lk-sub button.on{color:var(--ink);border-bottom-color:var(--ink)}
-.rl{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;padding:12px 18px;margin-bottom:14px}.rl>div:first-child{flex:1 1 240px;min-width:0}.rl .hint{margin:2px 0 0}.rl-kn{display:flex;gap:8px;flex-wrap:wrap}.rl-kn button{min-height:40px;padding:6px 14px;font-size:.92rem}.rk-prog{margin-bottom:18px;min-height:150px}.rk-prog>.card{margin:0}
+.rl{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;padding:12px 18px;margin-bottom:14px}.rl>div:first-child{flex:1 1 240px;min-width:0}.rl .hint{margin:2px 0 0}.rl-kn{display:flex;gap:8px;flex-wrap:wrap}.rl-kn button{min-height:40px;padding:6px 14px;font-size:.92rem}
 .wg-sub{flex-wrap:wrap;row-gap:0}.wg-act{margin-left:auto;display:flex;gap:16px}.lk-sub .wg-act button,.lk-sub .wg-ny{font-weight:400;font-size:.88rem}.wg-act button:hover,.wg-ny:hover{color:var(--ink)}
 .wg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch}.wg-w{min-width:0}.wg-w.bred{grid-column:1/-1}
 .wg-grid.pakk{grid-auto-rows:2px;grid-auto-flow:row dense;row-gap:0;align-items:start}.wg-w>.card{margin:0!important}.wg-c{padding:16px 18px}.wg-c .hint{margin:2px 0 0}.wg-c>.exwh,.wg-w>.card>.exwh{margin-bottom:8px}.wg-c .primary{margin-top:12px}
 .id-rad{flex-wrap:wrap;align-items:center;padding:9px 0}.id-rad .wg-ot{flex:1 1 210px}.id-tit{font-weight:600}.id-kn{display:flex;gap:8px;margin-left:auto}.id-kn button,.wg-c .id-kn .primary{margin:0;min-height:40px;padding:6px 14px;font-size:.92rem}
 .id-rad.naa{background:#fff7e6;margin:0 -18px;padding:12px 18px;border-top:none}.id-rad.naa+.id-rad{border-top:none}.id-not{font-weight:600}@media (max-width:640px){.id-kn{flex-basis:100%;margin-left:40px}}.id-not.mork{background:#2a2438;border-color:#2a2438;color:#fff}
-.wg-bl{display:block;font-size:.88rem;color:var(--muted)}/* den ene lenken i en boks står nederst til høyre */.wg-c:has(>.wg-l:last-child):not(:has(>.wg-l~.wg-l)){display:flex;flex-direction:column;align-items:flex-start}.wg-c:not(:has(>.wg-l~.wg-l))>.wg-l:last-child{margin:auto 0 -4px auto!important;padding-top:10px}.wg-c:has(>.wg-bunn){display:flex;flex-direction:column}.wg-bunn{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:auto;padding-top:12px}.wg-c .wg-bunn>*{margin:0}.wg-c .wg-bunn .primary{margin:0}.wg-c .wg-bunn>.wg-l{margin-left:auto}@media (min-width:900px) and (max-width:1150px){.wg-bunn button:not(.wg-l){padding-left:12px;padding-right:12px}}.wg-stor{font-size:1.9rem;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}.wg-h{display:block;margin-bottom:6px}.wg-l{padding:0;margin-top:8px}.wg-c .wg-liten{font-size:12px;margin-top:10px}
-.wg-dag{margin:14px 0 2px;font-size:.85rem;color:var(--muted)}.wg-mg .lk-sel{margin-top:8px}.wg-c .wg-bytt{display:block;padding:0;min-height:26px;margin:-4px 0 4px;color:var(--muted)}.wg-bytt:hover{text-decoration:underline}.wg-inn:has(.wg-mg){opacity:1;-webkit-mask-image:none;mask-image:none}.wg-inn:has(.wg-mg) .card{padding-top:12px}.wg-okt .lk-time{white-space:nowrap}
+.wg-bl{display:block;font-size:.88rem;color:var(--muted)}/* den ene lenken i en boks står nederst til høyre */.wg-c:has(>.wg-l:last-child):not(:has(>.wg-l~.wg-l)){display:flex;flex-direction:column;align-items:flex-start}.wg-c>.wg-okt{align-self:stretch}.wg-c:not(:has(>.wg-l~.wg-l))>.wg-l:last-child{margin:auto 0 -4px auto!important;padding-top:10px}.wg-c:has(>.wg-bunn){display:flex;flex-direction:column}.wg-bunn{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:auto;padding-top:12px}.wg-c .wg-bunn>*{margin:0}.wg-c .wg-bunn .primary{margin:0}.wg-c .wg-bunn>.wg-l{margin-left:auto}@media (min-width:900px) and (max-width:1150px){.wg-bunn button:not(.wg-l){padding-left:12px;padding-right:12px}}.wg-stor{font-size:1.9rem;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}.wg-h{display:block;margin-bottom:6px}.wg-l{padding:0;margin-top:8px}.wg-c .wg-liten{font-size:12px;margin-top:10px}
+.wg-dag{margin:14px 0 2px;font-size:.85rem;color:var(--muted)}.wg-mg .lk-sel{margin-top:8px}.wg-c.wg-mg{border:2px solid var(--accent,#7c4dff)}.wg-c .wg-bytt{display:block;padding:0;min-height:26px;margin:-4px 0 4px;color:var(--muted)}.wg-bytt:hover{text-decoration:underline}.wg-inn:has(.wg-mg){opacity:1;-webkit-mask-image:none;mask-image:none}.wg-inn:has(.wg-mg) .card{padding-top:12px}.wg-okt .lk-time{white-space:nowrap}
 .wg-okt{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--line)}.wg-h+.wg-okt,.wg-dag+.wg-okt{border-top:none}
 .wg-ot{flex:1;min-width:0;min-height:28px;padding:2px 0;border:none;background:none;text-align:left;line-height:1.35;overflow-wrap:anywhere}.wg-ot:hover>span:nth-child(2){text-decoration:underline}.wg-okt.done .wg-ot{color:var(--muted)}
 .wg-rom,.wg-ot .lk-unc{display:block;font-size:.8rem}.wg-rom{color:var(--muted)}
