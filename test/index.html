@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
-(function(){var V='169f7b29e799',rort=false;function B(){return window.BANKV||''}
+(function(){var V='6553c14d7ad2',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -4761,7 +4761,10 @@ let E=null; /* fanen som endres nå: {id} */
 const list=()=>{const v=store.get("faner",[]);return Array.isArray(v)?v.filter(f=>f&&f.id&&Array.isArray(f.w)):[]};
 const put=f=>{const A=list(),i=A.findIndex(x=>x.id===f.id);i<0?A.push(f):A[i]=f;store.set("faner",A)};
 const pool=()=>BANK.filter(b=>!S.skipU||!b.u);
-const kort=(navn,...k)=>el("div",{class:"card wg-c"},el("div",{class:"exwh",text:navn}),...k);
+/* Knappene nederst i en boks samles i én rad som står nederst, så de ligger i samme høyde i bokser ved siden av hverandre. En lenke står til høyre i raden. */
+const kort=(navn,...k)=>{const c=el("div",{class:"card wg-c"},el("div",{class:"exwh",text:navn}),...k),R=[];
+  for(let e=c.lastElementChild;e&&(e.matches(".wg-rk")||e.matches("button.primary,button.wg-l,button[class=''],button:not([class])"));e=e.previousElementSibling)R.unshift(e);
+  if(R.some(e=>!e.matches(".wg-l")))c.append(el("div",{class:"wg-bunn"},...R));return c};
 const hint=t=>el("p",{class:"hint",text:t});
 const lenke=(t,f)=>el("button",{class:"link wg-l",onclick:f,text:t});
 
@@ -4827,12 +4830,12 @@ async function blandet(){if(!P6){const p=pool();return kort("Blandet øving",el(
   const bytt=(v,t)=>el("button",{class:"link wg-l wg-bl",onclick:()=>{store.set(bk[0],v);document.querySelectorAll(".wg-w[data-t=ovalt]").forEach(b=>fyll(b,def("ovalt")))},text:t});
   return kort("Blandet øving",el("b",{class:"wg-h",text:hatt?"Fra det du har hatt":"Fra hele pensum"}),hint(`${tall} oppgaver. ${MIXTXT}`),
     el("button",{class:"primary",onclick:()=>startOv({kind:"total",label:hatt?"det du har hatt":"alle temaer",make:N=>mixTotal(totSets(p),N),all:()=>p}),text:`Øv på ${ant(n,"oppgave","oppgaver")}`}),
-    har.length?bytt(hatt?"alt":"hatt",hatt?"Bytt til hele pensum":"Bytt til det du har hatt"):"")}
+    har.length?bytt(hatt?"alt":"hatt",hatt?"Hele pensum →":"Det du har hatt →"):"")}
 /* før semesteret starter: gamle MED5-oppgaver som også er med i MED6, i stedet for stoff ingen har hatt */
 const varme=()=>pool().filter(b=>/^Eksamen MED5/.test(b.kilde||""));
 const ovVarm=()=>{const p=varme();startOv({kind:"lek",label:"oppvarmingen fra MED5",make:N=>mixTotal(totSets(p),N),all:()=>p})};
-function oppvarm(){const p=varme(),alle=pool();return kort("Oppvarming fra MED5",el("b",{class:"wg-h",text:"Frisk opp det du har hatt"}),hint(`${p.length} oppgaver fra tidligere MED5-eksamener, om temaer du møter igjen i MED6.`),
-  p.length?el("button",{class:"primary",onclick:ovVarm,text:`Øv på ${ant(Math.min(15,p.length),"oppgave","oppgaver")}`}):"",el("button",{class:"link wg-l wg-bl",onclick:()=>startOv({kind:"total",label:"alle temaer",make:N=>mixTotal(totSets(alle),N),all:()=>alle}),text:"Øv heller på hele pensum"}))}
+function oppvarm(){const p=varme();return kort("Oppvarming fra MED5",el("b",{class:"wg-h",text:"Frisk opp det du har hatt"}),hint(`${p.length} oppgaver fra tidligere MED5-eksamener, om temaer du møter igjen i MED6.`),
+  p.length?el("button",{class:"primary",onclick:ovVarm,text:`Øv på ${ant(Math.min(15,p.length),"oppgave","oppgaver")}`}):"")}
 /* neste uke med undervisning: ordene, og noen få oppgaver å prøve seg på før timene */
 async function nesteuke(v){const T=L.todayStr(),W=L.weekKey(T),F=v.filter(it=>it.count),naa=F.find(it=>L.weekKey(it.d)>W),forst=foerStart(),k=forst?F.find(it=>it.d>=T):naa,navn=forst?"Oppvarming til første uke":"Oppvarming til neste uke";if(!k)return kort(navn,hint("Ingen flere uker med undervisning."));
   const w=L.weekKey(k.d),l=F.filter(it=>L.weekKey(it.d)===w),ds=[...new Set(l.flatMap(it=>it.ds))],ids=new Set(pool().map(b=>b.id)),q=[...new Set(l.flatMap(it=>it.q))].filter(b=>ids.has(b.id)),uke=`uke ${L.isoWeek(L.D(w))}`;
@@ -4867,10 +4870,10 @@ async function repeter(){const R=repetisjon(),klar=R.feil.length+R.ok.length,res
   const start=()=>repStart(R,n);
   const ferdig=!klar||rest<=0,feil=Math.min(R.feil.length,Math.max(Math.round(n*2/3),n-R.ok.length)),kk=k?Math.min(k,FLASH.per()):0;
   const flash=k?el("button",{class:ferdig?"primary":"",onclick:()=>FLASH.repeat(),text:`Repeter ${ant(kk,"flashkort","flashkort")}`}):"";
-  if(!klar&&!R.gjort&&k)return kort("Repeter",el("div",{class:"wg-stor",text:ant(k,"flashkort","flashkort")}),hint(k===1?"Klart til å repeteres i dag.":"Klare til å repeteres i dag."),flash);
+  if(!klar&&!R.gjort&&k)return kort("Repeter",el("b",{class:"wg-h",text:ant(k,"flashkort","flashkort")}),hint(k===1?"Klart til å repeteres i dag.":"Klare til å repeteres i dag."),flash);
   if(ferdig)return kort("Repeter",el("b",{class:"wg-h",text:R.gjort?"Du har repetert oppgavene for i dag":"Ingen oppgaver å repetere i dag"}),
     hint(R.morgen?`I morgen kommer ${ant(Math.min(R.morgen,DAGLIG),"oppgave","oppgaver")} du har bommet på.`:"Oppgaver du bommer på, kommer tilbake hit dagen etter, og så med lengre og lengre mellomrom."),flash,klar?lenke(`Ta ${n} til →`,start):"");
-  return kort("Repeter",el("div",{class:"wg-stor",text:ant(n,"oppgave","oppgaver")}),
+  return kort("Repeter",el("b",{class:"wg-h",text:ant(n,"oppgave","oppgaver")}),
     hint(repOm(n,feil)+(R.gjort?` Du har gjort ${R.gjort} i dag.`:"")),
     el("div",{class:"wg-rk"},el("button",{class:"primary",onclick:start,text:`Repeter ${ant(n,"oppgave","oppgaver")}`}),flash))}
 const repStart=(R,n)=>startSession(repSett(R,n),{scope:{ids:[...R.feil,...R.ok].map(b=>b.id)},f:newFlt({count:n===R.feil.length+R.ok.length?-1:n})});
@@ -5189,7 +5192,7 @@ document.head.append(el("style",{text:`
 .wg-grid.pakk{grid-auto-rows:2px;grid-auto-flow:row dense;row-gap:0;align-items:start}.wg-w>.card{margin:0!important}.wg-c{padding:16px 18px}.wg-c .hint{margin:2px 0 0}.wg-c>.exwh,.wg-w>.card>.exwh{margin-bottom:8px}.wg-c .primary{margin-top:12px}
 .id-rad{flex-wrap:wrap;align-items:center;padding:9px 0}.id-rad .wg-ot{flex:1 1 210px}.id-tit{font-weight:600}.id-kn{display:flex;gap:8px;margin-left:auto}.id-kn button,.wg-c .id-kn .primary{margin:0;min-height:40px;padding:6px 14px;font-size:.92rem}
 .id-rad.naa{background:#fff7e6;margin:0 -18px;padding:12px 18px;border-top:none}.id-rad.naa+.id-rad{border-top:none}.id-not{font-weight:600}@media (max-width:640px){.id-kn{flex-basis:100%;margin-left:40px}}.id-not.mork{background:#2a2438;border-color:#2a2438;color:#fff}
-.wg-bl{display:block;font-size:.88rem;color:var(--muted)}/* den ene lenken i en boks står nederst til høyre */.wg-c:has(>.wg-l:last-child):not(:has(>.wg-l~.wg-l)){display:flex;flex-direction:column;align-items:flex-start}.wg-c:not(:has(>.wg-l~.wg-l))>.wg-l:last-child{margin:auto 0 -4px auto!important;padding-top:10px}.wg-stor{font-size:1.9rem;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}.wg-h{display:block;margin-bottom:6px}.wg-l{padding:0;margin-top:8px}.wg-c .wg-liten{font-size:12px;margin-top:10px}
+.wg-bl{display:block;font-size:.88rem;color:var(--muted)}/* den ene lenken i en boks står nederst til høyre */.wg-c:has(>.wg-l:last-child):not(:has(>.wg-l~.wg-l)){display:flex;flex-direction:column;align-items:flex-start}.wg-c:not(:has(>.wg-l~.wg-l))>.wg-l:last-child{margin:auto 0 -4px auto!important;padding-top:10px}.wg-c:has(>.wg-bunn){display:flex;flex-direction:column}.wg-bunn{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:auto;padding-top:12px}.wg-c .wg-bunn>*{margin:0}.wg-c .wg-bunn .primary{margin:0}.wg-c .wg-bunn>.wg-l{margin-left:auto}@media (min-width:900px) and (max-width:1150px){.wg-bunn button:not(.wg-l){padding-left:12px;padding-right:12px}}.wg-stor{font-size:1.9rem;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}.wg-h{display:block;margin-bottom:6px}.wg-l{padding:0;margin-top:8px}.wg-c .wg-liten{font-size:12px;margin-top:10px}
 .wg-dag{margin:14px 0 2px;font-size:.85rem;color:var(--muted)}.wg-mg .lk-sel{margin-top:8px}.wg-c .wg-bytt{display:block;padding:0;min-height:26px;margin:-4px 0 4px;color:var(--muted)}.wg-bytt:hover{text-decoration:underline}.wg-inn:has(.wg-mg){opacity:1;-webkit-mask-image:none;mask-image:none}.wg-inn:has(.wg-mg) .card{padding-top:12px}.wg-okt .lk-time{white-space:nowrap}
 .wg-okt{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--line)}.wg-h+.wg-okt,.wg-dag+.wg-okt{border-top:none}
 .wg-ot{flex:1;min-width:0;min-height:28px;padding:2px 0;border:none;background:none;text-align:left;line-height:1.35;overflow-wrap:anywhere}.wg-ot:hover>span:nth-child(2){text-decoration:underline}.wg-okt.done .wg-ot{color:var(--muted)}
@@ -5305,14 +5308,14 @@ const henter=(fil,v)=>{let p=null;return()=>p||(p=fetch(fil+"?b="+(v||"")).then(
 function kilder(L){return el("details",{class:"sp-kilder"},el("summary",{text:"Kilder"}),el("ol",{},L.map(k=>el("li",{text:k.join("; ")}))))}
 
 document.head.append(el("style",{text:`
-.sp-dag{display:flex;align-items:center;gap:8px 20px;max-width:860px;margin:4px 0 14px;padding:12px 18px;min-height:70px}.sp-dag h3{font-size:1.08rem;margin:0}.sp-dag p{margin:1px 0 0}.sp-dag ul{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:0 0 0 auto;padding:0}.sp-dag li{padding:4px 11px;border-radius:999px;background:#f4f0fd;color:#3d3553;font-size:.88rem}.sp-dag li.gjort{background:#e4f4e9;color:#0b5c37}.sp-dag>button{flex:none;min-width:104px}.sp-kortn{display:none}
-.sp-dagw ul{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px;padding:0}.sp-dagw li{padding:4px 11px;border-radius:999px;background:#f4f0fd;color:#3d3553;font-size:.88rem}.sp-dagw li.gjort{background:#e4f4e9;color:#0b5c37}.sp-dagw .primary+.wg-l{margin-left:14px}
+.sp-dag{display:flex;align-items:center;gap:8px 20px;max-width:860px;margin:4px 0 14px;padding:12px 18px;min-height:70px;border:1.5px solid #d3c4fd;box-shadow:0 2px 12px rgb(124 77 255 / .07)}.sp-dag h3{font-size:1.08rem;margin:0}.sp-dag p{margin:1px 0 0}.sp-dag ul{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:0 0 0 auto;padding:0}.sp-dag li{padding:4px 11px;border-radius:999px;background:#f4f0fd;color:#3d3553;font-size:.88rem}.sp-dag li.gjort{background:#e4f4e9;color:#0b5c37}.sp-dag>button{flex:none;min-width:104px}.sp-kortn{display:none}
+.sp-dagw ul{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px;padding:0}.sp-dagw li{padding:4px 11px;border-radius:999px;background:#f4f0fd;color:#3d3553;font-size:.88rem}.sp-dagw li.gjort{background:#e4f4e9;color:#0b5c37}
 .sp-rute{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:860px}
-.sp-boks{padding:16px 18px;background:#fff;border:1.5px solid #8d74d6;border-radius:18px;color:#241c33;display:flex;flex-direction:column;cursor:pointer;min-width:0}
+.sp-boks{padding:16px 18px;background:#fff;border:1.5px solid #d3c4fd;box-shadow:0 2px 12px rgb(124 77 255 / .07);border-radius:16px;color:#241c33;display:flex;flex-direction:column;cursor:pointer;min-width:0}
 .sp-topp{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.sp-navn{margin:0;padding:0;min-height:0;border:0;background:none;box-shadow:none;font:inherit;color:inherit;text-align:left;white-space:normal;cursor:pointer}.sp-navn b{font-size:1.2rem;line-height:1.25}.sp-topp .sp-mer{flex:none;min-height:0;padding:4px 0;color:#574d70;font-size:.9rem}
 .sp-hva{margin:4px 0 10px}.sp-st{margin:auto 0 8px;min-height:1.5em;font-size:.92rem;color:#574d70}.sp-st .link{min-height:0;padding:0;font:inherit;color:#241c33;text-decoration:underline;text-underline-offset:3px;text-align:left}
 .sp-kn{display:flex;gap:8px;flex-wrap:wrap;min-height:44px}.sp-k{flex:1 1 0;min-width:0;min-height:44px;margin:0;padding:8px 6px;border:1px solid #cfc3ec;border-radius:12px;background:#f7f4ff;color:#241c33;font:inherit;font-weight:600;white-space:nowrap;cursor:pointer}.sp-k.hel{flex:1 1 100%}.sp-k small{display:block;font-size:.8rem;font-weight:400;line-height:1.2;color:#574d70}.sp-k.alarm{color:#9d2a20}
-@media (hover:hover){.sp-boks:hover{border-color:#5b34d6}.sp-k:hover{background:#f3effd;border-color:#8d74d6}}
+@media (hover:hover){.sp-boks:hover{border-color:#8d74d6}.sp-k:hover{background:#f3effd;border-color:#8d74d6}}
 .sp-klar{align-self:center;margin:0;font-weight:700;color:#0b7a47}.sp-rekord{position:relative;margin:0 0 14px}.sp-rekord b{font-size:1.15rem;color:#5b34d6}.sp-konf{position:absolute;left:55px;top:12px;pointer-events:none}.sp-konf i{position:absolute;width:8px;height:8px;border-radius:2px;background:#7c4dff;opacity:0;animation:spkonf 1.1s ease-out .15s}.sp-konf i:nth-child(3n){background:#c9b8fb}.sp-konf i:nth-child(3n+1){background:#f59e0b}@keyframes spkonf{0%{opacity:1;transform:none}70%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
 .sp-tempi{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}.sp-tempo{margin:0;padding:12px 10px;min-height:0;border:2px solid transparent;border-radius:14px;font:inherit;color:#241c33;display:flex;flex-direction:column;align-items:center;gap:1px;white-space:normal;cursor:pointer}.sp-tempo span{font-size:.86rem;font-weight:400}
 .sp-tempo{background:#f3effd}.sp-tempo.alarm b{color:#9d2a20}.sp-tempo[aria-pressed=true]{border-color:#5b34d6;background:#ece6fa}
@@ -5665,7 +5668,7 @@ window.GJETT={navn:"Gjett diagnosen",om:OM,render,side:render,boks,dag,widget};
 
 </script>
 <script>
-window.OSKEV="9f63ac082d";
+window.OSKEV="779a108d8e";
 /* OSKE-øving (MED6): øv alene, øv sammen, prøve-OSKE, tolkning og «Repeter».
    Settes inn av build_split.py etter gjett.js og før struktur.js, som viser siden som underfane under «Øv».
    Stasjonene ligger i oske_med6.json, som lages av med6/oske/lag.py (tekst, kilder og bilder ligger der).
@@ -5765,7 +5768,7 @@ function oversikt(boks){boks.classList.add("os-forside");const g=rydd(les()),F=f
       del3("Repeter",F.length?`${ant(F.length,"sjekkpunkt","sjekkpunkter")} du glemte, er ${F.length===1?"klart":"klare"}. Gjøres alene.`:senere?"Ingen er klare i dag. Det du glemte, kommer tilbake senere. Gjøres alene.":"Det du glemmer på en stasjon, kommer tilbake her. Gjøres alene.",F.length?el("button",{onclick:()=>repeter(),text:"Start"}):""),
       del3("Alle stasjoner","Søk eller se hele listen, og velg stasjonen du vil øve på.",visAlle)),d));
   boks.append(historikk(g));
-  boks.append(el("p",{class:"hint os-om",text:"Stasjonene er laget av KI ut fra forelesninger og tidligere eksamener. De fleste er kontrollert av flere KI-lesere, men ingen lege har kontrollert dem. De er ikke UiB sine. Kildene står i sjekklisten."}))}
+  boks.append(el("p",{class:"hint os-om",text:"Stasjonene er laget av KI ut fra forelesninger og tidligere eksamener. Alle er kontrollert av KI-lesere, men ingen lege har kontrollert dem. De er ikke UiB sine. Kildene står i sjekklisten."}))}
 /* hele listen, alfabetisk under hver type. Søket går i tittel, oppgavetekst og spørsmål, ikke i sjekklisten eller svarene, så det ikke røper fasiten. */
 const alfa=L=>[...L].sort((a,b)=>a.t.localeCompare(b.t,"no"));
 function alleListe(d,g){const lag=s=>el("li",{},el("button",{class:"link",onclick:()=>startAlene(s),text:s.t}),g.r[s.id]?el("span",{class:"hint",text:poeng(g.r[s.id].p,g.r[s.id].m)}):""),
@@ -6020,7 +6023,7 @@ document.head.append(el("style",{text:`
 .os-funn,.os-mini{margin-bottom:12px}.os-funn details{margin-bottom:10px;padding:10px 16px}.os details>summary{cursor:pointer;min-height:36px;padding:6px 0;font-weight:600}.os-mini{padding:8px 16px}.os-alle h3{font-size:1rem;margin:14px 0 2px}.os-pleier h3{font-size:1rem;margin:14px 0 2px}.os-pleier p{margin:4px 0 8px}.os .os-pleier{margin:-6px 0 14px}.os-pleier ul{list-style:disc;margin:4px 0 8px;padding-left:20px}.os-pleier li{display:list-item;border:0;padding:1px 0}.os-pleier table{border-collapse:collapse;width:100%;max-width:520px;margin:8px 0}.os-pleier th,.os-pleier td{padding:5px 0 5px 12px;border-top:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}.os-pleier thead th{border-top:0}.os-pleier tr>:first-child{text-align:left;padding-left:0}.os-pleier tbody th{font-weight:400}.os-alle ul{list-style:none;margin:4px 0 0;padding:0}.os-alle li{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);padding:3px 0}.os-trykk li{position:relative;flex-wrap:nowrap;align-items:center;padding:8px 6px;margin:0 -6px;border-radius:0}.os-trykk li>div{flex:1;min-width:0}.os-trykk .link{display:block;min-height:0;padding:0;font-size:1rem;font-weight:600}.os-trykk .link::after{content:"";position:absolute;inset:0}.os-trykk .hint{display:block}.os-se{flex:none;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-weight:600;color:var(--acc-ink);font-size:.9rem}.os-trykk .os-ng{margin:0!important}@media (hover:hover){.os-trykk li:hover{background:var(--acc-soft)}.os-trykk li:hover .os-se{border-color:var(--acc-ink)}}
 .os-pkt h3{margin-bottom:0}.os-pkt .os-p>b{padding-top:3px}.os .gj-pas .os-pkt ul,.os-mini .os-pkt ul{list-style:none;padding:0;margin:0}.os .os-pkt li{display:flex;gap:10px;margin:0!important;padding:3px 0}.os-pkt li>span:first-child{flex:none;width:1.1em;font-weight:700;text-align:center}.os-pkt .ja>span:first-child{color:var(--ok)}.os-pkt .nei>span:first-child{color:var(--bad)}.os-pkt .nei>span:last-child{font-weight:600}
 .os-tidb{margin:16px 0 10px;padding:12px 14px;border:1px solid var(--line);border-radius:12px}.os .gj-pas .os-tidb ul{list-style:none;padding:0;margin:4px 0 8px}.os .os-tidb li{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:5px 0;margin:0!important}.os-tidb li b{white-space:nowrap}.os-tidb p{margin:0}
-.os .os-rute{max-width:none;margin:0 0 14px}.sp-boks.os-flis,.sp-boks.os-flis:hover{cursor:default;border-color:#8d74d6}.gj.os-forside{max-width:860px}.os-flis h3{margin:0;font-size:1.2rem}.os-flis .sp-hva{flex:1}.os-flis .sp-start{margin:4px 0 0}.sp-start.alene button{border-radius:12px}.os-annet{padding:14px 18px;margin-bottom:14px}.os-annet h3{font-size:1.05rem;margin:0 0 8px}.os-tre{display:grid;grid-template-columns:repeat(4,1fr)}.os-tre>div{display:flex;flex-direction:column;align-items:flex-start;padding:0 14px;border-left:1px solid var(--line)}.os-tre>div:first-child{padding-left:0;border:0}.os-tre>div:last-child{padding-right:0}.os-tre h4{margin:0;font-size:1rem}.os-tre p{margin:2px 0 10px;flex:1}.os-tre button{min-width:92px}.os-annet .os-alle{margin-top:14px;padding-top:2px;border-top:1px solid var(--line)}
+.os .os-rute{max-width:none;margin:0 0 14px}.sp-boks.os-flis,.sp-boks.os-flis:hover{cursor:default;border-color:#d3c4fd}.os-annet{border:1.5px solid #d3c4fd;box-shadow:0 2px 12px rgb(124 77 255 / .07)}.gj.os-forside{max-width:860px}.os-flis h3{margin:0;font-size:1.2rem}.os-flis .sp-hva{flex:1}.os-flis .sp-start{margin:4px 0 0}.sp-start.alene button{border-radius:12px}.os-annet{padding:14px 18px;margin-bottom:14px}.os-annet h3{font-size:1.05rem;margin:0 0 8px}.os-tre{display:grid;grid-template-columns:repeat(4,1fr)}.os-tre>div{display:flex;flex-direction:column;align-items:flex-start;padding:0 14px;border-left:1px solid var(--line)}.os-tre>div:first-child{padding-left:0;border:0}.os-tre>div:last-child{padding-right:0}.os-tre h4{margin:0;font-size:1rem}.os-tre p{margin:2px 0 10px;flex:1}.os-tre button{min-width:92px}.os-annet .os-alle{margin-top:14px;padding-top:2px;border-top:1px solid var(--line)}
 @media (min-width:561px) and (max-width:820px){.os-tre{grid-template-columns:1fr 1fr;gap:16px 0}.os-tre>div:nth-child(3){padding-left:0;border:0}.os-tre>div:nth-child(2){padding-right:0}}
 @media (max-width:560px){.os-tre{grid-template-columns:1fr}.os-tre>div{padding:12px 0!important;border-left:0;border-top:1px solid var(--line)}.os-tre>div:first-child{border-top:0;padding-top:0!important}.os-tre>div{display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:center}.os-tre p{grid-column:1;margin:2px 0 0}.os-tre button{grid-column:2;grid-row:1/3;min-width:92px}}
 .os-dl{margin:4px 0}.os-dl dt{font-weight:600;margin-top:8px}.os-dl dd{margin:2px 0 0}
