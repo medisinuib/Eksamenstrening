@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
-(function(){var V='0885743a2e46',rort=false;function B(){return window.BANKV||''}
+(function(){var V='c27395733652',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -6605,7 +6605,7 @@ async function delSide(id){const s=D.stokker.get(id);if(!s)return toOwn();FLASH.
 /* ---------- delte kortstokker ---------- */
 const STAT={venter:"Venter på godkjenning",delt:"Delt",avvist:"Ikke godkjent"};
 async function side(){FLASH.del.side("delte");const W=el("div");page([back("Flashkort",()=>{toOwn();top()}),el("h1",{text:"Delte kortstokker"}),W]);setFab("Flashkort: delte kortstokker","Annet",false,"Gi tilbakemelding");
-  if(!paa())return W.append(el("div",{class:"card"},el("p",{text:"Her finner du kortstokker andre studenter har delt. Du må være innlogget for å se dem og for å dele dine egne."}),hint("Trykk «Logg inn med Google» øverst på forsiden.")));
+  if(!paa())return W.append(el("div",{class:"card"},el("p",{text:"Her finner du kortstokker andre studenter har delt. Du må være innlogget for å se dem og for å dele dine egne."}),hint("Trykk «Logg inn» øverst på forsiden.")));
   W.append(hint("Henter …"));let mine,andre;try{[mine,andre]=await Promise.all([K().mine(),K().delte(EMNE)])}catch(e){console.warn("deling",e);return W.isConnected&&W.replaceChildren(feil(e,side))}
   if(!W.isConnected)return;
   /* delingen kan være trukket tilbake på en annen enhet */
