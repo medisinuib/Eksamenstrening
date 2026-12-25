@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
-(function(){var V='8a6b911f0f15',rort=false;function B(){return window.BANKV||''}
+(function(){var V='d16b97360d24',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -4089,11 +4089,12 @@ gear();tick();later();
    Bruker appens globale: el, app, pageTop, setFab, toast, shuffle, GLOS, GROUPS, EMNE, BANKV.
    Kort fra ordlista: flashkort.json (tema -> ord, laget av flashtema.py ved bygging) og forklaringene i GLOS.
    Alt brukeren lager eller svarer, ligger bare lokalt i IndexedDB "medisinoving-flashkort":
-     stokker {id,navn,emne,t,tema:kilden til temaet kortene blandes inn i, f.eks. l:<tema>|<lite tema>}   kort {id,s:stokk-id,f:forside,b:bakside,fi,bi:bilde på forsiden og baksiden (bilder.js),g:Anki-id,t:laget,e:endret} (ren tekst)
+     stokker {id,navn,emne,t,tema:kilden til temaet kortene blandes inn i, f.eks. l:<tema>|<lite tema>}   kort {id,s:stokk-id,m:1 hvis kortet hadde bilde eller lyd i Anki,f:forside,b:bakside,fi,bi:bilde på forsiden og baksiden (bilder.js),g:Anki-id,t:laget,e:endret} (ren tekst)
      rep {id,box,due,d}  (id = "o:<ord>" eller "k:<kort-id>", due og d er dagnummer)   logg {d:"2026-12-23",n,k}
      kan:true i rep betyr «Kan fra før»: kortet er tatt bort til brukeren tar det med igjen.
    Hvert ord har et nivå: g Grunnord, k Kjernestoff, d Detaljer. Valgte nivåer ligger i localStorage "fkNiva".
    Økten som pågår, ligger i localStorage "fkSess:<emne>" (antall kort per økt i "fkAntall"), så den kan fortsettes etter at siden er lastet på nytt.
+   stokk.pub = [id-er] når stokken er sendt til deling, stokk.fra/av = id og navn når den er lagt til fra en delt stokk (delekort.js).
    Synkes ikke med kontoen. FLASH.clear() brukes av sync.js når data i nettleseren skal slettes.
    Til widgets: await FLASH.load(), så FLASH.today(), FLASH.history() og FLASH.stats(). */
 (function(){
@@ -4306,9 +4307,9 @@ function wordTab(){const B=el("div");
   B.append(el("p",{class:"fk-hva",text:"Ordlista er fagord og forkortelser som er brukt i oppgavene og forklaringene. Ordet står på forsiden av kortet, og hva det betyr, står på baksiden. Nye ord kommer i rekkefølge etter hvor mange eksamensoppgaver de er brukt i, med de vanligste først."}),el("p",{class:"hint",text:(D.tema.some(t=>t.deler.length)?"Trykk på et fag og velg alle ordene eller et mindre tema. ":"Trykk på et tema for å øve. ")+"Kan du et ord godt, trykker du «Kan fra før» på kortet, og så kommer det ikke igjen."}),linje,valg,rows);paint();
   return B}
 function ownTab(){const S=[...D.stokker.values()].sort((a,b)=>a.navn.localeCompare(b.navn,"no",{numeric:true})),B=el("div");
-  B.append(el("p",{class:"hint",text:"Bare du ser disse kortene. De ligger i denne nettleseren og følger ikke med til andre enheter ennå."}));
+  B.append(el("p",{class:"hint",text:(window.DELEKORT?"Kortene er private til du selv velger å dele en kortstokk. ":"Bare du ser disse kortene. ")+"De ligger i denne nettleseren og følger ikke med til andre enheter ennå."}));
   if(S.length)B.append(el("div",{class:"fk-rows"},S.length>1?row("Alle egne kort",ownCards(),kilde("egne")):"",S.map(s=>row(s.navn,ownCards(s.id),kilde("s:"+s.id),()=>deck({id:s.id}),null,()=>cardForm(null,s.id,"",()=>toOwn())))));
-  B.append(el("div",{class:"row fk-knapper"},el("button",{onclick:()=>cardForm(),text:"Lag et kort"}),el("button",{onclick:importPage,text:"Importer fra Anki"}),el("button",{class:"link",onclick:()=>BILDER.kopi(()=>FLASH.redraw()),text:"Sikkerhetskopi"})));
+  B.append(el("div",{class:"row fk-knapper"},el("button",{onclick:()=>cardForm(),text:"Lag et kort"}),el("button",{onclick:importPage,text:"Importer fra Anki"}),el("button",{class:"link",onclick:()=>BILDER.kopi(()=>FLASH.redraw()),text:"Sikkerhetskopi"})));if(window.DELEKORT)B.append(DELEKORT.rad());
   return B}
 
 /* ---------- se kortene i et tema eller en egen stokk ---------- */
@@ -4326,13 +4327,13 @@ function deck(d){const s=d.id&&D.stokker.get(d.id);if(d.id&&!s)return toOwn();V.
     if(!F.length)box.append(el("p",{class:"hint",text:L.length?"Ingen kort passer.":"Ingen kort ennå."}));
     mer.replaceChildren(F.length>vis?el("button",{onclick:()=>{vis+=200;paint()},text:`Vis flere (${F.length-vis} til)`}):"")};
   page([back("Flashkort",()=>{render();top()}),el("h1",{text:navn}),d.kan?el("p",{class:"hint",text:"Disse kortene kommer ikke igjen når du øver. Trykk «Ta med igjen» for å øve på et kort likevel."}):"",
-    d.kan?"":el("div",{class:"row fk-knapper"},L.length?el("button",{class:"primary",onclick:()=>{start(navn,get);top()},text:"Øv"}):"",s?el("button",{onclick:()=>cardForm(null,s.id),text:"Lag et kort"}):tema?el("button",{onclick:()=>cardForm(null,null,tema,igjen),text:"Lag et kort"}):"",s?deckMenu(s):""),
+    d.kan?"":el("div",{class:"row fk-knapper"},L.length?el("button",{class:"primary",onclick:()=>{start(navn,get);top()},text:"Øv"}):"",s?el("button",{onclick:()=>cardForm(null,s.id),text:"Lag et kort"}):tema?el("button",{onclick:()=>cardForm(null,null,tema,igjen),text:"Lag et kort"}):"",s&&window.DELEKORT?DELEKORT.knapp(s):"",s?deckMenu(s):""),s&&window.DELEKORT?DELEKORT.status(s):"",
     s&&s.tema&&s.emne===EMNE?el("p",{class:"hint",text:`Kortene kommer også når du øver på temaet «${temaNavn(s.tema)}».`}):"",
     L.some(c=>c.id[0]==="k")?el("p",{class:"hint",text:s?"Trykk på et kort for å endre eller slette det.":"Trykk på et av dine egne kort for å endre eller slette det."}):"",
     L.length>8?el("input",{type:"search",class:"fk-inp",placeholder:`Søk i ${nk(L.length)}`,"aria-label":"Søk i kortene",oninput:e=>{q=e.target.value;vis=50;paint()}}):"",box,mer]);paint()}
 function deckMenu(s){const inn=el("input",{class:"fk-inp",value:s.navn,"aria-label":"Navn på kortstokken",maxlength:"120"});
   const del=el("button",{class:"fk-slett",text:"Slett kortstokken"});
-  del.onclick=async()=>{const K=[...D.kort.values()].filter(k=>k.s===s.id);if(!toTrykk(del,`Trykk igjen for å slette ${nk(K.length)}. Det kan ikke angres.`))return;
+  del.onclick=async()=>{const K=[...D.kort.values()].filter(k=>k.s===s.id);if(!toTrykk(del,`Trykk igjen for å slette ${nk(K.length)}. Det kan ikke angres.${s.pub?" Den delte kopien blir liggende til du trekker den tilbake under «Delte kortstokker».":""}`))return;
     if(!await save([["stokker","delete",s.id],...K.flatMap(k=>[["kort","delete",k.id],["rep","delete","k:"+k.id]])]))return;
     D.stokker.delete(s.id);K.forEach(k=>{D.kort.delete(k.id);D.rep.delete("k:"+k.id)});toast("Kortstokken er slettet");toOwn()};
   return el("details",{class:"fk-mer"},el("summary",{text:"Gi nytt navn, last ned eller slett kortstokken"}),el("div",{class:"card"},el("label",{class:"f",text:"Navn"}),el("div",{class:"row"},inn,el("button",{onclick:async()=>{const n=inn.value.trim();if(!n)return;
@@ -4406,14 +4407,14 @@ function parseText(s){s=s.replace(/^\ufeff/,"").replace(/\r\n?/g,"\n");const H={
   const html=H.html?H.html.toLowerCase()==="true":/<\/?(br|div|b|i|u|p|span|img|ul|li|strong|em|sub|sup)\b[^>]*>|&(nbsp|lt|gt|amp|quot);/i.test(s);
   const T=x=>html?toText(x):tidy(x),ut=[];let media=0,tomme=0;const MED=/<img\b|\[sound:|<audio\b|<video\b/i;
   for(const r of parseRows(s,sep)){if(r[0].startsWith("#")&&r.length===1)continue;
-    let F=r.filter((_,i)=>!skip.has(i));const raw=F.join(" ");if(/image-occlusion:/.test(raw)){tomme++;continue}if(MED.test(raw))media++;
+    let F=r.filter((_,i)=>!skip.has(i));const raw=F.join(" ");if(/image-occlusion:/.test(raw)){tomme++;continue}const m=MED.test(raw)?1:0;if(m)media++;
     F=F.map(x=>x.replace(/\[sound:[^\]]*\]/g,"").replace(/^[\s\S]*<hr id=["']?answer["']?\s*\/?>/i,""));
     const stokk=((cd>=0?r[cd]:H.deck)||"").trim().split("::").map(x=>x.trim()).filter(Boolean).join(" › "),g=cg>=0?(r[cg]||"").trim():"";
     const ci=F.findIndex(x=>/\{\{c\d+::/.test(x));
     if(ci>=0){const rest=F.filter((_,i)=>i!==ci).map(T).filter(Boolean),nr=[...new Set([...F[ci].matchAll(/\{\{c(\d+)::/g)].map(x=>+x[1]))].sort((a,b)=>a-b);
       for(const n of nr){const cl=skjul=>{let x=F[ci],p;const re=/\{\{c(\d+)::((?:(?!\{\{c\d+::)[\s\S])*?)(?:::((?:(?!\{\{c\d+::)[\s\S])*?))?\}\}/g;do{p=x;x=x.replace(re,(_,k,t,h)=>skjul&&+k===n?`[${h||"…"}]`:t)}while(x!==p);return T(x)};
-        const f=cl(true),b=[cl(false),...rest].join("\n\n");f&&f!==b?ut.push({stokk,f,b,g:g&&g+"#"+n}):tomme++}continue}
-    const f=T(F[0]||""),b=F.slice(1).map(T).filter(Boolean).join("\n\n");f&&b?ut.push({stokk,f,b,g}):tomme++}
+        const f=cl(true),b=[cl(false),...rest].join("\n\n");f&&f!==b?ut.push({stokk,f,b,g:g&&g+"#"+n,...(m&&{m})}):tomme++}continue}
+    const f=T(F[0]||""),b=F.slice(1).map(T).filter(Boolean).join("\n\n");f&&b?ut.push({stokk,f,b,g,...(m&&{m})}):tomme++}
   return {kort:ut,media,tomme}}
 async function readFile(f){const a=new Uint8Array(await f.arrayBuffer());if(a[0]===0xff&&a[1]===0xfe)return new TextDecoder("utf-16le").decode(a);
   try{return new TextDecoder("utf-8",{fatal:true}).decode(a)}catch(e){return new TextDecoder("windows-1252").decode(a)}}
@@ -4439,9 +4440,13 @@ function importPage(){V.page="import";const ut=el("div",{role:"status"});
 /* Kort som finnes fra før (samme Anki-id, eller samme forside i samme stokk), oppdateres og beholder repetisjonen. */
 async function addCards(K,navn){const ops=[],lagt=[],nyK=[],G=new Map(),F=new Map();for(const k of D.kort.values()){if(k.g)G.set(k.g,k);G.set(k.id,k);F.set(k.s+"\n"+k.f,k)}
   let nye=0,endret=0,t=Date.now();for(const k of K){const s=stokkFor(k.stokk||navn||"",ops,lagt),old=(k.g&&G.get(k.g))||F.get(s.id+"\n"+k.f);
-    if(old){if(old.f===k.f&&old.b===k.b)continue;const x={...old,f:k.f,b:k.b,e:t};if(k.g&&k.g!==old.id)x.g=k.g;ops.push(["kort","put",x]);nyK.push(x);G.set(x.id,x);if(x.g)G.set(x.g,x);F.set(x.s+"\n"+x.f,x);endret++;continue}
-    const x={id:uid(),s:s.id,f:k.f,b:k.b,t:t++};if(k.g)x.g=k.g;ops.push(["kort","put",x]);nyK.push(x);if(k.g)G.set(k.g,x);F.set(s.id+"\n"+k.f,x);nye++}
+    if(old){if(old.f===k.f&&old.b===k.b&&!old.m===!k.m)continue;const x={...old,f:k.f,b:k.b,e:t};if(k.m)x.m=1;else delete x.m;if(k.g&&k.g!==old.id)x.g=k.g;ops.push(["kort","put",x]);nyK.push(x);G.set(x.id,x);if(x.g)G.set(x.g,x);F.set(x.s+"\n"+x.f,x);endret++;continue}
+    const x={id:uid(),s:s.id,f:k.f,b:k.b,t:t++};if(k.g)x.g=k.g;if(k.m)x.m=1;ops.push(["kort","put",x]);nyK.push(x);if(k.g)G.set(k.g,x);F.set(s.id+"\n"+k.f,x);nye++}
   if(ops.length&&!await save(ops))return null;lagt.forEach(s=>D.stokker.set(s.id,s));nyK.forEach(k=>D.kort.set(k.id,k));return {nye,endret}}
+/* ny stokk med ferdige kort [[f,b]], alltid egen stokk selv om navnet er brukt fra før */
+async function nyStokk(navn,ekstra,K){const S=[...D.stokker.values()],brukt=n=>S.some(s=>s.navn.toLowerCase()===n.toLowerCase());let n=navn,i=2;while(brukt(n))n=`${navn} (${i++})`;
+  let t=Date.now();const s={id:uid(),navn:n,emne:EMNE,t,...ekstra},k=K.map(([f,b])=>({id:uid(),s:s.id,f,b,t:t++}));if(!await save([["stokker","put",s],...k.map(x=>["kort","put",x])]))return null;
+  D.stokker.set(s.id,s);k.forEach(x=>D.kort.set(x.id,x));return s}
 function exportText(S){const h=x=>x.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/\n/g,"<br>"),c=x=>/["\t]|^#/.test(x)?'"'+x.replace(/"/g,'""')+'"':x;
   return "#separator:tab\n#html:true\n#guid column:1\n#deck column:2\n"+S.flatMap(s=>[...D.kort.values()].filter(k=>k.s===s.id).sort((a,b)=>a.t-b.t).map(k=>[k.g||k.id,s.navn.split(" › ").join("::"),h(k.f),h(k.b)].map(c).join("\t"))).join("\n")+"\n"}
 function download(S){const a=el("a",{href:URL.createObjectURL(new Blob([exportText(S)],{type:"text/plain;charset=utf-8"})),download:(S.length===1?S[0].navn.replace(/[^\wæøåÆØÅ -]+/g," ").trim()||"flashkort":"flashkort")+".txt"});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)}
@@ -4450,9 +4455,9 @@ function download(S){const a=el("a",{href:URL.createObjectURL(new Blob([exportTe
 async function kopi(){await load();if(!D.db)throw new Error("kortene er ikke lest");return {stokker:[...D.stokker.values()],kort:[...D.kort.values()],rep:[...D.rep.values()].filter(r=>r.id.startsWith("k:")&&D.kort.has(r.id.slice(2)))}}
 /* Kort med samme id oppdateres hvis kopien er nyere. Ingenting slettes. Gir null hvis nettleseren ikke fikk lagret. */
 async function hentKopi(o){await load();const L=x=>Array.isArray(x)?x.filter(y=>y&&typeof y==="object"):[],tekst=x=>typeof x==="string",ops=[],lagt=[],nyK=[],nyR=[],S=new Map(),naa=Date.now(),naar=x=>Math.min(+x.e||+x.t||0,naa);
-  const navn=new Map(L(o.stokker).filter(s=>tekst(s.id)&&tekst(s.navn)).map(s=>[s.id,s.navn])),temaer=new Map(L(o.stokker).filter(s=>tekst(s.id)&&tekst(s.tema)&&/^[tl]:./.test(s.tema)&&tekst(s.emne)).map(s=>[s.id,{emne:s.emne,tema:s.tema}]));
+  const navn=new Map(L(o.stokker).filter(s=>tekst(s.id)&&tekst(s.navn)).map(s=>[s.id,s.navn])),temaer=new Map(L(o.stokker).filter(s=>tekst(s.id)&&tekst(s.tema)&&/^[tl]:./.test(s.tema)&&tekst(s.emne)).map(s=>[s.id,{emne:s.emne,tema:s.tema}]));for(const s of L(o.stokker))if(tekst(s.id)&&tekst(s.fra)&&s.fra)temaer.set(s.id,{...temaer.get(s.id),fra:s.fra.slice(0,40),av:tekst(s.av)?s.av.slice(0,40):""}); /* en stokk fra andre er fortsatt det etter at den er hentet inn */
   for(const k of L(o.kort)){if(!tekst(k.id)||!k.id||!tekst(k.f)||!tekst(k.b))continue;const x={id:k.id,f:k.f,b:k.b,t:Math.min(+k.t||naa,naa)};for(const n of ["fi","bi"])if(BILDER.gyldig(k[n]))x[n]=k[n];
-    if(!x.f&&!x.fi||!x.b&&!x.bi)continue;if(tekst(k.g))x.g=k.g;if(k.e)x.e=naar(k);const har=D.kort.get(x.id);
+    if(!x.f&&!x.fi||!x.b&&!x.bi)continue;if(tekst(k.g))x.g=k.g;if(k.m)x.m=1;if(k.e)x.e=naar(k);const har=D.kort.get(x.id);
     if(har){const lik=["f","b","fi","bi"].every(n=>(har[n]||"")===(x[n]||""));if(lik||naar(har)>=naar(x))continue;x.s=har.s}
     else{if(!S.has(k.s))S.set(k.s,D.stokker.has(k.s)?D.stokker.get(k.s):stokkFor(navn.get(k.s)||"",ops,lagt,temaer.get(k.s)));x.s=S.get(k.s).id}
     ops.push(["kort","put",x]);nyK.push(x)}
@@ -4541,7 +4546,8 @@ window.FLASH={fraOppgaver,harOrd:t=>kilde("t:"+t)().length>0,start(src,navn){sta
   resumeCard,
   redraw(){if(V.page==="main"&&!R&&document.querySelector(".fk-body")){const y=scrollY;render();scrollTo(0,y)}},
   stats(){return {forfalt:dueAll().length,idag:D.logg.get(iso(new Date()))||{n:0,k:0},logg:[...D.logg.values()]}},
-  async hasOwn(){await load();return D.kort.size>0||await BILDER.antall()>0},_D:D};
+  async hasOwn(){await load();return D.kort.size>0||await BILDER.antall()>0},_D:D,
+  del:{page,back,nk,list,toOwn,deck,nyStokk,save,toTrykk,side:n=>{V.page=n;R=null}}};
 })();
 
 </script>
@@ -6202,6 +6208,8 @@ async function beginDeletion(u){
   return {status,targetCurrent};
 }
 async function deleteUserData(u){
+  /* delte kortstokker må slettes før forslagene, fordi reglene bruker forslaget til å se hvem som eier dem */
+  if(DELT)for(const d of (await F.sdk.getDocs(F.sdk.collection(F.db,"users",u.uid,"forslag"))).docs){const r=stokkRef(d.data().pubId);if((await F.sdk.getDoc(r)).exists()){const b=F.sdk.writeBatch(F.db);b.delete(r);await b.commit()}}
   for(const del of DELT?["emner","delt","kort","forslag"]:["emner"])for(;;){
     const snap=await F.sdk.getDocs(F.sdk.collection(F.db,"users",u.uid,del));if(snap.empty)break;
     for(let i=0;i<snap.docs.length;i+=400){const batch=F.sdk.writeBatch(F.db);snap.docs.slice(i,i+400).forEach(d=>batch.delete(d.ref));await batch.commit()}
@@ -6221,6 +6229,39 @@ async function markersCleared(u){
   const gid=providerKey(u),status=await deletionStatus(),docs=await ownDeletionMarkers(gid);
   return !status.marked&&docs.length===0;
 }
+
+/* ---------- delte flashkort (delekort.js viser dem) ---------- */
+/* Leses med REST, fordi SDK-en ikke kan hente bare noen av feltene. Uten kortteksten blir listene små og bruker lite av gratiskvoten.
+   users/{uid}/forslag/{f0-f9} = {pubId,tittel,emne,navn,kort,at}. kortstokker/{pubId} = {tittel,navn,emne,kort,ant,plass,at} eller {avvist:true,grunn,plass,at,emne:""}. */
+const ROT=()=>`projects/${CFG.projectId}/databases/(default)/documents`;
+async function rest(sti,body){const r=await fetch((CFG.emu?`http://127.0.0.1:${CFG.emu[1]}`:"https://firestore.googleapis.com")+"/v1/"+sti,{method:body?"POST":"GET",body:body&&JSON.stringify(body),headers:{Authorization:"Bearer "+await F.user.getIdToken(),...(body&&{"Content-Type":"application/json"})}});
+  if(r.status===404)return null;if(!r.ok){const e=new Error("Firestore "+r.status);e.status=r.status;throw e}return r.json()}
+const verdi=v=>"integerValue" in v?+v.integerValue:"stringValue" in v?v.stringValue:v.booleanValue;
+const felter=d=>Object.assign(Object.fromEntries(Object.entries(d.fields||{}).map(([k,v])=>[k,verdi(v)])),{sti:d.name.split("/documents/")[1],id:d.name.split("/").pop()});
+async function finn(forelder,samling,felt,hvor,alle){const svar=await rest(ROT()+forelder+":runQuery",{structuredQuery:{from:[{collectionId:samling,allDescendants:!!alle}],select:{fields:felt.map(f=>({fieldPath:f}))},...(hvor&&{where:{fieldFilter:{field:{fieldPath:hvor[0]},op:"EQUAL",value:{stringValue:hvor[1]}}}})}});
+  return (svar||[]).filter(x=>x.document).map(x=>felter(x.document))}
+const lesKort=s=>{try{return JSON.parse(s).filter(k=>Array.isArray(k)&&typeof k[0]==="string"&&typeof k[1]==="string").map(k=>[k[0],k[1]])}catch(e){return []}};
+const stokkRef=id=>F.sdk.doc(F.db,"kortstokker",id),forslagRef=p=>F.sdk.doc(F.db,"users",F.user.uid,"forslag",p);
+const skriv=async f=>{if(F.gone)throw new Error("stoppet");const b=F.sdk.writeBatch(F.db);f(b);await b.commit()};
+const kortApi={
+  async mine(){const L=await finn("/users/"+F.user.uid,"forslag",["pubId","tittel","emne","at"]);
+    return Promise.all(L.map(async m=>{const d=await rest(`${ROT()}/kortstokker/${m.pubId}?mask.fieldPaths=avvist&mask.fieldPaths=grunn&mask.fieldPaths=plass`),x=d&&felter(d);return {plass:m.id,pubId:m.pubId,tittel:m.tittel,emne:m.emne,at:m.at,status:!x?"venter":x.avvist?"avvist":"delt",grunn:x&&x.grunn}}))},
+  delte:emne=>finn("","kortstokker",["tittel","navn","ant","at"],["emne",emne]),
+  async alleKort(emne){return (await finn("","kortstokker",["kort"],["emne",emne])).flatMap(d=>lesKort(d.kort))},
+  async hent(id){const s=await F.sdk.getDoc(stokkRef(id));return s.exists()&&!s.data().avvist?lesKort(s.data().kort):null},
+  async send(o){const brukt=new Set((await finn("/users/"+F.user.uid,"forslag",["pubId"])).map(m=>m.id)),plass=[..."0123456789"].map(i=>"f"+i).find(p=>!brukt.has(p));if(!plass)throw new Error("fullt");
+    const pubId=hex(crypto.getRandomValues(new Uint8Array(10)));await skriv(b=>b.set(forslagRef(plass),{pubId,tittel:o.tittel.slice(0,80),emne:o.emne,navn:o.navn.slice(0,40),kort:o.kort,at:Date.now()}));return pubId},
+  /* den delte kopien først: reglene bruker forslaget til å se at det er eieren som sletter */
+  async trekk(m){if((await F.sdk.getDoc(stokkRef(m.pubId))).exists())await skriv(b=>b.delete(stokkRef(m.pubId)));await skriv(b=>b.delete(forslagRef(m.plass)))},
+  drift:{
+    async liste(){const [A,B]=await Promise.all([finn("","forslag",["pubId","tittel","emne","navn","at"],null,true),finn("","kortstokker",["tittel","navn","emne","ant","at","plass","avvist"])]),har=new Set(B.map(b=>b.id));
+      return {venter:A.filter(a=>!har.has(a.pubId)).map(a=>({...a,plass:a.id})),delt:B.filter(b=>!b.avvist)}},
+    async hent(x){const s=await F.sdk.getDoc(F.sdk.doc(F.db,x.sti));return s.exists()&&s.data().pubId===x.pubId?lesKort(s.data().kort):null},
+    /* false = trukket tilbake i mellomtiden. Sjekkes også etterpå, så en stokk aldri blir liggende uten eier. */
+    async godkjenn(x,kort){if(!await this.hent(x))return false;await skriv(b=>b.set(stokkRef(x.pubId),{tittel:x.tittel,navn:x.navn,emne:x.emne,kort:JSON.stringify(kort),ant:kort.length,plass:x.plass,at:Date.now()}));
+      if(!await this.hent(x)){await skriv(b=>b.delete(stokkRef(x.pubId)));return false}return true},
+    avvis:(x,grunn)=>skriv(b=>b.set(stokkRef(x.pubId),{avvist:true,grunn,emne:"",plass:x.plass,at:Date.now()}))}};
+if(DELT)FBSYNC.kort=kortApi;
 
 /* ---------- synk ---------- */
 /* users/{uid}/delt/{emne}: ren tekst fra notatene brukeren har valgt å dele. Lages av de sammenslåtte notatene, så alle enheter gir samme innhold. */
@@ -6344,7 +6385,7 @@ async function startFresh(u){F.gone=true;try{
     el("button",{text:"Logg inn på nytt",onclick:()=>toGoogle()})])}}
 async function login(){if(DEMO)return dialog("Logg inn med Google",[el("p",{text:"I forhåndsvisningen er innloggingen slått av. Den kan prøves på testsiden."})]);
   try{await toGoogle()}catch(e){dialog("Innlogging",[el("p",{text:TIPS})])}}
-const LOCAL_GLOBAL_KEYS=["emne","noOpts","skipHi","skip7","skip8","disclHidden","loginInfoHidden","fbuid","fblogin","trivsel","trivselTimer","rekke"];
+const LOCAL_GLOBAL_KEYS=["emne","noOpts","skipHi","skip7","skip8","disclHidden","loginInfoHidden","fbuid","fblogin","trivsel","trivselTimer","rekke","drift"];
 const isAppKey=k=>k&&(k.startsWith("med5quiz:")||k.startsWith("med6quiz:")||LOCAL_GLOBAL_KEYS.includes(k));
 function storageKeys(storage){const keys=[];for(let i=0;i<storage.length;i++){const k=storage.key(i);if(isAppKey(k))keys.push(k)}return keys}
 function clearAppStorage(storage){for(const k of storageKeys(storage))storage.removeItem(k);const left=storageKeys(storage);if(left.length)throw new Error("Lokale nøkler kunne ikke fjernes: "+left.join(", "))}
@@ -6367,15 +6408,15 @@ function askKeep(){return new Promise(res=>{let v=null;const d=dialog("Du bruker
 const PRIV=[
   ["Du velger selv","Innlogging med Google er frivillig. Uten innlogging lagres alt bare i nettleseren din."],
   ["Hva siden får vite om deg","Siden ber verken om navn eller e-postadresse. Den får bare et unikt ID-nummer, som kjenner deg igjen på enhetene dine."],
-  ["Hva som lagres","Fremgang, avkryssinger, M-gruppe, notater og OSKE-forsøk med refleksjoner, slik at du får det samme på PC og mobil. Andre studenter kan ikke lese dataene dine."],
+  ["Hva som lagres","Fremgang, avkryssinger, M-gruppe, notater og OSKE-forsøk med refleksjoner, slik at du får det samme på PC og mobil. Andre studenter kan ikke lese dataene dine"+(DELT?", bortsett fra flashkort du selv velger å dele.":".")],
   ["Hvor det lagres","Oppgave- og notatdataene lagres hos Google i Stockholm. Innlogging og sletting går gjennom Google, som kan behandle tekniske opplysninger i USA eller andre land. Det kan være nettlesertype, feillogger og IP-adresse (nummeret som kobler deg til internett), og det brukes til sikkerhet og feilsøking."],
   ["Hvem som driver siden","Nettsiden drives av én medstudent, som teknisk sett kan se det som er lagret. Det er knyttet til ID-nummeret ditt, ikke til navn eller e-post."],
   ["Sletting","Under «Konto» kan du slette Medisinøving-kontoen, dataene i skyen og dataene i nettleseren du bruker. Google-kontoen din slettes ikke, og data på andre enheter må slettes der.",[
     "En liten teknisk sperre med ID-nummer og tidspunkt blir liggende, så gamle data ikke kommer tilbake. Den fjernes med «Slett lokale data og start på nytt».",
     "Google oppgir at innloggingsdata fjernes fra aktive systemer og sikkerhetskopier innen 180 dager. Enkelte sikkerhetslogger med IP-adresse beholdes i noen uker."]]];
 if(DELT){
-  PRIV.splice(3,0,["Hvis du deler et notat","Deling er av til du slår den på. Delte notater brukes bare til å lage og velge relevante tidligere eksamensoppgaver. Den som driver siden kan lese dem, og teksten kan sendes til en KI-tjeneste uten ID-nummeret ditt. Medstudenter ser dem ikke. Du kan slå av delingen når som helst. Da slettes den delte kopien, men oppgaver som allerede er laget, blir værende."]);
-  PRIV.find(x=>x[0]==="Sletting")[2].unshift("Delte notater slettes også når du sletter kontoen.")}
+  PRIV.splice(3,0,["Hvis du deler noe","Deling er av til du slår den på. Delte notater brukes bare til å lage og velge relevante tidligere eksamensoppgaver. Den som driver siden kan lese dem, og teksten kan sendes til en KI-tjeneste uten ID-nummeret ditt. Medstudenter ser dem ikke. Delte flashkort blir sett over først, og vises så for alle som er innlogget. Navnet ditt vises bare hvis du skriver det selv. Du kan slå av delingen når som helst. Da slettes den delte kopien, men oppgaver som allerede er laget, blir værende."]);
+  PRIV.find(x=>x[0]==="Sletting")[2].unshift("Delte notater og delte flashkort slettes også når du sletter kontoen.")}
 const PRIV_TITLE="Innlogging og personvern";
 function privacyText(){return el("div",{class:"fbprivt"},
   PRIV.map(([h,t,li])=>[el("h3",{text:h}),el("p",{text:t}),li?el("ul",{},li.map(x=>el("li",{text:x}))):[]]).flat(),
@@ -6391,6 +6432,7 @@ function account(){
       el("button",{onclick:async()=>{await sync();if(F.st!=="on"){msg.textContent="Fikk ikke lagret på kontoen, så ingenting er fjernet. Prøv igjen når du er på nett.";return}if(window.FLASH&&!F.fkOK&&await FLASH.hasOwn()){F.fkOK=true;msg.textContent="Egne flashkort og bilder i notatene ligger bare i denne nettleseren og blir slettet. Lag en sikkerhetskopi under Flashkort, «Egne kort», først, eller trykk en gang til for å fortsette.";return}F.gone=true;await F.sdk.signOut(F.auth);await wipeLocal();lsSet("fbuid",null);location.reload()},text:"Logg ut og fjern fra denne enheten"})),
     el("p",{class:"hint"},"ID-nummeret ditt: ",el("span",{class:"fbid",text:providerKey(F.user)})),
     DELT&&location.hash==="#drift"?el("button",{onclick:()=>exportShared(msg),text:"Last ned delte notater"}):"",
+    DELT&&location.hash==="#drift"&&window.DELEKORT?el("button",{onclick:()=>{d.close();FLASH.load().then(DELEKORT.godkjenn)},text:"Se over delte flashkort"}):"",
     msg,privacy(),
     el("button",{class:"link fbdel",onclick:e=>{e.target.replaceWith(delBox(msg))},text:"Slett alt om meg"})])}
 /* For den som driver siden (adressen slutter på #drift). Reglene slipper bare inn ID-nummeret som står der.
@@ -6449,6 +6491,134 @@ if(showDeleted)setTimeout(deletedDialog,0);
 if(!DEMO){const go=()=>start().catch(e=>{console.warn("firebase",e);F.st="none";paint()});document.readyState==="complete"?setTimeout(go,0):addEventListener("load",go);
   document.addEventListener("visibilitychange",()=>{if(!FBSYNC.on())return;if(document.visibilityState==="hidden"){if(F.t)sync()}else if(Date.now()-F.pulled>PULLGAP)sync()});
   addEventListener("online",()=>{if(F.st==="err")sync()})}
+})();
+
+</script>
+<script>
+/* Deling av egne flashkort. Settes inn av build_split.py etter sync.js. Selve lagringen ligger i sync.js (FBSYNC.kort).
+   Gangen: eieren sender en kortstokk (users/{uid}/forslag/f0-f9) -> den som driver siden, ser over den -> godkjent kopi i kortstokker/{pubId}.
+   Ikke godkjent = kortstokker/{pubId} med avvist:true og uten kort, så den som delte, får vite det.
+   Kort med bilde deles aldri. Andre legger en delt stokk til som sin egen kopi i nettleseren (stokk.fra = pubId, stokk.av = navn). */
+(function(){
+"use strict";
+if(!(window.FBCFG&&FBCFG.delt)||!window.FLASH)return;
+const K=()=>FBSYNC.kort,paa=()=>!!(window.FBSYNC&&FBSYNC.kort&&FBSYNC.canShare()),MAKS=195000;
+const {page,back,nk,list,toOwn,deck,nyStokk}=FLASH.del,D=FLASH._D,top=()=>scrollTo(0,0);
+const av=n=>"Laget av "+(n||"en medelev"),hint=t=>el("p",{class:"hint",text:t});
+const dato=t=>new Date(t).toLocaleDateString("no",{day:"numeric",month:"long"});
+/* replaceChildren tar ikke imot lister */
+const fyll=(W,...k)=>W.replaceChildren(...k.flat(3).filter(x=>x!==""&&x!=null));
+const lagre=ops=>FLASH.del.save(ops);
+const feil=(e,igjen)=>el("div",{class:"card"},el("p",{text:navigator.onLine===false?"Du er ikke på nett. Prøv igjen når du er på nett.":"Fikk ikke kontakt med databasen. Prøv igjen om litt."}),el("button",{onclick:igjen,text:"Prøv igjen"}));
+
+/* ---------- likhetssjekk ---------- */
+const eksakt=t=>t.toLowerCase().replace(/\s+/g," ").trim().replace(/[.?!:]+$/,"").trim();
+const norm=t=>t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
+const gram=t=>{const s=" "+norm(t)+" ",G=new Set();for(let i=0;i<s.length-2;i++)G.add(s.slice(i,i+3));return G};
+const dice=(a,b)=>{let n=0;for(const x of a)if(b.has(x))n++;return a.size+b.size?2*n/(a.size+b.size):1};
+/* kort og delte er [[forside,bakside]]. Gir {nye,like,ligner:[{k,mot}]}. like = helt like et delt kort eller et annet kort i samme stokk.
+   ligner = samme eller nesten samme forside og en bakside som ligner. Kort om motsatte ting (hypo/hyper) har ulik bakside og regnes ikke som like. */
+function sjekk(kort,delte){const har=new Set(delte.map(k=>eksakt(k[0])+"\n"+eksakt(k[1]))),F=delte.map(k=>gram(k[0])),idx=new Map(),nye=[],ligner=[];let like=0;
+  F.forEach((G,i)=>G.forEach(g=>{const l=idx.get(g);l?l.push(i):idx.set(g,[i])}));const ant=new Uint16Array(delte.length);
+  for(const k of kort){const id=eksakt(k[0])+"\n"+eksakt(k[1]);if(har.has(id)){like++;continue}har.add(id);
+    const G=gram(k[0]),rort=[];for(const g of G)for(const i of idx.get(g)||[]){if(!ant[i]++)rort.push(i)}
+    let best=null,bs=0,B=null;for(const i of rort){const s=2*ant[i]/(G.size+F[i].size);ant[i]=0;if(s<.75)continue;B=B||gram(k[1]);const p=s+dice(B,gram(delte[i][1]));if((norm(k[0])===norm(delte[i][0])||p-s>=.5)&&p>bs){bs=p;best=delte[i]}}
+    best?ligner.push({k,mot:best}):nye.push(k)}
+  return {nye,like,ligner}}
+/* store stokker deles i flere, fordi databasen har en grense for hvor mye som får plass i én */
+function deler(kort){const ut=[[]];let n=2;for(const k of kort){const l=JSON.stringify(k).length+1;if(n+l>MAKS&&ut[ut.length-1].length){ut.push([]);n=2}ut[ut.length-1].push(k);n+=l}return ut}
+const par=ks=>ks.map(([f,b])=>({f,b}));
+const liste=ks=>{const W=el("div");let n=30;const mal=()=>W.replaceChildren(list(par(ks.slice(0,n))),ks.length>n?el("button",{onclick:()=>{n+=100;mal()},text:`Vis flere (${ks.length-n} til)`}):"");mal();return W};
+
+/* ---------- del en kortstokk ---------- */
+const delbar=s=>!s.fra;
+async function delSide(id){const s=D.stokker.get(id);if(!s)return toOwn();FLASH.del.side("del");
+  const alle=[...D.kort.values()].filter(k=>k.s===id).sort((a,b)=>a.t-b.t),med=alle.filter(k=>!k.fi&&!k.bi&&!k.m),bilde=alle.length-med.length,W=el("div",{role:"status"},hint("Sjekker mot kort som alt er delt …"));
+  page([back("Tilbake",()=>deck({id})),el("h1",{text:`Del «${s.navn}»`}),W]);setFab("Flashkort: del kortstokk","Annet",false,"Gi tilbakemelding");
+  if(!med.length)return W.replaceChildren(hint(alle.length?"Alle kortene i denne kortstokken har bilde. Kort med bilde kan ikke deles, så det er ingenting å dele her.":"Kortstokken er tom."));
+  let mine,delte;try{[mine,delte]=await Promise.all([K().mine(),K().alleKort(s.emne||EMNE)])}catch(e){console.warn("deling",e);return W.isConnected&&W.replaceChildren(feil(e,()=>delSide(id)))}
+  if(!W.isConnected)return;
+  const emne=s.emne||EMNE,R=sjekk(med.map(k=>[k.f,k.b]),delte),valgt=new Set(),ledig=10-mine.length;
+  const tit=el("input",{class:"fk-inp",id:"dktit",maxlength:"70",value:s.navn.slice(0,70)}),nav=el("input",{class:"fk-inp",id:"dknav",maxlength:"40",autocomplete:"off",placeholder:"Valgfritt"});
+  const ok=el("input",{type:"checkbox"}),msg=el("p",{class:"hint",role:"alert"}),send=el("button",{class:"fk-hoved"}),tall=el("b",{class:"fk-stor"});
+  const ut=()=>R.nye.concat(R.ligner.filter((_,i)=>valgt.has(i)).map(x=>x.k)),mal=()=>{const n=ut().length;tall.textContent=`${n} av ${nk(alle.length)} deles`;send.textContent="Send til godkjenning";send.disabled=!n};
+  const grunner=[bilde?`${nk(bilde)} har bilde og blir ikke med. Kort med bilde kan ikke deles.`:"",R.like?`${nk(R.like)} finnes fra før og blir ikke med.`:"",R.ligner.length?`${nk(R.ligner.length)} ligner på kort som alt er delt. Se under om du vil ha dem med.`:""].filter(Boolean);
+  const lig=R.ligner.length?el("details",{class:"dk-lig"},el("summary",{text:`Kort som ligner (${R.ligner.length})`}),R.ligner.map((x,i)=>{const c=el("input",{type:"checkbox",onchange:()=>{c.checked?valgt.add(i):valgt.delete(i);mal()}});
+    return el("div",{class:"dk-par"},el("div",{},el("span",{class:"hint",text:"Ditt kort"}),el("b",{text:x.k[0]}),el("p",{text:x.k[1]})),el("div",{},el("span",{class:"hint",text:"Alt delt"}),el("b",{text:x.mot[0]}),el("p",{text:x.mot[1]})),el("label",{class:"dk-kryss"},c,"Ta med mitt kort likevel"))})):"";
+  send.onclick=async()=>{const t=tit.value.trim(),kort=ut(),P=deler(kort);if(!t){msg.textContent="Gi kortstokken et navn.";return tit.focus()}
+    if(!ok.checked){msg.textContent="Kryss av for at du kan dele kortene.";return ok.focus()}
+    if(P.length>ledig){msg.textContent=P.length>1?`Kortstokken er så stor at den må deles i ${P.length}, og du har plass til ${ledig}. Du kan ha 10 delte kortstokker om gangen.`:"Du har alt delt 10 kortstokker. Trekk tilbake en av dem først.";return}
+    send.disabled=true;msg.textContent="Sender …";const pub=[];let e1=null;
+    for(const [i,k] of P.entries()){try{pub.push(await K().send({tittel:t+(P.length>1?` (${i+1} av ${P.length})`:""),emne,navn:nav.value.trim(),kort:JSON.stringify(k)}))}catch(e){console.warn("deling",e);e1=e;break}}
+    if(pub.length){const x={...D.stokker.get(id),pub};if(await lagre([["stokker","put",x]]))D.stokker.set(id,x)}
+    if(e1){send.disabled=false;msg.textContent=pub.length?`Bare ${pub.length} av ${P.length} deler ble sendt. Se «Delte kortstokker».`:"Fikk ikke sendt kortstokken. Prøv igjen.";if(pub.length)send.remove();return}
+    toast("Sendt til godkjenning");side()};
+  W.removeAttribute("role");
+  fyll(W,el("div",{class:"card fk-form"},tall,grunner.map(hint),lig,el("details",{class:"dk-lig"},el("summary",{text:"Se kortene som deles"}),liste(R.nye)),
+    el("label",{class:"f",for:"dktit",text:"Navn på kortstokken"}),tit,el("label",{class:"f",for:"dknav",text:"Fornavnet ditt"}),nav,hint("Lar du feltet stå tomt, står det «Laget av en medelev»."),
+    el("label",{class:"dk-kryss"},ok,"Jeg har laget kortene selv eller har lov til å dele dem, og de inneholder ingen pasientopplysninger."),
+    el("div",{class:"row fk-knapper"},send),msg,hint("Kortene blir sett over før andre får se dem. Etterpå kan alle som er innlogget, legge dem til hos seg. Du kan trekke dem tilbake når du vil, men kopier andre har lagt til, blir værende hos dem.")));mal()}
+
+/* ---------- delte kortstokker ---------- */
+const STAT={venter:"Venter på godkjenning",delt:"Delt",avvist:"Ikke godkjent"};
+async function side(){FLASH.del.side("delte");const W=el("div");page([back("Flashkort",()=>{toOwn();top()}),el("h1",{text:"Delte kortstokker"}),W]);setFab("Flashkort: delte kortstokker","Annet",false,"Gi tilbakemelding");
+  if(!paa())return W.append(el("div",{class:"card"},el("p",{text:"Her finner du kortstokker andre studenter har delt. Du må være innlogget for å se dem og for å dele dine egne."}),hint("Trykk «Logg inn med Google» øverst på forsiden.")));
+  W.append(hint("Henter …"));let mine,andre;try{[mine,andre]=await Promise.all([K().mine(),K().delte(EMNE)])}catch(e){console.warn("deling",e);return W.isConnected&&W.replaceChildren(feil(e,side))}
+  if(!W.isConnected)return;
+  /* delingen kan være trukket tilbake på en annen enhet */
+  const finnes=new Set(mine.map(m=>m.pubId)),rydd=[...D.stokker.values()].filter(s=>s.pub&&s.pub.some(p=>!finnes.has(p))).map(s=>{const x={...s,pub:s.pub.filter(p=>finnes.has(p))};if(!x.pub.length)delete x.pub;return x});
+  if(rydd.length&&await lagre(rydd.map(s=>["stokker","put",s])))rydd.forEach(s=>D.stokker.set(s.id,s));
+  const egne=new Set(mine.map(m=>m.pubId)),har=new Set([...D.stokker.values()].map(s=>s.fra).filter(Boolean)),L=andre.filter(a=>!egne.has(a.id)).sort((a,b)=>b.at-a.at);
+  const rad=m=>{const b=el("button",{class:"link",text:m.status==="avvist"?"Fjern":"Trekk tilbake"});b.onclick=async()=>{if(!FLASH.del.toTrykk(b,"Trykk igjen for å bekrefte"))return;b.disabled=true;try{await K().trekk(m);toast(m.status==="avvist"?"Fjernet":"Delingen er trukket tilbake");side()}catch(e){console.warn("deling",e);b.disabled=false;toast("Fikk det ikke til. Prøv igjen.")}};
+    return el("div",{class:"dk-rad"},el("div",{},el("b",{text:m.tittel}),el("div",{class:"hint",text:STAT[m.status]+(m.status==="avvist"&&m.grunn?`: ${m.grunn}`:"")+(m.emne!==EMNE?` · ${m.emne.toUpperCase()}`:"")})),b)};
+  fyll(W,mine.length?[el("h2",{text:"Dine"}),el("div",{class:"dk-l"},mine.map(rad)),el("h2",{text:"Fra andre"})]:"",
+    L.length?el("div",{class:"dk-l"},L.map(a=>el("div",{class:"dk-rad"},el("div",{},el("b",{text:a.tittel}),el("div",{class:"hint",text:`${av(a.navn)} · ${nk(a.ant)}`})),har.has(a.id)?el("span",{class:"hint",text:"Lagt til"}):el("button",{onclick:()=>se(a),text:"Se kortene"})))):
+      hint(`Ingen har delt kortstokker i ${EMNELAB} ennå.`),
+    hint("Vil du dele? Åpne en kortstokk under «Egne kort» og trykk «Del kortstokken»."));}
+async function se(a){const W=el("div",{},hint("Henter …"));FLASH.del.side("delte");page([back("Delte kortstokker",side),el("h1",{text:a.tittel}),hint(av(a.navn)),W]);setFab("Delt kortstokk: "+a.tittel,"Annet",false,"Gi tilbakemelding");
+  let k;try{k=await K().hent(a.id)}catch(e){return W.isConnected&&W.replaceChildren(feil(e,()=>se(a)))}
+  if(!W.isConnected)return;if(!k)return W.replaceChildren(hint("Kortstokken er trukket tilbake."));
+  const b=el("button",{class:"fk-hoved",text:`Legg til ${nk(k.length)} hos meg`});b.onclick=async()=>{b.disabled=true;const s=await nyStokk(a.tittel,{fra:a.id,av:a.navn},k);if(!s){b.disabled=false;return}toast("Lagt til i «Egne kort»");deck({id:s.id})};
+  W.replaceChildren(el("div",{class:"row fk-knapper"},b),hint("Kortene er laget av en student og kan inneholde feil. Du får din egen kopi, som du kan endre."),liste(k))}
+
+/* ---------- godkjenning (bare den som driver siden; reglene stopper alle andre) ---------- */
+const GRUNN=["Ligner for mye på kort som alt er delt","Kan være laget av noen andre","Inneholder navn eller pasientopplysninger","Det er feil i innholdet","Passer ikke til emnet"];
+async function godkjenn(){FLASH.del.side("delte");const W=el("div",{},hint("Henter …"));page([back("Flashkort",()=>{toOwn();top()}),el("h1",{text:"Se over kortstokker"}),W]);
+  let L;try{L=await K().drift.liste()}catch(e){console.warn("deling",e);return W.isConnected&&W.replaceChildren(e.status===403?hint("Bare den som driver siden, kan se over kortstokker."):feil(e,godkjenn))}
+  if(!W.isConnected)return;try{localStorage.setItem("drift","1")}catch(e){}
+  const V=L.venter.sort((a,b)=>a.at-b.at),G=L.delt.sort((a,b)=>b.at-a.at);
+  fyll(W,V.length?el("div",{class:"dk-l"},V.map(x=>el("div",{class:"dk-rad"},el("div",{},el("b",{text:x.tittel}),el("div",{class:"hint",text:`${av(x.navn)} · ${x.emne.toUpperCase()} · sendt ${dato(x.at)}`})),el("button",{onclick:()=>vurder(x),text:"Se over"})))):hint("Ingen kortstokker venter."),
+    G.length?[el("h2",{text:"Godkjent"}),el("div",{class:"dk-l"},G.map(x=>{const b=el("button",{class:"link",text:"Ta bort"});b.onclick=async()=>{if(!FLASH.del.toTrykk(b,"Trykk igjen for å ta den bort for alle"))return;b.disabled=true;try{await K().drift.avvis({pubId:x.id,plass:x.plass},"Tatt bort av den som driver siden");godkjenn()}catch(e){b.disabled=false;toast("Fikk det ikke til. Prøv igjen.")}};
+      return el("div",{class:"dk-rad"},el("div",{},el("b",{text:x.tittel}),el("div",{class:"hint",text:`${av(x.navn)} · ${x.emne.toUpperCase()} · ${nk(x.ant)}`})),b)}))]:"")}
+async function vurder(x){const W=el("div",{},hint("Henter …"));page([back("Se over kortstokker",godkjenn),el("h1",{text:x.tittel}),hint(`${av(x.navn)} · ${x.emne.toUpperCase()}`),W]);
+  let k,delte;try{[k,delte]=await Promise.all([K().drift.hent(x),K().alleKort(x.emne)])}catch(e){return W.isConnected&&W.replaceChildren(feil(e,()=>vurder(x)))}
+  if(!W.isConnected)return;if(!k)return W.replaceChildren(hint("Kortstokken er trukket tilbake."));
+  const R=sjekk(k,delte),bort=new Set(),ja=el("button",{class:"fk-hoved"}),nei=el("button",{text:"Ikke godkjenn"}),msg=el("p",{class:"hint",role:"alert"}),valg=el("div",{class:"dk-grunn",hidden:true});
+  const mal=()=>{ja.textContent=`Godkjenn ${nk(k.length-bort.size)}`;ja.disabled=bort.size===k.length};
+  const kjor=async(f,t)=>{ja.disabled=nei.disabled=true;msg.textContent="Lagrer …";try{const r=await f();toast(r===false?"Kortstokken er trukket tilbake av den som delte den":t);godkjenn()}catch(e){console.warn("deling",e);ja.disabled=nei.disabled=false;msg.textContent="Fikk ikke lagret. Prøv igjen."}};
+  ja.onclick=()=>kjor(()=>K().drift.godkjenn(x,k.filter((_,i)=>!bort.has(i))),"Godkjent");
+  nei.onclick=()=>{valg.hidden=!valg.hidden};valg.append(hint("Velg hvorfor. Den som delte, får se grunnen."),...GRUNN.map(g=>el("button",{onclick:()=>kjor(()=>K().drift.avvis(x,g),"Ikke godkjent"),text:g})));
+  let n=50;const L=el("div",{class:"fk-list"}),mer=el("div");const tegn=()=>{L.replaceChildren(...k.slice(0,n).map(([f,b],i)=>{const r=el("div",{class:"fk-li dk-v"+(bort.has(i)?" bort":"")},el("b",{text:f}),el("span",{text:b}),el("button",{class:"link",onclick:()=>{bort.has(i)?bort.delete(i):bort.add(i);r.classList.toggle("bort",bort.has(i));r.lastChild.textContent=bort.has(i)?"Ta med":"Ta ut";mal()},text:bort.has(i)?"Ta med":"Ta ut"}));return r}));mer.replaceChildren(k.length>n?el("button",{onclick:()=>{n+=200;tegn()},text:`Vis flere (${k.length-n} til)`}):"")};
+  fyll(W,el("div",{class:"row fk-knapper"},ja,nei),valg,msg,R.like||R.ligner.length?hint(`Sjekket på nytt mot delte kort: ${R.like} helt like og ${R.ligner.length} som ligner.`):"",hint("Se etter navn, pasientopplysninger og kort som virker kopiert. «Ta ut» fjerner ett kort."),L,mer);tegn();mal()}
+
+/* ---------- inngangene fra flash.js og sync.js ---------- */
+/* raden nederst under «Egne kort» */
+function rad(){const v=el("span",{class:"hint",text:"Se kortstokker fra andre studenter, og de du har delt selv."}),W=el("div",{class:"fk-rows"},el("div",{class:"fk-row"},el("button",{class:"fk-go",style:"padding-right:48px",onclick:side},el("span",{class:"fk-navn",text:"Delte kortstokker"}),v,el("span",{class:"fk-pil","aria-hidden":"true",text:"›"}))));
+  let d=false;try{d=localStorage.getItem("drift")==="1"}catch(e){}
+  if(d&&paa())K().drift.liste().then(L=>{if(!W.isConnected||!L.venter.length)return;W.append(el("div",{class:"fk-row"},el("button",{class:"fk-go",style:"padding-right:48px",onclick:godkjenn},el("span",{class:"fk-navn",text:L.venter.length===1?"1 kortstokk venter på godkjenning":`${L.venter.length} kortstokker venter på godkjenning`}),el("span",{class:"hint",text:"Bare du ser dette."}),el("span",{class:"fk-pil","aria-hidden":"true",text:"›"}))))}).catch(()=>{});
+  return W}
+/* knappen eller statuslinjen på siden til én kortstokk */
+function knapp(s){if(!delbar(s)||s.pub||![...D.kort.values()].some(k=>k.s===s.id))return "";return el("button",{onclick:()=>paa()?delSide(s.id):side(),text:"Del kortstokken"})}
+function status(s){if(s.fra)return hint(av(s.av)+". Dette er din egen kopi, så endringer du gjør, vises bare for deg.");
+  if(s.pub)return el("p",{class:"hint"},"Du har sendt denne til deling. Endringer du gjør her, følger ikke med. ",el("button",{class:"link dk-lenke",onclick:side,text:"Se status eller trekk tilbake"}));return ""}
+document.head.append(el("style",{text:`
+.dk-l{display:grid;gap:8px;margin:8px 0}.dk-rad{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px}.dk-rad>div{min-width:0;overflow-wrap:anywhere}.dk-rad>button,.dk-rad>span{flex:none;max-width:45%}
+.dk-kryss{display:flex;gap:10px;align-items:flex-start;margin:12px 0;cursor:pointer}.dk-kryss input{width:18px;height:18px;margin:3px 0 0;flex:none;accent-color:#3b3650}
+.dk-lig summary{cursor:pointer;padding:8px 0;font-weight:600;color:var(--muted)}.dk-par{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;border-top:1px solid var(--line);padding:10px 0;overflow-wrap:anywhere}.dk-par>div{min-width:0}.dk-par b{display:block}.dk-par p{margin:2px 0;white-space:pre-line}.dk-par .dk-kryss{grid-column:1/-1;margin:4px 0}
+.dk-lenke{padding:0;min-height:0;font-size:inherit;display:inline}.dk-grunn{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.dk-grunn[hidden]{display:none}.dk-grunn .hint{flex-basis:100%;margin:0}
+.dk-v{grid-template-columns:minmax(0,1fr) minmax(0,2fr) 60px}.dk-v .link{padding:0;min-height:0}.dk-v.bort b,.dk-v.bort span{opacity:.4;text-decoration:line-through}
+@media (max-width:560px){.dk-v{grid-template-columns:1fr 60px}.dk-v span{grid-column:1/-1;grid-row:2}}`}));
+window.DELEKORT={rad,knapp,status,side,godkjenn,_sjekk:sjekk,_deler:deler};
 })();
 
 </script>
