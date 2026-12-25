@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
-(function(){var V='aefa916f53c2',rort=false;function B(){return window.BANKV||''}
+(function(){var V='0f7ba021b67d',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -4238,8 +4238,8 @@ function session(){saveSess();const c=R.queue[0],n=R.cards.length,r=D.rep.get(c.
   if(!R.open)card.addEventListener("click",flip);
   const p=k=>om(plan(r,k).due-dayNo());
   const act=R.open?el("div",{class:"fk-act"},
-      el("button",{class:"fk-no",onclick:()=>{if(!dobbel())answer(false)}},el("b",{text:"Kunne ikke"}),el("span",{text:p(false)})),
-      el("button",{class:"fk-yes",onclick:()=>{if(!dobbel())answer(true)}},el("b",{text:"Kunne"}),el("span",{text:p(true)})))
+      el("button",{class:"fk-no",onclick:()=>{if(!dobbel())answer(false)}},el("b",{text:"Kunne ikke"}),el("span",{},el("span",{class:"fk-pc",text:"kortet kommer "}),"igjen "+p(false))),
+      el("button",{class:"fk-yes",onclick:()=>{if(!dobbel())answer(true)}},el("b",{text:"Kunne"}),el("span",{},el("span",{class:"fk-pc",text:"kortet kommer "}),"igjen "+p(true))))
     :el("div",{class:"fk-act en"},el("button",{class:"fk-flip",onclick:flip},el("b",{text:"Vis svaret"})));
   app.replaceChildren(el("div",{class:"fk fk-okt"},
     el("div",{class:"fk-top"},link("← Avslutt",()=>R.first.size?result():leave()),el("span",{class:"hint",text:R.title}),el("span",{class:"fk-topr"},R.undo?link("Angre",undo):"",window.STRUKTUR?OPPSLAG.knapp(true):"",el("button",{class:"ghost fk-dots","aria-label":"Velg antall kort","aria-expanded":String(!!R.menu),title:"Velg antall kort",onclick:()=>{R.menu=!R.menu;session();app.querySelector(".fk-dots").focus({preventScroll:true})},text:"⋮"}))),
@@ -4532,6 +4532,7 @@ document.head.append(el("style",{text:`
 .fk-ant{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px}.fk-nivaa .fk-ant{border-top:1px solid var(--line);margin-top:6px;padding:12px 0 4px}.fk-ant .row{gap:8px;flex-wrap:nowrap}.fk-ant .seg{margin:0}.fk-ant .seg button{min-width:44px}.fk-ant .seg button[aria-pressed=true]{background:#3b3650}.fk-ant .cnum.on{border-color:#3b3650}.fk-ant .cnum{width:76px}
 .fk-act{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.fk-act.en{grid-template-columns:1fr}
 .fk-act button{min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.3}.fk-act button span{font-size:.82rem;color:var(--muted)}
+.fk-act button .fk-pc{font-size:inherit}@media (max-width:640px){.fk-act button .fk-pc{display:none}}
 .fk-no{border-color:#f3a9b5;background:#fff7f8}.fk-no:hover{background:var(--bad-soft)}.fk-yes{border-color:#8fd9b5;background:#f5fdf9}.fk-yes:hover{background:var(--ok-soft)}
 .fk-tast{text-align:center;margin-top:10px}
 .fk-list{display:grid;margin:10px 0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
