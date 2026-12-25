@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
-(function(){var V='d16b97360d24',rort=false;function B(){return window.BANKV||''}
+(function(){var V='0885743a2e46',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -226,10 +226,12 @@ body.exam #fbfab{bottom:76px;z-index:60}@media (max-width:640px){body.exam #fbfa
 .expause{font-weight:700}
 .extab{width:100%;border-collapse:collapse;margin-bottom:10px}.extab th{text-align:left;font-size:.85rem;padding:8px;border-bottom:2px solid #999}.extab td{padding:8px;border-bottom:1px solid #ddd;cursor:pointer}.extab tr:hover td{background:#f4f7fb}.extab tr.un td:nth-child(2){color:#b45309;font-weight:600}
 .psec{margin:22px 0 8px;font-size:1.05rem;text-transform:uppercase;letter-spacing:.06em;color:#6b6b80}.prec{margin-bottom:18px;border-left:5px solid #7c5cff}.precrow{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}.precl{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:#7c5cff;font-weight:700}.prect{font-size:1.35rem;font-weight:800;margin-top:2px}.precnext{margin-top:10px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}.exchartw{margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:14px}.exchart{display:block;margin:6px 0}
+.expre{margin-bottom:28px}.expre h2{margin-top:0}
+.tlinje{display:flex;flex-wrap:wrap;gap:0 6px;margin:0 0 10px}.tlinje p{margin:0}.tlinje .link{min-height:0;padding:0;font-size:inherit}.cloudst:not([hidden]):not(:empty)+.updl::before{content:"·";margin-right:6px}
 .exgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:14px}.excard{border:1px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer;background:#fff;transition:box-shadow .15s,transform .15s;min-width:0}.excard:hover{box-shadow:0 6px 18px rgba(0,0,0,.08);transform:translateY(-1px)}.exch{display:flex;justify-content:space-between;align-items:center;gap:8px}.exdate{font-size:.85rem;color:#6b6b80}.exlv{font-size:.72rem;padding:2px 10px;border-radius:999px;background:#f1edff;color:#6d4aff;font-weight:600}.exrow1{display:flex;align-items:baseline;gap:10px;margin-top:4px}.extot{font-size:2.1rem;font-weight:800;line-height:1.1}.exdelta{font-size:.78rem;font-weight:700;padding:1px 8px;border-radius:999px}.exdelta.up{color:#15803d;background:#e8f7ee}.exdelta.down{color:#b91c1c;background:#fdecec}.exweak{border-top:1px solid var(--line);margin-top:12px;padding-top:10px;display:flex;flex-direction:column;gap:6px}.exwh{font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:#6b6b80;font-weight:600}.exwr{display:grid;grid-template-columns:minmax(0,1fr) 56px 40px;align-items:center;gap:8px;font-size:.85rem}.exwt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.exwb{height:6px;border-radius:3px;background:#eee;overflow:hidden}.exwb i{display:block;height:100%}.exwr b{text-align:right;font-size:.85rem}.exsee{margin-top:12px;text-align:center;font-weight:600;color:#6d4aff;font-size:.9rem;padding-top:10px;border-top:1px solid var(--line)}
 .exwarn{background:#fff4e5;border:1px solid #f0c27a;border-radius:10px;padding:10px 12px}
 body.exam #app{padding-bottom:110px}
-@media (max-width:640px){.exovc{display:none}.exlv{display:grid;grid-template-columns:1fr 1fr}.exsum{font-size:.8rem!important}.exsum th,.exsum td{padding:6px 3px!important}.exsum th{hyphens:auto;overflow-wrap:anywhere;font-size:.72rem!important}body.exam #app{padding-bottom:110px}.extab td,.extab th{padding:6px 4px}}
+@media (max-width:640px){.exovc{display:none}.exniv{display:grid;grid-template-columns:1fr 1fr}.exsum{font-size:.8rem!important}.exsum th,.exsum td{padding:6px 3px!important}.exsum th{hyphens:auto;overflow-wrap:anywhere;font-size:.72rem!important}body.exam #app{padding-bottom:110px}.extab td,.extab th{padding:6px 4px}}
 .ex6r{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:10px 14px;margin:6px 0;min-height:56px}.ex6r .hint{margin:0}.ex6r[aria-checked=true]{background:#f6f5f9;border-color:#8b84a3}.ex6d{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid #b9b3cb}.ex6r[aria-checked=true] .ex6d{border:6px solid #3b3650}.ex6t{flex:1;min-width:0;display:flex;flex-direction:column}.ex6g{white-space:nowrap}@media (max-width:640px){.ex6v.seg{display:grid;grid-template-columns:1fr 1fr}}.ex6n{background:#f6f5f9;border-radius:12px;padding:12px 14px;margin:12px 0}.ex6n p{margin:0}.ex6n p+p{margin-top:8px}
 .exrow{display:flex;gap:12px;width:100%;align-items:center;margin:4px 0;padding:10px 12px;border-radius:8px}
 .extip{margin:12px 0 4px;padding-left:20px;font-size:.95rem;line-height:1.5}.extip li{margin:4px 0}
@@ -461,8 +463,7 @@ let HOME="tema";function goHome(){if(HOME==="flash"&&window.FLASH)return FLASH.r
 let navTabs=act=>el("div",{class:"seg navtabs",role:"tablist","aria-label":"Side"},[["tema","Lag oppgavesett"],["prog","Min progresjon"],...(window.FLASH?[["flash","Flashkort"]]:[])].map(([k,l])=>el("button",{role:"tab","aria-selected":act===k?"true":"false","aria-pressed":act===k?"true":"false",onclick:()=>{if(act===k)return;k==="flash"?FLASH.render():k==="prog"?renderProgress():renderSetup()},text:l})));
 function pageTop(A,oldBody,act){HOME=act;
   A.append(el("div",{class:"toprow"},el("h1",{text:"Medisinøving"}),emneSwitch()),el("p",{class:"sub",text:"Øv på tidligere UiB-eksamener og oppgaver laget ut fra forelesningene og læringsmålene. Velg tema og start."}));
-  A.append(el("p",{class:"hint cloudst",text:cloudText()}));
-  if(!oldBody)A.append(el("p",{class:"hint updl"},"Siden forbedres hele tiden, ofte etter tilbakemeldinger. ",el("button",{class:"link",onclick:()=>renderUpdates(),text:"Se nyeste oppdateringer"})));
+  A.append(el("div",{class:"tlinje"},el("p",{class:"hint cloudst",text:cloudText()}),oldBody?"":el("p",{class:"hint updl"},el("button",{class:"link",onclick:()=>renderUpdates(),text:"Oppdateringer"}))));
   if(!oldBody&&!window.SHOW_NOTION&&!/github\.io$/.test(location.hostname)&&!sessionStorage.getItem(PFX+"movedx")){const NY="https://medisinuib.github.io/Eksamenstrening/";const tip=el("div",{class:"movedtip"},el("span",{},"💡 Tips: På den nye nettadressen huskes fremdriften din automatisk: ",el("a",{href:NY,target:"_blank",rel:"noopener",text:"medisinuib.github.io/Eksamenstrening"})),el("button",{class:"ghost","aria-label":"Lukk tipset",onclick:()=>{try{sessionStorage.setItem(PFX+"movedx","1")}catch(e){}tip.remove()},text:"✕"}));A.append(tip)}
   {let hid=false;try{hid=!!localStorage.getItem("disclHidden")}catch(e){}if(!hid){const dp=el("div",{class:"hint disclaimer discl"},el("span",{text:"Laget av en medstudent, ikke offisielt fra UiB. Oppgavene fra forelesningene og alle forklaringene er skrevet med hjelp av KI og kan inneholde feil. Ser du noe rart, si fra med 💬-knappen nede til høyre."}),el("button",{class:"ghost","aria-label":"Skjul (teksten står alltid nederst på siden)",title:"Skjul. Teksten står alltid nederst på siden.",onclick:()=>{try{localStorage.setItem("disclHidden","1")}catch(e){}dp.remove()},text:"✕"}));A.append(dp)}}
   if(!oldBody)A.append(navTabs(act));
@@ -700,20 +701,21 @@ function totCard(pool,bset){const M6=EMNE!=="med5",ts=bolkScore(pool);{let sw=0,
       el("div",{class:"pbar sm",style:"width:100%;margin:2px 0 0",title:`Du har gjort ${ts.n} av ${pool.length} oppgaver`},el("i",{style:`width:${100*ts.n/pool.length}%`})),
       el("div",{class:"hint",style:"margin:4px 0 0;font-size:12px",title:M6?"Første forsøk på de 20 siste nye oppgavene i hvert tema. Et tema teller fra 5 gjorte oppgaver, og temaer med mange tidligere eksamensoppgaver teller mest.":"Temaer med minst 5 nye oppgaver gjort teller med i prosenten",text:M6?(tfew?`Prosent vises når 5 temaer teller (${ts.tv} av 5)`:`Basert på ${ts.tv} av ${ts.tn} temaer`):`${ts.tv} av ${ts.tn} temaer vurdert`}),el("div",{class:"bolkgo",text:"Øv →"}));
     return tc}
-function recCard(pool){const M6=EMNE!=="med5",ANDEL=temaAndel(pool);
-   const th=[...new Set(pool.map(b=>b.tema))].map(t=>{const l=pool.filter(b=>b.tema===t);return {t,l,s:pstats(l)}}).filter(x=>!(x.s.done>=3&&x.s.avg>=.85));
+/* hatt = Set med temaene man har hatt undervisning i. Da foreslås bare de. */
+function recCard(pool,hatt){const M6=EMNE!=="med5",ANDEL=temaAndel(pool);
+   const th=[...new Set(pool.map(b=>b.tema))].filter(t=>!hatt||hatt.has(t)).map(t=>{const l=pool.filter(b=>b.tema===t);return {t,l,s:pstats(l)}}).filter(x=>!(x.s.done>=3&&x.s.avg>=.85));
     {const ex=pool.filter(b=>!b.c),oth=ex.filter(b=>!/^(Samfunnsmedisin|Farmakologi)/.test(b.tema)).length||1;
      th.forEach(x=>{const ne=x.l.filter(b=>!b.c).length;x.w=M6?Math.max(.01,ANDEL(x.t)):/^(Samfunnsmedisin|Farmakologi)/.test(x.t)?.15:.7*ne/oth;
       const k=Math.min(x.s.done,3)/3;x.gap=k*(1-(x.s.avg??.5))+(1-k)*.5;x.pri=x.gap*x.w})}
     th.sort((a,b)=>b.pri-a.pri);
     const box=el("div",{class:"card prec"});
-    if(!th.length)box.append(el("div",{class:"precl",text:"Anbefalt nå"}),el("p",{class:"hint",style:"margin:4px 0 0",text:M6?"Du scorer høyt på alle temaene. Øv på alle temaer for å holde det ved like.":"Du scorer høyt på alle temaene. Prøv en prøveeksamen."}));
+    if(!th.length)box.append(el("div",{class:"precl",text:"Anbefalt nå"}),el("p",{class:"hint",style:"margin:4px 0 0",text:M6?hatt?"Du scorer høyt på alle temaene du har hatt. Øv på alle temaer for å holde det ved like.":"Du scorer høyt på alle temaene. Øv på alle temaer for å holde det ved like.":"Du scorer høyt på alle temaene. Prøv en prøveeksamen."}));
     else{const r=th[0],sh=t=>t.replace(/^Tema [\d–-]+: /,"");const go=x=>startOv({kind:"tema",label:`temaet ${x.t}`,make:N=>mixSet(pstats(x.l),N),all:()=>x.l});
       box.append(el("div",{class:"precrow"},el("div",{style:"min-width:0"},el("div",{class:"precl",text:"Anbefalt nå"}),el("div",{class:"prect",text:sh(r.t)}),
           el("div",{class:"hint",style:"margin:2px 0 0"},...(r.s.done?[...(r.s.done<5?[`${r.s.done} oppgaver gjort, for få til å vurdere · `]:[el("span",{style:`color:${pcol(r.s.avg)};font-weight:700`,text:`${Math.round(100*r.s.avg)} % snittscore`}),` på ${r.s.done} oppgaver · `])]:[el("b",{text:"Ikke startet"})," · "]),`${r.l.length} oppgaver i temaet`)),
         el("button",{class:"primary",onclick:()=>go(r),text:"Øv på dette"})),
         th.length>1?el("div",{class:"precnext"},el("span",{class:"hint",text:"Deretter: "}),...th.slice(1,3).map(x=>el("button",{class:"link",onclick:()=>go(x),text:`${sh(x.t)} (${!x.s.done?"ikke startet":x.s.done<5?"få oppgaver":Math.round(100*x.s.avg)+" %"})`}))):"",
-        el("p",{class:"hint",style:"margin:8px 0 0;font-size:12px",text:M6?"Valgt ut fra hvor mange tidligere eksamensoppgaver temaet har, og hvor godt du kan det. Temaer du ikke har startet på er også med.":"Valgt ut fra hvor mye temaet teller på eksamen og hvor godt du kan det. Temaer du ikke har startet på er også med."}))}    return box}
+        el("p",{class:"hint",style:"margin:8px 0 0;font-size:12px",text:M6?"Valgt blant temaene dere har hatt undervisning i, ut fra hvor mange tidligere eksamensoppgaver temaet har, og hvor godt du kan det. Temaer du ikke har øvd på, er også med.":"Valgt ut fra hvor mye temaet teller på eksamen og hvor godt du kan det. Temaer du ikke har startet på er også med."}))}    return box}
 function renderProgress(){
   setFab("Min progresjon","Annet",false,"Gi tilbakemelding");
   const PS="begge";
@@ -732,8 +734,10 @@ function renderProgress(){
   {const fc=M6?null:firstChart(),tc=totCard(pool,bset);
     if(M6){row6=el("div",{class:"phoyre"});app.append(el("div",{class:"prow2"},tc,row6))}
     else app.append(el("div",{class:"prow2"+(fc?"":" solo")},tc,fc||""),top)}
-  (row6||app).append(recCard(pool));if(row6){const fc=firstChart(true);if(fc)row6.append(fc)}
-  app.append(examSection());
+  if(!row6)app.append(recCard(pool));else if(window.FANER&&FANER.halvveis())row6.append(FANER.anbefalt(pool));if(row6){const fc=firstChart(true);if(fc)row6.append(fc)}
+  /* i første del av semesteret er plassen til høyre ledig, og da ligger eksamensforsøkene der */
+  const forsok=examSection();(row6&&!row6.children.length?row6:app).append(forsok);
+  if(M6&&window.OSKE&&OSKE.forsok)OSKE.forsok(forsok);
   requestAnimationFrame(()=>{const a=app.querySelector(".pact button:not(#exbtn)"),b=document.getElementById("exbtn");if(a&&b){b.style.width=a.offsetWidth+"px";b.style.minHeight=a.offsetHeight+"px";b.style.minWidth="0"}});
   const themes=[...new Set(pool.map(b=>b.tema))];
   const st={};themes.forEach(t=>st[t]=pstats(pool.filter(b=>b.tema===t)));
@@ -1218,7 +1222,7 @@ const REPSTED=EMNE==="med5"?"øverst på «Øv»":"på «I dag»"; /* hvor «Rep
 /* ---------- eksamensmodus ---------- */
 /* tilbake til siden man kom fra (struktur.js), ellers til Min progresjon */
 const exHome=()=>window.STRUKTUR&&HOME!=="tema"?goHome():renderProgress(),exTil=()=>window.STRUKTUR&&HOME!=="prog"&&HOME!=="tema";
-const exForside=(t,...k)=>{if(window.STRUKTUR&&STRUKTUR.eksSide(...k))return;app.replaceChildren(el("button",{class:"link",onclick:()=>exHome(),text:"← Tilbake"}),el("h1",{text:t}),...k)};
+const exForside=(t,...K)=>{const k=K.filter(Boolean);if(window.STRUKTUR&&STRUKTUR.eksSide(...k))return;app.replaceChildren(el("button",{class:"link",onclick:()=>exHome(),text:"← Tilbake"}),el("h1",{text:t}),...k)};
 const EXL={lett:{n:"Grunnleggende",g:.2,reuse:.3,mix:[1,0,0],tip:"Ca. 30 % gjengangere og 30 % oppgaver du har gjort før, resten nye grunnleggende oppgaver."},
   middels:{n:"Middels",g:.17,reuse:.2,mix:[.6,.4,0],tip:"Ca. 25 % gjengangere og 20 % oppgaver du har gjort før, resten en blanding av grunnleggende og middels vanskelige."},
   vanskelig:{n:"Vanskelig",g:.08,reuse:.15,mix:[.34,.33,.33],tip:"Ca. 15 % gjengangere og 15 % oppgaver du har gjort før, resten grunnleggende, middels og vanskelige."},
@@ -1274,20 +1278,26 @@ function exSave(){store.set("examCur",EX)}
 /* fjern oppgaver som er tatt ut av banken fra et lagret forsøk, så det ikke krasjer */
 function exClean(){if(!EX||!Array.isArray(EX.ids)||!shared.size)return;EX.ans=EX.ans||{};EX.pts=EX.pts||{};const n=EX.ids.length;EX.ids=EX.ids.filter(id=>shared.has(id));if(EX.ids.length!==n){EX.i=Math.min(EX.i||0,EX.ids.length);if(EX.gi){const sa=EX.ids.filter(id=>shared.get(id).type!=="Flervalg");EX.gi=Math.min(EX.gi,sa.length)}exSave()}}
 function exQ(id){const s=shared.get(id);return {...s,max:exPts(s)}}
+/* legger bort forsøket som pågår. Det kan hentes tilbake når man ikke har et annet forsøk i gang. */
+function exLeggBort(){const d={...EX};if(!d.submitted&&!d.paused)d.paused=Date.now();store.set("examDiscarded",d);EX=null;store.set("examCur",null)}
+/* starter et nytt forsøk. Pågår det et annet, må man trykke to ganger. */
+function exNytt(b,lag){if(EX&&!EX.graded){if(!toTrykk(b,"Forkast det påbegynte og start? Trykk igjen"))return;exLeggBort()}lag();exSave();exShow()}
 function renderExamStart(){exClean();
   keyH=null;setFab("Eksamensmodus","Annet",false,"Gi tilbakemelding");
   const disc=EX?null:store.get("examDiscarded",null);
-  if(disc&&Array.isArray(disc.ids)){exForside("Eksamensmodus",el("div",{class:"card"},el("h2",{text:"Du forkastet et eksamensforsøk"}),el("p",{text:`Forsøket fra ${new Date(disc.start).toLocaleString("no",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"})} kan hentes tilbake. Tiden står stille til du fortsetter.`}),
-    el("div",{class:"actions"},el("button",{onclick:()=>{store.set("examDiscarded",null);renderExamStart()},text:"Nei, start et nytt"}),el("button",{class:"primary",onclick:()=>{EX=disc;exSave();store.set("examDiscarded",null);renderExamStart()},text:"Hent tilbake forsøket"}))));return}
-  if(EX&&!EX.graded){const c=el("div",{class:"card"},el("h2",{text:"Du har et påbegynt eksamensforsøk"}),el("p",{text:`${EX.tid?"":"Nivå: "}${exName(EX)}. ${EX.submitted?"Levert, men ikke rettet ferdig.":EX.paused?`Satt på pause med ${exFmt(exLeft())} igjen.`:exLeft()>0?"Tiden går fortsatt.":"Tiden er ute. Trykk «Fortsett» for å levere og rette."}`}),
-      el("div",{class:"actions"},el("button",{onclick:e=>{const b=e.currentTarget;if(!toTrykk(b,"Sikker? Trykk igjen for å forkaste")){b.style.borderColor="#c62828";b.style.color="#c62828";return}const d={...EX};if(!d.submitted&&!d.paused)d.paused=Date.now();store.set("examDiscarded",d);EX=null;store.set("examCur",null);renderExamStart()},text:"Forkast forsøket"}),el("button",{class:"primary",onclick:()=>EX.submitted?exGrade():exResume(),text:"Fortsett"})));
-    exForside("Eksamensmodus",c);return}
+  /* et forsøk som pågår eller er forkastet, ligger øverst. Resten av siden vises under som vanlig. */
+  let pre=null;const paa=EX&&!EX.graded;
+  if(disc&&Array.isArray(disc.ids))pre=el("div",{class:"card expre"},el("h2",{text:"Du forkastet et eksamensforsøk"}),el("p",{text:`Forsøket fra ${new Date(disc.start).toLocaleString("no",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"})} kan hentes tilbake. Tiden står stille til du fortsetter.`}),
+    el("div",{class:"actions"},el("button",{onclick:e=>{if(!toTrykk(e.currentTarget,"Sikker? Trykk igjen for å slette"))return;store.set("examDiscarded",null);renderExamStart()},text:"Slett forsøket"}),el("button",{class:"primary",onclick:()=>{EX=disc;exSave();store.set("examDiscarded",null);renderExamStart()},text:"Hent tilbake forsøket"})));
+  if(paa)pre=el("div",{class:"card expre"},el("h2",{text:"Du har et påbegynt eksamensforsøk"}),el("p",{text:`${EX.tid?"":"Nivå: "}${exName(EX)}. ${EX.submitted?"Levert, men ikke rettet ferdig.":EX.paused?`Satt på pause med ${exFmt(exLeft())} igjen.`:exLeft()>0?"Tiden går fortsatt.":"Tiden er ute. Trykk «Fortsett» for å levere og rette."}`}),
+      el("div",{class:"actions"},el("button",{onclick:e=>{const b=e.currentTarget;if(!toTrykk(b,"Sikker? Trykk igjen for å forkaste")){b.style.borderColor="#c62828";b.style.color="#c62828";return}exLeggBort();renderExamStart()},text:"Forkast forsøket"}),el("button",{class:"primary",onclick:()=>EX.submitted?exGrade():exResume(),text:"Fortsett"})));
+  renderExamStart.pre=pre;
   if(EX6)return renderExam6();
   let lv=renderExamStart.lv||"middels";
-  const seg=el("div",{class:"seg exlv",role:"group"});
+  const seg=el("div",{class:"seg exniv",role:"group"});
   const paint=()=>{seg.replaceChildren(...Object.keys(EXL).map(k=>el("button",{"aria-pressed":lv===k?"true":"false",onclick:()=>{lv=renderExamStart.lv=k;paint()},text:EXL[k].n})))};
   const tip=el("ul",{class:"extip"},...Object.keys(EXL).map(k=>el("li",{},el("b",{text:EXL[k].n+": "}),EXL[k].tip)));paint();
-  exForside("Nytt eksamensforsøk",
+  exForside("Nytt eksamensforsøk",renderExamStart.pre,
     el("div",{class:"card"},
       el("p",{text:"En prøveeksamen satt sammen som forventet MED5-eksamen: ca. 120 poeng, minst 70 % kortsvar, 30 % farmakologi og samfunnsmedisin og 70 % grunnkurs klinikk og propedeutikk. Oppgavene trekkes på tvers av temaer, og oppgaver vi er usikre på om er pensum er ikke med."}),
       el("p",{text:"Du har 4 timer. Du får ikke se fasit underveis. Når du leverer, retter du kortsvarene selv mot fasiten (flervalg rettes automatisk). Til slutt får du en oversikt over hvordan du gjorde det i hvert tema. Forsøket lagres i nettleseren. Tiden går selv om du lukker siden, så trykk «⏸ Pause og gå ut» (øverst til høyre) hvis du vil fortsette senere. Da stopper tiden."}),
@@ -1296,7 +1306,7 @@ function renderExamStart(){exClean();
       el("ol",{class:"extip",style:"margin-top:4px"},BOLK.map(B=>el("li",{},el("b",{text:B.n})))),
       el("h3",{text:"Vanskelighetsgrad"}),seg,tip,
       el("p",{class:"hint",text:"Slik har vi vurdert vanskelighetsgraden: Flervalg regnes som grunnleggende. Kortsvar regnes som grunnleggende når de gir få poeng (1–2) og har kort oppgavetekst, middels når de gir opptil 3 poeng, og vanskelige når de gir flere poeng eller har lang kasuistikk. Oppgaver fra MED7- og MED8-eksamener regnes ett hakk vanskeligere, og gjengangere ett hakk lettere. Blant oppgavene du har gjort før, velges de du svarte feil på først."}),
-      el("div",{class:"actions"},el("button",{class:"primary",onclick:()=>{const ids=exBuild(lv);store.set("examDiscarded",null);EX={level:lv,start:Date.now(),deadline:Date.now()+EXH,ids,ans:{},i:0,pts:{}};exSave();exShow()},text:"Neste →"}))));
+      el("div",{class:"actions"},el("button",{class:"primary",onclick:e=>exNytt(e.currentTarget,()=>{EX={level:lv,start:Date.now(),deadline:Date.now()+EXH,ids:exBuild(lv),ans:{},i:0,pts:{}}}),text:"Neste →"}))));
   window.scrollTo(0,0);
 }
 /* ---------- eksamensmodus i MED6: tidligere eksamener og egen prøveeksamen ----------
@@ -1324,7 +1334,7 @@ function ex6Tip(lv,ks){const [g,o,r]=(EX6TIP[lv]||EX6TIP.middels)[ks];
   return (g?`Ca. ${g} % gjengangere. `:"Ingen gjengangere, fordi alle gjengangerne er flervalg. ")+r+(o?` Når du har øvd en del, er ca. ${o} % oppgaver du har gjort før.`:" Du får helst bare oppgaver du ikke har gjort før.")}
 function renderExam6(){
   const Z=EX6S,redo=()=>{const y=window.scrollY;renderExam6();window.scrollTo(0,y)};
-  const start=(x,min)=>{store.set("examDiscarded",null);const t=Date.now();EX={level:"middels",...x,start:t,deadline:t+min*60e3,ans:{},i:0,pts:{},bv:1};Z.extra=null;exSave();exShow()};
+  const start=(e,lag,min)=>exNytt(e.currentTarget,()=>{const t=Date.now();EX={level:"middels",...lag(),start:t,deadline:t+min*60e3,ans:{},i:0,pts:{},bv:1};Z.extra=null});
   const seg=(lab,o,v,f)=>el("div",{class:"seg"+(o.length>3?" ex6v":""),role:"group","aria-label":lab},o.map(([k,t])=>el("button",{"aria-pressed":v===k?"true":"false",onclick:()=>{f(k);redo()},text:t})));
   const c=el("div",{class:"card"},seg("Type eksamen",[["tid","Tidligere eksamen"],["lag","Lag prøveeksamen"]],Z.tab,k=>Z.tab=k));
   const rules=el("p",{class:"hint",style:"margin:16px 0 0",text:"Du ser ikke fasit underveis. Etterpå rettes flervalg automatisk, og du retter kortsvarene selv mot fasiten. Trykk «Pause og gå ut» hvis du vil stoppe tiden og fortsette senere."});
@@ -1341,16 +1351,16 @@ function renderExam6(){
         el("p",{},el("b",{text:"Nye temaer som mangler eller nesten ikke er med: "}),"nefrologi, urologi, endokrinologi, hematologi, småkirurgi og plastikkirurgi, og patologi."),
         full?null:el("p",{},`${tot-ids.length} av oppgavene er ikke lagt inn på siden ennå. Tiden er kortet ned tilsvarende.`)),
       el("label",{class:"toggle"},el("input",{type:"checkbox",checked:!!Z.extra,onchange:e=>{Z.extra=e.target.checked?ex6Extra(ids):null;redo()}}),el("span",{},"Legg til 15 oppgaver fra de nye temaene ",el("span",{class:"hint",text:"(du får mer tid)"}))),
-      rules,el("div",{class:"actions",style:"align-items:center"},el("span",{class:"hint",style:"margin:0 auto 0 0"},"Tid: ",el("b",{text:ex6T(min)})),el("button",{class:"primary",onclick:()=>start({tid:Z.tid,ids:[...ids,...(Z.extra||[])]},min),text:"Start eksamen →"})));
+      rules,el("div",{class:"actions",style:"align-items:center"},el("span",{class:"hint",style:"margin:0 auto 0 0"},"Tid: ",el("b",{text:ex6T(min)})),el("button",{class:"primary",onclick:e=>start(e,()=>({tid:Z.tid,ids:[...ids,...(Z.extra||[])]}),min),text:"Start eksamen →"})));
   }else{
     const lv=renderExamStart.lv||"middels";
     c.append(el("p",{style:"margin:16px 0 0",text:"En ny prøveeksamen på omtrent 128 poeng, like mange som våren 2026, med oppgaver fra alle MED6-temaene, også de nye. Temaer med mange tidligere eksamensoppgaver får flest poeng. Oppgaver merket «Usikkert pensum» er ikke med."}),
       el("h3",{style:"margin:20px 0 8px",text:"Andel kortsvar"}),seg("Andel kortsvar",[[50,"50 %"],[75,"75 %"],[100,"100 %"]],Z.ks,k=>Z.ks=k),
       el("p",{class:"hint",style:"margin:8px 0 0"},"En komité ved UiB foreslo i mars 2026 minst 50 % kortsvar på alle skriftlige eksamener (",el("a",{href:"https://ekstern.filer.uib.no/mofa/studie/Medisin/PUM%20sakspapir/2026/Saksliste%20PUM%2011.03.26%20samlet.pdf",target:"_blank",rel:"noopener",text:"saksliste, sak 8/26"}),"). Andelen for MED6 er ikke oppgitt. Våren 2026 ga kortsvar 58 av 128 poeng."),
       el("h3",{style:"margin:20px 0 8px",text:"Vanskelighetsgrad"}),seg("Vanskelighetsgrad",Object.keys(EXL).map(k=>[k,EXL[k].n]),lv,k=>renderExamStart.lv=k),el("p",{class:"hint ex6tip",style:"margin:8px 0 0",text:ex6Tip(lv,Z.ks)}),
-      rules,el("div",{class:"actions",style:"align-items:center"},el("span",{class:"hint",style:"margin:0 auto 0 0"},"Tid: ",el("b",{text:"5 timer"})),el("button",{class:"primary",onclick:()=>start({level:lv,ks:Z.ks,ids:exBuild(lv,Z.ks)},300),text:"Start prøveeksamen →"})));
+      rules,el("div",{class:"actions",style:"align-items:center"},el("span",{class:"hint",style:"margin:0 auto 0 0"},"Tid: ",el("b",{text:"5 timer"})),el("button",{class:"primary",onclick:e=>start(e,()=>({level:lv,ks:Z.ks,ids:exBuild(lv,Z.ks)}),300),text:"Start prøveeksamen →"})));
   }
-  exForside("Nytt eksamensforsøk",c);window.scrollTo(0,0)}
+  exForside("Nytt eksamensforsøk",renderExamStart.pre,c);window.scrollTo(0,0)}
 function exLeft(){return Math.max(0,EX.deadline-(EX.paused||Date.now()))}
 function exPause(){if(!EX.paused){EX.paused=Date.now();exSave()}clearInterval(exShow.t);exPaused()}
 function exResume(){exClean();if(EX.paused){EX.deadline+=Date.now()-EX.paused;delete EX.paused;exSave()}exShow()}
@@ -4008,7 +4018,7 @@ function blockers(){const out=[],w=document.createTreeWalker(app,NodeFilter.SHOW
 function findSpot(){
   const W=42,H=28,vw=document.documentElement.clientWidth,x0=vw/2+Math.min(760,vw)/2-32-W;
   const boxes=[...app.querySelectorAll(".card,.pcard,.excard")].filter(e=>e.offsetParent&&e.offsetWidth>160).slice(0,14);
-  /* Rekkefølge: oppå en boks, på streken under underfanene, ved siden av fanene. Tittelen er siste utvei. */
+  /* Rekkefølge: oppå en boks, på streken under underfanene, ved siden av fanene. Er det ikke ledig plass noe sted, vises ikke dyret på denne siden. */
   let bl=null;
   const sub=app.querySelector(".lk-sub"),tabs=app.querySelector(".navtabs"),egen=sub&&app.querySelector(".wg");
   const at=(x,y,card)=>({x:Math.round(x+scrollX),y:Math.floor(y+scrollY),card});
@@ -4022,9 +4032,8 @@ function findSpot(){
   /* egne faner: boksene ligger tett, så streken først */
   const spot=egen?paaStrek()||paaKort():paaKort()||paaStrek();
   if(spot)return spot;
-  if(tabs){const r=tabs.getBoundingClientRect(),x=r.right+14,y=r.bottom-H;if(x+W<vw-4&&free(blockers().filter(q=>q.right>r.right+1),x,y))return at(x,y,null)}
-  const h=app.querySelector(".toprow h1"),g=document.createRange();g.selectNodeContents(h);const t=g.getBoundingClientRect();
-  return at(Math.max(vw/2-21,t.right+4),t.top+(t.height-H)/2,null)}
+  if(tabs&&getComputedStyle(tabs).position!=="fixed"){const r=tabs.getBoundingClientRect(),x=r.right+14,y=r.bottom-H;if(x+W<vw-4&&free(blockers().filter(q=>q.right>r.right+1),x,y))return at(x,y,null)}
+  return null}
 let petCard=null,petPos=null,petPage="",lost=0;
 function placePet(){
   const tab=app.querySelector(".navtabs [aria-selected=true]");
@@ -4035,7 +4044,8 @@ function placePet(){
   if(loading&&pet&&Date.now()-lost<1500){later();return}
   if(loading&&pet&&!lost){lost=Date.now();later();return}
   lost=0;
-  const s=findSpot(),key=C.art+s.x+","+s.y;petCard=s.card;
+  const s=findSpot();if(!s){hidePet();return}
+  const key=C.art+s.x+","+s.y;petCard=s.card;
   if(key===petKey&&pet){petPage=page;return}
   const from=pet&&pet.dataset.art===C.art?petPos:null;stopWalk();
   if(!pet||pet.dataset.art!==C.art){if(pet)pet.remove();pet=mk("button",{class:"tv-pet","aria-label":ART[C.art].navn+": trykk for en hilsen","data-tvkeep":"",onclick:speak,onmouseenter:()=>{if(!bubble)speak()}},animal(C.art,2));pet.dataset.art=C.art;document.body.append(pet)}
@@ -4212,6 +4222,9 @@ const link=(t,f,c)=>el("button",{class:"link"+(c?" "+c:""),onclick:f,text:t});
 const top=()=>scrollTo(0,0);
 /* bildet på en side av kortet. mini = lite bilde i lister */
 const bilde=(id,side,mini,alene)=>id?BILDER.lag(id,mini?{class:"bi-mini",alt:"Bilde på "+side}:{class:"fk-img"+(alene?" alene":""),alt:"Bilde på "+side,tabindex:"0",role:"button",title:"Vis bildet større"}):"";
+/* egne, enkle tegninger til kort der ordene alene er vanskelige å se for seg. Vises på baksiden. */
+const TEGN={spondylolyse:["En ryggvirvel sett ovenfra. Det er en spalte i virvelbuen på den ene siden.",`<svg viewBox="0 0 420 290" role="img"><g fill="#f3e6cf" stroke="#6b5a3e" stroke-width="2.5" stroke-linejoin="round"><path d="M135 62c0-34 32-48 75-48s75 14 75 48c0 30-14 50-30 54-16 4-74 4-90 0-16-4-30-24-30-54z"/><path d="M165 112c-6 14-8 22-10 30l-50 4c-10 1-12 16-2 18l54 6c6 14 20 26 38 34l4 52c1 10 21 10 22 0l4-52c10-5 18-10 24-16l-18-17c-6 5-13 8-21 8-24 0-38-16-38-36 0-11 3-21 8-28z"/><path d="M255 112c6 14 8 22 10 30l50 4c10 1 12 16 2 18l-54 6c-1 3-3 6-5 9l-18-17c5-6 8-13 8-19 0-11-3-21-8-28z"/></g><path d="M236 178l20 18" stroke="#b3261e" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 8"/><g fill="none" stroke="#6b6780" stroke-width="1.5"><path d="M262 193l46 30"/><path d="M178 196l-46 26"/></g><g font-size="16" font-family="inherit" fill="#2a2438"><text x="210" y="62" text-anchor="middle">Virvellegeme</text><text x="210" y="142" text-anchor="middle" font-size="12">Ryggmargs-</text><text x="210" y="157" text-anchor="middle" font-size="12">kanal</text><text x="126" y="238" text-anchor="end">Virvelbue</text><text x="314" y="236" font-weight="700" fill="#b3261e">Spalte</text></g></svg>`]};
+const tegning=c=>{const T=c.id&&c.id[0]==="o"&&TEGN[c.f.toLowerCase()];if(!T)return "";const f=el("figure",{class:"fk-tegn"});f.innerHTML=T[1];f.firstChild.setAttribute("aria-label",T[0]);f.append(el("figcaption",{class:"hint",text:"Sett ovenfra. Forenklet tegning."}));return f};
 const rad=c=>[el("b",{},c.f,bilde(c.fi,"forsiden",true)),el("span",{},c.b,bilde(c.bi,"baksiden",true))];
 const back=(t,f)=>el("button",{class:"link fk-back",onclick:f,text:"← "+t});
 const input=(id,label,a)=>[el("label",{class:"f",for:id,text:label}),el(a.rows?"textarea":"input",{id,...a})];
@@ -4220,7 +4233,7 @@ const input=(id,label,a)=>[el("label",{class:"f",for:id,text:label}),el(a.rows?"
 function session(){saveSess();const c=R.queue[0],n=R.cards.length,r=D.rep.get(c.id);
   setFab("Flashkort: "+(c.id[0]==="o"?c.f:"egne kort"),"Annet",false,"Gi tilbakemelding");
   const card=el("div",{class:"card fk-card"+(R.open?" open":"")+(c.fi&&c.bi?" to-bi":""),tabindex:"-1"},el("div",{class:"hint fk-fra",text:c.fra===R.title?"":c.fra}),
-    el("div",{class:"fk-f"+(c.f.length>90?" lang":"")},c.f,bilde(c.fi,"forsiden",false,!c.f)),R.open?el("div",{class:"fk-b"+(c.b.length>260?" lang":"")},c.b,bilde(c.bi,"baksiden",false,!c.b)):"",
+    el("div",{class:"fk-f"+(c.f.length>90?" lang":"")},c.f,bilde(c.fi,"forsiden",false,!c.f)),R.open?el("div",{class:"fk-b"+(c.b.length>260?" lang":"")},c.b,bilde(c.bi,"baksiden",false,!c.b),tegning(c)):"",
     c.id[0]==="o"?el("button",{class:"link fk-kan",title:"Ta bort kortet for godt. Du kan hente det tilbake under Ordlista.",onclick:e=>{e.stopPropagation();knew()},},"Kan fra før",el("span",{class:"fk-kan2",text:" (kommer ikke igjen)"})):"");
   if(!R.open)card.addEventListener("click",flip);
   const p=k=>om(plan(r,k).due-dayNo());
@@ -4248,7 +4261,7 @@ function leave(){R=null;clearSess();["prog","idag","fl"].includes(HOME)?goHome()
 function result(){clearSess();const n=R.first.size,k=[...R.first.values()].filter(Boolean).length,m=[...R.miss.values()],T=R.title,G=R.get,rest=G().filter(c=>isDue(c)||isNew(c)).length;
   setFab("Flashkort","Annet",false,"Gi tilbakemelding");
   app.replaceChildren(el("div",{class:"fk"},el("div",{class:"card"},el("div",{class:"hint",text:T}),el("h1",{text:`Du kunne ${k} av ${n}`}),
-    el("p",{class:"hint",text:m.length?"Kortene du ikke kunne, kommer igjen først. De andre kommer igjen om noen dager.":"Kortene kommer igjen om noen dager, så du husker dem lenge."}),
+    el("p",{class:"hint",text:m.length?k?"Kortene du bommet på, kommer igjen i morgen. Resten kommer om noen dager.":"Kortene du bommet på, kommer igjen i morgen.":"Kortene kommer igjen om noen dager, så du husker dem lenge."}),
     el("div",{class:"row fk-knapper"},rest?el("button",{class:"fk-hoved",onclick:()=>{start(T,G);top()},text:rest>=per?`${nk(per)} til`:`Fortsett med ${nk(rest)}`}):"",el("button",{onclick:leave,text:"Ferdig"}))),
     m.length?[el("h2",{text:"Disse kunne du ikke"}),list(m)]:""));top()}
 const list=L=>el("div",{class:"fk-list"},L.map(c=>el("div",{class:"fk-li"},rad(c))));
@@ -4500,7 +4513,7 @@ document.head.append(el("style",{text:`
 .fk-valg{position:absolute;right:66px;top:50%;transform:translateY(-50%);display:flex;gap:4px}.fk-valg .fk-se{position:static;transform:none}.fk-row:focus-within .fk-valg .fk-se{opacity:1}.fk-egen .fk-go{padding-right:290px}
 .fk-endre{font-style:normal;justify-self:end;color:var(--muted);font-size:.88rem;opacity:0}.fk-eg:hover .fk-endre,.fk-eg:focus-visible .fk-endre{opacity:1}
 @media (hover:none),(pointer:coarse){.fk-endre,.fk-se,.fk-ov,.fk-ord .fk-kan{opacity:1!important}}
-.fk-knapper{margin:14px 0 6px}.fk-back{padding:0;margin-bottom:4px}
+.fk-tegn{margin:14px auto 0;max-width:340px}.fk-tegn svg{display:block;width:100%;height:auto}.fk-tegn figcaption{text-align:center;margin:4px 0 0}.fk-knapper{margin:14px 0 6px}.fk-back{padding:0;margin-bottom:4px}
 .fk-top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin-bottom:8px}.fk-top>:first-child{justify-self:start;padding-left:0}.fk-top>:last-child{justify-self:end}.fk-top .hint{text-align:center;margin:0}
 .fk-n{margin:6px 0 10px;text-align:center}
 .fk-card{min-height:300px;padding:44px 26px 30px;position:relative;display:flex;flex-direction:column;justify-content:center;gap:22px;text-align:center;cursor:pointer;outline:none}.fk-card.open{cursor:auto}
@@ -4815,7 +4828,7 @@ async function blandet(){if(!P6){const p=pool();return kort("Blandet øving",el(
 const varme=()=>pool().filter(b=>/^Eksamen MED5/.test(b.kilde||""));
 const ovVarm=()=>{const p=varme();startOv({kind:"lek",label:"oppvarmingen fra MED5",make:N=>mixTotal(totSets(p),N),all:()=>p})};
 function oppvarm(){const p=varme(),alle=pool();return kort("Oppvarming fra MED5",el("b",{class:"wg-h",text:"Frisk opp det du har hatt"}),hint(`${p.length} oppgaver fra tidligere MED5-eksamener, om temaer du møter igjen i MED6.`),
-  p.length?el("button",{class:"primary",onclick:ovVarm,text:`Øv på ${Math.min(15,p.length)}`}):"",el("button",{class:"link wg-l wg-bl",onclick:()=>startOv({kind:"total",label:"alle temaer",make:N=>mixTotal(totSets(alle),N),all:()=>alle}),text:"Øv heller på hele pensum"}))}
+  p.length?el("button",{class:"primary",onclick:ovVarm,text:`Øv på ${Math.min(15,p.length)}`}):"",el("button",{class:"link wg-l wg-bl wg-hj",onclick:()=>startOv({kind:"total",label:"alle temaer",make:N=>mixTotal(totSets(alle),N),all:()=>alle}),text:"Øv heller på hele pensum"}))}
 /* neste uke med undervisning: ordene, og noen få oppgaver å prøve seg på før timene */
 async function nesteuke(v){const T=L.todayStr(),W=L.weekKey(T),F=v.filter(it=>it.count),naa=F.find(it=>L.weekKey(it.d)>W),forst=foerStart(),k=forst?F.find(it=>it.d>=T):naa,navn=forst?"Oppvarming til første uke":"Oppvarming til neste uke";if(!k)return kort(navn,hint("Ingen flere uker med undervisning."));
   const w=L.weekKey(k.d),l=F.filter(it=>L.weekKey(it.d)===w),ds=[...new Set(l.flatMap(it=>it.ds))],ids=new Set(pool().map(b=>b.id)),q=[...new Set(l.flatMap(it=>it.q))].filter(b=>ids.has(b.id)),uke=`uke ${L.isoWeek(L.D(w))}`;
@@ -4886,6 +4899,10 @@ function huskEks(v){const D=new Map(v.filter(it=>it.k==="Eksamen").map(it=>[it.d
 const foerStart=()=>P6&&(store.get("undv",[])[0]||"")>L.nowStr().slice(0,16);
 /* «Oppvarming til neste uke» ligger på «Oversikt» fra torsdag til søndag, så lenge det er mer undervisning */
 const ukeSlutt=()=>{const T=L.todayStr(),s=store.get("undv",[])[1];return !!s&&L.weekKey(s)>L.weekKey(T)&&[0,4,5,6].includes(L.D(T).getDay())};
+/* «Anbefalt nå» vises fra midten av undervisningen i semesteret, og foreslår bare temaer man har hatt */
+const halvveis=()=>{const u=store.get("undv",[]);if(!P6||!u[1]){if(P6)L.items().then(v=>v&&huskEks(v)).catch(()=>{});return false}return L.D(L.todayStr())>=(+L.D(u[0].slice(0,10))+ +L.D(u[1]))/2};
+function anbefalt(p){const b=el("div",{class:"card prec"},el("div",{class:"precl",text:"Anbefalt nå"}),el("p",{class:"hint",text:"Henter …"}));
+  L.hatt().then(h=>{const n=recCard(p,h?new Set(h.map(q=>q.tema)):null);b.replaceChildren(...n.childNodes)}).catch(()=>b.remove());return b}
 const nesteEks=()=>{const T=L.todayStr(),e=store.get("eksd",[]).filter(x=>x[0]>=T)[0];return e?{d:e[0],oske:e[1]==="OSKE",om:Math.round((L.D(e[0])-L.D(T))/864e5)}:null};
 /* «I semesteret» eller «Før eksamen»: brukeren velger. Etter siste eksamen vises semesteret igjen. */
 const foer=()=>P6&&store.get("visning","sem")==="eks"&&(!store.get("eksd",[]).length||!!nesteEks());
@@ -5022,11 +5039,11 @@ const W=[ /* type, navn, bred fra start, lag, finnes, gruppe */
   ["idag","Forelesninger i dag",0,L&&tp(idag,true),P6,"Timeplan og forelesninger"],["timeplan","Neste undervisningsdag",0,L&&tp(neste,true),P6],["uke","Timeplan hele uka",1,L&&tp(uka,true),P6],["eksamen","Dager til eksamen",0,L&&tp(eksamen),P6],
   ["kryss","Forelesninger krysset av",0,L&&tp(kryss,true),P6],["igjen","Ikke krysset av ennå",0,L&&tp(igjen,true),P6],["notater","Siste notater",0,L&&tp(notater),P6],
   ["ovalt","Blandet øving",0,blandet,true,"Oppgaver"],["repeter","Repeter",0,repeter,true],["oppvarm","Oppvarming fra MED5",0,oppvarm,P6],["nesteuke","Oppvarming til neste uke",0,L&&tp(nesteuke),P6],["okta","Forslag til økt",1,okta,true],["fortsett","Fortsett der du slapp",0,fortsett,true],["bommet","Øv på feil",0,bommet,true],["svakest","Svakeste temaer",0,svakest,true],["uketall","Oppgaver siste sju dager",0,uketall,true],
-  ["total","Totalprosent",0,()=>{const p=pool();return totCard(p,totSets(p))},true],["anbefalt","Anbefalt nå",0,()=>recCard(pool()),true],
+  ["total","Totalprosent",0,()=>{const p=pool();return totCard(p,totSets(p))},true],["anbefalt","Anbefalt nå",0,()=>!P6?recCard(pool()):halvveis()?anbefalt(pool()):kort("Anbefalt nå",hint("Kommer fra midten av semesteret, når dere har hatt mer undervisning.")),true,0,()=>P6&&!halvveis()],
   ["graf","Graf over nye oppgaver",1,()=>firstChart()||kort("Andel riktig på nye oppgaver",hint("Grafen kommer når du har øvd på nye oppgaver i tre ulike dager.")),true],
   ["sirkel","Sirkeldiagram over temaer",0,sirkel,true],["alle","Alle temaer",1,alle,true],["forsok","Mine eksamensforsøk",0,forsok,true],
   ["flash","Flashkort",0,flash,!!window.FLASH,P6?"Flashkort og spill":"Flashkort"],["flashhist","Flashkort per dag",1,flashhist,!!window.FLASH],
-  ["gjett","Dagens pasient",0,()=>GJETT.widget(kort),P6],
+  ["runde","Dagens runde",0,()=>SPILL.widget(kort,lenke),P6] /* spill.js lastes etter denne filen */,["gjett","Dagens pasient",0,()=>GJETT.widget(kort),P6],
   ["oppslag",P6?"Oppslag":"Ordbok",0,oppslag,!!O,"Oppslag"],["sok","Søk",0,sok,!!O],["dagens","Dagens ord",0,dagens,!!window.FLASH]
   ,["skift","Før eksamen",1,skift,P6,0,()=>true],["velkommen","Velkommen",1,velkommen,P6,0,()=>true],["borte","Velkommen tilbake",1,borte,P6,0,()=>true],["rekke","Rekka di",0,rekke,true,0,()=>!RK().paa]
 ].filter(w=>w[4]).map(([t,navn,b,lag,,gr,skjult])=>({t,navn,b,lag,gr,skjult}));
@@ -5040,10 +5057,10 @@ const naa=()=>store.get("lsub",P6?"lek":"oppg");
 let fraTil=false;
 function til(sub){store.set("lsub",sub);if(P6)L.sub(sub);fraTil=true;IDAG()?idagSide():renderProgress();fraTil=false}
 /* «I dag» (struktur.js): oversikten er en fast side med de samme boksene, og egne faner ligger ved siden av */
-const std=()=>{if(erNy())return {id:"std",n:"Oversikt",w:[{t:"velkommen",b:1}]};const f=savedSess()?[{t:"fortsett"}]:[],rk=RK().paa?[{t:"rekke"}]:[],bo=borteLenge()?[{t:"borte",b:1}]:[];
+const std=()=>{if(erNy())return {id:"std",n:"Oversikt",w:[{t:"velkommen",b:1}]};const f=savedSess()?[{t:"fortsett"}]:[],runde=window.SPILL?[{t:"runde"}]:[],rk=RK().paa?[{t:"rekke"}]:[],bo=borteLenge()?[{t:"borte",b:1}]:[];
   /* rekkefølgen her er rekkefølgen på siden. Smale bokser (uten b) deler rad, se rader(). */
-  if(!foer())return {id:"std",n:"Oversikt",w:[...bo,...(spor()?[{t:"skift",b:1}]:[]),{t:"idag",b:1},...f,...(foerStart()?[{t:"oppvarm"},{t:"nesteuke"}]:[{t:"ovalt"},...(ukeSlutt()?[{t:"nesteuke"}]:[])]),{t:"repeter"},...rk,{t:"timeplan",b:1}]};
-  const smaa=[{t:"eksamen"},...f,{t:"ovalt"},{t:"repeter"},...(temaer().some(r=>r.p!=null)?[{t:"svakest"}]:[]),...(store.get("exams",[]).length?[{t:"forsok"}]:[]),...rk],o={t:"okta",b:1};
+  if(!foer())return {id:"std",n:"Oversikt",w:[...bo,...(spor()?[{t:"skift",b:1}]:[]),{t:"idag",b:1},...f,...(foerStart()?[{t:"oppvarm"},{t:"nesteuke"}]:[{t:"ovalt"},...(ukeSlutt()?[{t:"nesteuke"}]:[])]),{t:"repeter"},...rk,...runde,{t:"timeplan",b:1}]};
+  const smaa=[{t:"eksamen"},...f,{t:"ovalt"},{t:"repeter"},...(temaer().some(r=>r.p!=null)?[{t:"svakest"}]:[]),...(store.get("exams",[]).length?[{t:"forsok"}]:[]),...rk,...runde],o={t:"okta",b:1};
   return {id:"std",n:"Oversikt",w:[...bo,...((nesteEks()||{}).oske?[o,...smaa]:[...smaa,o]),{t:"idag",b:1}]}};
 /* bokser man selv har lagt til under de faste på «Oversikt»: store "oversikt" = [{t,b}]. En boks som allerede er blant de faste, vises ikke to ganger. */
 let EO=false; /* egne bokser på «Oversikt» endres nå */
@@ -5161,7 +5178,7 @@ document.head.append(el("style",{text:`
 .wg-grid.pakk{grid-auto-rows:2px;grid-auto-flow:row dense;row-gap:0;align-items:start}.wg-w>.card{margin:0!important}.wg-c{padding:16px 18px}.wg-c .hint{margin:2px 0 0}.wg-c>.exwh,.wg-w>.card>.exwh{margin-bottom:8px}.wg-c .primary{margin-top:12px}
 .id-rad{flex-wrap:wrap;align-items:center;padding:9px 0}.id-rad .wg-ot{flex:1 1 210px}.id-tit{font-weight:600}.id-kn{display:flex;gap:8px;margin-left:auto}.id-kn button,.wg-c .id-kn .primary{margin:0;min-height:40px;padding:6px 14px;font-size:.92rem}
 .id-rad.naa{background:#fff7e6;margin:0 -18px;padding:12px 18px;border-top:none}.id-rad.naa+.id-rad{border-top:none}.id-not{font-weight:600}@media (max-width:640px){.id-kn{flex-basis:100%;margin-left:40px}}.id-not.mork{background:#2a2438;border-color:#2a2438;color:#fff}
-.wg-bl{display:block;font-size:.88rem;color:var(--muted)}.wg-stor{font-size:1.9rem;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}.wg-h{display:block;margin-bottom:6px}.wg-l{padding:0;margin-top:8px}.wg-c .wg-liten{font-size:12px;margin-top:10px}
+.wg-bl{display:block;font-size:.88rem;color:var(--muted)}.wg-c:has(>.wg-hj){display:flex;flex-direction:column;align-items:flex-start}.wg-hj{margin:auto 0 -4px auto;padding-top:10px}.wg-stor{font-size:1.9rem;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}.wg-h{display:block;margin-bottom:6px}.wg-l{padding:0;margin-top:8px}.wg-c .wg-liten{font-size:12px;margin-top:10px}
 .wg-dag{margin:14px 0 2px;font-size:.85rem;color:var(--muted)}.wg-mg .lk-sel{margin-top:8px}.wg-c .wg-bytt{display:block;padding:0;min-height:26px;margin:-4px 0 4px;color:var(--muted)}.wg-bytt:hover{text-decoration:underline}.wg-inn:has(.wg-mg){opacity:1;-webkit-mask-image:none;mask-image:none}.wg-inn:has(.wg-mg) .card{padding-top:12px}.wg-okt .lk-time{white-space:nowrap}
 .wg-okt{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--line)}.wg-h+.wg-okt,.wg-dag+.wg-okt{border-top:none}
 .wg-ot{flex:1;min-width:0;min-height:28px;padding:2px 0;border:none;background:none;text-align:left;line-height:1.35;overflow-wrap:anywhere}.wg-ot:hover>span:nth-child(2){text-decoration:underline}.wg-okt.done .wg-ot{color:var(--muted)}
@@ -5192,14 +5209,15 @@ document.head.append(el("style",{text:`
 .wg-grid.rader{grid-template-columns:repeat(6,minmax(0,1fr))}.rader>.wg-w{grid-column:span var(--m)}.rader>.wg-w>.card{height:100%;box-sizing:border-box}@media (min-width:900px){.rader>.wg-w{grid-column:span var(--s)}}@media (max-width:640px){.wg-grid.rader{grid-template-columns:minmax(0,1fr)}.rader>.wg-w{grid-column:auto}}
 @media (max-width:640px){.wg-w.bred{grid-column:auto}.wg-grid{grid-template-columns:minmax(0,1fr)}.wg-br{display:none}.wg-steg .id-kn{flex-basis:auto;margin-left:auto}.wg-steg .wg-ot{flex-basis:150px}.wg-maate .seg{width:100%}.wg-maate .seg button{flex:1 1 auto;padding:6px 8px;font-size:.88rem}.wg-visl span{display:none}.wg-act{align-items:center;gap:12px}.wg-topp{flex-wrap:wrap}.wg-topp label{width:100%}.lk-sub{column-gap:16px}}
 `}));
-window.FANER={repeterLiten,temaer,pool,utenNr,regnRekke,fri:iso=>fri(nr(iso)),get holder(){return !!holdt},deco,render,redraw,list,idag:idagSide,rad};
+window.FANER={halvveis,anbefalt,repeterLiten,temaer,pool,utenNr,regnRekke,fri:iso=>fri(nr(iso)),get holder(){return !!holdt},deco,render,redraw,list,idag:idagSide,rad};
 })();
 
 </script>
 <script>
 /* Siden «Spill» (MED6), underfane under «Øv»: «Dagens runde», én boks for hvert av de fire spillene, og det spillene har felles (tempo, nedtelling, historikk, rekord).
    Settes inn av build_split.py før gjett.js, haster.js, koble.js og fagord.js. Hvert spill har navn, om = hva man gjør, side() = siden til spillet og boks() = {st: linjen nederst i boksen, kn: knappene}.
-   De tre som er med i «Dagens runde», har også dag = {navn, last(), gjort(), start()}.
+   De tre som er med i «Dagens runde», har også dag = {navn, kort: navnet på mobil, last(), gjort(), start()}.
+   «Dagens runde» finnes også som boks på «Oversikt» og egne faner (widget(), brukes av faner.js).
    Bruker appens globale: el, app, pageTop, setFab, BANK, startOv, OPPSLAG. */
 (function(){
 "use strict";
@@ -5207,25 +5225,35 @@ if(EMNE==="med5")return;
 const spill=()=>[window.GJETT,window.FAGORD,window.HASTER,window.KOBLE].filter(Boolean);
 const TEMPO={rolig:["Rolig",0,"Ingen klokke"],vakt:["Vakt",120,"2 minutter"],alarm:["Rød alarm",45,"45 sekunder"]};
 /* oversikten. Boksene har lilla toner, som trivsel.js bytter ut når man velger en annen temafarge. */
-async function render(){iRunde=false;app.replaceChildren();pageTop(app,false,"gjett");setFab("Spill","Annet",false,"Gi tilbakemelding");
+async function render(){iRunde=false;hjem=null;app.replaceChildren();pageTop(app,false,"gjett");setFab("Spill","Annet",false,"Gi tilbakemelding");
   const B=spill().map((s,i)=>{const st=el("p",{class:"sp-st"}),kn=el("div",{class:"sp-kn"}),aapne=()=>{s.side();scrollTo(0,0)};
     s.boks().then(x=>{st.append(x.st||"");kn.append(...x.kn)}).catch(()=>{st.textContent="Fikk ikke hentet spillet."});
     return el("section",{class:"sp-boks f"+i,onclick:e=>{if(!e.target.closest("button"))aapne()}},el("div",{class:"sp-topp"},el("button",{class:"sp-navn",onclick:aapne},el("b",{text:s.navn})),el("button",{class:"link sp-mer","aria-label":"Mer om "+s.navn,onclick:aapne,text:"Mer →"})),el("p",{class:"sp-hva",text:s.om}),st,kn)});
   const dag=el("section",{class:"card sp-dag"});app.append(dag,el("div",{class:"sp-rute"},B));
   try{await dagLast();dag.append(...dagInn())}catch(e){dag.remove()}}
 /* «Dagens runde»: dagens pasient, dagens ord og én runde «Hvem haster mest?». Alle får de samme. Ingen teller for dager på rad. */
-let iRunde=false;
+let iRunde=false,hjem=null; /* hjem = siden man startet runden fra, når det ikke var «Spill» */
 const ledd=()=>spill().map(s=>s.dag).filter(Boolean),dagLast=()=>Promise.all(ledd().map(d=>d.last())),igjenIDag=()=>ledd().filter(d=>!d.gjort());
-function dagInn(){const I=igjenIDag(),L=ledd();return [el("div",{},el("h3",{text:"Dagens runde"}),el("p",{class:"hint",text:I.length?"De samme oppgavene for alle":"Du er ferdig for i dag. Det kommer en ny i morgen."})),el("ul",{},L.map(d=>el("li",{class:d.gjort()?"gjort":"",text:(d.gjort()?"✓ ":"")+d.navn}))),
-  I.length?el("button",{class:"primary",onclick:()=>{iRunde=true;I[0].start();scrollTo(0,0)},text:I.length<L.length?"Fortsett":"Start"}):""]}
+const merker=L=>el("ul",{},L.map(d=>el("li",{class:d.gjort()?"gjort":""},d.gjort()?"✓ ":"",el("span",{class:"sp-lang",text:d.navn}),el("span",{class:"sp-kortn","aria-hidden":"true",text:d.kort}))));
+const startDag=()=>{iRunde=true;igjenIDag()[0].start();scrollTo(0,0)};
+/* boksen på «Oversikt». kort og lenke kommer fra faner.js */
+async function widget(kort,lenke){await dagLast();const I=igjenIDag(),L=ledd(),k=kort("Dagens runde",merker(L),el("p",{class:"hint",text:I.length?"En pasient, et ord og fire som haster. De samme for alle.":"Du er ferdig for i dag. Det kommer en ny i morgen."}),
+  I.length?el("button",{class:"primary",onclick:()=>{hjem=HOME;startDag()},text:I.length<L.length?"Fortsett":"Start"}):"",lenke("Alle spillene →",()=>{render();scrollTo(0,0)}));k.classList.add("sp-dagw");return k}
+/* tilbake til siden man startet fra. false = man startet fra «Spill» */
+function gaaHjem(){if(!hjem)return false;HOME=hjem;hjem=null;iRunde=false;goHome();return true}
+function dagInn(){const I=igjenIDag(),L=ledd();return [el("div",{},el("h3",{text:"Dagens runde"}),el("p",{class:"hint",text:I.length?"De samme oppgavene for alle":"Du er ferdig for i dag. Det kommer en ny i morgen."})),merker(L),
+  I.length?el("button",{class:"primary",onclick:startDag,text:I.length<L.length?"Fortsett":"Start"}):""]}
 /* på svarsiden: knappen til neste del når man er i gang med «Dagens runde», ellers null */
 function dagNeste(){if(!iRunde)return null;const I=igjenIDag();if(I.length)return el("button",{class:"primary",onclick:()=>{I[0].start();scrollTo(0,0)},text:"Neste: "+I[0].navn});
   iRunde=false;return el("p",{class:"sp-klar",text:"Dagens runde er klar ✓ Det kommer en ny i morgen."})}
 /* siden til ett spill. lag() gir innholdet når dataene er hentet. */
-async function side(navn,om,lag){iRunde=false;HOME="gjett";setFab(navn,"Annet",false,"Gi tilbakemelding");const inn=el("div",{},el("p",{class:"hint",text:"Henter …"})),boks=el("div",{class:"gj sp-side"},pil(render),el("h2",{class:"sp-tittel",text:navn}),el("p",{class:"sp-hjelp",text:om}),inn);app.replaceChildren(boks);
+async function side(navn,om,lag){if(gaaHjem())return;iRunde=false;HOME="gjett";setFab(navn,"Annet",false,"Gi tilbakemelding");const inn=el("div",{},el("p",{class:"hint",text:"Henter …"})),boks=el("div",{class:"gj sp-side"},pil(render),el("h2",{class:"sp-tittel",text:navn}),el("p",{class:"sp-hjelp",text:om}),inn);app.replaceChildren(boks);
   try{const L=await lag();if(boks.isConnected)inn.replaceChildren(...L.filter(Boolean))}catch(e){if(boks.isConnected)inn.replaceChildren(el("p",{text:"Fikk ikke hentet spillet. Sjekk nettet og prøv igjen."}),el("button",{onclick:()=>side(navn,om,lag),text:"Prøv igjen"}))}}
-/* valg av tempo og startknappen under, som sier hvilket tempo man starter i. Velger man et nytt, huskes det til neste gang. */
-function tempo(naa,velg,start){const S=el("button",{class:"primary",onclick:()=>start()}),navn=k=>{S.textContent="Start "+TEMPO[k][0]};navn(naa);const B=Object.entries(TEMPO).map(([k,[n,,t]])=>el("button",{class:"sp-tempo "+k,"aria-pressed":String(k===naa),onclick:e=>{velg(k);navn(k);B.forEach(b=>b.setAttribute("aria-pressed",String(b===e.currentTarget)))}},el("b",{text:n}),el("span",{text:t})));return el("div",{},el("div",{class:"sp-tempi",role:"group","aria-label":"Tempo"},B),el("div",{class:"sp-start"},S))}
+/* lilla startknapp med nedtrekksliste ved siden av. Det første valget er «Tilfeldig», og start får "" da. L = [[verdi, tekst]] */
+function startRad(knapp,etikett,L,start,valgt){const s=el("select",{"aria-label":etikett},el("option",{value:"",text:"Tilfeldig"}),L.map(([v,t])=>el("option",{value:v,selected:v===valgt,text:t})));if(!knapp.className)knapp.className="primary";knapp.onclick=()=>start(s.value);return el("div",{class:"sp-start"},knapp,s)}
+/* valg av tempo og startknappen under, som sier hvilket tempo man starter i. Velger man et nytt, huskes det til neste gang. L = rundene man kan velge, spilt = {id: 1} */
+function tempo(naa,velg,L,spilt,start){const S=el("button",{}),navn=k=>{S.textContent="Start "+TEMPO[k][0]};navn(naa);const B=Object.entries(TEMPO).map(([k,[n,,t]])=>el("button",{class:"sp-tempo "+k,"aria-pressed":String(k===naa),onclick:e=>{velg(k);navn(k);B.forEach(b=>b.setAttribute("aria-pressed",String(b===e.currentTarget)))}},el("b",{text:n}),el("span",{text:t})));
+  return el("div",{},el("div",{class:"sp-tempi",role:"group","aria-label":"Tempo"},B),startRad(S,"Runde",L.map(r=>[r.id,r.tittel+(spilt[r.id]?" (spilt)":"")]),start))}
 /* nedtelling. Står stille når man er i en annen fane eller slår opp noe. I «Rød alarm» blir bakgrunnen rødere etter hvert. */
 let ur=0;
 function klokke(boks,t,igjen,hvert,ute){clearInterval(ur);const maks=TEMPO[t][1];if(!maks)return {vis:"",brukt:()=>0,stopp(){}};
@@ -5254,45 +5282,45 @@ const tempoKnapper=start=>Object.entries(TEMPO).map(([k,[n,,t]])=>el("button",{c
 /* tittel, én linje tekst, knapp og eventuelt mer som er lukket til man åpner det */
 function kort(navn,tekst,knapp,...mer){return el("section",{class:"card sp-kort"},el("div",{class:"sp-rad"},el("div",{},el("h3",{text:navn}),el("p",{class:"hint",text:tekst})),knapp),...mer.filter(Boolean))}
 function mer(navn,...inn){return el("details",{class:"gj-mott"},el("summary",{text:navn}),...inn)}
-/* liste over runder man kan velge selv */
-function runder(L,spilt,start){return mer("Velg runde selv",el("ul",{},L.map(r=>el("li",{},el("button",{class:"link",onclick:()=>start(r.id),text:r.tittel}),spilt[r.id]?el("span",{class:"hint gj-igjen",text:"Spilt"}):""))))}
 /* først runder man ikke har spilt. Når alle er spilt, trekkes det blant alle igjen, men ikke den man nettopp hadde. */
 function velg(L,spilt,sist){let A=L.filter(r=>!spilt[r.id]);if(!A.length)A=L.filter(r=>r.id!==sist);return A[Math.floor(Math.random()*A.length)].id}
 function topp(navn,knapp,ut,...hoyre){return el("div",{class:"hud gj-hud"},el("button",{class:"ghost","aria-label":knapp,title:knapp==="Gå ut"?"":"Du kan fortsette senere",onclick:()=>{ut();scrollTo(0,0)},text:"✕"}),el("b",{text:navn}),el("span",{class:"gj-hoyre"},...hoyre,window.OPPSLAG?OPPSLAG.knapp(true):""))}
 const pil=ut=>el("button",{class:"link gj-tilb",onclick:()=>{ut();scrollTo(0,0)},text:"← Tilbake"});
-function ovKnapp(ider,navn){const L=[...new Set(ider)].filter(i=>BANK.some(b=>b.id===i));return L.length?el("button",{onclick:()=>{HOME="gjett";startOv({kind:"spill",label:navn,make:n=>L.slice(0,n).map(i=>BANK.find(b=>b.id===i))})},text:L.length===1?"Øv på 1 oppgave om dette":`Øv på ${Math.min(L.length,15)} oppgaver om dette`}):""}
+function ovKnapp(ider,navn){const L=[...new Set(ider)].filter(i=>BANK.some(b=>b.id===i));return L.length?el("button",{onclick:()=>{hjem=null;HOME="gjett";startOv({kind:"spill",label:navn,make:n=>L.slice(0,n).map(i=>BANK.find(b=>b.id===i))})},text:L.length===1?"Øv på 1 oppgave om dette":`Øv på ${Math.min(L.length,15)} oppgaver om dette`}):""}
+/* én oppgave fra hver pasient eller diagnose om gangen, så øvingen ikke bare handler om den første */
+const vekselvis=L=>{const ut=[];for(let i=0;L.some(x=>i<x.length);i++)for(const x of L)if(i<x.length)ut.push(x[i]);return ut};
 const bland=a=>{a=[...a];for(let i=a.length-1;i;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const henter=(fil,v)=>{let p=null;return()=>p||(p=fetch(fil+"?b="+(v||"")).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{p=null;throw e}))};
 function kilder(L){return el("details",{class:"sp-kilder"},el("summary",{text:"Kilder"}),el("ol",{},L.map(k=>el("li",{text:k.join("; ")}))))}
 
 document.head.append(el("style",{text:`
-.sp-dag{display:flex;align-items:center;gap:8px 20px;max-width:860px;margin:4px 0 14px;padding:12px 18px;min-height:70px}.sp-dag h3{font-size:1.08rem;margin:0}.sp-dag p{margin:1px 0 0}.sp-dag ul{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:0 0 0 auto;padding:0}.sp-dag li{padding:4px 11px;border-radius:999px;background:#f4f0fd;color:#3d3553;font-size:.88rem}.sp-dag li.gjort{background:#e4f4e9;color:#0b5c37}.sp-dag>button{flex:none;min-width:104px}
+.sp-dag{display:flex;align-items:center;gap:8px 20px;max-width:860px;margin:4px 0 14px;padding:12px 18px;min-height:70px}.sp-dag h3{font-size:1.08rem;margin:0}.sp-dag p{margin:1px 0 0}.sp-dag ul{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:0 0 0 auto;padding:0}.sp-dag li{padding:4px 11px;border-radius:999px;background:#f4f0fd;color:#3d3553;font-size:.88rem}.sp-dag li.gjort{background:#e4f4e9;color:#0b5c37}.sp-dag>button{flex:none;min-width:104px}.sp-kortn{display:none}
+.sp-dagw ul{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px;padding:0}.sp-dagw li{padding:4px 11px;border-radius:999px;background:#f4f0fd;color:#3d3553;font-size:.88rem}.sp-dagw li.gjort{background:#e4f4e9;color:#0b5c37}.sp-dagw .primary+.wg-l{margin-left:14px}
 .sp-rute{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:860px}
-.sp-boks{padding:16px 18px;border:1px solid #ddd3f4;border-radius:18px;color:#241c33;display:flex;flex-direction:column;cursor:pointer;min-width:0}
-.sp-boks.f0{background:#f3effd}.sp-boks.f1{background:#ece6fa}.sp-boks.f2{background:#ece6fa}.sp-boks.f3{background:#f3effd}
+.sp-boks{padding:16px 18px;background:#fff;border:1.5px solid #8d74d6;border-radius:18px;color:#241c33;display:flex;flex-direction:column;cursor:pointer;min-width:0}
 .sp-topp{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.sp-navn{margin:0;padding:0;min-height:0;border:0;background:none;box-shadow:none;font:inherit;color:inherit;text-align:left;white-space:normal;cursor:pointer}.sp-navn b{font-size:1.2rem;line-height:1.25}.sp-topp .sp-mer{flex:none;min-height:0;padding:4px 0;color:#574d70;font-size:.9rem}
 .sp-hva{margin:4px 0 10px}.sp-st{margin:auto 0 8px;min-height:1.5em;font-size:.92rem;color:#574d70}.sp-st .link{min-height:0;padding:0;font:inherit;color:#241c33;text-decoration:underline;text-underline-offset:3px;text-align:left}
-.sp-kn{display:flex;gap:8px;flex-wrap:wrap;min-height:44px}.sp-k{flex:1 1 0;min-width:0;min-height:44px;margin:0;padding:8px 6px;border:1px solid #cfc3ec;border-radius:12px;background:#fff;color:#241c33;font:inherit;font-weight:600;white-space:nowrap;cursor:pointer}.sp-k small{display:block;font-size:.8rem;font-weight:400;line-height:1.2;color:#574d70}.sp-k.alarm{color:#9d2a20}
-@media (hover:hover){.sp-boks:hover{border-color:#b9a7e6}.sp-k:hover{background:#faf8ff;border-color:#8d74d6}}
+.sp-kn{display:flex;gap:8px;flex-wrap:wrap;min-height:44px}.sp-k{flex:1 1 0;min-width:0;min-height:44px;margin:0;padding:8px 6px;border:1px solid #cfc3ec;border-radius:12px;background:#f7f4ff;color:#241c33;font:inherit;font-weight:600;white-space:nowrap;cursor:pointer}.sp-k.hel{flex:1 1 100%}.sp-k small{display:block;font-size:.8rem;font-weight:400;line-height:1.2;color:#574d70}.sp-k.alarm{color:#9d2a20}
+@media (hover:hover){.sp-boks:hover{border-color:#5b34d6}.sp-k:hover{background:#f3effd;border-color:#8d74d6}}
 .sp-klar{align-self:center;margin:0;font-weight:700;color:#0b7a47}.sp-rekord{position:relative;margin:0 0 14px}.sp-rekord b{font-size:1.15rem;color:#5b34d6}.sp-konf{position:absolute;left:55px;top:12px;pointer-events:none}.sp-konf i{position:absolute;width:8px;height:8px;border-radius:2px;background:#7c4dff;opacity:0;animation:spkonf 1.1s ease-out .15s}.sp-konf i:nth-child(3n){background:#c9b8fb}.sp-konf i:nth-child(3n+1){background:#f59e0b}@keyframes spkonf{0%{opacity:1;transform:none}70%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
 .sp-tempi{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}.sp-tempo{margin:0;padding:12px 10px;min-height:0;border:2px solid transparent;border-radius:14px;font:inherit;color:#241c33;display:flex;flex-direction:column;align-items:center;gap:1px;white-space:normal;cursor:pointer}.sp-tempo span{font-size:.86rem;font-weight:400}
 .sp-tempo{background:#f3effd}.sp-tempo.alarm b{color:#9d2a20}.sp-tempo[aria-pressed=true]{border-color:#5b34d6;background:#ece6fa}
 .sp-tid{font-variant-numeric:tabular-nums;font-weight:700;font-size:1.15rem;align-self:center;margin-right:10px}.sp-tid.snart{color:#b3170d;font-size:1.5rem}
 .gj:has(>.sp-rod){isolation:isolate}.gj:has(>.sp-rod) .sp-tid.snart{color:#7d0c05}.gj:has(>.sp-rod) .ha-status{color:var(--ink)}.sp-rod{position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(#ff9a8f,#ffc2ba);transition:opacity 1s linear}.sp-rod.snart{animation:sppuls 1s ease-in-out infinite}@keyframes sppuls{50%{filter:brightness(1.12)}}@media (prefers-reduced-motion:reduce){.sp-rod.snart,.sp-konf i{animation:none}}
-.sp-start{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px}.sp-start .primary{min-width:190px}.sp-paa.sp-kort{margin:14px 0 8px}.sp-rad>.link{min-width:0}.sp-hist{margin:16px 0 0;padding:14px 18px}.sp-hist h3{font-size:1.05rem;margin:0}.sp-hist p{margin:2px 0 0}.sp-liste{list-style:none;margin:6px 0 0;padding:0}.sp-liste li{display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap;border-top:1px solid var(--line);padding:3px 0}.sp-liste .link{color:var(--ink);text-align:left;padding-left:0}.sp-liste .gj-igjen{margin-left:auto}
+.sp-start{display:flex;align-items:stretch;max-width:100%;margin-bottom:12px}.sp-start button{flex:none;min-width:116px;min-height:46px;margin:0;border-radius:12px 0 0 12px}.sp-start select{flex:0 1 auto;min-width:120px;max-width:100%;font:inherit;padding:6px 10px;border:1.5px solid #8d74d6;border-left:0;border-radius:0 12px 12px 0;background:var(--card);color:inherit;text-overflow:ellipsis}.sp-kort .sp-start{margin:10px 0 0}.sp-paa.sp-kort{margin:14px 0 8px}.sp-rad>.link{min-width:0}.sp-hist{margin:16px 0 0;padding:14px 18px}.sp-hist h3{font-size:1.05rem;margin:0}.sp-hist p{margin:2px 0 0}.sp-liste{list-style:none;margin:6px 0 0;padding:0}.sp-liste li{display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap;border-top:1px solid var(--line);padding:3px 0}.sp-liste .link{color:var(--ink);text-align:left;padding-left:0}.sp-liste .gj-igjen{margin-left:auto}
 .sp-side .gj-mott{margin-top:8px}.sp-kort{margin:0 0 12px;padding:14px 18px}.sp-rad{display:flex;align-items:center;gap:16px}.sp-rad>div{flex:1;min-width:0}.sp-kort h3{font-size:1.1rem;margin:0}.sp-rad p{margin:3px 0 0}.sp-rad>button{flex:none;min-width:116px}
 .sp-kort .gj-mott{margin-top:6px}.sp-kort .gj-velg{margin:2px 0 8px}
 .sp-tittel{font-size:1.35rem;margin:4px 0 6px;outline:none}.sp-hjelp{margin:0 0 14px}.sp-om{margin:18px 0 6px}
 .sp-kilder{font-size:.9rem;color:var(--muted)}.sp-kilder summary{cursor:pointer;min-height:36px;padding:6px 0}.sp-kilder ol{margin:0;padding-left:22px;overflow-wrap:anywhere}
 .sp-usynlig{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-@media (max-width:560px){.sp-k{flex:1 1 auto}.sp-rute{gap:12px;grid-template-columns:1fr}.sp-boks{padding:14px}.sp-dag{flex-wrap:wrap;padding:13px 14px}.sp-dag>div{flex:1 1 100%}.sp-dag ul{margin:0}.sp-dag>button{width:100%}.sp-start .primary{flex:1}.sp-hist{padding:13px 14px}.sp-tempi{gap:8px}.sp-tempo{padding:10px 4px}.sp-kort{padding:13px 14px}.sp-rad{gap:12px}.sp-rad>button{min-width:92px}}
+@media (max-width:560px){.sp-k{flex:1 1 auto}.sp-rute{gap:12px;grid-template-columns:1fr}.sp-boks{padding:14px}.sp-dag{gap:8px;padding:9px 12px;min-height:0}.sp-dag>div{flex:none}.sp-dag>div .hint{display:none}.sp-dag h3{font-size:.92rem;white-space:nowrap}.sp-dag ul{flex:1;flex-wrap:nowrap;gap:4px;justify-content:flex-end;margin:0;min-width:0}.sp-dag li{padding:3px 6px;font-size:.72rem;white-space:nowrap}.sp-dag .sp-lang{display:none}.sp-dag .sp-kortn{display:inline}.sp-dag>button{min-width:0;min-height:40px;padding:6px 10px;font-size:.88rem}.sp-start select{flex:1;min-width:0}.sp-hist{padding:13px 14px}.sp-tempi{gap:8px}.sp-tempo{padding:10px 4px}.sp-kort{padding:13px 14px}.sp-rad{gap:12px}.sp-rad>button{min-width:92px}}
 `}));
-window.SPILL={render,side,dagNeste,beste,besteTekst,brukt,tempoKnapper,kort,mer,tempo,TEMPO,klokke,tid,dato,legg,historikk,runder,velg,topp,pil,ovKnapp,bland,henter,kilder};
+window.SPILL={render,side,dagNeste,beste,besteTekst,brukt,tempoKnapper,kort,mer,tempo,TEMPO,klokke,tid,dato,legg,historikk,startRad,widget,gaaHjem,velg,topp,pil,ovKnapp,vekselvis,bland,henter,kilder};
 })();
 
 </script>
 <script>
-window.HASTERV="bf603dd104";
+window.HASTERV="c992cb3c18";
 /* «Hvem haster mest?» (MED6): fire pasienter skal settes i rekkefølge etter hvor mye de haster. Man trykker på dem i den rekkefølgen man velger.
    Settes inn av build_split.py etter spill.js, som viser boksen og har det som er felles for spillene.
    Rundene ligger i haster_med6.json, som lages av med6/haster/lag.py (pasienter, rekkefølge og kildekontroll ligger i runder.py).
@@ -5305,7 +5333,7 @@ window.HASTERV="bf603dd104";
 (function(){
 "use strict";
 if(EMNE==="med5"||!window.SPILL)return;
-const NAVN="Hvem haster mest?",OM="Du får fire pasienter og setter dem i rekkefølge etter hvem som må få hjelp først.",NIVA=[["Nå","Behandlingen starter med en gang"],["I dag","Til sykehus eller lege samme dag"],["Snart","Rask time, henvisning eller kontroll"],["Kan vente","Råd eller vanlig time"]];
+const NAVN="Hvem haster mest?",DAGNAVN="Dagens fire pasienter",OM="Du får fire pasienter og setter dem i rekkefølge etter hvem som må få hjelp først.",NIVA=[["Nå","Behandlingen starter med en gang"],["I dag","Til sykehus eller lege samme dag"],["Snart","Rask time, henvisning eller kontroll"],["Kan vente","Råd eller vanlig time"]];
 const hent=SPILL.henter("haster_med6.json",window.HASTERV);let J=null;
 const les=()=>{const g=store.get("haster",null)||{};return {f:g.f||{},d:g.d||0,nu:g.nu||null,t:SPILL.TEMPO[g.t]?g.t:"rolig",h:g.h||[]}};
 const endre=f=>{const g=les();f(g);store.set("haster",g)}; /* andre faner kan ha lagret noe: les på nytt før hver lagring */
@@ -5314,15 +5342,17 @@ const runde=id=>J.find(r=>r.id===id);
 const last=async()=>{J=J||(await hent()).runder};
 /* «Dagens runde»: samme fire pasienter for alle, i det tempoet man brukte sist. d = dagen man var ferdig med dagens */
 const dagNr=()=>{const p=new URLSearchParams(location.search).get("idag"),d=p?new Date(p+"T12:00"):new Date();return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)}; /* ?idag= brukes bare i test */
-const dagens=()=>J[dagNr()%J.length],dag={navn:NAVN,last,gjort:()=>les().d===dagNr(),start(){const nu=les().nu;if(nu&&nu.dag===dagNr()&&runde(nu.id)){spill();scrollTo(0,0)}else start(dagens().id,dagNr())}};
-async function boks(){await last();const g=les(),nu=g.nu&&runde(g.nu.id);return {st:nu?el("button",{class:"link",onclick:()=>{spill();scrollTo(0,0)},text:"Fortsett runden du ikke ble ferdig med"}):SPILL.besteTekst(g.h,4),kn:SPILL.tempoKnapper(t=>{endre(x=>{x.t=t});neste()})}}
+const dagens=()=>J[dagNr()%J.length],dag={navn:DAGNAVN,kort:"Haster",last,gjort:()=>les().d===dagNr(),start(){const nu=les().nu;if(nu&&nu.dag===dagNr()&&runde(nu.id)){spill();scrollTo(0,0)}else start(dagens().id,dagNr())}};
+async function boks(){await last();const g=les(),nu=g.nu&&runde(g.nu.id);return {st:nu?el("button",{class:"link",onclick:()=>{spill();scrollTo(0,0)},text:"Fortsett runden du ikke ble ferdig med"}):SPILL.besteTekst(g.h,4),kn:[el("button",{class:"sp-k hel",disabled:dag.gjort(),onclick:()=>{dag.start();scrollTo(0,0)},text:DAGNAVN+(dag.gjort()?" ✓":"")}),...SPILL.tempoKnapper(t=>{endre(x=>{x.t=t});neste()})]}}
 function side(){return SPILL.side(NAVN,OM,async()=>{await last();const g=les(),nu=g.nu&&runde(g.nu.id);
-  return [SPILL.tempo(g.t,t=>endre(x=>{x.t=t}),()=>neste()),nu?paabegynt(nu,g.nu.t||"rolig"):"",SPILL.runder(J,g.f,start),
+  return [nu?paabegynt(nu,g.nu.t||"rolig"):"",SPILL.tempo(g.t,t=>endre(x=>{x.t=t}),J,g.f,id=>id?start(id):neste()),
+    SPILL.kort(DAGNAVN,dag.gjort()?"Du er ferdig med dem. Det kommer fire nye i morgen.":"De samme for alle. Du får dem i tempoet du har valgt over.",dag.gjort()?el("span",{class:"sp-klar",text:"✓"}):el("button",{onclick:()=>{dag.start();scrollTo(0,0)},text:"Start"})),
     SPILL.historikk(g.h.filter(x=>runde(x.i)),4,i=>runde(i).tittel,x=>fasit(runde(x.i),x.v))]})}
 /* runden man gikk ut av. Den kan fortsettes i tempoet den ble startet i, eller forkastes. */
 function paabegynt(r,t){const k=SPILL.kort("Runden du ikke ble ferdig med",r.tittel+" · "+SPILL.TEMPO[t][0],el("button",{onclick:()=>spill(),text:"Fortsett"}));k.classList.add("sp-paa");
   k.firstChild.append(el("button",{class:"link",onclick:()=>{endre(g=>{g.nu=null});k.remove()},text:"Forkast"}));return k}
-function start(id,d){let o;do o=SPILL.bland([0,1,2,3]);while(o.join()==="0,1,2,3");endre(g=>{g.nu={id,o,v:[],t:g.t,s:SPILL.TEMPO[g.t][1],...(d?{dag:d}:{})}});spill();scrollTo(0,0)}
+/* tar man dagens runde på en annen måte, teller den også som dagens */
+function start(id,d){if(!d&&id===dagens().id&&!dag.gjort())d=dagNr();let o;do o=SPILL.bland([0,1,2,3]);while(o.join()==="0,1,2,3");endre(g=>{g.nu={id,o,v:[],t:g.t,s:SPILL.TEMPO[g.t][1],...(d?{dag:d}:{})}});spill();scrollTo(0,0)}
 /* dagens runde spares til man har tatt den */
 const neste=sist=>start(SPILL.velg(dag.gjort()?J:J.filter(r=>r!==dagens()),les().f,sist));
 
@@ -5334,16 +5364,15 @@ function spill(){const nu=les().nu,r=nu&&runde(nu.id);if(!r)return side();nu.t=n
   function tegn(){knapper.forEach((b,n)=>{const p=nu.v.indexOf(nu.o[n]);b.classList.toggle("valgt",p>=0);b.setAttribute("aria-pressed",String(p>=0));b.firstChild.textContent=p>=0?p+1:"";b.lastChild.textContent=p>=0?` Valgt som nummer ${p+1}`:""});
     const k=nu.v.length;svar.disabled=k<4;status.textContent=k===0?"Hvem trenger hjelp først?":k<4?`Hvem er nummer ${k+1}?`:"Trykk på en pasient hvis du vil endre."}
   tegn();
-  boks.append(SPILL.topp(NAVN,"Lagre og gå ut",side,...[ur.vis].flat()),el("h2",{class:"sp-tittel",text:r.tittel}),el("p",{class:"sp-hjelp",text:"Trykk på pasientene i den rekkefølgen de haster. Begynn med den som haster mest."}),el("div",{class:"ha-liste"},knapper),el("div",{class:"ha-bunn"},status,svar));app.replaceChildren(boks)}
+  boks.append(SPILL.topp(nu.dag?DAGNAVN:NAVN,"Lagre og gå ut",side,...[ur.vis].flat()),el("h2",{class:"sp-tittel",text:r.tittel}),el("p",{class:"sp-hjelp",text:"Trykk på pasientene i den rekkefølgen de haster. Begynn med den som haster mest."}),el("div",{class:"ha-liste"},knapper),el("div",{class:"ha-bunn"},status,svar));app.replaceChildren(boks)}
 
 function fasit(r,v,foran,sek,rekord){const D=SPILL.dagNeste();const rett=v.filter((x,i)=>x===i).length,plass=i=>v.indexOf(i);setFab(NAVN+" "+r.tittel,"Annet",false,"Gi tilbakemelding om denne runden");
   const h=el("h2",{class:"sp-tittel",tabindex:"-1",text:rett===4?"Du fikk riktig rekkefølge!":(foran?foran+" ":"")+"Dette er rekkefølgen"});
   app.replaceChildren(el("div",{class:"gj ha"},SPILL.pil(side),h,SPILL.brukt(sek,rekord),rett<4?el("p",{class:"sp-hjelp",text:`Du plasserte ${rett} av 4 riktig.`}):"",
     el("ol",{class:"ha-svar"},r.p.map((p,i)=>el("li",{class:"card"},el("div",{class:"ha-topp"},el("span",{class:"ha-niva n"+i,text:NIVA[i][0]}),el("span",{class:"hint",text:NIVA[i][1]})),
-      glossify(el("p",{class:"ha-t"},p.t)),el("h3",{text:p.dx}),glossify(el("p",{},p.hv)),plass(i)!==i?el("p",{class:"hint ha-ditt",text:plass(i)<0?"Du rakk ikke å plassere denne.":`Du hadde denne som nummer ${plass(i)+1}.`}):"",p.u?el("p",{class:"hint",text:"Usikkert pensum: Temaet har ikke egen økt i timeplanen."}):""))),
-    el("div",{class:"gj-knapper"},D||"",el("button",{class:D?"":"primary",onclick:()=>neste(r.id),text:"Ny runde"}),SPILL.ovKnapp(r.p.flatMap(p=>p.ov),r.tittel)),
-    el("p",{class:"hint sp-om",text:"Pasientene er oppdiktet. Rekkefølgen bygger på kildene under, men ingen lege har kontrollert den. De fire nivåene er forenklet og er ikke et triagesystem som brukes på legevakt eller sykehus."}),
-    SPILL.kilder(r.p.map(p=>p.k))));
+      glossify(el("p",{class:"ha-t"},p.t)),el("h3",{text:p.dx}),glossify(el("p",{},p.hv)),el("p",{class:"hint ha-kilde",text:(p.k.length>1?"Kilder: ":"Kilde: ")+p.k.join("; ")}),plass(i)!==i?el("p",{class:"hint ha-ditt",text:plass(i)<0?"Du rakk ikke å plassere denne.":`Du hadde denne som nummer ${plass(i)+1}.`}):"",p.u?el("p",{class:"hint",text:"Usikkert pensum: Temaet har ikke egen økt i timeplanen."}):""))),
+    el("div",{class:"gj-knapper"},D||"",el("button",{class:D?"":"primary",onclick:()=>neste(r.id),text:"Ny runde"}),SPILL.ovKnapp(SPILL.vekselvis(r.p.map(p=>p.ov)),r.tittel)),
+    el("p",{class:"hint sp-om",text:"Pasientene er oppdiktet. Rekkefølgen bygger på kildene som står under hver pasient, men ingen lege har kontrollert den. De fire nivåene er forenklet og er ikke et triagesystem som brukes på legevakt eller sykehus."})));
   scrollTo(0,0);h.focus({preventScroll:true})}
 
 document.head.append(el("style",{text:`
@@ -5352,7 +5381,7 @@ document.head.append(el("style",{text:`
 .ha-pas .ha-t{flex:1;min-width:0;padding-top:3px}.ha-bunn{display:flex;align-items:center;gap:14px;margin-top:14px}.ha-status{flex:1;margin:0}
 .ha-svar{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}.ha-svar>li{margin:0;padding:14px 18px}.ha-topp{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.ha-topp .hint{margin:0}
 .ha-niva{font-weight:700;font-size:.92rem;padding:3px 11px;border-radius:999px;color:#2b2b2b}.ha-niva.n0{background:#ffd9d6}.ha-niva.n1{background:#ffe6c4}.ha-niva.n2{background:#fdf3bf}.ha-niva.n3{background:#d9f0df}
-.ha-svar p{margin:8px 0 0}.ha-svar h3{font-size:1.05rem;margin:12px 0 0}.ha-svar h3+p{margin-top:2px}
+.ha-svar p{margin:8px 0 0}.ha-svar .ha-kilde{font-size:.82rem;overflow-wrap:anywhere}.ha-svar h3{font-size:1.05rem;margin:12px 0 0}.ha-svar h3+p{margin-top:2px}
 @media (max-width:560px){.ha-pas{padding:12px;gap:11px}.ha-svar>li{padding:13px 14px}}
 `}));
 window.HASTER={navn:NAVN,om:OM,boks,side,dag};
@@ -5374,7 +5403,7 @@ const les=()=>{const g=store.get("koble",null)||{};return {f:g.f||{},t:SPILL.TEM
 const runde=id=>J.find(r=>r.id===id),last=async()=>{J=J||(await hent()).runder};
 async function boks(){await last();return {st:SPILL.besteTekst(les().h,6),kn:SPILL.tempoKnapper(t=>{endre(x=>{x.t=t});neste()})}}
 function side(){return SPILL.side(NAVN,OM,async()=>{await last();const g=les();
-  return [SPILL.tempo(g.t,t=>endre(x=>{x.t=t}),()=>neste()),SPILL.runder(J,g.f,spill),
+  return [SPILL.tempo(g.t,t=>endre(x=>{x.t=t}),J,g.f,id=>id?spill(id):neste()),
     SPILL.historikk(g.h.filter(x=>runde(x.i)),6,i=>runde(i).tittel,x=>svar(runde(x.i),new Set(x.k),new Set(x.b)))]})}
 const neste=sist=>spill(SPILL.velg(J,les().f,sist));
 
@@ -5396,12 +5425,10 @@ function spill(id){const r=runde(id),t=les().t;let valgt=null,laast=false,slutt=
 function svar(r,koblet,bom,ute,sek,rekord){const alle=koblet.size===r.p.length,h=el("h2",{class:"sp-tittel",tabindex:"-1",text:alle?"Alle seks er koblet!":(ute?"Tiden er ute! ":"")+`Du rakk ${koblet.size} av 6.`});
   app.replaceChildren(el("div",{class:"gj ko"},SPILL.pil(side),h,alle?SPILL.brukt(sek,rekord):"",
     el("div",{class:"card ko-svar"},r.p.map((p,i)=>el("section",{},el("h3",{text:p.dx}),glossify(el("p",{class:"ko-funn"},p.f)),glossify(el("p",{},p.x)),!koblet.has(i)?el("p",{class:"hint",text:"Denne rakk du ikke."}):bom.has(i)?el("p",{class:"hint",text:"Denne koblet du først til en annen diagnose."}):"",p.u?el("p",{class:"hint",text:"Usikkert pensum: Temaet har ikke egen økt i timeplanen."}):""))),
-    el("div",{class:"gj-knapper"},el("button",{class:"primary",onclick:()=>neste(r.id),text:"Ny runde"}),el("button",{onclick:()=>spill(r.id),text:"Samme runde igjen"}),SPILL.ovKnapp(vekselvis(r.p.map(p=>p.ov)),r.tittel)),
+    el("div",{class:"gj-knapper"},el("button",{class:"primary",onclick:()=>neste(r.id),text:"Ny runde"}),el("button",{onclick:()=>spill(r.id),text:"Samme runde igjen"}),SPILL.ovKnapp(SPILL.vekselvis(r.p.map(p=>p.ov)),r.tittel)),
     el("p",{class:"hint sp-om",text:"Parene bygger på kildene under, men ingen lege har kontrollert dem."}),
     SPILL.kilder(r.p.map(p=>p.k))));
   scrollTo(0,0);h.focus({preventScroll:true})}
-/* én oppgave fra hver diagnose om gangen, så øvingen ikke bare handler om den første */
-const vekselvis=L=>{const ut=[];for(let i=0;L.some(x=>i<x.length);i++)for(const x of L)if(i<x.length)ut.push(x[i]);return ut};
 
 document.head.append(el("style",{text:`
 .ko-status{margin:0 0 10px;min-height:1.5em}
@@ -5421,7 +5448,7 @@ window.FAGORDV="a09870bd94";
 /* «Fagordet» (MED6): dagens ord, og flere ord når man vil. Man får forklaringen og skriver ordet. Hver bokstav man ber om, eller hvert feil svar, viser én bokstav til.
    Settes inn av build_split.py etter spill.js, som viser boksen og har det som er felles for spillene.
    Ordene ligger i fagord_med6.json, som lages av med6/fagord/lag.py. Forklaringen hentes fra ordlisten på siden (GLOS).
-   Lagres bare i nettleseren, i store "fagord": f {ord: {b: antall bokstaver man fikk, r: 1 = fant ordet, d: dagnummer, n: tidspunkt}}   nu {o: ord, b, g: [feil svar]} = dagens ord som pågår   nx: det samme for ordet under «Flere ord» */
+   Lagres bare i nettleseren, i store "fagord": f {ord: {b: antall bokstaver man fikk, r: 1 = fant ordet, d: dagnummer, n: tidspunkt}}   nu {o: ord, b, g: [feil svar]} = dagens ord som pågår   nx: det samme for ordet under «Nytt ord» */
 (function(){
 "use strict";
 if(EMNE==="med5"||!window.SPILL)return;
@@ -5434,15 +5461,15 @@ const ord=o=>J.find(x=>x.o===o),stor=s=>s[0].toUpperCase()+s.slice(1),hjelp=n=>n
 const dagens=()=>{for(let i=0;i<J.length;i++){const x=J[(dagNr()+i)%J.length];if(GLOS[x.o])return x}};
 
 const last=async()=>{J=J||(await hent()).ord},gjort=()=>{const f=les().f[dagens().o];return f&&f.d===dagNr()?f:null};
-const dag={navn:"Dagens ord",last,gjort:()=>!!gjort(),start:()=>spill()};
+const dag={navn:"Dagens ord",kort:"Ord",last,gjort:()=>!!gjort(),start:()=>spill()};
 async function boks(){await last();const g=les(),f=gjort(),paa=g.nx&&ord(g.nx.o)&&GLOS[g.nx.o],K=(t,f)=>el("button",{class:"sp-k",onclick:()=>{f();scrollTo(0,0)},text:t});
   return {st:f?"Dagens ord er klart ✓ Ta flere":"",kn:[f?"":K(g.nu&&g.nu.o===dagens().o?"Fortsett dagens":"Dagens ord",()=>spill()),K(paa?"Fortsett ordet":"Nytt ord",()=>paa?spill(1):flere())]}}
 const dagDato=d=>SPILL.dato(d*864e5+432e5);
 function side(){return SPILL.side(NAVN,OM,async()=>{await last();const g=les(),x=dagens(),f=gjort(),paa=g.nx&&ord(g.nx.o)&&GLOS[g.nx.o];
   const L=Object.keys(g.f).filter(o=>ord(o)&&GLOS[o]).sort((a,b)=>g.f[b].d-g.f[a].d||(g.f[b].n||0)-(g.f[a].n||0)),rad=o=>el("li",{},el("button",{class:"link",onclick:()=>svar(ord(o)),text:stor(o)}),el("span",{class:"hint",text:g.f[o].r?hjelp(g.f[o].b):"så svaret"}),el("span",{class:"hint gj-igjen",text:dagDato(g.f[o].d)}));
-  return [SPILL.kort("Dagens ord",f?(f.r?`Du fant det ${hjelp(f.b)}.`:"Du har sett svaret.")+" Det kommer et nytt i morgen.":"Det kommer ett nytt hver dag.",
-      f?el("button",{onclick:()=>svar(x),text:"Se svaret"}):el("button",{class:"primary",onclick:()=>{spill();scrollTo(0,0)},text:g.nu&&g.nu.o===x.o?"Fortsett":"Start"})),
-    SPILL.kort("Flere ord","Ta så mange du vil.",el("button",{class:f?"primary":"",onclick:()=>paa?spill(1):flere(),text:paa?"Fortsett":"Nytt ord"})),
+  return [SPILL.kort("Nytt ord","Ta så mange du vil.",el("button",{class:"primary",onclick:()=>paa?spill(1):flere(),text:paa?"Fortsett":"Start"})),
+    SPILL.kort("Dagens ord",f?(f.r?`Du fant det ${hjelp(f.b)}.`:"Du har sett svaret.")+" Det kommer et nytt i morgen.":"Det kommer ett nytt hver dag.",
+      f?el("button",{onclick:()=>svar(x),text:"Se svaret"}):el("button",{onclick:()=>{spill();scrollTo(0,0)},text:g.nu&&g.nu.o===x.o?"Fortsett":"Start"})),
     L.length?el("section",{class:"card sp-hist"},el("h3",{text:"Slik har det gått"}),el("p",{class:"hint",text:`Du har funnet ${L.filter(o=>g.f[o].r).length} av de ${L.length} ordene du har hatt.`}),el("ul",{class:"sp-liste"},L.slice(0,5).map(rad)),L.length>5?SPILL.mer(`Vis ${L.length-5} eldre`,el("ul",{},L.slice(5).map(rad))):""):""]})}
 /* først ord man ikke har hatt, så de man ikke fant, så alle. Dagens ord spares til kortet sitt. */
 function flere(sist){const g=les(),A=J.filter(x=>GLOS[x.o]&&x.o!==dagens().o&&x.o!==sist),L=[A.filter(x=>!g.f[x.o]),A.filter(x=>!g.f[x.o]||!g.f[x.o].r),A].find(l=>l.length);endre(g=>{g.nx={o:L[Math.floor(Math.random()*L.length)].o,b:0,g:[]}});spill(1);scrollTo(0,0)}
@@ -5453,14 +5480,14 @@ function treffer(s,x){const k=norm(s),R=[x.o,...(x.a||[])].map(norm);if(R.includ
   if(R.some(r=>r.length>4&&k.startsWith(r)&&k.length-r.length<=3))return true;
   if(GLOS[s.trim().toLowerCase()])return false;return R.some(r=>r.length>5&&avstand(k,r)<=(r.length>9?2:1))}
 
-/* fl = 1 for «Flere ord», ellers dagens ord */
+/* fl = 1 for «Nytt ord», ellers dagens ord */
 function spill(fl,mld){const plass=fl?"nx":"nu";let nu=les()[plass];const x=fl?nu&&ord(nu.o):dagens();if(!x)return side();const n=x.o.length,maks=n-2;if(!nu||nu.o!==x.o)nu={o:x.o,b:0,g:[]};setFab(NAVN+": "+x.o,"Annet",false,"Gi tilbakemelding om dette ordet");
   const lagre=()=>endre(g=>{g[plass]=nu}),ferdig=r=>{endre(g=>{g.f[x.o]={b:nu.b,r,d:dagNr(),n:Date.now()};g[plass]=null});svar(x,{r,b:nu.b})};
   const inp=el("input",{type:"text",id:"foinp",autocomplete:"off",autocapitalize:"off",spellcheck:"false",maxlength:"60",placeholder:"Skriv ordet",onkeydown:e=>{if(e.key==="Enter"){e.preventDefault();gjett()}}});
   function gjett(){const s=inp.value.trim();if(!s)return inp.focus();if(treffer(s,x))return ferdig(1);
     if(nu.g.some(g=>norm(g)===norm(s)))return spill(fl,`Du har allerede prøvd «${s}».`);
     nu.g.push(s);const ny=nu.b<maks;if(ny)nu.b++;lagre();spill(fl,`«${s}» er ikke ordet.`+(ny?" Du fikk en bokstav til.":""))}
-  app.replaceChildren(el("div",{class:"gj fo"},SPILL.topp(fl?"Flere ord":"Dagens ord","Lagre og gå ut",side),
+  app.replaceChildren(el("div",{class:"gj fo"},SPILL.topp(fl?"Fagordet":"Dagens ord","Lagre og gå ut",side),
     el("div",{class:"card gj-pas"},el("p",{class:"gj-start",text:GLOS[x.o]}),
       el("div",{class:"fo-ruter",role:"img","aria-label":`Ordet har ${n} bokstaver.`+(nu.b?` Det begynner med ${[...x.o.slice(0,nu.b)].join(" ")}.`:"")},[...x.o].map((c,i)=>el("span",{class:i<nu.b?"vist":"",text:i<nu.b?c.toUpperCase():""})))),
     el("div",{class:"gj-svar"},el("label",{for:"foinp",text:"Hva heter dette?"}),el("div",{class:"gj-felt"},el("div",{class:"gj-inp"},inp),el("button",{class:"primary",onclick:gjett,text:"Gjett"})),
@@ -5488,13 +5515,14 @@ window.GJETTV="19150b3e8c";
    Pasientene ligger i gjett_med6.json, som lages av med6/gjett/lag.py (sykehistorier, hint og kildekontroll ligger der).
    Bruker appens globale: el, app, store, pageTop, setFab, toast, glossify, BANK, startOv, OPPSLAG.
    Lagres bare i nettleseren, i store "gjett":
-     f {id:{h: antall hint, r: 1 = løst, d: dagnummer}}   nu {id, h, g:[gjettede diagnoser], dag: 1 = dagens pasient} = pasienten som pågår
+     f {id:{h: antall hint, r: 1 = løst, d: dagnummer}}   nu {id, h, g:[gjettede diagnoser]} = dagens pasient når den pågår   nx: det samme for en annen pasient. De to lagres hver for seg.
    Mens en pasient pågår, har siden klassen .hud, så «Slå opp» ikke viser oppgaver og fasit. */
 (function(){
 "use strict";
 if(EMNE==="med5")return;
 const MAKS=6,OM="Du får en sykehistorie og gjetter diagnosen. Gjetter du feil, får du et hint.";let J=null,henter=null,tema="",valgt=null;
-const les=()=>{const g=store.get("gjett",null)||{};return {f:g.f||{},nu:g.nu||null}},skriv=g=>store.set("gjett",g);
+/* tidligere lå begge i nu, og gårsdagens pasient kan ligge der: alt som ikke er dagens, flyttes til nx */
+const les=()=>{const g=store.get("gjett",null)||{};let nu=g.nu||null,nx=g.nx||null;if(nu&&J&&nu.id!==dagens()){nx=nx||nu;nu=null}return {f:g.f||{},nu,nx}},skriv=g=>store.set("gjett",g);
 const norm=s=>s.toLowerCase().replace(/[éèêë]/g,"e").replace(/[áàâ]/g,"a").replace(/[óòô]/g,"o").replace(/ü/g,"u").replace(/ö/g,"ø").replace(/ä/g,"æ").replace(/[^a-zæøå0-9]+/g,"");
 const nyDato=()=>{const p=new URLSearchParams(location.search).get("idag");return p?new Date(p+"T12:00"):new Date()}; /* ?idag= brukes bare i test, som ellers på siden */
 const dagNr=()=>{const d=nyDato();return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
@@ -5519,46 +5547,44 @@ function forslag(s){const k=norm(s);if(k.length<2)return[];const L=[];
 /* ---------- oversikten ---------- */
 const hintTekst=n=>n===0?"uten hint":n===1?"med 1 hint":`med ${n} hint`;
 /* siden til spillet. Boksen på «Spill» åpner den (spill.js). */
-function render(){valgt=null;return SPILL.side("Gjett diagnosen",OM,async()=>[await kort()])}
-const midtI=()=>{const n=les().nu;return n&&n.id===dagens()},ferdigIDag=()=>{const f=les().f[dagens()];return !!f&&f.d===dagNr()&&!midtI()},dagStart=()=>midtI()?spill():start(dagens(),1);
-const dag={navn:"Dagens pasient",last:hent,gjort:ferdigIDag,start:dagStart};
-async function boks(){await hent();const nu=les().nu,annen=nu&&pas(nu.id)&&!midtI(),K=(t,f)=>el("button",{class:"sp-k",onclick:()=>{f();scrollTo(0,0)},text:t});
-  return {st:ferdigIDag()?"Dagens pasient er klar ✓ Ta flere":"",kn:[ferdigIDag()?"":K(midtI()?"Fortsett dagens":"Dagens pasient",dagStart),annen?K("Fortsett pasienten",()=>spill()):K("Ny pasient",()=>{tema="";neste()})]}}
-/* Kortet handler om dagens pasient, eller om en annen pasient man ikke er ferdig med. Resten ligger under «Flere pasienter». */
-async function kort(){await hent();const g=les(),D=dagens(),fd=g.f[D],pagar=g.nu&&pas(g.nu.id)?g.nu:null,mott=J.kasus.filter(c=>g.f[c.id]),lost=mott.filter(c=>g.f[c.id].r).length;
-  const midt=pagar&&pagar.id===D,annen=pagar&&!midt,dagSpilt=fd&&fd.d===dagNr()&&!midt;
-  const dag=dagSpilt?[(fd.r?`Du løste den ${hintTekst(fd.h)}.`:"Du har sett svaret.")+" Det kommer en ny i morgen.",el("button",{onclick:()=>fasit(D),text:"Se svaret"})]:[pas(D).start,el("button",{class:annen?"":"primary",onclick:()=>midt?spill():start(D,1),text:midt?"Fortsett":"Start"})];
-  const T=[...new Set(J.kasus.map(c=>c.tema))].sort((a,b)=>a.localeCompare(b,"no")),tell=t=>{const L=J.kasus.filter(c=>!t||c.tema===t);return `${L.filter(c=>!g.f[c.id]).length} nye av ${L.length}`};
-  const antall=el("span",{class:"hint",text:tell(tema)}),velg=el("select",{"aria-label":"Tema",onchange:e=>{tema=e.target.value;antall.textContent=tell(tema)}},el("option",{value:"",text:"Alle temaer"}),T.map(t=>el("option",{value:t,selected:t===tema,text:t})));
-  const flere=SPILL.mer("Flere pasienter",el("div",{class:"gj-velg"},velg,antall,el("button",{onclick:()=>neste(),text:"Ny pasient"})));
-  if(mott.length)flere.append(el("p",{class:"hint gj-mott-t",text:`Pasienter du har møtt (${mott.length} av ${J.kasus.length}, ${lost} løst)`}),
-    el("ul",{},mott.sort((a,b)=>(g.f[b.id].d||0)-(g.f[a.id].d||0)||a.dx.localeCompare(b.dx,"no")).map(c=>el("li",{},el("button",{class:"link",onclick:()=>fasit(c.id),text:c.dx}),el("span",{class:"hint",text:g.f[c.id].r?"løst "+hintTekst(g.f[c.id].h):"så svaret"}),g.f[c.id].d?el("span",{class:"hint",text:SPILL.dato(g.f[c.id].d*864e5+432e5)}):"",el("button",{class:"link gj-igjen",onclick:()=>start(c.id),text:"Prøv igjen"})))));
-  const k=SPILL.kort("Dagens pasient",...dag,flere);k.classList.add("gj-dag");
-  if(annen)k.firstChild.after(el("div",{class:"sp-rad gj-fort"},el("div",{},el("b",{text:"Fortsett der du slapp"}),el("p",{class:"hint",text:pas(pagar.id).start})),el("button",{class:"primary",onclick:()=>spill(),text:"Fortsett"})));
-  if(dagSpilt||tema)flere.open=true;return k}
+function render(){valgt=null;return SPILL.side("Gjett diagnosen",OM,kort)}
+const midtI=()=>{const n=les().nu;return n&&n.id===dagens()},ferdigIDag=()=>{const f=les().f[dagens()];return !!f&&f.d===dagNr()&&!midtI()},dagStart=()=>midtI()?spill("nu"):start(dagens());
+const dag={navn:"Dagens pasient",kort:"Pasient",last:hent,gjort:ferdigIDag,start:dagStart};
+async function boks(){await hent();const nx=les().nx,annen=nx&&pas(nx.id),K=(t,f)=>el("button",{class:"sp-k",onclick:()=>{f();scrollTo(0,0)},text:t});
+  return {st:ferdigIDag()?"Dagens pasient er klar ✓ Ta flere":"",kn:[ferdigIDag()?"":K(midtI()?"Fortsett dagens":"Dagens pasient",dagStart),annen?K("Fortsett pasienten",()=>spill("nx")):K("Ny pasient",()=>{tema="";neste()})]}}
+/* Øverst ny pasient (tilfeldig eller fra et tema), så dagens pasient, så dem man har møtt. */
+async function kort(){await hent();const g=les(),D=dagens(),fd=g.f[D],midt=midtI(),annen=g.nx&&pas(g.nx.id)?g.nx:null,mott=J.kasus.filter(c=>g.f[c.id]),lost=mott.filter(c=>g.f[c.id].r).length,dagSpilt=ferdigIDag();
+  const T=[...new Set(J.kasus.map(c=>c.tema))].sort((a,b)=>a.localeCompare(b,"no"));
+  const ny=el("section",{class:"card sp-kort"},el("h3",{text:"Ny pasient"}),el("p",{class:"hint gj-antall",text:`Du har møtt ${mott.length} av ${J.kasus.length}. Velg tilfeldig eller et tema.`}),SPILL.startRad(el("button",{class:annen?"gj-sek":"primary",text:"Start"}),"Tema",T.map(t=>[t,t]),t=>{tema=t;neste()},tema));
+  const dag=SPILL.kort("Dagens pasient",dagSpilt?(fd.r?`Du løste den ${hintTekst(fd.h)}.`:"Du har sett svaret.")+" Det kommer en ny i morgen.":pas(D).start,dagSpilt?el("button",{onclick:()=>fasit(D),text:"Se svaret"}):el("button",{onclick:dagStart,text:midt?"Fortsett":"Start"}));dag.classList.add("gj-dag");
+  const rad=c=>el("li",{},el("button",{class:"link",onclick:()=>fasit(c.id),text:c.dx}),el("span",{class:"hint",text:[g.f[c.id].r?"løst "+hintTekst(g.f[c.id].h):"så svaret",g.f[c.id].d?SPILL.dato(g.f[c.id].d*864e5+432e5):""].filter(Boolean).join(" · ")}),el("button",{class:"link gj-igjen",onclick:()=>start(c.id),text:"Prøv igjen"}));
+  mott.sort((a,b)=>(g.f[b.id].d||0)-(g.f[a.id].d||0)||a.dx.localeCompare(b.dx,"no"));
+  return [annen?SPILL.kort("Fortsett der du slapp",pas(annen.id).start,el("button",{class:"primary",onclick:()=>spill("nx"),text:"Fortsett"})):"",ny,dag,
+    mott.length?el("section",{class:"card sp-hist"},el("h3",{text:"Slik har det gått"}),el("p",{class:"hint",text:`Du har løst ${lost} av de ${mott.length} pasientene du har møtt.`}),el("ul",{class:"sp-liste"},mott.slice(0,5).map(rad)),mott.length>5?SPILL.mer(`Vis ${mott.length-5} eldre`,el("ul",{class:"sp-liste"},mott.slice(5).map(rad))):""):""]}
 /* ny pasient: først de du ikke har møtt, så de du ikke løste, så resten. Dagens pasient spares til kortet sitt. */
-function neste(){const g=les(),D=dagens(),L=J.kasus.filter(c=>(!tema||c.tema===tema)&&c.id!==D&&c.id!==valgt&&!(g.nu&&g.nu.id===c.id)),A=[L.filter(c=>!g.f[c.id]),L.filter(c=>g.f[c.id]&&!g.f[c.id].r),L].find(x=>x.length);
+function neste(){const g=les(),D=dagens(),L=J.kasus.filter(c=>(!tema||c.tema===tema)&&c.id!==D&&c.id!==valgt&&!(g.nx&&g.nx.id===c.id)),A=[L.filter(c=>!g.f[c.id]),L.filter(c=>g.f[c.id]&&!g.f[c.id].r),L].find(x=>x.length);
   if(!A)return toast("Det er ingen flere pasienter i dette temaet");if(A!==L&&L.every(c=>g.f[c.id]))toast("Du har møtt alle. Nå kommer de du ikke løste.");start(A[Math.floor(Math.random()*A.length)].id)}
 /* en pasient man har gjettet på, erstattes ikke uten at man velger det */
-function start(id,dag){const n=les().nu,c=n&&pas(n.id);if(!c||!n.h&&!n.g.length)return ny(id,dag);
+function start(id){const p=id===dagens()?"nu":"nx",n=les()[p],c=n&&pas(n.id);if(!c||!n.h&&!n.g.length)return ny(id);
   app.replaceChildren(el("div",{class:"gj"},el("button",{class:"link gj-tilb",onclick:()=>ut(),text:"← Tilbake"}),el("div",{class:"card gj-pas spor-sett"},el("b",{text:"Du har en pasient du ikke er ferdig med."}),el("p",{text:c.start}),el("p",{class:"hint",text:"Hvis du starter en ny, blir gjettene dine på denne borte."}),
-    el("div",{class:"gj-knapper"},el("button",{class:"primary",onclick:()=>spill(),text:"Fortsett med denne"}),el("button",{onclick:()=>ny(id,dag),text:"Start en ny"})))));scrollTo(0,0)}
-function ny(id,dag){const g=les();g.nu={id,h:0,g:[],...(dag?{dag:1}:{})};skriv(g);spill();scrollTo(0,0)}
+    el("div",{class:"gj-knapper"},el("button",{class:"primary",onclick:()=>spill(p),text:"Fortsett med denne"}),el("button",{onclick:()=>ny(id),text:"Start en ny"})))));scrollTo(0,0)}
+function ny(id){const p=id===dagens()?"nu":"nx";endre(g=>{g[p]={id,h:0,g:[]}});spill(p);scrollTo(0,0)}
 
 /* ---------- boksen på egne faner (faner.js) ---------- */
 /* startet man fra en egen fane, går man tilbake dit */
-const egen=()=>["idag","prog"].includes(HOME),ut=()=>egen()?goHome():render();
-async function widget(kort){await hent();const g=les(),D=dagens(),fd=g.f[D],nu=g.nu&&pas(g.nu.id)?g.nu:null,midt=!!nu&&nu.id===D,ferdig=!midt&&fd&&fd.d===dagNr(),alle=el("button",{class:"link wg-l",onclick:()=>{render();scrollTo(0,0)},text:"Alle pasientene →"});
+const egen=()=>["idag","prog"].includes(HOME),ut=()=>SPILL.gaaHjem()||(egen()?goHome():render());
+async function widget(kort){await hent();const D=dagens(),fd=les().f[D],midt=midtI(),ferdig=ferdigIDag(),alle=el("button",{class:"link wg-l",onclick:()=>{render();scrollTo(0,0)},text:"Alle pasientene →"});
   if(ferdig)return kort("Dagens pasient",el("p",{class:"wg-pas",text:fd.r?`Du løste den ${hintTekst(fd.h)}. Det kommer en ny pasient i morgen.`:"Du har sett svaret. Det kommer en ny pasient i morgen."}),el("div",{class:"row"},el("button",{onclick:()=>{tema="";neste()},text:"Ny pasient"}),el("button",{onclick:()=>fasit(D),text:"Se svaret"})),alle);
-  return kort("Dagens pasient",el("p",{class:"wg-pas",text:pas(D).start}),el("div",{class:"row"},el("button",{class:"primary",onclick:()=>midt?spill():start(D,1),text:midt?"Fortsett":"Gjett diagnosen"})),alle)}
+  return kort("Dagens pasient",el("p",{class:"wg-pas",text:pas(D).start}),el("div",{class:"row"},el("button",{class:"primary",onclick:dagStart,text:midt?"Fortsett":"Gjett diagnosen"})),alle)}
 
 /* ---------- pasienten ---------- */
-function topp(nu){return el("div",{class:"hud gj-hud"},el("button",{class:"ghost","aria-label":"Lagre og gå ut",title:"Du kan fortsette senere",onclick:()=>ut(),text:"✕"}),el("b",{text:nu.dag?"Dagens pasient":"Gjett diagnosen"}),el("span",{class:"gj-hoyre"},window.OPPSLAG?OPPSLAG.knapp(true):""))}
+function topp(dag){return el("div",{class:"hud gj-hud"},el("button",{class:"ghost","aria-label":"Lagre og gå ut",title:"Du kan fortsette senere",onclick:()=>ut(),text:"✕"}),el("b",{text:dag?"Dagens pasient":"Gjett diagnosen"}),el("span",{class:"gj-hoyre"},window.OPPSLAG?OPPSLAG.knapp(true):""))}
 /* bildet hører til ett hint. Mens man gjetter, har det bare en nøytral tekst. Forklaringen og kilden vises i svaret, for de kan røpe diagnosen. */
 function bilde(b,ny){return el("figure",{class:"gj-bilde",style:`width:min(100%,${Math.round(Math.min(b.w*1.3,460*b.w/b.y,680))}px)`},el("a",{href:b.f,target:"_blank",rel:"noopener",title:"Åpne bildet i full størrelse"},el("img",{src:b.f,width:b.w,height:b.y,alt:b.t})),
   ny?el("figcaption",{class:"hint",text:b.t+". Kilden står i svaret."}):el("figcaption",{},glossify(el("span",{},b.x)),el("span",{class:"hint"},"Bildekilde: ",b.l?el("a",{href:b.l,target:"_blank",rel:"noopener",text:b.k}):b.k,b.li?[", ",el("a",{href:b.ll,target:"_blank",rel:"noopener",text:b.li})]:"",".")))}
 function hintListe(c,n,ny){return el("ol",{class:"gj-hint"},c.hint.slice(0,n).map((h,i)=>{const B=(c.bilde||[]).filter(b=>b.h===i+1).map(b=>bilde(b,ny));return ny?el("li",{class:i===n-1?"ny":""},h,B):el("li",{},glossify(el("span",{},h)),B)}))}
-function spill(mld){const g=les(),nu=g.nu,c=nu&&pas(nu.id);if(!c)return ut();valgt=c.id;setFab("Gjett diagnosen: "+c.dx,"Annet",false,"Gi tilbakemelding om denne pasienten");
+/* p = "nu" for dagens pasient, ellers "nx" */
+function spill(p,mld){const nu=les()[p],c=nu&&pas(nu.id);if(!c)return ut();valgt=c.id;setFab("Gjett diagnosen: "+c.dx,"Annet",false,"Gi tilbakemelding om denne pasienten");
   const igjen=MAKS-nu.h,inp=el("input",{type:"text",id:"gjsvar",autocomplete:"off",autocapitalize:"off",spellcheck:"false",role:"combobox","aria-expanded":"false","aria-controls":"gjliste","aria-autocomplete":"list",maxlength:"120",placeholder:"Skriv en diagnose"}),liste=el("div",{id:"gjliste",role:"listbox",class:"gj-liste",hidden:true}),status=el("div",{class:"gj-status","aria-live":"polite"});
   let F=[],m=-1;
   const lukk=()=>{liste.hidden=true;m=-1;inp.setAttribute("aria-expanded","false");inp.removeAttribute("aria-activedescendant")};
@@ -5571,9 +5597,9 @@ function spill(mld){const g=les(),nu=g.nu,c=nu&&pas(nu.id);if(!c)return ut();val
     /* forklaringene kan nevne funn fra hint man ikke har fått: feil svar forklares først på svarsiden, nesten riktige svar når alle hintene er vist */
     const n=c.naer[dx];if(n&&n[0]==="~"){status.replaceChildren(el("p",{class:"gj-info"},el("b",{text:dx+": "}),(nu.h<MAKS?"Du er nær, men det er ikke helt riktig.":n.slice(1))+" Du mister ikke noe hint."));lukk();inp.select();return}
     feil(dx)};
-  function feil(dx){const siste=nu.h>=MAKS;nu.g.push(dx);if(siste)return ferdig(0);nu.h++;endre(x=>{x.nu=nu});spill({dx})}
+  function feil(dx){const siste=nu.h>=MAKS;nu.g.push(dx);if(siste)return ferdig(0);nu.h++;endre(x=>{x[p]=nu});spill(p,{dx})}
   function ferdig(r){endre(x=>{const f=x.f[c.id],best=f&&f.r&&!(r&&nu.h<f.h); /* det beste resultatet blir stående når man prøver igjen */
-      x.f[c.id]={h:best?f.h:nu.h,r:best?1:r,d:dagNr()};if(x.nu&&x.nu.id===c.id)x.nu=null});fasit(c.id,{r,h:nu.h,g:nu.g,dag:nu.dag});scrollTo(0,0)}
+      x.f[c.id]={h:best?f.h:nu.h,r:best?1:r,d:dagNr()};if(x[p]&&x[p].id===c.id)x[p]=null});fasit(c.id,{r,h:nu.h,g:nu.g});scrollTo(0,0)}
   inp.addEventListener("input",()=>{status.replaceChildren();vis()});inp.addEventListener("blur",()=>setTimeout(lukk,120));
   inp.addEventListener("keydown",e=>{if(e.key==="ArrowDown"||e.key==="ArrowUp"){if(liste.hidden){vis();if(!F.length)return}e.preventDefault();merk((m+(e.key==="ArrowDown"?1:-1)+F.length+(m<0&&e.key==="ArrowUp"?1:0))%F.length)}
     else if(e.key==="Escape"&&!liste.hidden){e.stopPropagation();lukk()}
@@ -5585,8 +5611,8 @@ function spill(mld){const g=les(),nu=g.nu,c=nu&&pas(nu.id);if(!c)return ut();val
     el("p",{class:"hint gj-igjen-t",text:igjen===0?"Du har fått alle hintene. Dette er siste forsøk.":igjen===1?"1 hint igjen":`${igjen} hint igjen`}));
   const rad=el("div",{class:"gj-svar"},el("label",{for:"gjsvar",text:"Hva er diagnosen?"}),el("div",{class:"gj-felt"},el("div",{class:"gj-inp"},inp,liste),el("button",{class:"primary",onclick:gjett,text:"Gjett"})),status,
     nu.g.length?el("p",{class:"hint gj-gjettet",text:"Gjettet: "+nu.g.join(", ")}):"",
-    el("div",{class:"gj-valg"},igjen?el("button",{class:"link gj-neste",onclick:()=>{nu.h++;endre(x=>{x.nu=nu});spill()},text:"Vis neste hint"}):"",el("button",{class:"link gj-vis",onclick:()=>ferdig(0),text:"Vis svaret"})));
-  app.replaceChildren(el("div",{class:"gj"},topp(nu),kort,rad));
+    el("div",{class:"gj-valg"},igjen?el("button",{class:"link gj-neste",onclick:()=>{nu.h++;endre(x=>{x[p]=nu});spill(p)},text:"Vis neste hint"}):"",el("button",{class:"link gj-vis",onclick:()=>ferdig(0),text:"Vis svaret"})));
+  app.replaceChildren(el("div",{class:"gj"},topp(p==="nu"),kort,rad));
   if(matchMedia("(hover:hover)").matches)inp.focus({preventScroll:true})}
 
 /* ---------- svaret ---------- */
@@ -5618,7 +5644,7 @@ document.head.append(el("style",{text:`
 .gj-liste{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 4px);background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px rgb(40 30 70 / .16);padding:4px;max-height:290px;overflow:auto}.gj-liste>div{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:9px 10px;border-radius:8px;cursor:pointer}.gj-liste>div:hover,.gj-liste>div[aria-selected=true]{background:#f0eff4}.gj-liste .hint{margin:0;text-align:right}
 .gj-status p{margin:10px 0 0;padding:9px 12px;border-radius:10px}.gj-feil{background:var(--bad-soft)}.gj-info{background:#f3f2f6}.gj-status .link{min-height:0;padding:0;text-decoration:underline;color:inherit;font:inherit}
 .gj-gjettet{margin:10px 0 0}.gj-valg{display:flex;gap:18px;margin-top:6px}.gj-valg .link{padding:0;color:var(--ink);text-decoration:underline;text-underline-offset:3px;min-height:44px}
-.gj-info{overflow-wrap:anywhere}.gj-tilb{padding-left:0;margin-bottom:6px;color:var(--ink)}.gj-res{margin:0;font-weight:700}.gj-pas.riktig .gj-res{color:#0b7a47}.gj-dx{font-size:1.5rem;margin:2px 0 8px;outline:none}.gj-pas h3{font-size:1rem;margin:18px 0 4px}.gj-pas h3+p{margin:0}.gj-fork{margin:0}.gj-naer{margin:0;padding-left:20px}.gj-naer li{margin:4px 0}.gj-kilde{margin:16px 0 0}
+.gj-info{overflow-wrap:anywhere}.gj-tilb{padding-left:0;margin-bottom:6px;color:var(--ink)}.gj-res{margin:0;font-weight:700}.gj-pas.riktig .gj-res{color:#0b7a47}.gj-dx{font-size:1.5rem;margin:2px 0 8px;outline:none}.sp-start .gj-sek{background:var(--card);border:1.5px solid #8d74d6}.gj-antall{margin:3px 0 0}.gj-pas h3{font-size:1rem;margin:18px 0 4px}.gj-pas h3+p{margin:0}.gj-fork{margin:0}.gj-naer{margin:0;padding-left:20px}.gj-naer li{margin:4px 0}.gj-kilde{margin:16px 0 0}
 .gj-knapper{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
 @media (max-width:640px){.lk-sub[aria-label="Øv"]{gap:14px}.lk-sub[aria-label="Øv"] button{font-size:.9rem;line-height:1.2;padding:8px 0}}
 @media (max-width:560px){.gj-kort{flex-wrap:wrap}.gj-kort>div:first-child{flex:1 1 100%}.gj-kort>button{width:100%}.gj-velg select{flex:1}.gj-knapper button{flex:1 1 100%}.gj-start{font-size:1.08rem}}
@@ -5704,31 +5730,38 @@ const forfalt=g=>{const sett=new Set();return Object.entries(g.gl).filter(([k,v]
 const del=k=>{const [id,i,j]=k.split("|"),s=st(id),x=s&&s.s[+i];return x&&x[+j+1]?{s,h:x[0],t:x[+j+1]}:null};
 /* rad der hele flaten kan trykkes på, med «Se mer ›» til høyre */
 const trykkrad=(t,gjor,info,...ekstra)=>el("li",{},el("div",{},el("button",{class:"link",onclick:gjor,text:t}),el("span",{class:"hint",text:info}),...ekstra),el("span",{class:"os-se","aria-hidden":"true",text:"Se detaljer ›"}));
-function kort(t,tekst,knapp,...ekstra){return el("div",{class:"card gj-kort"},el("div",{},el("b",{text:t}),el("p",{class:"hint",text:tekst}),...ekstra),knapp)}
+/* noe man ikke er ferdig med: «Forkast» til venstre for «Fortsett» */
+function kort(t,tekst,fortsett,dropp){return el("div",{class:"card gj-kort os-paa"},el("div",{},el("b",{text:t}),el("p",{class:"hint",text:tekst})),el("div",{class:"os-paak"},el("button",{class:"os-dropp",onclick:()=>{const x=les();x[dropp]=null;skriv(x);render()},text:"Forkast"}),el("button",{class:"primary",onclick:fortsett,text:"Fortsett"})))}
 async function render(){glem();stopp();app.replaceChildren();pageTop(app,false,"oske");setFab("OSKE","Annet",false,"Gi tilbakemelding");
   const boks=el("div",{class:"gj os"});app.append(boks);if(await klar(boks,render))oversikt(boks)}
 function oversikt(boks){boks.classList.add("os-forside");const g=rydd(les()),F=forfalt(g),senere=Object.entries(g.gl).filter(([k,v])=>v.d>dagNr()&&st(k.split("|")[0])&&del(k)).length,nu=g.nu;
   boks.append(el("p",{class:"gj-intro",text:"OSKE er den praktiske eksamenen. Du får to minutter til å lese oppgaven og åtte minutter til å løse den. Stasjonene her er øvingsoppgaver, ikke ekte eksamensoppgaver."}),pleier());
-  if(nu)boks.append(kort("Fortsett der du slapp",nu.ids.length>1?`Prøve-OSKE, stasjon ${Math.min(nu.i+1,nu.ids.length)} av ${nu.ids.length}`:st(nu.ids[0]).t,el("button",{class:"primary",onclick:()=>{lydPa();vis()},text:"Fortsett"}),el("button",{class:"link os-dropp",onclick:()=>{const x=les();x.nu=null;skriv(x);render()},text:"Avslutt runden uten å lagre"})));
-  if(g.med&&!nu)boks.append(kort("Fortsett der du slapp",`Prøve-OSKE som ${g.med.r}, stasjon ${g.med.i+1} av ${g.med.ids.length}`,el("button",{class:"primary",onclick:visMed,text:"Fortsett"}),el("button",{class:"link os-dropp",onclick:()=>{const x=les();x.med=null;skriv(x);render()},text:"Forlat runden"})));
-  if(g.sist&&!nu)boks.append(kort("Fortsett der du slapp",`${st(g.sist.id).t}, som ${g.sist.r}`,el("button",{class:"primary",onclick:()=>visRolle(st(g.sist.id),g.sist.r,null,g.sist.rk),text:"Fortsett"}),el("button",{class:"link os-dropp",onclick:()=>{const x=les();x.sist=null;skriv(x);render()},text:"Forlat stasjonen"})));
-  const tell=el("span",{class:"hint"}),L=()=>J.st.filter(s=>s.kat!=="Tolkning"&&(!kat||s.kat===kat)),oppd=()=>{const l=L();tell.textContent=`${l.filter(s=>!g.r[s.id]).length} nye av ${l.length}`};oppd();
-  const velg=el("select",{"aria-label":"Type stasjon",onchange:e=>{kat=e.target.value;oppd()}},el("option",{value:"",text:"Alle typer"}),KAT.slice(0,4).map(k=>el("option",{value:k,selected:k===kat,text:KATN[k]})));
+  if(nu)boks.append(kort("Fortsett der du slapp",nu.ids.length>1?`Prøve-OSKE, stasjon ${Math.min(nu.i+1,nu.ids.length)} av ${nu.ids.length}`:st(nu.ids[0]).t,()=>{lydPa();vis()},"nu"));
+  if(g.med&&!nu)boks.append(kort("Fortsett der du slapp",`Prøve-OSKE som ${g.med.r}, stasjon ${g.med.i+1} av ${g.med.ids.length}`,visMed,"med"));
+  if(g.sist&&!nu)boks.append(kort("Fortsett der du slapp",`${st(g.sist.id).t}, som ${g.sist.r}`,()=>visRolle(st(g.sist.id),g.sist.r,null,g.sist.rk),"sist"));
+  const L=()=>J.st.filter(s=>s.kat!=="Tolkning"&&(!kat||s.kat===kat)),velg=el("select",{"aria-label":"Type stasjon",onchange:e=>{kat=e.target.value}},el("option",{value:"",text:"Alle typer"}),KAT.slice(0,4).map(k=>el("option",{value:k,selected:k===kat,text:KATN[k]})));
   /* to like bokser for én stasjon, og det andre samlet i en boks under */
-  const flis=(t,tekst,inn,start,mer)=>el("section",{class:"sp-boks os-flis f0"},el("h3",{text:t}),el("p",{class:"sp-hva",text:tekst}),inn,el("div",{class:"os-fk2"},start,mer));
+  const flis=(t,tekst,start)=>el("section",{class:"sp-boks os-flis"},el("h3",{text:t}),el("p",{class:"sp-hva",text:tekst}),start);
   const del3=(t,tekst,knapp)=>el("div",{},el("h4",{text:t}),el("p",{class:"hint",text:tekst}),knapp);
   const d=el("div",{class:"os-alle",id:"osalle",hidden:true}),visAlle=el("button",{"aria-expanded":"false","aria-controls":"osalle",onclick:()=>{d.hidden=!d.hidden;visAlle.setAttribute("aria-expanded",String(!d.hidden));visAlle.textContent=d.hidden?"Vis":"Skjul"},text:"Vis"});
-  for(const k of KAT)d.append(el("h3",{text:KATN[k]}),el("ul",{},J.st.filter(s=>s.kat===k).map(s=>el("li",{},el("button",{class:"link",onclick:()=>startAlene(s),text:s.t}),g.r[s.id]?el("span",{class:"hint",text:poeng(g.r[s.id].p,g.r[s.id].m)}):""))));
+  alleListe(d,g);
   boks.append(el("div",{class:"sp-rute os-rute"},
-      flis("Øv alene","Si høyt hva du gjør. Etterpå krysser du av på sjekklisten.",velg,el("button",{class:"primary",onclick:()=>startAlene(neste(L())),text:"Start"}),tell),
-      flis("Øv sammen","Dere er to eller tre og bruker hver sin telefon. Du velger rolle og stasjon etterpå.","",el("button",{class:"primary",onclick:sammen,text:"Start"}),"")),
+      flis("Øv alene","Si høyt hva du gjør. Etterpå krysser du av på sjekklisten.",el("div",{class:"sp-start"},el("button",{class:"primary",onclick:()=>startAlene(neste(L())),text:"Start"}),velg)),
+      flis("Øv sammen","Dere er to eller tre og bruker hver sin skjerm. Du velger rolle og stasjon etterpå.",el("div",{class:"sp-start alene"},el("button",{class:"primary",onclick:sammen,text:"Start"})))),
     el("section",{class:"card os-annet"},el("h3",{text:"Annet"}),el("div",{class:"os-tre"},
       del3("Prøve-OSKE","Flere stasjoner etter hverandre, med klokke og lyd. Alene eller sammen.",el("button",{onclick:proveValg,text:"Sett opp"})),
       del3("Tolkning","EKG, røntgen, CT, mikroskopi, anatomi og prøvesvar. Gjøres alene.",el("button",{onclick:()=>startAlene(neste(J.st.filter(s=>s.kat==="Tolkning"))),text:"Start"})),
       del3("Repeter",F.length?`${ant(F.length,"sjekkpunkt","sjekkpunkter")} du glemte, er ${F.length===1?"klart":"klare"}. Gjøres alene.`:senere?"Ingen er klare i dag. Det du glemte, kommer tilbake senere. Gjøres alene.":"Det du glemmer på en stasjon, kommer tilbake her. Gjøres alene.",F.length?el("button",{onclick:()=>repeter(),text:"Start"}):""),
-      del3("Alle stasjoner","Se hele listen, og velg stasjonen du vil øve på.",visAlle)),d));
+      del3("Alle stasjoner","Søk eller se hele listen, og velg stasjonen du vil øve på.",visAlle)),d));
   boks.append(historikk(g));
-  boks.append(el("p",{class:"hint os-om",text:"Stasjonene er laget av KI til denne siden og er ikke UiB sine. Ingen lege har kontrollert dem. Kildene står i sjekklisten."}))}
+  boks.append(el("p",{class:"hint os-om",text:"Stasjonene er laget av KI ut fra forelesninger og tidligere eksamener. De fleste er kontrollert av flere KI-lesere, men ingen lege har kontrollert dem. De er ikke UiB sine. Kildene står i sjekklisten."}))}
+/* hele listen, alfabetisk under hver type. Søket går i tittel, oppgavetekst og spørsmål, ikke i sjekklisten eller svarene, så det ikke røper fasiten. */
+const alfa=L=>[...L].sort((a,b)=>a.t.localeCompare(b.t,"no"));
+function alleListe(d,g){const lag=s=>el("li",{},el("button",{class:"link",onclick:()=>startAlene(s),text:s.t}),g.r[s.id]?el("span",{class:"hint",text:poeng(g.r[s.id].p,g.r[s.id].m)}):""),
+    G=KAT.map(k=>({h:el("h3",{text:KATN[k]}),u:el("ul",{}),L:alfa(J.st.filter(s=>s.kat===k)).map(s=>({e:lag(s),s:[s.t,s.o,...s.g,...s.q].join(" ").toLowerCase()}))})),
+    status=el("p",{class:"hint",role:"status"}),inn=el("input",{type:"search",class:"os-sok",placeholder:"Søk etter stasjon","aria-label":"Søk etter stasjon",autocomplete:"off",oninput:()=>{const O=inn.value.toLowerCase().split(/\s+/).filter(Boolean);let n=0;
+      for(const x of G){let k=0;for(const r of x.L){const v=O.every(o=>r.s.includes(o));r.e.hidden=!v;if(v)k++}x.h.hidden=x.u.hidden=!k;n+=k}status.textContent=!O.length?"":n?ant(n,"stasjon","stasjoner"):"Ingen stasjoner passer. Prøv et annet ord."}});
+  d.append(inn,status);for(const x of G){x.u.append(...x.L.map(r=>r.e));d.append(x.h,x.u)}}
 function neste(L){const g=les(),ny=L.filter(s=>!g.r[s.id]);if(ny.length)return trekk(ny);const m=Math.min(...L.map(s=>g.r[s.id].d));return trekk(L.filter(s=>g.r[s.id].d===m))}
 
 /* ---------- hva som pleier å komme ---------- */
@@ -5749,12 +5782,15 @@ function pleier(){const pst=n=>n+" %";
 const HVN={alene:"Alene",to:"Sammen med andre",prove:"Prøve-OSKE"};
 const nar=ms=>{const f=Math.round((new Date().setHours(12,0,0,0)-new Date(ms).setHours(12,0,0,0))/864e5);return f===0?"I dag":f===1?"I går":SPILL.dato(ms)};
 /* stasjonene i samme prøve-OSKE står på én rad */
-function historikk(g){const H=g.h.filter(x=>st(x.id));if(!H.length)return "";
+function historikk(g,tittel){const H=g.h.filter(x=>st(x.id));if(!H.length)return "";
   const G=[];for(const x of H){const s=G[G.length-1];if(x.r&&s&&s[0].r===x.r)s.push(x);else G.push([x])}G.reverse();
   const neste1=n=>n&&n[1].trim()?el("p",{class:"hint os-ng",text:"Neste gang: "+n[1].trim()}):"";
   const rad=L=>L.length===1?trykkrad(st(L[0].id).t,()=>gjennom(L[0].d),[poeng(L[0].p,L[0].m),!L[0].r&&HVN[L[0].hv],nar(L[0].d)].filter(Boolean).join(" · "),neste1(L[0].n))
     :trykkrad(`Prøve-OSKE, ${L.length} stasjoner`,()=>rundeside(L[0].r),poeng(sum(L.map(x=>x.p)),sum(L.map(x=>x.m)))+" · "+nar(L[0].d),neste1(L[0].rn));
-  return el("section",{class:"card sp-hist"},el("h3",{text:"Slik har det gått"}),el("ul",{class:"sp-liste os-trykk"},G.slice(0,5).map(rad)),G.length>5?SPILL.mer(`Vis ${G.length-5} eldre`,el("ul",{class:"sp-liste os-trykk"},G.slice(5).map(rad))):"")}
+  return el("section",{class:"card sp-hist"},el(tittel?"h2":"h3",{text:tittel||"Slik har det gått"}),el("ul",{class:"sp-liste os-trykk"},G.slice(0,5).map(rad)),G.length>5?SPILL.mer(`Vis ${G.length-5} eldre`,el("ul",{class:"sp-liste os-trykk"},G.slice(5).map(rad))):"")}
+/* «Mine OSKE-forsøk» på «Min progresjon», rett under eksamensforsøkene (index.html) */
+function forsok(etter){const tom=()=>el("section",{class:"card sp-hist os-prog"},el("h2",{text:"Mine OSKE-forsøk"}),el("p",{class:"hint",text:"Stasjonene du gjør under Øv → OSKE, kommer hit."}),el("button",{onclick:()=>{render();scrollTo(0,0)},text:"Til OSKE"})),har=les().h.length,b=har?el("section",{class:"card sp-hist os-prog"},el("h2",{text:"Mine OSKE-forsøk"}),el("p",{class:"hint",text:"Henter …"})):tom();
+  etter.after(b);if(har)hent().then(()=>{if(!b.isConnected)return;const n=historikk(rydd(les()),"Mine OSKE-forsøk")||tom();n.classList.add("os-prog");b.replaceWith(n)}).catch(()=>{b.lastChild.textContent="Fikk ikke hentet stasjonene. Sjekk nettet og last siden på nytt."})}
 /* egne ord til ett forsøk (felt n) eller en hel prøve-OSKE (felt rn på den første stasjonen). Lagres mens man skriver. */
 function refleksjon(d,felt){const x=les().h.find(x=>x.d===d);if(!x)return "";const v=x[felt]||["",""],ok=el("span",{class:"hint",role:"status"});
   const f=(i,navn)=>{const id="osr"+i,a=el("textarea",{id,rows:"3",maxlength:"2000",oninput:()=>{v[i]=a.value;const g=les(),y=g.h.find(y=>y.d===d);if(!y)return;if(v[0].trim()||v[1].trim())y[felt]=v;else delete y[felt];y.e=Date.now();skriv(g);tilSky();ok.textContent="Lagret"}});a.value=v[i];return el("div",{},el("label",{for:id,text:navn}),a)};
@@ -5797,7 +5833,7 @@ function vis(){stopp();const g=rydd(les()),nu=g.nu;if(!nu)return render();
   if(nu.fase==="sjekk")return sjekk(nu);if(nu.fase==="slutt")return slutt(nu);
   const s=st(nu.ids[nu.i]);setFab("OSKE: "+s.t,"Annet",false,"Gi tilbakemelding om denne stasjonen");
   const tid=el("b",{class:"os-tid",role:"timer"}),navn=el("span",{class:"os-fase",text:FN[nu.fase]}),pause=el("button",{class:"link",onclick:()=>{const x=les(),n=x.nu;if(n.rest!=null){n.slutt=Date.now()+n.rest;delete n.rest;lydPa()}else n.rest=Math.max(0,n.slutt-Date.now());skriv(x);vis()},text:nu.rest!=null?"Fortsett klokka":"Pause"});
-  const topp=el("div",{class:"hud os-hud"},el("button",{class:"ghost","aria-label":"Gå ut",title:"Klokka stopper. Du kan fortsette senere.",onclick:()=>{const x=les();if(x.nu&&x.nu.rest==null&&x.nu.slutt){x.nu.rest=Math.max(0,x.nu.slutt-Date.now());skriv(x)}render()},text:"✕"}),el("div",{class:"os-kl"},navn,tid),pause,lydKnapp());
+  const topp=el("div",{class:"hud os-hud"},el("button",{class:"link os-ut",title:"Klokka stopper. Du kan fortsette senere.",onclick:()=>{const x=les();if(x.nu&&x.nu.rest==null&&x.nu.slutt){x.nu.rest=Math.max(0,x.nu.slutt-Date.now());skriv(x)}render()},text:"← Tilbake"}),el("div",{class:"os-kl"},navn,tid),pause,lydKnapp());
   const boks=el("div",{class:"gj os"},topp);
   if(nu.ids.length>1)boks.append(el("p",{class:"hint os-nr",text:`Stasjon ${nu.i+1} av ${nu.ids.length}`}));
   if(nu.fase==="les"){boks.append(kandidat(s,false));if((nu.sm||nu.to)&&nu.ids.length>1&&!nu.i)boks.append(delBoks("Vis koden igjen",rundeLenke(nu.ids,nu),true));boks.append(el("button",{class:"primary os-neste",onclick:()=>{lydPa();hopp()},text:"Start oppgaven nå"}))}
@@ -5847,7 +5883,7 @@ function sjekkliste(s,nu,sensor){let n=0;const kr=kryss(nu,s),tot=el("b",{class:
 function forklaring(s){return el("div",{class:"card gj-pas os-fk"},el("h2",{class:"os-t",text:"Verdt å huske"}),s.b?bilde(s.b,s.x||""):"",el("ul",{class:"gj-naer"},s.e.map(t=>glossify(el("li",{},t)))),
   el("p",{class:"hint gj-kilde",text:"Pasienten er oppdiktet. "+(s.kilde.length>1?"Kilder: ":"Kilde: ")+s.kilde.join("; ")+"."}))}
 function sjekk(nu){const s=st(nu.ids[nu.i]);setFab("OSKE: "+s.t,"Annet",false,"Gi tilbakemelding om denne stasjonen");const siste=nu.i>=nu.ids.length-1;
-  app.replaceChildren(el("div",{class:"gj os"},el("div",{class:"hud os-hud"},el("button",{class:"ghost","aria-label":"Gå ut",title:"Du kan fortsette senere",onclick:()=>render(),text:"✕"}),el("b",{class:"os-ht",text:s.t}),nu.ids.length>1?el("span",{class:"hint",text:`${nu.i+1} av ${nu.ids.length}`}):""),
+  app.replaceChildren(el("div",{class:"gj os"},el("div",{class:"hud os-hud"},el("button",{class:"link os-ut",title:"Du kan fortsette senere",onclick:()=>render(),text:"← Tilbake"}),el("b",{class:"os-ht",text:s.t}),nu.ids.length>1?el("span",{class:"hint",text:`${nu.i+1} av ${nu.ids.length}`}):""),
     el("details",{class:"card os-mini"},el("summary",{text:"Se oppgaven igjen"}),el("p",{text:s.o}),s.g.length?liste(s.g):"",s.q.length?el("ol",{},s.q.map(t=>el("li",{text:t}))):"",s.tab?tabell(s.tab):""),
     nu.to&&s.p.length?el("p",{class:"os-hvem",text:"Spør pasienten: Hvordan opplevde du møtet? Følte du deg trygg og hørt?"}):"",sjekkliste(s,nu,!!nu.sm),forklaring(s),el("button",{class:"primary os-neste",onclick:hopp,text:siste?"Lagre og avslutt":nu.etter?"Lagre og gå til neste stasjon":"Lagre og se neste sjekkliste"})));husk({v:"nu"});scrollTo(0,0)}
 /* lagrer poeng og glemte deler. Er man sensor for andre, lagres ingenting her: studenten får resultatet med lenke. */
@@ -5859,7 +5895,7 @@ function slutt(nu){const S=nu.ids.map(id=>({s:st(id),kr:kryss(nu,st(id))})),p=S.
   const g=les();if(g.nu&&g.nu.fase==="slutt"){g.nu=null;skriv(g)}
   app.replaceChildren(el("div",{class:"gj os"},el("div",{class:"card gj-pas"},el("p",{class:"gj-res",text:nu.sm&&en?"Stasjonen er ferdig":en?S[0].s.t:"Prøve-OSKE er ferdig"}),el("h2",{class:"gj-dx",tabindex:"-1",text:poeng(p,m)}),
     en?"":el("ul",{class:"os-res"},S.map(x=>el("li",{},el("span",{text:x.s.t}),el("b",{text:poeng(sum(x.kr),x.kr.length)})))),
-    nu.sm?el("p",{text:"Resultatet er ikke lagret på denne telefonen. La studenten skanne koden for å ta det med seg."}):el("p",{class:"hint",text:glemt?`${ant(glemt,"sjekkpunkt","sjekkpunkter")} du ikke krysset av, kommer tilbake under «Repeter», første gang i morgen.`:"Du fikk med deg alt."}),en?punkter(S[0].s,S[0].kr):""),
+    nu.sm?el("p",{text:"Resultatet er ikke lagret på denne enheten. La studenten skanne koden eller åpne lenken for å ta det med seg."}):el("p",{class:"hint",text:glemt?`${ant(glemt,"sjekkpunkt","sjekkpunkter")} du ikke krysset av, kommer tilbake under «Repeter», første gang i morgen.`:"Du fikk med deg alt."}),en?punkter(S[0].s,S[0].kr):""),
     nu.sm?delBoks(en?"Resultatet til studenten":"Resultatet for hele runden","#oskeres="+S.map(x=>x.s.id+"."+kode(x.kr)).join(".")):en?refleksjon(nu.hd,"n"):refleksjon((g.h.find(x=>x.r&&x.r===nu.t0)||{}).d,"rn"),
     el("div",{class:"gj-knapper"},(nu.sm||nu.to)&&en?el("button",{class:"primary",onclick:()=>{const s=neste(J.st.filter(s=>s.kat!=="Tolkning"&&s.p.length&&s.id!==S[0].s.id));nu.to?delRolle(s,ROLLE.ss.ny):nu.pas?delRolle(s,ROLLE.sp.ny):rolle(s,true)},text:"Bytt roller og ta en ny"}):"",el("button",{class:(nu.sm||nu.to)&&en?"":"primary",onclick:()=>render(),text:"Til OSKE-siden"}))));husk({v:"slutt",nu});app.querySelector(".gj-dx").focus({preventScroll:true});scrollTo(0,0)}
 
@@ -5869,7 +5905,7 @@ let qrL=null;const hentQR=()=>window.qrcode?Promise.resolve():qrL||(qrL=new Prom
 function delBoks(tekst,hash,lukket){const u=lenkeTil(hash),qr=el("div",{class:"os-qr",role:"img","aria-label":"QR-kode"}),inn=[qr,el("button",{class:"os-del",onclick:async()=>{try{if(navigator.share&&matchMedia("(pointer:coarse)").matches)await navigator.share({url:u});else{await navigator.clipboard.writeText(u);toast("Lenken er kopiert")}}catch(e){if(e&&e.name!=="AbortError")toast("Fikk ikke delt lenken")}},text:"Del lenken"})];
   hentQR().then(()=>{const q=qrcode(0,"M");q.addData(u);q.make();qr.innerHTML=q.createSvgTag({cellSize:4,margin:8,scalable:true})}).catch(()=>qr.replaceChildren(el("p",{class:"hint",text:"Fikk ikke laget koden. Bruk lenken."})));
   return lukket?el("details",{class:"card os-delb"},el("summary",{text:tekst}),inn):el("div",{class:"card os-delb"},el("p",{text:tekst}),inn)}
-const tilb=()=>el("button",{class:"link gj-tilb",onclick:()=>{render();scrollTo(0,0)},text:"← Tilbake"});
+const tilb=()=>el("button",{class:"link gj-tilb",onclick:()=>{HOME==="prog"?goHome():render();scrollTo(0,0)},text:"← Tilbake"});
 /* Rollene. Er dere to, er det alltid tydelig hvem som er hva: den som velger, trykker på sin rolle, og koden åpner den andre rollen direkte hos den andre.
    u = det brukeren er, a = det den andre er, m = rollen til den andre, ny = brukerens rolle når de bytter etterpå. Retter studenten seg selv, trenger ikke pasienten å kunne medisin. */
 const ROLLE={ss:{u:"student",a:"pasient",m:"ps",ny:"ps",t:"Du krysser av på sjekklisten selv etterpå.",hvem:"Du er student. Den andre er pasient."},
@@ -5880,32 +5916,32 @@ const valg=(n,t,f)=>el("button",{onclick:f},el("b",{text:n}),el("span",{class:"h
 /* uten pasient i stasjonen er den andre sensor */
 const uten=t=>t.replace(/sensor og pasient/g,"sensor").replace("Du spiller pasienten og krysser","Du krysser");
 let antall=2;
-function sammen(){const L=J.st.filter(s=>s.kat!=="Tolkning"),sel=el("select",{id:"osst",onchange:()=>tegn()},el("option",{value:"",text:"Tilfeldig stasjon"}),KAT.map(k=>el("optgroup",{label:KATN[k]},J.st.filter(s=>s.kat===k).map(s=>el("option",{value:s.id,text:s.t})))));
+function sammen(){const L=J.st.filter(s=>s.kat!=="Tolkning"),sel=el("select",{id:"osst",onchange:()=>tegn()},el("option",{value:"",text:"Tilfeldig stasjon"}),KAT.map(k=>el("optgroup",{label:KATN[k]},alfa(J.st.filter(s=>s.kat===k)).map(s=>el("option",{value:s.id,text:s.t})))));
   const boks=el("div",{}),seg=el("div",{class:"seg",role:"group","aria-label":"Hvor mange er dere?"},[[2,"Vi er to"],[3,"Vi er tre"]].map(([v,t])=>el("button",{"aria-pressed":String(v===antall),onclick:e=>{antall=v;seg.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b===e.currentTarget)));tegn()},text:t})));
   const tegn=()=>{const s=sel.value?st(sel.value):null,pas=!s||s.p.length>0,til=r=>()=>delRolle(s||neste(L.filter(x=>x.p.length)),r);
-    boks.replaceChildren(...(antall===3?[el("p",{text:"Én er student, én er pasient og én er sensor. De andre skanner en kode og velger rolle på sin telefon."}),el("button",{class:"primary os-neste",onclick:()=>rolle(s||neste(L.filter(x=>x.p.length)),true),text:"Videre"})]
-      :[el("h3",{class:"os-hv",text:"Hvem er du?"}),el("div",{class:"os-roller"},(pas?["ss","ps","sp","se"]:["sp","se"]).map(r=>{const R=ROLLE[r],f=pas?x=>x:uten;return valg(`Jeg er ${f(R.u)}, den andre er ${f(R.a)}`,f(R.t),til(r))}))]))};
+    boks.replaceChildren(...(antall===3?[el("p",{text:"Én er student, én er pasient og én er sensor. Alle velger rolle på sin egen skjerm, også du. De to andre skanner en kode eller åpner en lenke."}),el("button",{class:"primary os-neste",onclick:()=>rolle(s||neste(L.filter(x=>x.p.length)),true),text:"Videre"})]
+      :[el("h3",{class:"os-hv",text:"Hvem er du?"}),el("p",{class:"hint",text:"Du velger for begge. Den andre får rollen sin ved å skanne koden eller åpne lenken på neste side."}),el("div",{class:"os-roller"},(pas?["ss","ps","sp","se"]:["sp","se"]).map(r=>{const R=ROLLE[r],f=pas?x=>x:uten;return valg(`Jeg er ${f(R.u)}, den andre er ${f(R.a)}`,f(R.t),til(r))}))]))};
   tegn();
-  app.replaceChildren(el("div",{class:"gj os"},tilb(),el("div",{class:"card gj-pas"},el("h2",{class:"os-t",text:"Øv sammen"}),el("p",{text:"Alle bruker sin egen telefon."}),
+  app.replaceChildren(el("div",{class:"gj os"},tilb(),el("div",{class:"card gj-pas"},el("h2",{class:"os-t",text:"Øv sammen"}),el("p",{text:"Dere bruker hver sin skjerm. Telefon, nettbrett og PC virker like godt."}),
     el("label",{for:"osst",class:"os-lab",text:"Stasjon"}),sel,el("div",{class:"os-hvor"},seg),boks)));scrollTo(0,0)}
 /* to personer: koden åpner riktig rolle hos den andre */
 function delRolle(s,r){stopp();setFab("OSKE: "+s.t,"Annet",false,"Gi tilbakemelding om denne stasjonen");const R=ROLLE[r],f=s.p.length?x=>x:uten;
   app.replaceChildren(el("div",{class:"gj os"},el("button",{class:"link gj-tilb",onclick:sammen,text:"← Tilbake"}),el("div",{class:"card gj-pas"},el("h2",{class:"os-t",text:s.t}),el("p",{class:"os-hvem",text:f(R.hvem)})),
-    delBoks(`La den andre skanne koden. Da åpnes siden for ${({student:"studenten",pasient:"pasienten"})[R.a]||f(R.a)}.`,"#oske="+s.id+"."+R.m),el("button",{class:"primary os-neste",onclick:()=>spill(s,r),text:"Den andre er klar"})));husk({v:"del",id:s.id,r});scrollTo(0,0)}
+    delBoks(`La den andre skanne koden eller åpne lenken. Da åpnes siden for ${({student:"studenten",pasient:"pasienten"})[R.a]||f(R.a)}.`,"#oske="+s.id+"."+R.m),el("button",{class:"primary os-neste",onclick:()=>spill(s,r),text:"Den andre er klar"})));husk({v:"del",id:s.id,r});scrollTo(0,0)}
 /* åpner rollen: den som har klokka, får en startside, de andre går rett til sin side */
 function spill(s,r){if(r==="ss")return studentStart(s);if(r==="sp")return sensorStart(s,s.p.length?1:0,true);return visRolle(s,r==="ps"?"pasient":"student",null,r)}
 function studentStart(s){stopp();app.replaceChildren(el("div",{class:"gj os"},el("button",{class:"link gj-tilb",onclick:()=>delRolle(s,"ss"),text:"← Tilbake"}),el("div",{class:"card gj-pas"},el("h2",{class:"os-t",text:"Du er student"}),el("p",{class:"os-hvem",text:"Den andre er pasient."}),el("p",{text:"Du har klokka. Du leser i to minutter og løser oppgaven i åtte. Snakk med pasienten og undersøk som på eksamen. Etterpå krysser du av på sjekklisten."}),lydHint(),
     el("button",{class:"primary os-neste",onclick:()=>spor(()=>start({ids:[s.id],to:1,etter:1})),text:"Start"}))));husk({v:"ss",id:s.id});scrollTo(0,0)}
 function rolle(s,vert){stopp();setFab("OSKE: "+s.t,"Annet",false,"Gi tilbakemelding om denne stasjonen");
   const R=[["Student","Du løser oppgaven.",()=>visRolle(s,"student",null,"3")],...(s.p.length?[["Pasient","Du får vite hva du skal svare.",()=>visRolle(s,"pasient",null,"3")]]:[]),["Sensor","Du styrer klokka og krysser av.",()=>sensorStart(s,0)]];
-  app.replaceChildren(el("div",{class:"gj os"},tilb(),el("div",{class:"card gj-pas"},el("h2",{class:"os-t",text:s.t}),el("p",{text:"Velg rollen din. De to andre velger hver sin."}),el("div",{class:"os-roller"},R.map(x=>valg(...x)))),vert?delBoks("La de andre skanne koden.","#oske="+s.id):""));husk({v:"rolle",id:s.id,vert});scrollTo(0,0)}
+  app.replaceChildren(el("div",{class:"gj os"},tilb(),el("div",{class:"card gj-pas"},el("h2",{class:"os-t",text:s.t}),el("p",{text:vert?"Velg rollen din her, også hvis du sitter ved en PC. De to andre velger hver sin.":"Velg rollen din. De andre velger hver sin."}),el("div",{class:"os-roller"},R.map(x=>valg(...x)))),vert?delBoks("La de andre skanne koden eller åpne lenken før du velger.","#oske="+s.id):""));husk({v:"rolle",id:s.id,vert});scrollTo(0,0)}
 /* runden sensor styrer, sett fra studentens eller pasientens telefon. Rollen huskes hvis siden lastes på nytt. */
 /* siste ledd er rollen til den andre når dere er to */
 const rundeLenke=(ids,nu)=>"#oskerunde="+ids.join(".")+(nu.to?".ps":nu.pas?".se":"");
 function visMed(){const m=rydd(les()).med;m?visRolle(st(m.ids[m.i]),m.r,m,m.rk):render()}
 function rundeRolle(ids,rk){if(rk){const g=les();g.med={ids,i:0,r:ROLLE[rk].u,rk,selv:rk==="ps"?1:0};skriv(g);return visMed()}stopp();setFab("OSKE","Annet",false,"Gi tilbakemelding");const velg=r=>()=>{const g=les();g.med={ids,i:0,r};skriv(g);visMed()};
-  app.replaceChildren(el("div",{class:"gj os"},tilb(),el("div",{class:"card gj-pas"},el("h2",{class:"os-t",text:"Prøve-OSKE sammen"}),el("p",{text:`Runden har ${ids.length} stasjoner. Sensor styrer klokka på sin telefon. Velg rollen din.`}),el("div",{class:"os-roller"},[["Student","Du løser oppgavene.","student"],["Pasient","Du får vite hva du skal svare.","pasient"]].map(([n,t,r])=>el("button",{onclick:velg(r)},el("b",{text:n}),el("span",{class:"hint",text:t})))))));husk({v:"runde",ids});scrollTo(0,0)}
-function delRunde(nu){app.replaceChildren(el("div",{class:"gj os"},el("button",{class:"link gj-tilb",onclick:proveValg,text:"← Tilbake"}),el("div",{class:"card gj-pas"},el("h2",{class:"os-t",text:nu.to?"Du er student":nu.pas?"Du er sensor og pasient":"Du er sensor"}),nu.to||nu.pas?el("p",{class:"os-hvem",text:nu.to?"Den andre er pasient.":"Den andre er student."}):"",el("p",{text:(nu.to?"La pasienten":nu.pas?"La studenten":"La studenten og pasienten")+" skanne koden én gang. Den gjelder for hele runden."}),delBoks("Koden for runden",rundeLenke(nu.ids,nu)),el("button",{class:"primary os-neste",onclick:()=>start(nu),text:"Start når alle er klare"}))));husk({v:"delr",nu});scrollTo(0,0)}
+  app.replaceChildren(el("div",{class:"gj os"},tilb(),el("div",{class:"card gj-pas"},el("h2",{class:"os-t",text:"Prøve-OSKE sammen"}),el("p",{text:`Runden har ${ids.length} stasjoner. Sensor styrer klokka. Velg rollen din.`}),el("div",{class:"os-roller"},[["Student","Du løser oppgavene.","student"],["Pasient","Du får vite hva du skal svare.","pasient"]].map(([n,t,r])=>el("button",{onclick:velg(r)},el("b",{text:n}),el("span",{class:"hint",text:t})))))));husk({v:"runde",ids});scrollTo(0,0)}
+function delRunde(nu){app.replaceChildren(el("div",{class:"gj os"},el("button",{class:"link gj-tilb",onclick:proveValg,text:"← Tilbake"}),el("div",{class:"card gj-pas"},el("h2",{class:"os-t",text:nu.to?"Du er student":nu.pas?"Du er sensor og pasient":"Du er sensor"}),nu.to||nu.pas?el("p",{class:"os-hvem",text:nu.to?"Den andre er pasient.":"Den andre er student."}):"",el("p",{text:(nu.to?"La pasienten":nu.pas?"La studenten":"La studenten og pasienten")+" skanne koden eller åpne lenken én gang. Den gjelder for hele runden."}),delBoks("Koden for runden",rundeLenke(nu.ids,nu)),nu.to?"":resHint(true),el("button",{class:"primary os-neste",onclick:()=>start(nu),text:"Start når alle er klare"}))));husk({v:"delr",nu});scrollTo(0,0)}
 /* Telefonene snakker ikke sammen, så studenten starter sin egen klokke når sensor sier start. Den er uten lyd, for signalet kommer fra sensor.
    sk = {id, fase, slutt} ligger i store og tåler at telefonen låses eller siden lastes på nytt. */
 function studentUr(s){const tid=el("b",{class:"os-tid",role:"timer"}),navn=el("span",{class:"os-fase"}),ur=el("div",{class:"os-kl"},navn,tid),knapp=el("button",{class:"primary os-neste os-urk"});let sk=les().sk;if(!sk||sk.id!==s.id||sk.slutt<Date.now()-36e5)sk=null;
@@ -5915,25 +5951,28 @@ function studentUr(s){const tid=el("b",{class:"os-tid",role:"timer"}),navn=el("s
       knapp.hidden=!!sk&&sk.fase==="gjor";knapp.textContent=sk?"Start oppgaven nå":"Start klokka når sensor sier start";if(sk&&sk.fase==="gjor")apne()};
   knapp.onclick=()=>sk?sett("gjor",Date.now()+TID.gjor):sett("les",Date.now()+TID.les);tegn();queueMicrotask(tegn); /* andre gang når siden er satt inn */
   klokke=setInterval(()=>{if(!tid.isConnected)return stopp();tegn()},250);holdVaken(true);return {ur,knapp}}
-function visRolle(s,r,m,rk){stopp();if(!m){const g=les();g.sist={id:s.id,r,rk,t:Date.now()};skriv(g)}setFab("OSKE: "+s.t,"Annet",false,"Gi tilbakemelding om denne stasjonen");const siste=m&&m.i>=m.ids.length-1,{ur,knapp}=r==="student"?studentUr(s):{};app.replaceChildren(el("div",{class:"gj os"},el("div",{class:"hud os-hud"},el("button",{class:"ghost","aria-label":"Gå ut",onclick:()=>render(),text:"✕"}),el("b",{class:"os-ht",text:r==="student"?"Student":"Pasient"}),r==="student"?ur:"",el("span",{class:"hint",text:m?`Stasjon ${m.i+1} av ${m.ids.length}`:r==="student"?"":rk==="ps"?"Studenten har klokka":"Sensor styrer klokka"})),
+function visRolle(s,r,m,rk){stopp();if(!m){const g=les();g.sist={id:s.id,r,rk,t:Date.now()};skriv(g)}setFab("OSKE: "+s.t,"Annet",false,"Gi tilbakemelding om denne stasjonen");const siste=m&&m.i>=m.ids.length-1,{ur,knapp}=r==="student"?studentUr(s):{};app.replaceChildren(el("div",{class:"gj os"},el("div",{class:"hud os-hud"},el("button",{class:"link os-ut",onclick:()=>render(),text:"← Tilbake"}),el("b",{class:"os-ht",text:r==="student"?"Student":"Pasient"}),r==="student"?ur:"",el("span",{class:"hint",text:m?`Stasjon ${m.i+1} av ${m.ids.length}`:r==="student"?"":rk==="ps"?"Studenten har klokka":"Sensor styrer klokka"})),
     ROLLE[rk]?el("p",{class:"os-hvem",text:(s.p.length?x=>x:uten)(ROLLE[rk].hvem)}):"",
     r==="pasient"?pasBoks(s,rk==="ps"||m&&m.selv):[kandidat(s,false),knapp],r==="student"&&(s.b||s.tab||!s.g.length)?el("details",{class:"card os-mini os-start"},el("summary",{text:"Åpne når oppgaven starter"}),s.b?bilde(s.b,null):"",s.tab?tabell(s.tab):"",s.q.length?[el("h3",{text:"Spørsmål"}),el("ol",{},s.q.map(t=>el("li",{text:t})))]:""):"",
     m?el("button",{class:"os-neste",onclick:()=>{const g=les();if(siste)g.med=null;else g.med={...m,i:m.i+1};skriv(g);siste?render():visMed()},text:siste?"Runden er ferdig":m.selv?"Neste stasjon, når studenten sier fra":"Neste stasjon, når sensor sier fra"}):"",
-    el("p",{class:"hint",text:r==="student"&&(!m||siste)?"Etterpå kan du skanne resultatet fra telefonen til sensor.":rk==="ps"?"Etterpå kan du si til studenten hvordan du opplevde møtet.":""})));husk(m?{v:"med"}:{v:"vis",id:s.id,r,rk});scrollTo(0,0)}
+    el("p",{class:"hint",text:r==="student"&&(!m||siste)?"Etterpå får du poengene og sjekklisten ved å skanne koden eller åpne lenken fra sensor.":rk==="ps"?"Etterpå kan du si til studenten hvordan du opplevde møtet.":""})));husk(m?{v:"med"}:{v:"vis",id:s.id,r,rk});scrollTo(0,0)}
 function sensorStart(s,pas,to){const tb=el("input",{type:"checkbox"});tb.checked=true;
   app.replaceChildren(el("div",{class:"gj os"},el("button",{class:"link gj-tilb",onclick:()=>to?delRolle(s,"sp"):rolle(s,true),text:"← Tilbake"}),el("div",{class:"card gj-pas"},el("h2",{class:"os-t",text:pas?"Du er sensor og pasient":"Du er sensor"}),to?el("p",{class:"os-hvem",text:"Den andre er student."}):"",el("p",{text:"Trykk på start når alle er klare. Studenten leser i to minutter og løser oppgaven i åtte. Du får beskjed når det er to minutter igjen."}),
-    el("label",{class:"os-valg"},tb,el("span",{text:"Fem minutter tilbakemelding til slutt"})),lydHint(),el("button",{class:"primary os-neste",onclick:()=>spor(()=>start({ids:[s.id],sm:1,pas:to?1:pas,tb:tb.checked?1:0,etter:1})),text:"Start"}))));husk({v:"se",id:s.id,pas,to});scrollTo(0,0)}
+    el("label",{class:"os-valg"},tb,el("span",{text:"Fem minutter tilbakemelding til slutt"})),resHint(),lydHint(),el("button",{class:"primary os-neste",onclick:()=>spor(()=>start({ids:[s.id],sm:1,pas:to?1:pas,tb:tb.checked?1:0,etter:1})),text:"Start"}))));husk({v:"se",id:s.id,pas,to});scrollTo(0,0)}
+/* studenten får resultatet med en kode fra skjermen til sensor. Det sies før man starter. */
+const resHint=alle=>el("p",{class:"os-reshint",text:`Når ${alle?"runden":"stasjonen"} er ferdig, kommer det en kode og en lenke på skjermen til sensor. Studenten skanner koden eller åpner lenken og får poengene og sjekklisten på sin egen skjerm.`});
 const lydHint=()=>el("p",{class:"hint",text:"Ha lyden på, slå av lydløs og la skjermen være på. Er telefonen låst, kan lyden utebli."});
 
 /* ---------- prøve-OSKE ---------- */
 function proveValg(){let n=4;const V=(navn,L,f)=>{const w=el("div",{class:"seg",role:"group","aria-label":navn},L.map(([v,t],i)=>el("button",{"aria-pressed":i===0?"true":"false",onclick:e=>{w.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b===e.currentTarget)));f(v);oppd()},text:t})));return el("div",{class:"os-rad"},el("span",{text:navn}),w)};
-  let sm=0,pas=0,to=0,etter=1,hvor=0;const tid=el("div",{class:"os-tidb"}),tb=el("input",{type:"checkbox",onchange:()=>oppd()}),tbr=el("label",{class:"os-valg",hidden:true},tb,el("span",{text:"Fem minutter tilbakemelding etter hver stasjon"})),oppd=()=>{sm=hvor===3||hvor===2&&!to?1:0;pas=hvor===2&&!to?1:0;rv.hidden=hvor!==2;tbr.hidden=!sm;sjv.hidden=!!sm;const eget=!sm,m=n*(etter&&eget||sm&&tb.checked?15:10),T=v=>v<=60?v+" minutter":Math.floor(v/60)+(v<120?" time":" timer")+(v%60?" og "+v%60+" minutter":""),rad=(a,b)=>el("li",{},el("span",{text:a}),el("b",{text:b}));
-    tid.replaceChildren(el("b",{class:"os-tb",text:"Hver stasjon"}),el("ul",{},rad("Lese oppgaven","2 min"),rad("Løse oppgaven","8 min"),eget&&etter?rad("Krysse av på sjekklisten og vurdere deg selv","ca. 5 min"):sm&&tb.checked?rad("Tilbakemelding fra sensor","5 min"):""),
-      el("p",{},el("b",{text:`${n} stasjoner tar ${eget&&etter?"omtrent ":""}${T(m)}.`}),eget&&etter?" Du bruker den tiden du trenger på sjekklisten. Neste stasjon starter når du går videre.":eget?` Stasjonene kommer rett etter hverandre, som på eksamen. Etterpå fyller du ut alle sjekklistene. Regn med omtrent ${T(n*5)} til det.`:tb.checked?" Sensor krysser av underveis. Neste stasjon starter av seg selv etter tilbakemeldingen.":" Sensor krysser av underveis. Neste stasjon starter av seg selv, og dere går gjennom resultatet til slutt."))};
-  const sjv=V("Sjekklisten kommer",[[1,"Etter hver stasjon"],[0,"Til slutt"]],v=>etter=v),rv=V("Hvem er du",[[1,"Student"],[0,"Sensor og pasient"]],v=>{to=v});to=1;
+  /* samme valg for alle. Med sensor er «Til slutt» valgt fra start, som på eksamen, til man velger selv. */
+  let sm=0,pas=0,to=0,etter=1,hvor=0,valgt=false;const tid=el("div",{class:"os-tidb"}),oppd=()=>{sm=hvor===3||hvor===2&&!to?1:0;pas=hvor===2&&!to?1:0;rv.hidden=hvor!==2;if(!valgt){etter=sm?0:1;sjv.querySelectorAll("button").forEach((b,i)=>b.setAttribute("aria-pressed",String(i===(etter?0:1))))}const eget=!sm,m=n*(etter?15:10),T=v=>v<=60?v+" minutter":Math.floor(v/60)+(v<120?" time":" timer")+(v%60?" og "+v%60+" minutter":""),rad=(a,b)=>el("li",{},el("span",{text:a}),el("b",{text:b}));
+    tid.replaceChildren(el("b",{class:"os-tb",text:"Hver stasjon"}),el("ul",{},rad("Lese oppgaven","2 min"),rad("Løse oppgaven","8 min"),eget&&etter?rad("Krysse av på sjekklisten og vurdere deg selv","ca. 5 min"):sm&&etter?rad("Tilbakemelding fra sensor","5 min"):""),
+      el("p",{},el("b",{text:`${n} stasjoner tar ${eget&&etter?"omtrent ":""}${T(m)}.`}),eget&&etter?" Du bruker den tiden du trenger på sjekklisten. Neste stasjon starter når du går videre.":eget?` Stasjonene kommer rett etter hverandre, som på eksamen. Etterpå fyller du ut alle sjekklistene. Regn med omtrent ${T(n*5)} til det.`:etter?" Sensor krysser av underveis. Neste stasjon starter av seg selv etter tilbakemeldingen.":" Sensor krysser av underveis. Neste stasjon starter av seg selv, og dere går gjennom resultatet til slutt."))};
+  const sjv=V("Tilbakemelding",[[1,"Etter hver stasjon"],[0,"Til slutt"]],v=>{etter=v;valgt=true}),rv=V("Hvem er du",[[1,"Student"],[0,"Sensor og pasient"]],v=>{to=v});to=1;
   app.replaceChildren(el("div",{class:"gj os"},tilb(),el("div",{class:"card gj-pas"},el("h2",{class:"os-t",text:"Prøve-OSKE"}),el("p",{text:"Stasjonene er en blanding av undersøkelser, samtaler, prosedyrer og tolkning. På eksamen er det vanligvis 8 til 16 stasjoner."}),
-    V("Antall stasjoner",[[4,"4"],[8,"8"],[12,"12"],[16,"16"]],v=>n=v),V("Hvem er med",[[0,"Bare jeg"],[2,"Vi er to"],[3,"Vi er tre"]],v=>{hvor=v}),rv,sjv,tbr,tid,el("p",{class:"hint",text:"På eksamen får du ikke tilbakemelding underveis."}),lydHint(),
-    el("button",{class:"primary os-neste",onclick:()=>spor(()=>{const nu={ids:trekkProve(n),sm,tb:sm&&tb.checked?1:0,etter:sm?0:etter};if(sm){nu.pas=pas;delRunde(nu)}else if(hvor===2){nu.to=1;delRunde(nu)}else start(nu)}),text:"Start"}))));oppd();scrollTo(0,0)}
+    V("Antall stasjoner",[[4,"4"],[8,"8"],[12,"12"],[16,"16"]],v=>n=v),V("Hvem er med",[[0,"Bare jeg"],[2,"Vi er to"],[3,"Vi er tre"]],v=>{hvor=v}),rv,sjv,tid,el("p",{class:"hint",text:"På eksamen får du ikke tilbakemelding underveis."}),lydHint(),
+    el("button",{class:"primary os-neste",onclick:()=>spor(()=>{const nu={ids:trekkProve(n),sm,tb:sm&&etter?1:0,etter:sm?0:etter};if(sm){nu.pas=pas;delRunde(nu)}else if(hvor===2){nu.to=1;delRunde(nu)}else start(nu)}),text:"Start"}))));oppd();scrollTo(0,0)}
 /* fast blanding av typer, og stasjoner man ikke har gjort kommer først */
 function trekkProve(n){const g=les(),M=["Undersøkelse","Tolkning","Samtale","Prosedyre","Tolkning","Undersøkelse","Akutt","Tolkning"],P={};for(const k of KAT)P[k]=shuffle(J.st.filter(s=>s.kat===k)).sort((a,b)=>(g.r[a.id]?1:0)-(g.r[b.id]?1:0));
   const u=[];for(let i=0;u.length<n;i++){const s=P[M[i%M.length]].shift();if(s)u.push(s.id)}return shuffle(u)}
@@ -5945,7 +5984,7 @@ function repeter(K,i=0,husk=0){K=K||shuffle(forfalt(les())).slice(0,15);const k=
   /* har sjekkpunktet to deler, vises den andre delen, så det er klart hva som mangler. «Nevner én … ; Nevner én til» vises samlet i svaret. */
   const nr=k.split("|"),alle=d.s.s[+nr[1]].slice(1),valgfri=alle.some(t=>/^Nevner /.test(t)),andre=valgfri?[]:alle.filter((_,j)=>j!==+nr[2]);
   setFab("OSKE: "+d.s.t,"Annet",false,"Gi tilbakemelding om dette sjekkpunktet");
-  app.replaceChildren(el("div",{class:"gj os"},el("div",{class:"hud os-hud"},el("button",{class:"ghost","aria-label":"Gå ut",onclick:()=>render(),text:"✕"}),el("b",{class:"os-ht",text:"Repeter"}),el("span",{class:"hint",text:`${i+1} av ${K.length}`})),
+  app.replaceChildren(el("div",{class:"gj os"},el("div",{class:"hud os-hud"},el("button",{class:"link os-ut",onclick:()=>render(),text:"← Tilbake"}),el("b",{class:"os-ht",text:"Repeter"}),el("span",{class:"hint",text:`${i+1} av ${K.length}`})),
     el("div",{class:"card gj-pas"},el("p",{class:"hint",text:d.s.t}),el("p",{text:d.s.o}),d.s.g.length?el("p",{class:"hint",text:"Oppgaven: "+d.s.g.join(" ")}):"",d.s.b?bilde(d.s.b,null):"",d.s.tab?tabell(d.s.tab):"",d.s.q.length?el("details",{class:"os-sp"},el("summary",{text:"Se spørsmålene i oppgaven"}),el("ol",{},d.s.q.map(t=>el("li",{text:t})))):"",el("h2",{class:"os-t os-cue",text:d.h}),andre.length?el("p",{},"Det ene punktet er: ",el("i",{text:andre[0]}),". Hva er det andre?"):el("p",{text:d.s.kat==="Tolkning"?"Hva svarer du her?":"Hva skal du gjøre eller si her?"}),svar,visK)));scrollTo(0,0)}
 
 /* ---------- lenker ---------- */
@@ -5958,7 +5997,7 @@ async function lenke(h=location.hash){const m=h.match(/^#oske(res|runde)?=([a-z0
   const en=R.length===1,alle=R.flatMap(x=>x.kr);setFab(en?"OSKE: "+R[0].s.t:"OSKE","Annet",false,"Gi tilbakemelding om denne stasjonen");
   boks.replaceChildren(el("div",{class:"card gj-pas"},el("p",{class:"gj-res",text:en?R[0].s.t:"Prøve-OSKE"}),el("h2",{class:"gj-dx",text:poeng(sum(alle),alle.length)}),
     en?punkter(R[0].s,R[0].kr):"",
-    el("p",{class:"hint",text:"Vil du lagre resultatet på denne telefonen? Da kommer det som manglet, tilbake under «Repeter»."}),el("div",{class:"gj-knapper"},el("button",{class:"primary",onclick:()=>{const T=Date.now();let d;R.forEach(x=>{d=noter(x.s.id,x.kr,en?"to":"prove",!en&&T)});const g=les();g.med=null;g.sist=null;skriv(g);en?gjennom(d):rundeside(T);toast("Lagret")},text:"Lagre"}),el("button",{onclick:()=>render(),text:"Ikke lagre"}))),
+    el("p",{class:"hint",text:"Vil du lagre resultatet på denne enheten? Da kommer det som manglet, tilbake under «Repeter»."}),el("div",{class:"gj-knapper"},el("button",{class:"primary",onclick:()=>{const T=Date.now();let d;R.forEach(x=>{d=noter(x.s.id,x.kr,en?"to":"prove",!en&&T)});const g=les();g.med=null;g.sist=null;skriv(g);en?gjennom(d):rundeside(T);toast("Lagret")},text:"Lagre"}),el("button",{onclick:()=>render(),text:"Ikke lagre"}))),
     ...(en?[forklaring(R[0].s)]:R.map(x=>el("details",{class:"card os-mini"},el("summary",{text:`${x.s.t}: ${poeng(sum(x.kr),x.kr.length)}`}),punkter(x.s,x.kr),forklaring(x.s)))));return true}
 addEventListener("hashchange",()=>{lenke()});
 
@@ -5966,11 +6005,11 @@ document.head.append(el("style",{text:`
 .os .sp-hist{margin-bottom:12px}.os-neste+.os-fk{margin-top:14px}.os-ng{flex-basis:100%;margin:0 0 4px!important;overflow-wrap:anywhere}.os-ref{margin-bottom:12px;padding:14px 18px}.os-ref h3{font-size:1.05rem;margin:0}.os-ref p{margin:2px 0 8px}.os-ref label{display:block;font-weight:600;margin:8px 0 4px}.os-ref textarea{width:100%;box-sizing:border-box;font:inherit;font-size:max(16px,1rem);resize:vertical}.os .gj-pas ul.sp-liste{padding-left:0}.os-hp{font-size:1.15rem;font-weight:600;margin:4px 0 8px}
 .os-hud{position:sticky;top:var(--st,0px);z-index:20;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 10px;margin-bottom:12px;gap:8px}.os-hud .ghost{border:0}.os-kl{flex:1;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;min-width:0}.os-fase{color:var(--muted)}.os-tid{font-size:1.5rem;font-variant-numeric:tabular-nums}.os-hud.snart .os-tid{color:#b3261e}.os-ht{flex:1;min-width:0}.os-hud .link{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 .os-t{font-size:1.25rem;margin:0 0 6px}.os-o{font-size:1.1rem;margin:0}.os .gj-pas ul,.os .gj-pas ol,.os-mini ul,.os-mini ol,.os-funn ul{padding-left:22px;margin:4px 0 0}.os .gj-pas li,.os-mini li,.os-funn li{margin:5px 0}.os .gj-pas{margin-bottom:12px}
-.os-neste{display:block;margin-top:14px;min-height:48px}.os-nr{margin:0 0 6px}.os-urk[hidden]{display:none}.os-urk{margin:0 0 12px}.os-dropp{padding-left:0!important;color:var(--ink)!important;text-decoration:underline}
+.os-neste{display:block;margin-top:14px;min-height:48px}.os-nr{margin:0 0 6px}.os-urk[hidden]{display:none}.os-urk{margin:0 0 12px}.os-ut{padding:0 4px 0 0!important;white-space:nowrap;flex:none}.os-paak{display:flex;gap:8px;flex:none}.os-paak button{min-width:104px}.os-sok{font:inherit;width:100%;max-width:420px;min-height:44px;box-sizing:border-box;margin-top:14px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:inherit}.os-alle [hidden]{display:none}.os-prog h2{margin:0}.os-prog{margin:0 0 18px!important}.os-prog>button{margin-top:10px}
 .os-funn,.os-mini{margin-bottom:12px}.os-funn details{margin-bottom:10px;padding:10px 16px}.os details>summary{cursor:pointer;min-height:36px;padding:6px 0;font-weight:600}.os-mini{padding:8px 16px}.os-alle h3{font-size:1rem;margin:14px 0 2px}.os-pleier h3{font-size:1rem;margin:14px 0 2px}.os-pleier p{margin:4px 0 8px}.os .os-pleier{margin:-6px 0 14px}.os-pleier ul{list-style:disc;margin:4px 0 8px;padding-left:20px}.os-pleier li{display:list-item;border:0;padding:1px 0}.os-pleier table{border-collapse:collapse;width:100%;max-width:520px;margin:8px 0}.os-pleier th,.os-pleier td{padding:5px 0 5px 12px;border-top:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}.os-pleier thead th{border-top:0}.os-pleier tr>:first-child{text-align:left;padding-left:0}.os-pleier tbody th{font-weight:400}.os-alle ul{list-style:none;margin:4px 0 0;padding:0}.os-alle li{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);padding:3px 0}.os-trykk li{position:relative;flex-wrap:nowrap;align-items:center;padding:8px 6px;margin:0 -6px;border-radius:0}.os-trykk li>div{flex:1;min-width:0}.os-trykk .link{display:block;min-height:0;padding:0;font-size:1rem;font-weight:600}.os-trykk .link::after{content:"";position:absolute;inset:0}.os-trykk .hint{display:block}.os-se{flex:none;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-weight:600;color:var(--acc-ink);font-size:.9rem}.os-trykk .os-ng{margin:0!important}@media (hover:hover){.os-trykk li:hover{background:var(--acc-soft)}.os-trykk li:hover .os-se{border-color:var(--acc-ink)}}
 .os-pkt h3{margin-bottom:0}.os-pkt .os-p>b{padding-top:3px}.os .gj-pas .os-pkt ul,.os-mini .os-pkt ul{list-style:none;padding:0;margin:0}.os .os-pkt li{display:flex;gap:10px;margin:0!important;padding:3px 0}.os-pkt li>span:first-child{flex:none;width:1.1em;font-weight:700;text-align:center}.os-pkt .ja>span:first-child{color:var(--ok)}.os-pkt .nei>span:first-child{color:var(--bad)}.os-pkt .nei>span:last-child{font-weight:600}
 .os-tidb{margin:16px 0 10px;padding:12px 14px;border:1px solid var(--line);border-radius:12px}.os .gj-pas .os-tidb ul{list-style:none;padding:0;margin:4px 0 8px}.os .os-tidb li{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:5px 0;margin:0!important}.os-tidb li b{white-space:nowrap}.os-tidb p{margin:0}
-.os .os-rute{max-width:none;margin:0 0 14px}.sp-boks.os-flis,.sp-boks.os-flis:hover{cursor:default;border-color:#b9a7e6}.gj.os-forside{max-width:860px}.os-flis h3{margin:0;font-size:1.2rem}.os-flis select{font:inherit;align-self:flex-start;width:auto;max-width:100%;field-sizing:content;min-width:116px;min-height:44px;margin:4px 0 12px;padding:6px 10px;border:1px solid #cfc3ec;border-radius:12px;background:var(--card);color:inherit}.os-flis .sp-hva{flex:1}.os-fk2{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.os-fk2>button:first-child{min-width:116px}.os-annet{padding:14px 18px;margin-bottom:14px}.os-annet h3{font-size:1.05rem;margin:0 0 8px}.os-tre{display:grid;grid-template-columns:repeat(4,1fr)}.os-tre>div{display:flex;flex-direction:column;align-items:flex-start;padding:0 14px;border-left:1px solid var(--line)}.os-tre>div:first-child{padding-left:0;border:0}.os-tre>div:last-child{padding-right:0}.os-tre h4{margin:0;font-size:1rem}.os-tre p{margin:2px 0 10px;flex:1}.os-tre button{min-width:92px}.os-annet .os-alle{margin-top:14px;padding-top:2px;border-top:1px solid var(--line)}
+.os .os-rute{max-width:none;margin:0 0 14px}.sp-boks.os-flis,.sp-boks.os-flis:hover{cursor:default;border-color:#8d74d6}.gj.os-forside{max-width:860px}.os-flis h3{margin:0;font-size:1.2rem}.os-flis .sp-hva{flex:1}.os-flis .sp-start{margin:4px 0 0}.sp-start.alene button{border-radius:12px}.os-annet{padding:14px 18px;margin-bottom:14px}.os-annet h3{font-size:1.05rem;margin:0 0 8px}.os-tre{display:grid;grid-template-columns:repeat(4,1fr)}.os-tre>div{display:flex;flex-direction:column;align-items:flex-start;padding:0 14px;border-left:1px solid var(--line)}.os-tre>div:first-child{padding-left:0;border:0}.os-tre>div:last-child{padding-right:0}.os-tre h4{margin:0;font-size:1rem}.os-tre p{margin:2px 0 10px;flex:1}.os-tre button{min-width:92px}.os-annet .os-alle{margin-top:14px;padding-top:2px;border-top:1px solid var(--line)}
 @media (min-width:561px) and (max-width:820px){.os-tre{grid-template-columns:1fr 1fr;gap:16px 0}.os-tre>div:nth-child(3){padding-left:0;border:0}.os-tre>div:nth-child(2){padding-right:0}}
 @media (max-width:560px){.os-tre{grid-template-columns:1fr}.os-tre>div{padding:12px 0!important;border-left:0;border-top:1px solid var(--line)}.os-tre>div:first-child{border-top:0;padding-top:0!important}.os-tre>div{display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:center}.os-tre p{grid-column:1;margin:2px 0 0}.os-tre button{grid-column:2;grid-row:1/3;min-width:92px}}
 .os-dl{margin:4px 0}.os-dl dt{font-weight:600;margin-top:8px}.os-dl dd{margin:2px 0 0}
@@ -5985,11 +6024,11 @@ document.head.append(el("style",{text:`
 .os-dlg{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#111;color:#fff;flex-direction:column}.os-dlg[open]{display:flex}.os-dlt{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:60px;padding:calc(8px + var(--st,0px)) calc(14px + var(--sr,0px)) 8px calc(14px + var(--sl,0px))}.os-dlt button{color:#1c1730;background:#fff}.os-dlb{flex:1;min-height:0;overflow:auto;display:flex}.os-dlb img{margin:auto;max-width:none;height:auto;flex:none}
 .os-hvem{font-weight:600;margin:0 0 12px}.os .gj-pas .os-hvem{margin:0 0 8px}.os-hvor{margin:14px 0}.os-hv{margin:0 0 4px}.os-lab{display:block;font-weight:700;margin:14px 0 6px}.os #osst{font:inherit;width:100%;min-height:46px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:inherit}
 .os-rad{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;margin:12px 0}.os-rad>span{min-width:170px;font-weight:600}.os-cue{margin-top:16px}.os-fasit{font-size:1.15rem;font-weight:600;margin:12px 0 0}.os-om{margin-top:16px}
-@media (max-width:560px){.os-kl{flex-direction:column;gap:0;align-items:flex-start}.os-fase{font-size:.85rem;line-height:1.2}.os-p{grid-template-columns:1fr}.os-neste{width:100%}.os-rad>span{min-width:100%}.os-hud .os-tid{font-size:1.35rem}}
+@media (max-width:560px){.os-paak{width:100%}.os-paak button{flex:1}.os-kl{flex-direction:column;gap:0;align-items:flex-start}.os-fase{font-size:.85rem;line-height:1.2}.os-p{grid-template-columns:1fr}.os-neste{width:100%}.os-rad>span{min-width:100%}.os-hud .os-tid{font-size:1.35rem}}
 @media (max-width:640px){.lk-sub[aria-label="Øv"]{gap:10px!important}.lk-sub[aria-label="Øv"] button{font-size:.86rem!important}}
 @media (max-width:400px){.lk-sub[aria-label="Øv"]{gap:8px!important}.lk-sub[aria-label="Øv"] button{font-size:.78rem!important}}
 `}));
-window.OSKE={render,lenke,fortsett,synk};
+window.OSKE={render,forsok,lenke,fortsett,synk};
 })();
 
 </script>
@@ -6062,8 +6101,8 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:var(--st);bac
 .exbar{padding:6px calc(14px + var(--sr)) calc(6px + var(--sb)) calc(14px + var(--sl))}
 @media (max-width:640px){
 /* tilbakemelding står nederst på siden i stedet for å flyte over tekst og knapper */
-.fab,body.exam #fbfab,.fab.raised{position:static;order:1;align-self:center;width:auto;height:auto;min-height:40px;padding:0 16px;margin:16px 0 0;border-radius:999px;box-shadow:none;font-size:.85rem}.fab .fabt{display:inline}
-#footbox{order:2;margin-top:0!important;padding-top:14px!important;text-align:center!important}
+.fab,body.exam #fbfab,.fab.raised{position:static;order:1;align-self:flex-start;width:auto;height:auto;min-height:40px;padding:0 16px;margin:16px 0 0 calc(14px + var(--sl));border-radius:999px;box-shadow:none;font-size:.85rem}.fab .fabt{display:inline}
+#footbox{order:2;margin-top:0!important;padding-top:14px!important;text-align:left!important}
 main,body.exam #app{padding-bottom:0}
 /* oppgaven og kortet fyller skjermen, så det ikke blir tomt under og knappene ligger ved tommelen */
 #app:has(>.exq),#app:has(>.fk-okt){display:flex;flex-direction:column}#app>.exq,#app>.fk-okt{flex:1;display:flex;flex-direction:column;margin-bottom:0}#app>.fk-okt{padding-bottom:0}#app>.fk-okt>*{flex:none}#app>.fk-okt>.fk-card{flex:1 0 auto}
@@ -6095,7 +6134,7 @@ document.head.append(el("style",{text:`
    Nivå 0 = en fane, 1 = en forelesning, 2–4 = en side med «← Tilbake», 5 = oppgavesett, flashkort, pasient, stasjon eller eksamen, 9 = et vindu oppå siden.
    Går man ut av noe med knappene på siden, står plassen igjen som et duplikat, og den hoppes over. */
 (function(){
-const DLG="[aria-modal=true],dialog[open]",UT='button[aria-label="Lagre og gå ut"],button[aria-label="Gå ut"]',knapper=()=>[...app.querySelectorAll("button")];
+const DLG="[aria-modal=true],dialog[open]",UT='button[aria-label="Lagre og gå ut"],button[aria-label="Gå ut"],.os-ut',knapper=()=>[...app.querySelectorAll("button")];
 const pil=()=>knapper().find(b=>/^← /.test(b.textContent)&&!/^← (Forrige|Avslutt|Tilbake til opp)/.test(b.textContent));
 const midt=()=>document.body.classList.contains("exam")||app.querySelector(UT+",.exrett,.qnav,.spor-sett");
 /* hvor man er nå. null = siden er ikke ferdig tegnet */
@@ -6412,7 +6451,7 @@ const PRIV=[
   ["Hvor det lagres","Oppgave- og notatdataene lagres hos Google i Stockholm. Innlogging og sletting går gjennom Google, som kan behandle tekniske opplysninger i USA eller andre land. Det kan være nettlesertype, feillogger og IP-adresse (nummeret som kobler deg til internett), og det brukes til sikkerhet og feilsøking."],
   ["Hvem som driver siden","Nettsiden drives av én medstudent, som teknisk sett kan se det som er lagret. Det er knyttet til ID-nummeret ditt, ikke til navn eller e-post."],
   ["Sletting","Under «Konto» kan du slette Medisinøving-kontoen, dataene i skyen og dataene i nettleseren du bruker. Google-kontoen din slettes ikke, og data på andre enheter må slettes der.",[
-    "En liten teknisk sperre med ID-nummer og tidspunkt blir liggende, så gamle data ikke kommer tilbake. Den fjernes med «Slett lokale data og start på nytt».",
+    "ID-nummeret ditt og tidspunktet for slettingen blir liggende, så en annen enhet ikke kan laste opp de slettede dataene igjen. Den fjernes med «Slett lokale data og start på nytt».",
     "Google oppgir at innloggingsdata fjernes fra aktive systemer og sikkerhetskopier innen 180 dager. Enkelte sikkerhetslogger med IP-adresse beholdes i noen uker."]]];
 if(DELT){
   PRIV.splice(3,0,["Hvis du deler noe","Deling er av til du slår den på. Delte notater brukes bare til å lage og velge relevante tidligere eksamensoppgaver. Den som driver siden kan lese dem, og teksten kan sendes til en KI-tjeneste uten ID-nummeret ditt. Medstudenter ser dem ikke. Delte flashkort blir sett over først, og vises så for alle som er innlogget. Navnet ditt vises bare hvis du skriver det selv. Du kan slå av delingen når som helst. Da slettes den delte kopien, men oppgaver som allerede er laget, blir værende."]);
@@ -6450,13 +6489,17 @@ function delBox(msg){return el("div",{class:"fbdelbox"},el("p",{text:"Du sendes 
   el("button",{class:"fbdanger",onclick:async()=>{
     try{const key=providerKey(F.user);setHold(key,"start");while(F.busy)await new Promise(r=>setTimeout(r,100));await toGoogle(key)}
     catch(e){try{clearHold()}catch(_){};F.gone=!!F.hold;msg.textContent="Slettingen ble ikke startet. Prøv igjen."}},text:"Bekreft med Google og slett alt"}))}
+/* «Logg inn» øverst på siden: først hva som lagres, så videre til Google */
+const loggInn=()=>dialog("Logg inn",[el("p",{text:"Innlogging er frivillig. Fremgang og notater lagres i skyen, så du får det samme på PC og mobil. Uten innlogging lagres alt bare i denne nettleseren."}),
+  el("div",{class:"fbbtn"},el("button",{class:"primary",onclick:e=>{e.target.closest(".fbbg").querySelector(".fbh button").click();login()},text:"Logg inn med Google"})),
+  el("details",{class:"fbpriv"},el("summary",{text:"Hva lagres?"}),privacyText())]);
 const showPrivacy=()=>dialog(PRIV_TITLE,[privacyText()]);
 const link=(t,f)=>el("button",{class:"link fblink",onclick:f,text:t});
 function paint(){document.querySelectorAll(".cloudst").forEach(e=>{e.hidden=false;const s=F.st;
   if(F.hold)e.replaceChildren("Sletting ble ikke fullført. Synk er stoppet. ",link("Gjenopprett sletting",holdDialog));
-  else if(s==="on")e.replaceChildren("Du er innlogget. Fremdriften lagres på kontoen din. ",link("Konto",account));
+  else if(s==="on")e.replaceChildren(link("Konto",account));
   else if(s==="err")e.replaceChildren("Får ikke kontakt med kontoen din akkurat nå. Alt lagres i nettleseren og sendes når det virker igjen. ",link("Konto",account));
-  else if(s==="out"||s==="demo")e.replaceChildren("Fremdriften lagres i denne nettleseren. ",link("Logg inn med Google",login)," for å ha den på alle enheter. ",link("Hva lagres?",showPrivacy));
+  else if(s==="out"||s==="demo")e.replaceChildren(link("Logg inn",loggInn)," for å lagre på alle enheter");
   else e.replaceChildren("Fremdriften lagres i denne nettleseren.")});
   if(F.hold||["on","err","none"].includes(F.st))document.querySelectorAll(".fbinfo").forEach(e=>e.remove());
   document.body.classList.toggle("fbon",FBSYNC.on())}
