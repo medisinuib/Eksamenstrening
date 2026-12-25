@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
-(function(){var V='5ea177a7e42c',rort=false;function B(){return window.BANKV||''}
+(function(){var V='a7b55e50d26f',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -2084,10 +2084,13 @@ function practiseD(d){const l=BANK.filter(b=>b.d===d);if(!l.length)return;startO
 function card(it,compact){
   const c=checked(it),ps=it.q.length?pstats(it.q):null,ex=it.k==="Eksamen";
   const tags=el("div",{class:"lk-tags"});
-  it.ds.forEach(d=>{const n=BANK.filter(b=>b.d===d).length;tags.append(el("button",{class:"lk-tag t",title:`Øv på oppgavene fra «${d}» (${n})`,onclick:()=>practiseD(d),text:d+(it.ds.length>1?` (${n})`:"")}))});
+  const ant=n=>n===1?"1 oppgave":`${n} oppgaver`,ov=(n,d,f)=>el("button",{class:"primary lk-antall",title:`Øv på oppgavene fra «${d}»`,"aria-label":`Øv på ${ant(n)} fra «${d}»`,onclick:f,text:ant(n)});
+  /* store kort har alt «Øv på dette (N)» til høyre. Der trengs knappene bare når timen er delt i flere deler. */
+  if(compact){if(it.q.length)tags.append(ov(it.q.length,it.t,()=>practise(it)))}
+  else if(it.ds.length>1)it.ds.forEach(d=>{const n=BANK.filter(b=>b.d===d).length;if(n)tags.append(el("span",{class:"lk-timedel"},el("span",{text:d}),ov(n,d,()=>practiseD(d))))});
   tags.append(el("span",{class:"lk-tag",text:it.tema}));
   if(!compact&&ps&&ps.done)tags.append(el("span",{class:"lk-score",title:`${ps.done} av ${ps.n} oppgaver gjort`,text:`Riktig ${Math.round(100*ps.avg)} % · ${ps.done}/${ps.n} gjort`}));
-  if(!compact&&!it.q.length&&it.count)tags.append(el("span",{class:"lk-tag soon",title:"Oppgaver lages når lysbilder eller notater fra timen er tilgjengelige",text:"Oppgaver kommer"}));
+  if(!compact&&!it.q.length&&it.count)tags.append(el("span",{class:"lk-tag",title:"Oppgaver lages når lysbilder eller notater fra timen er tilgjengelige",text:"Oppgaver kommer"}));
   const unc=uncertain(it)&&ST.mg?el("span",{class:"lk-unc",title:"TP sier ikke hvilke M-grupper dette gjelder",text:"Sjekk om dette gjelder deg"}):null;
   const right=compact?null:el("div",{class:"lk-right"},
     it.q.length?el("button",{class:"primary lk-ov",onclick:()=>practise(it),text:`Øv på dette (${it.q.length})`}):null,
@@ -3486,10 +3489,10 @@ document.head.append(el("style",{text:`
 .lk-ck.on{background:var(--ok);border-color:var(--ok)}.lk-ck:hover{border-color:var(--ok)}.lk-ckph{width:28px;flex:0 0 auto}
 .lk-main{flex:1;min-width:0}.lk-title{font-weight:650;line-height:1.35}.lk-time{color:var(--muted);font-weight:600;font-size:.86rem;margin-right:8px;font-variant-numeric:tabular-nums}
 .lk-meta{color:var(--muted);font-size:.82rem;margin-top:1px}
-.lk-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
-.lk-tag{display:inline-flex;align-items:center;font-size:.76rem;border:1px solid var(--line);border-radius:999px;padding:1px 9px;color:#4a4560;background:#fbfaff;min-height:24px}
-button.lk-tag{cursor:pointer;font:inherit;font-size:.76rem;text-decoration:underline;text-decoration-color:#bdb3d6;text-underline-offset:2px}button.lk-tag:hover{border-color:#bdb3d6;background:#fff}
-.lk-tag.soon{color:var(--muted);border-style:dashed}
+.lk-tags{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:5px}
+.lk-tag{font-size:.8rem;line-height:1.35;color:var(--muted)}
+.lk-antall{min-height:28px!important;padding:2px 11px!important;font-size:.8rem;white-space:nowrap}@media(pointer:coarse){.lk-antall{min-height:36px!important}}
+.lk-card.compact .lk-tags{flex-direction:column;align-items:flex-start}.lk-timedel{display:flex;width:100%;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:.84rem}
 .lk-score{font-size:.76rem;color:#0b7a48;background:var(--ok-soft);border-radius:6px;padding:2px 8px;display:inline-flex;align-items:center}
 .lk-flag{font-size:.72rem;background:#fff0c2;color:#7a4f00;border-radius:6px;padding:1px 7px;margin-left:6px;font-weight:600;vertical-align:1px}
 .lk-ex{font-size:.72rem;background:#2f2942;color:#fff;border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:1px}
@@ -4704,7 +4707,7 @@ function panel(){if(lukkPanel)return;const fra=document.activeElement,sel=getSel
   const hele=(fane,tekst)=>el("button",{class:"link",onclick:()=>{const q=inn.value.trim();lukk(true);if(NOTAT())LEKW.lagre();render(fane,q)},text:tekst});
   const snutt=(x,w)=>{const s=[x.sum,x.stikk].filter(Boolean).map(e=>e.textContent).join(" ").replace(/\s+/g," "),i=Math.max(0,s.toLowerCase().indexOf(w[0])-40);return (i?"… ":"")+s.slice(i,i+130)+(s.length>i+130?" …":"")};
   const mal=()=>{const q=inn.value.trim(),w=deler(q);
-    if(!w.length){ut.replaceChildren(el("p",{class:"hint",text:NOTAT()?"Skriv et ord, en forkortelse eller noe fra notatene eller flashkortene dine.":"Skriv et ord, en forkortelse eller noe fra flashkortene dine."}),fri?el("div",{class:"op-hele"},hele("ord","Hele ordboka →"),NOTAT()?[hele("stikk","Alle stikkordene →"),hele("notat","Alle notatene →"),hele("oppg","Alle oppgavene →")]:""):"");return}
+    if(!w.length){ut.replaceChildren(el("p",{class:"hint",text:NOTAT()?"Skriv et ord, en forkortelse eller noe fra notatene eller flashkortene dine.":"Skriv et ord, en forkortelse eller noe fra flashkortene dine."}),fri?el("div",{class:"op-hele"},hele("ord","Hele ordboka →"),window.FLASH?el("button",{class:"link",onclick:()=>{lukk(true);if(NOTAT())LEKW.lagre();FLASH.render();scrollTo(0,0)},text:"Alle flashkortene →"}):"",NOTAT()?[hele("stikk","Alle stikkordene →"),hele("notat","Alle notatene →"),hele("oppg","Alle oppgavene →")]:""):"");return}
     const O=finnOrd(q),N=A.map(x=>({...x,...x.lag()})).filter(x=>{const s=(x.tittel+" "+[x.sum,x.stikk].filter(Boolean).map(e=>e.textContent).join(" ")).toLowerCase();return har(s,w)});
     const P=oppg?finnOppg(q):[],n=P.length,K=finnKort(q);
     ut.replaceChildren(
