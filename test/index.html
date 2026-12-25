@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
-(function(){var V='c27395733652',rort=false;function B(){return window.BANKV||''}
+(function(){var V='93de807f819e',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -130,7 +130,6 @@ button.small{min-height:34px;padding:0 10px;font-size:.82rem}
 .yr input::-webkit-slider-thumb{pointer-events:auto;-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid var(--acc);box-shadow:0 1px 4px rgb(0 0 0/.2);cursor:pointer}
 .yr input::-moz-range-thumb{pointer-events:auto;width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--acc);cursor:pointer}
 .yrends{display:flex;justify-content:space-between;font-size:.8em;color:var(--muted);margin:0 2px}.yrlab{margin:4px 0 0;font-weight:600;color:var(--acc)}
-.movedtip{display:flex;gap:8px;align-items:flex-start;justify-content:space-between;margin:0 0 12px;padding:10px 12px;border-radius:10px;background:#f1ecff;border:1px solid var(--line);font-size:.92em}.movedtip a{font-weight:600;word-break:break-all}.movedtip button{flex:none;padding:0 4px}
 .codebox{margin:18px 0 6px;padding:10px 12px;border:1px solid var(--line,#ddd);border-radius:10px}.codebox summary{cursor:pointer;font-weight:600}.codebox textarea{width:100%;box-sizing:border-box;margin:8px 0;font:12px/1.3 ui-monospace,monospace;word-break:break-all}.codebox button{margin:4px 0}
 .fimg{margin:12px 0 4px}.fimg img{max-width:100%;border:1px solid var(--line);border-radius:10px;background:#fff;display:block}.fimg figcaption{font-size:.88rem;margin-top:8px;line-height:1.45}.fimg figcaption ul{margin:2px 0 8px;padding-left:20px}.fimg figcaption li{margin:2px 0}.fimg figcaption p{margin:0 0 8px}.fasit .figtog{margin-top:12px}
 .tblwrap{overflow-x:auto;margin:.2em 0 .9em}
@@ -464,7 +463,6 @@ let navTabs=act=>el("div",{class:"seg navtabs",role:"tablist","aria-label":"Side
 function pageTop(A,oldBody,act){HOME=act;
   A.append(el("div",{class:"toprow"},el("h1",{text:"Medisinøving"}),emneSwitch()),el("p",{class:"sub",text:"Øv på tidligere UiB-eksamener og oppgaver laget ut fra forelesningene og læringsmålene. Velg tema og start."}));
   A.append(el("div",{class:"tlinje"},el("p",{class:"hint cloudst",text:cloudText()}),oldBody?"":el("p",{class:"hint updl"},el("button",{class:"link",onclick:()=>renderUpdates(),text:"Oppdateringer"}))));
-  if(!oldBody&&!window.SHOW_NOTION&&!/github\.io$/.test(location.hostname)&&!sessionStorage.getItem(PFX+"movedx")){const NY="https://medisinuib.github.io/Eksamenstrening/";const tip=el("div",{class:"movedtip"},el("span",{},"💡 Tips: På den nye nettadressen huskes fremdriften din automatisk: ",el("a",{href:NY,target:"_blank",rel:"noopener",text:"medisinuib.github.io/Eksamenstrening"})),el("button",{class:"ghost","aria-label":"Lukk tipset",onclick:()=>{try{sessionStorage.setItem(PFX+"movedx","1")}catch(e){}tip.remove()},text:"✕"}));A.append(tip)}
   {let hid=false;try{hid=!!localStorage.getItem("disclHidden")}catch(e){}if(!hid){const dp=el("div",{class:"hint disclaimer discl"},el("span",{text:"Laget av en medstudent, ikke offisielt fra UiB. Oppgavene fra forelesningene og alle forklaringene er skrevet med hjelp av KI og kan inneholde feil. Ser du noe rart, si fra med 💬-knappen nede til høyre."}),el("button",{class:"ghost","aria-label":"Skjul (teksten står alltid nederst på siden)",title:"Skjul. Teksten står alltid nederst på siden.",onclick:()=>{try{localStorage.setItem("disclHidden","1")}catch(e){}dp.remove()},text:"✕"}));A.append(dp)}}
   if(!oldBody)A.append(navTabs(act));
 }
@@ -3856,6 +3854,10 @@ const css=mk("style",{id:"tv-css"});css.textContent=`
 .tv-sover{position:absolute;right:18px;bottom:calc(100% - 3px);z-index:1;line-height:0;display:flex;align-items:flex-start}
 .tv-sover span{line-height:1;font-size:.85rem;font-weight:700;color:#6e6886;margin-left:-6px;margin-top:-4px}
 .tv-sover .tv-lid{opacity:1;animation:none}.tv-sover .tv-eye{opacity:0;animation:none}.tv-sover .tv-tail{animation:none}
+/* mobil: litt smalere underfaner under «Øv», så dyret får plass til høyre for dem */
+@media (min-width:400px) and (max-width:419px){.tv-dyr .lk-sub[aria-label="Øv"]{gap:8px!important}.tv-dyr .lk-sub[aria-label="Øv"] button{font-size:.78rem!important}}
+@media (min-width:351px) and (max-width:389px){.tv-dyr .lk-sub[aria-label="Øv"]{gap:6px!important}.tv-dyr .lk-sub[aria-label="Øv"] button{font-size:.76rem!important}}
+@media (min-width:351px) and (max-width:374px){.tv-dyr .lk-sub[aria-label="Øv"] button{font-size:.74rem!important}}
 .tv-pet{position:absolute;z-index:15;cursor:pointer;line-height:0;background:none;border:0;padding:0;min-height:0;border-radius:6px}
 .tv-bubble{position:absolute;z-index:16;background:#241f33;color:#fff;font-size:.88rem;font-weight:600;border-radius:12px;padding:7px 12px;pointer-events:none;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.2)}
 .tv-lid{opacity:0;animation:tv-lid 5s infinite}.tv-eye{animation:tv-eye 5s infinite}
@@ -4022,20 +4024,22 @@ function findSpot(){
   let bl=null;
   const sub=app.querySelector(".lk-sub"),tabs=app.querySelector(".navtabs"),egen=sub&&app.querySelector(".wg");
   const at=(x,y,card)=>({x:Math.round(x+scrollX),y:Math.floor(y+scrollY),card});
-  const paaKort=()=>{/* med underfaner bare de øverste boksene, så dyret ikke havner langt nede */
-    const L=sub?boxes.filter(c=>c.getBoundingClientRect().top<sub.getBoundingClientRect().bottom+420):boxes;
+  const paaKort=boxer=>{/* med underfaner bare de øverste boksene, så dyret ikke havner langt nede */
+    const L=sub?boxer.filter(c=>c.getBoundingClientRect().top<sub.getBoundingClientRect().bottom+420):boxer;
     for(const fx of [null,.82,.68,.5,.32,.07])for(const c of L){const r=c.getBoundingClientRect(),x=fx==null?x0:r.left+(r.width-W)*fx,y=r.top-H+1;
       if(r.top+scrollY<H||r.left>x-4||r.right<x+W+4)continue;bl=bl||blockers();
       if(free(bl,x,y))return at(x,y,c)}};
-  const paaStrek=()=>{if(!sub)return;const r=sub.getBoundingClientRect(),y=r.bottom-H,L=blockers().filter(q=>q.width<r.width-1||Math.abs(q.bottom-r.bottom)>1);
-    for(const x of [x0,...[.82,.68,.5,.32].map(f=>r.left+(r.width-W)*f)])if(x+W<r.right&&free(L,x,y))return at(x,y,sub)};
-  /* egne faner: boksene ligger tett, så streken først */
-  const spot=egen?paaStrek()||paaKort():paaKort()||paaStrek();
+  const paaStrek=()=>{/* helt til høyre til slutt: på mobil er det bare der det er plass ved siden av underfanene */
+    if(!sub)return;const r=sub.getBoundingClientRect(),y=r.bottom-H,L=blockers().filter(q=>q.width<r.width-1||Math.abs(q.bottom-r.bottom)>1);
+    for(const x of [x0,...[.82,.68,.5,.32].map(f=>r.left+(r.width-W)*f),r.right-W])if(x+W<=r.right&&free(L,x,y))return at(x,y,sub)};
+  /* egne faner: boksene ligger tett, så streken først. Mobil: også streken først, så dyret står på samme sted på alle sidene under «Øv» */
+  const mobil=tabs&&getComputedStyle(tabs).position==="fixed",spot=egen||mobil?paaStrek()||paaKort(boxes):paaKort(boxes)||paaStrek();
   if(spot)return spot;
   if(tabs&&getComputedStyle(tabs).position!=="fixed"){const r=tabs.getBoundingClientRect(),x=r.right+14,y=r.bottom-H;if(x+W<vw-4&&free(blockers().filter(q=>q.right>r.right+1),x,y))return at(x,y,null)}
   return null}
 let petCard=null,petPos=null,petPage="",lost=0;
 function placePet(){
+  document.documentElement.classList.toggle("tv-dyr",!!C.dyr);
   const tab=app.querySelector(".navtabs [aria-selected=true]");
   if(!C.dyr||inExam()||!app.querySelector(".toprow h1")){hidePet();return}
   const page=tab&&tab===tab.parentNode.firstElementChild?"lag":"prog";
@@ -5237,7 +5241,7 @@ const ledd=()=>spill().map(s=>s.dag).filter(Boolean),dagLast=()=>Promise.all(led
 const merker=L=>el("ul",{},L.map(d=>el("li",{class:d.gjort()?"gjort":""},d.gjort()?"✓ ":"",el("span",{class:"sp-lang",text:d.navn}),el("span",{class:"sp-kortn","aria-hidden":"true",text:d.kort}))));
 const startDag=()=>{iRunde=true;igjenIDag()[0].start();scrollTo(0,0)};
 /* boksen på «Oversikt». kort og lenke kommer fra faner.js */
-async function widget(kort,lenke){await dagLast();const I=igjenIDag(),L=ledd(),k=kort("Dagens runde",merker(L),el("p",{class:"hint",text:I.length?"En pasient, et ord og fire som haster. De samme for alle.":"Du er ferdig for i dag. Det kommer en ny i morgen."}),
+async function widget(kort,lenke){await dagLast();const I=igjenIDag(),L=ledd(),k=kort("Dagens runde",merker(L),el("p",{class:"hint",text:I.length?"Likt for alle.":"Du er ferdig for i dag. Det kommer en ny i morgen."}),
   I.length?el("button",{class:"primary",onclick:()=>{hjem=HOME;startDag()},text:I.length<L.length?"Fortsett":"Start"}):"",lenke("Alle spillene →",()=>{render();scrollTo(0,0)}));k.classList.add("sp-dagw");return k}
 /* tilbake til siden man startet fra. false = man startet fra «Spill» */
 function gaaHjem(){if(!hjem)return false;HOME=hjem;hjem=null;iRunde=false;goHome();return true}
@@ -6126,7 +6130,7 @@ document.head.append(el("style",{text:`
 .ny .navtabs{transition:visibility 0s .4s}.ny:has([contenteditable=true]:focus) .navtabs{visibility:hidden;transition:none}
 .ny .toprow{gap:8px}.ny .toprow h1{font-size:1.35rem}.slaa{padding:8px 11px}
 }
-@media (max-width:400px){.slaa span{display:none}}
+@media (max-width:440px){.slaa span{display:none}}
 @media print{.ny:has(.op) #app>:not(.op){display:none!important}}
 `}));
 /* ---------- tilbakeknappen i nettleseren og på telefonen ---------- */
