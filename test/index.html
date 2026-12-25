@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
-(function(){var V='efaa808574d8',rort=false;function B(){return window.BANKV||''}
+(function(){var V='856917ae604b',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -6464,7 +6464,7 @@ const PRIV=[
     "ID-nummeret ditt og tidspunktet for slettingen blir liggende, så en annen enhet ikke kan laste opp de slettede dataene igjen. Den fjernes med «Slett lokale data og start på nytt».",
     "Google oppgir at innloggingsdata fjernes fra aktive systemer og sikkerhetskopier innen 180 dager. Enkelte sikkerhetslogger med IP-adresse beholdes i noen uker."]]];
 if(DELT){
-  PRIV.splice(3,0,["Hvis du deler noe","Deling er av til du slår den på. Delte notater brukes bare til å lage og velge relevante tidligere eksamensoppgaver. Den som driver siden kan lese dem, og teksten kan sendes til en KI-tjeneste uten ID-nummeret ditt. Medstudenter ser dem ikke. Delte flashkort blir sett over først, og vises så for alle som er innlogget. Navnet ditt vises bare hvis du skriver det selv. Du kan slå av delingen når som helst. Da slettes den delte kopien, men oppgaver som allerede er laget, blir værende."]);
+  PRIV.splice(3,0,["Hvis du deler noe","Deling er av til du slår den på. Delte notater brukes bare til å lage og velge relevante tidligere eksamensoppgaver. Den som driver siden kan lese dem, og teksten kan sendes til en KI-tjeneste uten ID-nummeret ditt. Medstudenter ser dem ikke. Delte flashkort blir sett over først, og vises så for alle som er innlogget. Navnet ditt vises bare hvis du skriver det selv. Du kan slå av delingen når som helst. Da slettes den delte kopien, men oppgaver som allerede er laget, blir værende. Trekker du tilbake en delt kortstokk, kan ingen nye legge den til, men de som alt har lagt den til, beholder sin kopi."]);
   PRIV.find(x=>x[0]==="Sletting")[2].unshift("Delte notater og delte flashkort slettes også når du sletter kontoen.")}
 const PRIV_TITLE="Innlogging og personvern";
 function privacyText(){return el("div",{class:"fbprivt"},
