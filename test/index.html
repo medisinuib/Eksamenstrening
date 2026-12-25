@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
-(function(){var V='7d7ac939325b',rort=false;function B(){return window.BANKV||''}
+(function(){var V='966c1ef444e7',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -1618,8 +1618,9 @@ function db(){if(DB)return Promise.resolve(DB);if(apner)return apner;
     r.onupgradeneeded=()=>{r.result.createObjectStore("data");r.result.createObjectStore("meta")};
     r.onsuccess=()=>{clearTimeout(t);DB=r.result;DB.onversionchange=()=>{DB.close();DB=null};DB.onclose=()=>{DB=null};ok(DB)};r.onerror=()=>{clearTimeout(t);ok(null)}}catch(e){clearTimeout(t);ok(null)}}).finally(()=>{apner=null})}
 /* f(data, meta) legger inn det som skal gjøres. Gir false hvis nettleseren ikke fikk lagret. */
-async function skriv(f){const d=await db();if(!d)return false;return new Promise(ok=>{try{const x=d.transaction(["data","meta"],"readwrite");f(x.objectStore("data"),x.objectStore("meta"));x.oncomplete=()=>ok(true);x.onerror=x.onabort=()=>ok(false)}catch(e){ok(false)}})}
-async function les(lager,f){const d=await db();if(!d)return undefined;return new Promise(ok=>{try{const q=f(d.transaction(lager).objectStore(lager));q.onsuccess=()=>ok(q.result??null);q.onerror=()=>ok(undefined)}catch(e){ok(undefined)}})}
+const aapen=async()=>{const d=await db();if(d)try{d.transaction("meta");return d}catch(e){if(DB===d)DB=null}return d?db():d}; /* forbindelsen kan være brutt av nettleseren */
+async function skriv(f){const d=await aapen();if(!d)return false;return new Promise(ok=>{try{const x=d.transaction(["data","meta"],"readwrite");f(x.objectStore("data"),x.objectStore("meta"));x.oncomplete=()=>ok(true);x.onerror=x.onabort=()=>ok(false)}catch(e){ok(false)}})}
+async function les(lager,f){const d=await aapen();if(!d)return undefined;return new Promise(ok=>{try{const q=f(d.transaction(lager).objectStore(lager));q.onsuccess=()=>ok(q.result??null);q.onerror=()=>ok(undefined)}catch(e){ok(undefined)}})}
 /* adressen til bildet. null = finnes ikke her, undefined = lageret svarer ikke */
 async function url(id){if(URLER.has(id))return URLER.get(id);const r=await les("data",s=>s.get(id));if(!r)return r;
   if(!URLER.has(id))URLER.set(id,URL.createObjectURL(new Blob([r.d],{type:r.t})));return URLER.get(id)}
@@ -1800,9 +1801,11 @@ const KANAL=window.BroadcastChannel?new BroadcastChannel("med6-notater"):null; /
 if(KANAL)KANAL.onmessage=e=>notesNye(e.data);
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
 /* Lageret kan være stille så lenge en annen fane holder på det. Derfor slipper vi det når en annen fane vil slette, og åpner det igjen ved neste lagring. */
-function dbOpen(){const g=GEN;return new Promise(res=>{try{const r=indexedDB.open("medisinoving-med6",1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore("notes");d.createObjectStore("imgs")};r.onsuccess=()=>{const d=r.result;if(g!==GEN){d.close();return res(false)}DB=d;lukket=false;d.onversionchange=()=>{d.close();if(DB===d){DB=null;lukket=true}};res(true)};r.onerror=()=>res(false)}catch(e){res(false)}})}
+function dbOpen(){const g=GEN;return new Promise(res=>{try{const r=indexedDB.open("medisinoving-med6",1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore("notes");d.createObjectStore("imgs")};r.onsuccess=()=>{const d=r.result;if(g!==GEN){d.close();return res(false)}DB=d;lukket=false;const borte=()=>{if(DB===d){DB=null;lukket=true}};d.onversionchange=()=>{d.close();borte()};d.onclose=borte; /* nettleseren kan selv bryte forbindelsen når siden har ligget i bakgrunnen */res(true)};r.onerror=()=>res(false)}catch(e){res(false)}})}
 function dbAll(s){return new Promise(res=>{if(!DB)return res({});try{const o={},tx=DB.transaction(s),c=tx.objectStore(s).openCursor();c.onsuccess=()=>{const k=c.result;if(k){o[k.key]=k.value;k.continue()}else res(o)};c.onerror=()=>res(o)}catch(e){res({})}})}
-async function dbPut(s,k,v,b){if(!DB&&lukket)await (apner||(apner=Promise.race([dbOpen(),pause(4000)]).finally(()=>{apner=null})));
+const gjenapne=()=>apner||(apner=Promise.race([dbOpen(),pause(4000)]).finally(()=>{apner=null}));
+async function dbPut(s,k,v,b,igjen){if(!DB&&lukket)await gjenapne();
+  if(DB&&!igjen)try{DB.transaction(s)}catch(e){DB=null;lukket=true;return dbPut(s,k,v,b,true)} /* forbindelsen er brutt: åpne på nytt og prøv én gang til */
   return new Promise(res=>{if(!DB)return res(false);try{const tx=DB.transaction(s,"readwrite");v==null?tx.objectStore(s).delete(k):tx.objectStore(s).put(v,k);tx.oncomplete=()=>{if(s==="notes"&&KANAL)try{KANAL.postMessage({k,b})}catch(e){}res(true)};tx.onerror=tx.onabort=()=>res(false)}catch(e){res(false)}})}
 function dbDelete(){return new Promise((resolve,reject)=>{let done=false;const finish=e=>{if(done)return;done=true;clearTimeout(timer);e?reject(e):resolve()};const timer=setTimeout(()=>finish(new Error("Tidsavbrudd ved sletting av IndexedDB; en annen fane kan ha databasen åpen")),10000);try{const r=indexedDB.deleteDatabase("medisinoving-med6");r.onsuccess=()=>finish();r.onerror=()=>finish(r.error||new Error("IndexedDB-sletting feilet"));r.onblocked=()=>{}}catch(e){finish(e)}})}
 function notesLoad(){return LK.dbp||(LK.dbp=(async()=>{const g=GEN;await dbOpen();const N=await dbAll("notes"),I=await dbAll("imgs");if(g!==GEN)return;
@@ -1811,24 +1814,37 @@ function notesLoad(){return LK.dbp||(LK.dbp=(async()=>{const g=GEN;await dbOpen(
   LK.notes=N;LK.imgs=I;LK.dbok=true;for(const k of ny)dbPut("notes",k,N[k]);
   if(LK.sen){LK.sen=false;changed();if(HOME==="notat"){if(!document.activeElement||document.activeElement===document.body)OPPSLAG.notater()}else if(document.querySelector(".lk,.wg"))rerender()}})())}
 /* Et notat kan være endret i en annen fane siden siden ble åpnet. Hent det nyeste når det lagres der, og når man kommer tilbake hit. */
-async function notesNye(m){if(!LK.dbok||!DB)return;const N=await dbAll("notes");let ny=false;const ed=LK.editing;
+async function notesNye(m){if(!LK.dbok)return;if(DB)try{DB.transaction("notes")}catch(e){DB=null;lukket=true}if(!DB&&lukket)await gjenapne();if(!DB)return;const N=await dbAll("notes");let ny=false;const ed=LK.editing;
   if(ed&&N[ed]&&(N[ed].t||0)>((LK.notes[ed]||{}).t||0))notatFlett(ed,N[ed],!!m&&m.k===ed&&m.b!=null&&m.b<((LK.notes[ed]||{}).t||0));
   for(const k in N)if(k!==LK.editing&&(N[k].t||0)>((LK.notes[k]||{}).t||0)){LK.notes[k]=N[k];ny=true}
   if(ny&&!LK.editing&&document.querySelector(".lk"))rerender()}
 /* Notatet som er åpent her, er lagret på nytt i en annen fane. Uten ulagret tekst her vises det nyeste. Ellers settes linjene som mangler, inn nederst, så ingenting går tapt. */
-function notatFlett(k,n,samtidig){const mine=LK.notes[k];LK.notes[k]=n;if(!autoEd||(mine&&mine.sum===n.sum&&mine.stikk===n.stikk))return;
+const FRA="en annen fane";
+const flettTekst=e=>(e.textContent+(e.querySelectorAll?[e,...e.querySelectorAll("*")].map(x=>x.dataset&&x.dataset.bilde?" "+x.dataset.bilde:"").join(""):"")).replace(/\s+/g," ").trim(),flettBoks=h=>{const d=el("div");d.innerHTML=sanitizeHtml(h||"");return d},flettLinjer=d=>[...d.childNodes,...d.querySelectorAll("*")].map(flettTekst);
+/* delene av html som ikke står i har (et sett med linjer) */
+function flettNye(html,har){
+  const nye=b=>{const barn=/^(UL|OL)$/.test(b.nodeName)?[...b.children]:b.querySelectorAll?[...b.querySelectorAll("tr")]:[];if(!barn.length){const t=flettTekst(b);return !!t&&!har.has(t)}
+    let ny=0;for(const x of barn)if(!flettTekst(x)||har.has(flettTekst(x)))x.remove();else ny++;return ny>0};
+  return [...flettBoks(html).childNodes].filter(nye)}
+/* Samme notat er endret på to enheter siden sist de var like. Den nyeste utgaven beholdes, og linjene som bare finnes i den andre, legges nederst. Gir samme svar hver gang. */
+function slaaSammen(ny,gml){const html=(n,f)=>n.f?n[f]||"":f==="sum"?legacySumHtml(n.sum):legacyStikkHtml(n.stikk),o={};let la=false;
+  for(const f of ["sum","stikk"]){const d=flettBoks(html(ny,f)),L=flettLinjer(d).filter(Boolean),har=new Set(L);
+    for(const b of flettNye(html(gml,f),har)){const t=flettTekst(b);if(L.some(l=>l.startsWith(t)))continue;d.append(b);la=true}
+    o[f]=htmlEmpty(d.innerHTML)?"":sanitizeHtml(d.innerHTML)}
+  const del=ny.del&&gml.del?1:0; /* er delingen slått av på den ene, er den av */
+  if(!la)return del===(ny.del||0)?ny:{...ny,del,t:(ny.t||0)+1};
+  return {...ny,...o,f:1,del,t:(ny.t||0)+1}}
+function notatFlett(k,n,samtidig,fra=FRA){const mine=LK.notes[k];LK.notes[k]=n;if(!autoEd||(mine&&mine.sum===n.sum&&mine.stikk===n.stikk))return;
   /* den andre fanen lagret uten å kjenne til det som nettopp ble lagret her: slå sammen, ikke bytt ut */
   if(samtidig)autoDirty=true;
   /* «Avbryt» skal gå tilbake til det som er lagret i den andre fanen, ikke slette det */
   if(autoDirty)editSnap={key:k,note:JSON.parse(JSON.stringify(n))};
-  if(!autoDirty){editSnap=null;rerender();toast("Notatet er oppdatert med teksten fra en annen fane",3000);return}
+  if(!autoDirty){editSnap=null;rerender();toast("Notatet er oppdatert med teksten fra "+fra,3000);return}
   /* bare linjer som er nye i den andre fanen, tas med: verken de som står her, eller de som sto der før begge begynte å endre */
-  const tekst=e=>(e.textContent+(e.querySelectorAll?[e,...e.querySelectorAll("*")].map(x=>x.dataset&&x.dataset.bilde?" "+x.dataset.bilde:"").join(""):"")).replace(/\s+/g," ").trim(),boks=h=>{const d=el("div");d.innerHTML=sanitizeHtml(h||"");return d},linjer=d=>[...d.childNodes,...d.querySelectorAll("*")].map(tekst);let la=false;
-  const nye=(b,har)=>{const barn=/^(UL|OL)$/.test(b.nodeName)?[...b.children]:b.querySelectorAll?[...b.querySelectorAll("tr")]:[];if(!barn.length){const t=tekst(b);return !!t&&!har.has(t)}
-    let ny=0;for(const x of barn)if(!tekst(x)||har.has(tekst(x)))x.remove();else ny++;return ny>0};
-  ["sum","stikk"].forEach((f,i)=>{if(!n.f)return;const har=new Set([...linjer(autoEd[i]),...linjer(boks(mine&&mine.f?mine[f]:""))]);
-    for(const b of [...boks(n[f]).childNodes])if(nye(b,har)){autoEd[i].append(b);BILDER.fyll(autoEd[i]);la=true}});
-  if(la)toast("Tekst fra en annen fane er lagt til nederst i notatet",4000);
+  let la=false;
+  ["sum","stikk"].forEach((f,i)=>{if(!n.f)return;const har=new Set([...flettLinjer(autoEd[i]),...flettLinjer(flettBoks(mine&&mine.f?mine[f]:""))]);
+    for(const b of flettNye(n[f],har)){autoEd[i].append(b);BILDER.fyll(autoEd[i]);la=true}});
+  if(la)toast("Tekst fra "+fra+" er lagt til nederst i notatet",4000);
   if(samtidig)autoFlush()}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)notesNye()});addEventListener("focus",()=>notesNye());
 /* Venter høyst 2,5 sekunder på notatene. Timeplan og oppgaver vises uansett, og siden tegnes på nytt når notatene kommer. */
@@ -1841,7 +1857,10 @@ const changed=()=>{if(window.FBSYNC)FBSYNC.changed()};
 window.LEKSYNC={
   get venter(){return !LK.dbok},
   async notes(){await notesKlar();const o={};for(const[k,n]of Object.entries(LK.notes)){const{img,...r}=n;o[k]=r}return o},
-  async setNotes(N){await notesKlar();for(const[k,n]of Object.entries(N)){const m=LK.notes[k];if(m&&(m.t||0)>=(n.t||0))continue;LK.notes[k]=m&&m.img?{...n,img:m.img}:n;await dbPut("notes",k,LK.notes[k])}},
+  async setNotes(N){await notesKlar();for(const[k,n]of Object.entries(N)){const m=LK.notes[k];if(m&&(m.t||0)>=(n.t||0))continue;const x=m&&m.img?{...n,img:m.img}:n;
+    /* notatet er åpent her: ta med det nye i skrivefeltet, ellers ville neste lagring skrevet over det */
+    if(k===LK.editing&&autoEd)notatFlett(k,x,false,"en annen enhet");else LK.notes[k]=x;await dbPut("notes",k,x)}},
+  slaa:slaaSammen,
   /* notatene brukeren deler (del:1), som ren tekst: {nøkkel:{t:forelesning,o:oppsummering,s:stikkord}} */
   async shared(){await notesKlar();const o={};for(const[k,n]of Object.entries(LK.notes)){if(!n.del)continue;const a=plainNote(n.f?n.sum:legacySumHtml(n.sum)),b=plainNote(n.f?n.stikk:legacyStikkHtml(n.stikk));if(a||b)o[k]={t:n.title||k,o:a,s:b}}return o},
   async clear(){if(LK.dbp)await notesKlar();GEN++;lukket=false;LK.sen=false;if(DB){DB.close();DB=null}LK.notes={};LK.imgs={};LK.dbp=null;LK.dbok=false;LK.editing=null;await dbDelete()},
@@ -4125,14 +4144,16 @@ let R=null; /* økten som pågår */
 const STORES=["stokker","kort","rep","logg"];
 const openDB=()=>new Promise(ok=>{try{const r=indexedDB.open("medisinoving-flashkort",1);
   r.onupgradeneeded=()=>{for(const s of STORES)r.result.createObjectStore(s,{keyPath:s==="logg"?"d":"id"})};
-  r.onsuccess=()=>{D.db=r.result;D.db.onversionchange=()=>{D.db.close();D.db=null};ok()};r.onerror=()=>ok()}catch(e){ok()}});
+  r.onsuccess=()=>{D.db=r.result;const d=D.db;d.onversionchange=()=>{d.close();if(D.db===d)D.db=null};d.onclose=()=>{if(D.db===d)D.db=null};ok()};r.onerror=()=>ok()}catch(e){ok()}});
 const all=s=>new Promise(ok=>{if(!D.db)return ok([]);try{const q=D.db.transaction(s).objectStore(s).getAll();q.onsuccess=()=>ok(q.result);q.onerror=()=>ok([])}catch(e){ok([])}});
 /* ops: [[lager,"put"|"delete",verdi]]. Gir false hvis nettleseren ikke lagret. */
-const write=ops=>new Promise(ok=>{if(!D.db)return ok(false);try{const tx=D.db.transaction([...new Set(ops.map(o=>o[0]))],"readwrite");
-  for(const[s,m,v]of ops)tx.objectStore(s)[m](v);tx.oncomplete=()=>ok(true);tx.onerror=tx.onabort=()=>ok(false)}catch(e){ok(false)}});
+/* nettleseren kan bryte forbindelsen når siden har ligget i bakgrunnen (særlig på iPhone): åpne den på nytt */
+const apen=async()=>{if(D.db)try{D.db.transaction("logg")}catch(e){D.db=null}if(!D.db)await openDB()};
+const write=async ops=>{await apen();return new Promise(ok=>{if(!D.db)return ok(false);try{const tx=D.db.transaction([...new Set(ops.map(o=>o[0]))],"readwrite");
+  for(const[s,m,v]of ops)tx.objectStore(s)[m](v);tx.oncomplete=()=>ok(true);tx.onerror=tx.onabort=()=>ok(false)}catch(e){ok(false)}})};
 async function save(ops){const ok=await write(ops);if(!ok)toast("Nettleseren fikk ikke lagret kortene");return ok}
 /* leses og skrives i samme transaksjon, så to åpne faner ikke overskriver hverandre */
-function logAdd(d,n,k){const v=D.logg.get(d)||{d,n:0,k:0};D.logg.set(d,{d,n:v.n+n,k:v.k+k});if(!D.db)return;
+async function logAdd(d,n,k){const v=D.logg.get(d)||{d,n:0,k:0};D.logg.set(d,{d,n:v.n+n,k:v.k+k});await apen();if(!D.db)return;
   try{const st=D.db.transaction("logg","readwrite").objectStore("logg"),q=st.get(d);q.onsuccess=()=>{const x=q.result||{d,n:0,k:0};x.n+=n;x.k+=k;st.put(x);D.logg.set(d,x)}}catch(e){}}
 function load(){return D.ready||(D.ready=(async()=>{await openDB();const [s,k,r,l]=await Promise.all(STORES.map(all));
   s.forEach(x=>D.stokker.set(x.id,x));k.forEach(x=>D.kort.set(x.id,x));r.forEach(x=>D.rep.set(x.id,x));l.forEach(x=>D.logg.set(x.d,x));await loadWords()})())}
@@ -4835,7 +4856,10 @@ function forberedRad(v,nx){if(!nx)return "";const om=Math.round((L.D(nx.d)-L.D(L
 /* klokka går mens siden står åpen: tegn på nytt når en forelesning begynner eller er ferdig, og når det blir en ny dag */
 let sistTid="";
 function tidSjekk(){const B=[...document.querySelectorAll(".wg-w[data-t=idag]")];if(document.hidden||E||EO||!B.length)return;
-  L.items().then(v=>{const T=L.todayStr(),k=T+(v||[]).filter(it=>it.d===T).map(tilstand).join();if(sistTid&&k!==sistTid){const nyDag=k.slice(0,10)!==sistTid.slice(0,10);document.querySelectorAll(nyDag?".wg-w[data-t]":".wg-w[data-t=idag],.wg-w[data-t=timeplan]").forEach(b=>{if(!b.contains(document.activeElement)||!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))fyll(b,def(b.dataset.t))})}sistTid=k})}
+  L.items().then(v=>{const T=L.todayStr(),k=T+(v||[]).filter(it=>it.d===T).map(tilstand).join();if(sistTid&&k!==sistTid){const nyDag=k.slice(0,10)!==sistTid.slice(0,10),opptatt=/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName);
+    /* ny dag: på «Oversikt» kan også hvilke bokser som skal vises, være endret («Repeter», «Oppvarming») */
+    if(nyDag&&!opptatt&&IDAG()&&finn(naa()).id==="std"){const y=scrollY;sistTid=k;idagSide();scrollTo(0,y);return}
+    document.querySelectorAll(nyDag?".wg-w[data-t]":".wg-w[data-t=idag],.wg-w[data-t=timeplan]").forEach(b=>{if(!b.contains(document.activeElement)||!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))fyll(b,def(b.dataset.t))})}sistTid=k})}
 if(P6){setInterval(tidSjekk,30e3);document.addEventListener("visibilitychange",tidSjekk)}
 function neste(v,alene){const T=L.todayStr(),nx=v.find(it=>it.d>T);if(!alene&&paaStd()&&(!nx||!v.some(it=>it.d===T)))return tom("Neste undervisningsdag");
   if(!nx)return kort("Neste undervisningsdag",hint("Ingen flere økter i timeplanen."));
@@ -6244,11 +6268,18 @@ F.hold=readHold();if(F.hold)F.gone=true;
 /* ---------- lokale data og sammenslåing ---------- */
 const _set=store.set;
 store.set=function(k,v){if(F.gone)return;if(k==="lmg"&&!F.applying)_set("lmgt",Date.now());_set(k,v);if(KEYS[k]&&!F.applying)schedule()};
-async function local(){const o={q:qhist,s:shist,r:CLOUD.resetAt||0};
-  if(window.LEKSYNC){o.chk=store.get("lchk",{});o.mg=store.get("lmg",null);o.mgt=store.get("lmgt",0);o.notes=await LEKSYNC.notes()}
+/* notatene leses først, resten uten opphold etterpå, og alltid med det andre faner har lagret. Ellers kunne svar gitt i mellomtiden blitt skrevet over. */
+async function local(){const notes=window.LEKSYNC?await LEKSYNC.notes():null;if(!F.gone)hentLagret();const o={q:qhist,s:shist,r:CLOUD.resetAt||0};
+  if(notes){o.chk=store.get("lchk",{});o.mg=store.get("lmg",null);o.mgt=store.get("lmgt",0);o.notes=notes}
   if(window.OSKE&&OSKE.synk){const h=OSKE.synk.til();if(h.length)o.os=h}return o}
 function mergeChk(a,b){const o=Object.assign({},a||{});for(const[k,v]of Object.entries(b||{}))if(typeof v==="number"&&(!(k in o)||Math.abs(v)>Math.abs(o[k])))o[k]=v;return o}
-function mergeNotes(a,b){const o=Object.assign({},a||{});for(const[k,n]of Object.entries(b||{}))if(n&&typeof n==="object"&&(!o[k]||(n.t||0)>(o[k].t||0)))o[k]=n;return o}
+/* Den nyeste utgaven av et notat gjelder. Er notatet endret både her og på en annen enhet siden sist de var like, slås de sammen, så ingen tekst blir borte.
+   «nsynk» = {u:konto, n:{notat:tidspunktet utgaven på kontoen hadde ved siste synk}}, bare i nettleseren. Mangler det hos en som alt var innlogget, gjelder den nyeste. */
+function sistLike(){const s=store.get("nsynk",null);return s&&s.u===F.user.uid?s.n||{}:F.kjent?null:{}}
+const huskLike=N=>{const n={};for(const[k,x]of Object.entries(N||{}))if(x)n[k]=x.t||0;if(Object.keys(n).length||store.get("nsynk",null))_set("nsynk",{u:F.user.uid,n})};
+function mergeNotes(a,b){const o=Object.assign({},a||{}),B=sistLike();for(const[k,n]of Object.entries(b||{})){if(!n||typeof n!=="object")continue;const r=o[k];if(!r){o[k]=n;continue}
+    const rt=r.t||0,nt=n.t||0;if(rt===nt)continue;const ny=nt>rt?n:r;o[k]=B&&rt!==B[k]&&nt!==B[k]?LEKSYNC.slaa(ny,ny===n?r:n):ny}
+  return o}
 function merge(R,L){if(!R)return L;const r=Math.max(+R.r||0,L.r||0),o={r,q:mergeQ(R.q,L.q,r),s:mergeS(R.s,L.s,r)};
   if(L.chk||R.chk){o.chk=mergeChk(R.chk,L.chk);const ny=(+R.mgt||0)>(L.mgt||0)||(L.mg==null&&R.mg!=null);o.mg=ny?R.mg:L.mg;o.mgt=ny?(+R.mgt||0):(L.mgt||0);o.notes=mergeNotes(R.notes,L.notes)}
   if(L.os||R.os)o.os=window.OSKE&&OSKE.synk?OSKE.synk.slaa(R.os,L.os):R.os||L.os; /* OSKE-forsøkene, bare MED6 */
@@ -6262,6 +6293,10 @@ async function apply(M,L){if(same(M,L))return false;F.applying=true;
   finally{F.applying=false}
   return true}
 const pack=async o=>{const js=JSON.stringify(o);return window.CompressionStream?"Z"+b64e(await zip(js)):"J"+js};
+/* databasereglene tar imot under 400 000 tegn. Blir det for stort, sendes færre av de eldste forsøkene på hver oppgave (feltet h). Nettleseren beholder alt. */
+const MAKS=399e3;
+async function pakkSky(M){let z=await pack(M);for(const n of [3,2,1]){if(z.length<MAKS)break;z=await pack({...M,q:Object.fromEntries(Object.entries(M.q).map(([k,v])=>[k,v&&Array.isArray(v.h)&&v.h.length>n?{...v,h:v.h.slice(-n)}:v]))})}
+  if(z.length>=MAKS)throw Object.assign(new Error("for stort for kontoen"),{code:"full"});return z}
 const unpack=async s=>JSON.parse(s[0]==="Z"?await zip(b64d(s.slice(1)),true):s.slice(1));
 const deletionRef=uid=>F.sdk.doc(F.db,"deletionMarkers",uid);
 const identityRef=gid=>F.sdk.doc(F.db,"identityMarkers",gid);
@@ -6366,16 +6401,16 @@ async function sync(){
     await F.user.reload(); /* kontoen kan være slettet fra en annen enhet */
     let L,M;
     await F.sdk.runTransaction(F.db,async tx=>{const s=await tx.get(ref());const R=s.exists()?await unpack(s.data().z):null;
-      L=await local();M=merge(R,L);if(!R||!same(R,M))tx.set(ref(),{v:1,z:await pack(M),at:Date.now()})});
+      L=await local();M=merge(R,L);if(!R||!same(R,M))tx.set(ref(),{v:1,z:await pakkSky(M),at:Date.now()})});
     if(!F.user||F.user.uid!==uid||F.gone)return;
     /* svar gitt mens vi ventet på nettet skal ikke gå tapt */
-    const N=await local();const M2=merge(M,N);changed=await apply(M2,N);if(!same(M2,M))F.again=true;
-    F.last=F.pulled=Date.now();F.st="on";
+    const N=await local();const M2=merge(M,N);changed=await apply(M2,N);if(window.LEKSYNC&&!LEKSYNC.venter&&F.user&&F.user.uid===uid&&!F.gone)huskLike(M.notes);if(!same(M2,M))F.again=true;
+    F.last=F.pulled=Date.now();F.st="on";F.full=false;
     await pushShared();
   }catch(e){
     if(e&&GONE.includes(e.code)){try{await F.sdk.signOut(F.auth)}catch(x){}toast("Du er logget ut")}
     else if(e&&e.code==="permission-denied"&&F.user){try{const s=await deletionStatus();if(s.marked)await showDeletionStatus(F.user,s);else{F.st="err";F.t=setTimeout(sync,60e3)}}catch(_){F.st="err"}}
-    else if(F.user){F.st="err";console.warn("synk",e&&e.code||e);clearTimeout(F.t);F.t=setTimeout(sync,60e3)}
+    else if(F.user){F.st="err";F.full=!!e&&e.code==="full";console.warn("synk",e&&e.code||e);clearTimeout(F.t);F.t=setTimeout(sync,60e3)}
   }finally{F.busy=false}
   paint();if(changed)redraw();
   if(F.again){F.again=false;schedule()}
@@ -6398,7 +6433,7 @@ async function start(){try{await loadSdk()}catch(e){F.st="none";return paint()}
     if(!u){F.user=null;clearTimeout(F.t);F.st="out";return paint()}
     F.user=u;
     try{const s=await deletionStatus();if(s.marked){lsSet("fbuid",u.uid);await showDeletionStatus(u,s);return}}catch(e){F.st="err";return paint()}
-    const prev=lsGet("fbuid");
+    const prev=lsGet("fbuid");F.kjent=prev===u.uid;
     if(prev&&prev!==u.uid&&await hasLocal()){const keep=await askKeep();if(keep==null){await F.sdk.signOut(F.auth);return}if(!keep)await wipeLocal()}
     if(F.hold){F.gone=true;return paint()}
     lsSet("fbuid",u.uid);F.gone=false;F.user=u;F.st="on";paint();sync()});
@@ -6541,6 +6576,7 @@ const link=(t,f)=>el("button",{class:"link fblink",onclick:f,text:t});
 function paint(){document.querySelectorAll(".cloudst").forEach(e=>{e.hidden=false;const s=F.st;
   if(F.hold)e.replaceChildren("Sletting ble ikke fullført. Synk er stoppet. ",link("Gjenopprett sletting",holdDialog));
   else if(s==="on")e.replaceChildren(link("Konto",account));
+  else if(s==="err"&&F.full)e.replaceChildren("Det er ikke plass til mer på kontoen din, så det nyeste lagres bare i denne nettleseren. ",link("Konto",account));
   else if(s==="err")e.replaceChildren("Får ikke kontakt med kontoen din akkurat nå. Alt lagres i nettleseren og sendes når det virker igjen. ",link("Konto",account));
   else if(s==="out"||s==="demo")e.replaceChildren(link("Logg inn",loggInn)," for å lagre på alle enheter");
   else e.replaceChildren("Fremdriften lagres i denne nettleseren.")});

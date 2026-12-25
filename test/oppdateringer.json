@@ -1,4 +1,7 @@
 [
+{"d": null, "k": null, "p": "Endret du det samme notatet på PC og mobil før de hadde fått med seg hverandre, forsvant teksten fra den ene.", "e": "Nå slås de to utgavene sammen. Den nyeste beholdes, og linjene som bare finnes i den andre, legges nederst.", "f": 0, "t": "2026-12-26 00:24"},
+{"d": null, "k": null, "p": "Når siden hadde ligget lenge i bakgrunnen, kunne nettleseren slutte å lagre notater og flashkort til siden ble lastet på nytt.", "e": "Siden kobler seg til lageret igjen av seg selv.", "f": 0, "t": "2026-12-26 00:24"},
+{"d": null, "k": null, "p": "«Repeter» kom ikke frem på «Oversikt» hvis siden sto åpen over natten.", "e": "«Oversikt» tegnes på nytt når det blir en ny dag.", "f": 0, "t": "2026-12-26 00:24"},
 {"d": null, "k": null, "p": "«Spill» og «OSKE» hadde større skrift og andre knapper enn resten av siden.", "e": "Nå ser skriften og knappene like ut som på de andre sidene.", "f": 1, "t": "2026-12-26 00:06"},
 {"d": null, "k": null, "p": "På forelesningskortene var det vanskelig å se hva man kunne trykke på.", "e": "Nå viser lilla skrift hvor mange oppgaver timen har, og du kan trykke på den for å øve. Faget står som vanlig tekst.", "f": 1, "t": "2026-12-25 23:55"},
 {"d": null, "k": null, "p": "Noen flashkort og forklaringer var vanskelige å forstå, fordi fagord ble forklart med nye fagord.", "e": "Vi har begynt å skrive dem enklere, med fagordet i parentes. Vanskelige ord på baksiden av flashkortene har fått prikker, så du kan trykke for å se hva de betyr.", "f": 1, "t": "2026-12-25 23:48"},
