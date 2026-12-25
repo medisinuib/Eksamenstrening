@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
-(function(){var V='93de807f819e',rort=false;function B(){return window.BANKV||''}
+(function(){var V='efaa808574d8',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -4858,6 +4858,10 @@ function repetisjon(){const T=iDagNr(),R={feil:[],ok:[],gjort:0,morgen:0};
 /* to av tre er noe man har bommet på, resten noe man fikk til for en stund siden */
 function repSett(R,n){const f=Math.min(R.feil.length,Math.max(Math.round(n*2/3),n-R.ok.length));return shuffle([...R.feil.slice(0,f),...R.ok.slice(0,n-f)])}
 const ant=(n,t,f)=>`${n} ${n===1?t:f}`;
+/* «Repeter» står på «Oversikt» bare når noe er klart i dag, også flashkort, eller når man har repetert i dag. På egne faner vises boksen alltid. */
+let kortLest=false;
+function noeAaRepetere(){const R=repetisjon();if(R.feil.length||R.ok.length||R.gjort)return true;if(!window.FLASH)return false;if(kortLest)return FLASH.stats().forfalt>0;
+  FLASH.load().then(()=>{if(kortLest)return;kortLest=true;if(FLASH.stats().forfalt)redraw()}).catch(()=>{});return false}
 async function repeter(){const R=repetisjon(),klar=R.feil.length+R.ok.length,rest=DAGLIG-R.gjort,n=Math.min(klar,rest>0?rest:DAGLIG);
   let k=0;if(window.FLASH){await FLASH.load();k=FLASH.stats().forfalt}
   const start=()=>repStart(R,n);
@@ -4900,6 +4904,8 @@ function huskEks(v){const D=new Map(v.filter(it=>it.k==="Eksamen").map(it=>[it.d
   /* store «undv» = [når den første forelesningen med oppgaver er ferdig, siste undervisningsdag] */
   const l=v.filter(it=>it.count),a=l.find(it=>it.q.length),u=a?[a.e.slice(0,16).replace("T"," "),l[l.length-1].d]:[];if(u.length&&JSON.stringify(u)!==JSON.stringify(store.get("undv",[]))){store.set("undv",u);setTimeout(redraw)}}
 /* før den første forelesningen: ingenting av pensum er undervist ennå */
+/* «Oppvarming fra MED5» står til fredag i den første undervisningsuken. Fra første undervisning ligger den ved siden av «Blandet øving». */
+const foersteUke=()=>{const s=(store.get("undv",[])[0]||"").slice(0,10),T=L.todayStr();return !!s&&L.weekKey(s)===L.weekKey(T)&&[1,2,3,4].includes(L.D(T).getDay())};
 const foerStart=()=>P6&&(store.get("undv",[])[0]||"")>L.nowStr().slice(0,16);
 /* «Oppvarming til neste uke» ligger på «Oversikt» fra torsdag til søndag, så lenge det er mer undervisning */
 const ukeSlutt=()=>{const T=L.todayStr(),s=store.get("undv",[])[1];return !!s&&L.weekKey(s)>L.weekKey(T)&&[0,4,5,6].includes(L.D(T).getDay())};
@@ -5061,10 +5067,10 @@ const naa=()=>store.get("lsub",P6?"lek":"oppg");
 let fraTil=false;
 function til(sub){store.set("lsub",sub);if(P6)L.sub(sub);fraTil=true;IDAG()?idagSide():renderProgress();fraTil=false}
 /* «I dag» (struktur.js): oversikten er en fast side med de samme boksene, og egne faner ligger ved siden av */
-const std=()=>{if(erNy())return {id:"std",n:"Oversikt",w:[{t:"velkommen",b:1}]};const f=savedSess()?[{t:"fortsett"}]:[],runde=window.SPILL?[{t:"runde"}]:[],rk=RK().paa?[{t:"rekke"}]:[],bo=borteLenge()?[{t:"borte",b:1}]:[];
+const std=()=>{if(erNy())return {id:"std",n:"Oversikt",w:[{t:"velkommen",b:1}]};const f=savedSess()?[{t:"fortsett"}]:[],runde=window.SPILL?[{t:"runde"}]:[],rk=RK().paa?[{t:"rekke"}]:[],bo=borteLenge()?[{t:"borte",b:1}]:[],rep=noeAaRepetere()?[{t:"repeter"}]:[];
   /* rekkefølgen her er rekkefølgen på siden. Smale bokser (uten b) deler rad, se rader(). */
-  if(!foer())return {id:"std",n:"Oversikt",w:[...bo,...(spor()?[{t:"skift",b:1}]:[]),{t:"idag",b:1},...f,...(foerStart()?[{t:"oppvarm"},{t:"nesteuke"}]:[{t:"ovalt"},...(ukeSlutt()?[{t:"nesteuke"}]:[])]),{t:"repeter"},...rk,...runde,{t:"timeplan",b:1}]};
-  const smaa=[{t:"eksamen"},...f,{t:"ovalt"},{t:"repeter"},...(temaer().some(r=>r.p!=null)?[{t:"svakest"}]:[]),...(store.get("exams",[]).length?[{t:"forsok"}]:[]),...rk,...runde],o={t:"okta",b:1};
+  if(!foer())return {id:"std",n:"Oversikt",w:[...bo,...(spor()?[{t:"skift",b:1}]:[]),{t:"idag",b:1},...f,...(foerStart()?[{t:"oppvarm"},{t:"nesteuke"}]:[{t:"ovalt"},...(foersteUke()?[{t:"oppvarm"}]:[]),...(ukeSlutt()?[{t:"nesteuke"}]:[])]),...rep,...rk,...runde,{t:"timeplan",b:1}]};
+  const smaa=[{t:"eksamen"},...f,{t:"ovalt"},...rep,...(temaer().some(r=>r.p!=null)?[{t:"svakest"}]:[]),...(store.get("exams",[]).length?[{t:"forsok"}]:[]),...rk,...runde],o={t:"okta",b:1};
   return {id:"std",n:"Oversikt",w:[...bo,...((nesteEks()||{}).oske?[o,...smaa]:[...smaa,o]),{t:"idag",b:1}]}};
 /* bokser man selv har lagt til under de faste på «Oversikt»: store "oversikt" = [{t,b}]. En boks som allerede er blant de faste, vises ikke to ganger. */
 let EO=false; /* egne bokser på «Oversikt» endres nå */

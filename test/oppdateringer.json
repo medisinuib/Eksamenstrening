@@ -1,4 +1,6 @@
 [
+{"d": null, "k": null, "p": "«Oppvarming fra MED5» forsvant allerede ved den første forelesningen.", "e": "Boksen blir nå stående til fredag den første uka.", "f": 1, "t": "2026-12-25 19:35"},
+{"d": null, "k": null, "p": "«Repeter» sto på «Oversikt» også når det ikke var noe å repetere.", "e": "Boksen vises nå bare når du har oppgaver eller flashkort å repetere.", "f": 1, "t": "2026-12-25 19:35"},
 {"d": null, "k": null, "p": "Teksten om lagring og oppdateringer tok mye plass øverst, særlig på mobil.", "e": "Øverst står det nå bare «Logg inn» og «Oppdateringer» på én linje. «Hva lagres?» ligger der du logger inn.", "f": 1, "t": "2026-12-25 17:31"},
 {"d": null, "k": null, "p": "«Dagens runde» fantes bare under «Spill».", "e": "«Dagens runde» ligger nå også på «Oversikt», og du kommer tilbake dit når du er ferdig.", "f": 1, "t": "2026-12-25 17:31"},
 {"d": null, "k": null, "p": "Startet du dagens pasient, fikk du beskjed om at du allerede hadde en annen pasient.", "e": "Dagens pasient og andre pasienter lagres hver for seg, så du kan holde på med begge.", "f": 1, "t": "2026-12-25 17:31"},
