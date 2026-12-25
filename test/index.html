@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
-(function(){var V='33eea8e8423b',rort=false;function B(){return window.BANKV||''}
+(function(){var V='5ea177a7e42c',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -3438,7 +3438,7 @@ function missingList(){
   const sk=ST.skip,hid=(LK.items||[]).filter(it=>sk[it.id]);
   const d=el("details",{class:"moreopts lk-miss"});if(LK.missOpen)d.open=true;d.addEventListener("toggle",()=>{LK.missOpen=d.open});
   d.append(el("summary",{},el("b",{text:`Forelesninger uten oppgaver ennå (${seen.size})`})),
-    el("p",{class:"hint",text:"Her lages oppgaver når lysbilder eller notater fra timen blir tilgjengelige. Har du notater fra en av disse, si gjerne fra med 💬-knappen."}));
+    el("p",{class:"hint",text:"Oppgavene lages når lysbilder eller notater fra timen blir tilgjengelige. Har du skrevet notater fra en av disse? Logg inn, åpne forelesningen og huk av for «Del notatet til oppgavelaging» under notatet."}));
   const ul=el("ul",{class:"lk-mul"});[...seen.values()].forEach(it=>ul.append(el("li",{},el("span",{text:it.t}),el("span",{class:"hint",style:"margin:0 0 0 6px",text:dayLab(it.d)}))));d.append(ul);
   const out=el("div");out.append(d);
   if(hid.length){const h=el("details",{class:"moreopts lk-miss"});h.append(el("summary",{},el("b",{text:`Skjulte økter (${hid.length})`})));
@@ -4221,6 +4221,8 @@ const om=d=>d<=0?"om litt":d===1?"i morgen":`om ${d} dager`;
 const link=(t,f,c)=>el("button",{class:"link"+(c?" "+c:""),onclick:f,text:t});
 const top=()=>scrollTo(0,0);
 /* bildet på en side av kortet. mini = lite bilde i lister */
+/* ordkortene har prikker under vanskelige ord, unntatt ordet kortet handler om. Egne kort vises slik de er skrevet. */
+const baksiden=c=>{if(c.id[0]!=="o")return c.b;const s=glossify(el("span",{},c.b));s.querySelectorAll(".gl").forEach(x=>{if(GLOS[x.dataset.k]===c.b)x.replaceWith(x.textContent)});return s};
 const bilde=(id,side,mini,alene)=>id?BILDER.lag(id,mini?{class:"bi-mini",alt:"Bilde på "+side}:{class:"fk-img"+(alene?" alene":""),alt:"Bilde på "+side,tabindex:"0",role:"button",title:"Vis bildet større"}):"";
 /* egne, enkle tegninger til kort der ordene alene er vanskelige å se for seg. Vises på baksiden. */
 const TEGN={spondylolyse:["En ryggvirvel sett ovenfra. Det er en spalte i virvelbuen på den ene siden.",`<svg viewBox="0 0 420 290" role="img"><g fill="#f3e6cf" stroke="#6b5a3e" stroke-width="2.5" stroke-linejoin="round"><path d="M135 62c0-34 32-48 75-48s75 14 75 48c0 30-14 50-30 54-16 4-74 4-90 0-16-4-30-24-30-54z"/><path d="M165 112c-6 14-8 22-10 30l-50 4c-10 1-12 16-2 18l54 6c6 14 20 26 38 34l4 52c1 10 21 10 22 0l4-52c10-5 18-10 24-16l-18-17c-6 5-13 8-21 8-24 0-38-16-38-36 0-11 3-21 8-28z"/><path d="M255 112c6 14 8 22 10 30l50 4c10 1 12 16 2 18l-54 6c-1 3-3 6-5 9l-18-17c5-6 8-13 8-19 0-11-3-21-8-28z"/></g><path d="M236 178l20 18" stroke="#b3261e" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 8"/><g fill="none" stroke="#6b6780" stroke-width="1.5"><path d="M262 193l46 30"/><path d="M178 196l-46 26"/></g><g font-size="16" font-family="inherit" fill="#2a2438"><text x="210" y="62" text-anchor="middle">Virvellegeme</text><text x="210" y="142" text-anchor="middle" font-size="12">Ryggmargs-</text><text x="210" y="157" text-anchor="middle" font-size="12">kanal</text><text x="126" y="238" text-anchor="end">Virvelbue</text><text x="314" y="236" font-weight="700" fill="#b3261e">Spalte</text></g></svg>`]};
@@ -4233,7 +4235,7 @@ const input=(id,label,a)=>[el("label",{class:"f",for:id,text:label}),el(a.rows?"
 function session(){saveSess();const c=R.queue[0],n=R.cards.length,r=D.rep.get(c.id);
   setFab("Flashkort: "+(c.id[0]==="o"?c.f:"egne kort"),"Annet",false,"Gi tilbakemelding");
   const card=el("div",{class:"card fk-card"+(R.open?" open":"")+(c.fi&&c.bi?" to-bi":""),tabindex:"-1"},el("div",{class:"hint fk-fra",text:c.fra===R.title?"":c.fra}),
-    el("div",{class:"fk-f"+(c.f.length>90?" lang":"")},c.f,bilde(c.fi,"forsiden",false,!c.f)),R.open?el("div",{class:"fk-b"+(c.b.length>260?" lang":"")},c.b,bilde(c.bi,"baksiden",false,!c.b),tegning(c)):"",
+    el("div",{class:"fk-f"+(c.f.length>90?" lang":"")},c.f,bilde(c.fi,"forsiden",false,!c.f)),R.open?el("div",{class:"fk-b"+(c.b.length>260?" lang":"")},baksiden(c),bilde(c.bi,"baksiden",false,!c.b),tegning(c)):"",
     c.id[0]==="o"?el("button",{class:"link fk-kan",title:"Ta bort kortet for godt. Du kan hente det tilbake under Ordlista.",onclick:e=>{e.stopPropagation();knew()},},"Kan fra før",el("span",{class:"fk-kan2",text:" (kommer ikke igjen)"})):"");
   if(!R.open)card.addEventListener("click",flip);
   const p=k=>om(plan(r,k).due-dayNo());
@@ -5067,7 +5069,7 @@ const W=[ /* type, navn, bred fra start, lag, finnes, gruppe */
   ["graf","Graf over nye oppgaver",1,()=>firstChart()||kort("Andel riktig på nye oppgaver",hint("Grafen kommer når du har øvd på nye oppgaver i tre ulike dager.")),true],
   ["sirkel","Sirkeldiagram over temaer",0,sirkel,true],["alle","Alle temaer",1,alle,true],["forsok","Mine eksamensforsøk",0,forsok,true],
   ["flash","Flashkort",0,flash,!!window.FLASH,P6?"Flashkort og spill":"Flashkort"],["flashhist","Flashkort per dag",1,flashhist,!!window.FLASH],
-  ["runde","Dagens runde",0,()=>SPILL.widget(kort,lenke),P6] /* spill.js lastes etter denne filen */,["gjett","Dagens pasient",0,()=>GJETT.widget(kort),P6],
+  ["runde","Dagens spill",0,()=>SPILL.widget(kort,lenke),P6] /* spill.js lastes etter denne filen */,["gjett","Dagens pasient",0,()=>GJETT.widget(kort),P6],
   ["oppslag",P6?"Oppslag":"Ordbok",0,oppslag,!!O,"Oppslag"],["sok","Søk",0,sok,!!O],["dagens","Dagens ord",0,dagens,!!window.FLASH]
   ,["skift","Før eksamen",1,skift,P6,0,()=>true],["velkommen","Velkommen",1,velkommen,P6,0,()=>true],["borte","Velkommen tilbake",1,borte,P6,0,()=>true]
 ].filter(w=>w[4]).map(([t,navn,b,lag,,gr,skjult])=>({t,navn,b,lag,gr,skjult}));
@@ -5237,10 +5239,10 @@ window.FANER={halvveis,anbefalt,repeterLiten,temaer,pool,utenNr,regnRekke,fri:is
 
 </script>
 <script>
-/* Siden «Spill» (MED6), underfane under «Øv»: «Dagens runde», én boks for hvert av de fire spillene, og det spillene har felles (tempo, nedtelling, historikk, rekord).
+/* Siden «Spill» (MED6), underfane under «Øv»: «Dagens spill», én boks for hvert av de fire spillene, og det spillene har felles (tempo, nedtelling, historikk, rekord).
    Settes inn av build_split.py før gjett.js, haster.js, koble.js og fagord.js. Hvert spill har navn, om = hva man gjør, side() = siden til spillet og boks() = {st: linjen nederst i boksen, kn: knappene}.
-   De tre som er med i «Dagens runde», har også dag = {navn, kort: navnet på mobil, last(), gjort(), start()}.
-   «Dagens runde» finnes også som boks på «Oversikt» og egne faner (widget(), brukes av faner.js).
+   De tre som er med i «Dagens spill», har også dag = {navn, kort: navnet på mobil, last(), gjort(), start()}.
+   «Dagens spill» finnes også som boks på «Oversikt» og egne faner (widget(), brukes av faner.js).
    Bruker appens globale: el, app, pageTop, setFab, BANK, startOv, OPPSLAG. */
 (function(){
 "use strict";
@@ -5254,21 +5256,21 @@ async function render(){iRunde=false;hjem=null;app.replaceChildren();pageTop(app
     return el("section",{class:"sp-boks f"+i,onclick:e=>{if(!e.target.closest("button"))aapne()}},el("div",{class:"sp-topp"},el("button",{class:"sp-navn",onclick:aapne},el("b",{text:s.navn})),el("button",{class:"link sp-mer","aria-label":"Mer om "+s.navn,onclick:aapne,text:"Mer →"})),el("p",{class:"sp-hva",text:s.om}),st,kn)});
   const dag=el("section",{class:"card sp-dag"});app.append(dag,el("div",{class:"sp-rute"},B));
   try{await dagLast();dag.append(...dagInn())}catch(e){dag.remove()}}
-/* «Dagens runde»: dagens pasient, dagens ord og én runde «Hvem haster mest?». Alle får de samme. Ingen teller for dager på rad. */
+/* «Dagens spill»: dagens pasient, dagens ord og én runde «Hvem haster mest?». Alle får de samme. Ingen teller for dager på rad. */
 let iRunde=false,hjem=null; /* hjem = siden man startet runden fra, når det ikke var «Spill» */
 const ledd=()=>spill().map(s=>s.dag).filter(Boolean),dagLast=()=>Promise.all(ledd().map(d=>d.last())),igjenIDag=()=>ledd().filter(d=>!d.gjort());
 const merker=L=>el("ul",{},L.map(d=>el("li",{class:d.gjort()?"gjort":""},d.gjort()?"✓ ":"",el("span",{class:"sp-lang",text:d.navn}),el("span",{class:"sp-kortn","aria-hidden":"true",text:d.kort}))));
 const startDag=()=>{iRunde=true;igjenIDag()[0].start();scrollTo(0,0)};
 /* boksen på «Oversikt». kort og lenke kommer fra faner.js */
-async function widget(kort,lenke){await dagLast();const I=igjenIDag(),L=ledd(),k=kort("Dagens runde",merker(L),el("p",{class:"hint",text:I.length?"Likt for alle.":"Du er ferdig for i dag. Det kommer en ny i morgen."}),
+async function widget(kort,lenke){await dagLast();const I=igjenIDag(),L=ledd(),k=kort("Dagens spill",merker(L),el("p",{class:"hint",text:I.length?"Likt for alle.":"Du er ferdig for i dag. Det kommer nye i morgen."}),
   I.length?el("button",{class:"primary",onclick:()=>{hjem=HOME;startDag()},text:I.length<L.length?"Fortsett":"Start"}):"",lenke("Alle spillene →",()=>{render();scrollTo(0,0)}));k.classList.add("sp-dagw");return k}
 /* tilbake til siden man startet fra. false = man startet fra «Spill» */
 function gaaHjem(){if(!hjem)return false;HOME=hjem;hjem=null;iRunde=false;goHome();return true}
-function dagInn(){const I=igjenIDag(),L=ledd();return [el("div",{},el("h3",{text:"Dagens runde"}),el("p",{class:"hint",text:I.length?"De samme oppgavene for alle":"Du er ferdig for i dag. Det kommer en ny i morgen."})),merker(L),
+function dagInn(){const I=igjenIDag(),L=ledd();return [el("div",{},el("h3",{text:"Dagens spill"}),el("p",{class:"hint",text:I.length?"De samme oppgavene for alle":"Du er ferdig for i dag. Det kommer nye i morgen."})),merker(L),
   I.length?el("button",{class:"primary",onclick:startDag,text:I.length<L.length?"Fortsett":"Start"}):""]}
-/* på svarsiden: knappen til neste del når man er i gang med «Dagens runde», ellers null */
+/* på svarsiden: knappen til neste del når man er i gang med «Dagens spill», ellers null */
 function dagNeste(){if(!iRunde)return null;const I=igjenIDag();if(I.length)return el("button",{class:"primary",onclick:()=>{I[0].start();scrollTo(0,0)},text:"Neste: "+I[0].navn});
-  iRunde=false;return el("p",{class:"sp-klar",text:"Dagens runde er klar ✓ Det kommer en ny i morgen."})}
+  iRunde=false;return el("p",{class:"sp-klar",text:"Dagens spill er gjort ✓ Det kommer nye i morgen."})}
 /* siden til ett spill. lag() gir innholdet når dataene er hentet. */
 async function side(navn,om,lag){if(gaaHjem())return;iRunde=false;HOME="gjett";setFab(navn,"Annet",false,"Gi tilbakemelding");const inn=el("div",{},el("p",{class:"hint",text:"Henter …"})),boks=el("div",{class:"gj sp-side"},pil(render),el("h2",{class:"sp-tittel",text:navn}),el("p",{class:"sp-hjelp",text:om}),inn);app.replaceChildren(boks);
   try{const L=await lag();if(boks.isConnected)inn.replaceChildren(...L.filter(Boolean))}catch(e){if(boks.isConnected)inn.replaceChildren(el("p",{text:"Fikk ikke hentet spillet. Sjekk nettet og prøv igjen."}),el("button",{onclick:()=>side(navn,om,lag),text:"Prøv igjen"}))}}
@@ -5350,8 +5352,8 @@ window.HASTERV="c992cb3c18";
    Rekkefølgen i filen er fasiten: alltid én pasient fra hvert av de fire nivåene i NIVA.
    Lagres bare i nettleseren, i store "haster":
      f {id: 1} = runder man har sett svaret på   t: tempo sist   h: historikk (se spill.js), med v = rekkefølgen man valgte
-     d: dagnummeret da man sist var ferdig med runden i «Dagens runde»
-     nu {id, o: rekkefølgen pasientene vises i, v: valgte pasienter, t: tempo, s: sekunder igjen, dag: dagnummer hvis den hører til «Dagens runde»} = runden som pågår
+     d: dagnummeret da man sist var ferdig med runden i «Dagens spill»
+     nu {id, o: rekkefølgen pasientene vises i, v: valgte pasienter, t: tempo, s: sekunder igjen, dag: dagnummer hvis den hører til «Dagens spill»} = runden som pågår
    Mens en runde pågår, har siden klassen .hud, så «Slå opp» ikke viser oppgaver og fasit. */
 (function(){
 "use strict";
@@ -5363,7 +5365,7 @@ const endre=f=>{const g=les();f(g);store.set("haster",g)}; /* andre faner kan ha
 const runde=id=>J.find(r=>r.id===id);
 
 const last=async()=>{J=J||(await hent()).runder};
-/* «Dagens runde»: samme fire pasienter for alle, i det tempoet man brukte sist. d = dagen man var ferdig med dagens */
+/* «Dagens spill»: samme fire pasienter for alle, i det tempoet man brukte sist. d = dagen man var ferdig med dagens */
 const dagNr=()=>{const p=new URLSearchParams(location.search).get("idag"),d=p?new Date(p+"T12:00"):new Date();return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)}; /* ?idag= brukes bare i test */
 const dagens=()=>J[dagNr()%J.length],dag={navn:DAGNAVN,kort:"Haster",last,gjort:()=>les().d===dagNr(),start(){const nu=les().nu;if(nu&&nu.dag===dagNr()&&runde(nu.id)){spill();scrollTo(0,0)}else start(dagens().id,dagNr())}};
 async function boks(){await last();const g=les(),nu=g.nu&&runde(g.nu.id);return {st:nu?el("button",{class:"link",onclick:()=>{spill();scrollTo(0,0)},text:"Fortsett runden du ikke ble ferdig med"}):SPILL.besteTekst(g.h,4),kn:[el("button",{class:"sp-k hel",disabled:dag.gjort(),onclick:()=>{dag.start();scrollTo(0,0)},text:DAGNAVN+(dag.gjort()?" ✓":"")}),...SPILL.tempoKnapper(t=>{endre(x=>{x.t=t});neste()})]}}
