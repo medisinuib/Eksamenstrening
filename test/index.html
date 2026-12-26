@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
-(function(){var V='3cce5656d48b',rort=false;function B(){return window.BANKV||''}
+(function(){var V='dbc6149b1771',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -1604,7 +1604,7 @@ function moveUI(){
    Bildene ligger bare i denne nettleseren, i IndexedDB "medisinoving-bilder", og sendes aldri noe sted:
      data {t:type, d:ArrayBuffer}   meta {b:antall byte, t:lagt til, u:ikke i bruk siden}
    Notatet og kortet har bare en henvisning, <img data-bilde="b1200x800-…">. Målene står i navnet, så plassen er satt av før bildet er hentet.
-   Henvisningen følger med notatet når det synkes. Finnes ikke bildet her, vises en rute som sier at det ligger på en annen enhet.
+   Henvisningen følger med når notatet eller kortet synkes. Finnes ikke bildet her, vises en rute som sier at det ligger på en annen enhet.
    Sikkerhetskopien (én fil med notater, egne kort og bilder) er måten å flytte bildene på. */
 (function(){
 "use strict";
@@ -4127,13 +4127,14 @@ gear();tick();later();
    Hvert ord har et nivå: g Grunnord, k Kjernestoff, d Detaljer. Valgte nivåer ligger i localStorage "fkNiva".
    Økten som pågår, ligger i localStorage "fkSess:<emne>" (antall kort per økt i "fkAntall"), så den kan fortsettes etter at siden er lastet på nytt.
    stokk.pub = [id-er] når stokken er sendt til deling, stokk.fra/av = id og navn når den er lagt til fra en delt stokk (delekort.js).
-   Synkes ikke med kontoen. FLASH.clear() brukes av sync.js når data i nettleseren skal slettes.
+   Følger kontoen når man er innlogget (FLASH.sky og kortSynk i sync.js), unntatt bildene. stokk.e og rep.t = sist endret, kort.l = hentet inn fra sikkerhetskopi.
+   FLASH.clear() brukes av sync.js når data i nettleseren skal slettes.
    Til widgets: await FLASH.load(), så FLASH.today(), FLASH.history() og FLASH.stats(). */
 (function(){
 "use strict";
 const STEG=[1,3,7,16,35,90,180],PER=15,PKEY="fkAntall"; /* dager til kortet kommer igjen; antall kort per økt hvis brukeren ikke har valgt noe annet */
 let per=(()=>{try{const n=parseInt(localStorage.getItem(PKEY));return n>0&&n<=200?n:PER}catch(e){return PER}})();
-const D={ready:null,db:null,stokker:new Map(),kort:new Map(),rep:new Map(),logg:new Map(),tema:[],fra:{},ordOK:false};
+const D={ready:null,db:null,stokker:new Map(),kort:new Map(),rep:new Map(),logg:new Map(),andre:new Map(),tema:[],fra:{},ordOK:false};
 const NIVA=[["g","Grunnord","Vanlige ord du trolig kan, som arterie og peroral."],["k","Kjernestoff","Fagord som er nyttige til eksamen."],["d","Detaljer","Sjeldne ord, handelsnavn og smale begreper."]];
 const NKEY="fkNiva";
 let nivaa=(()=>{try{const v=(localStorage.getItem(NKEY)||"").replace(/[^gkd]/g,"");return v||"k"}catch(e){return "k"}})();
@@ -4151,19 +4152,19 @@ const all=s=>new Promise(ok=>{if(!D.db)return ok([]);try{const q=D.db.transactio
 const apen=async()=>{if(D.db)try{D.db.transaction("logg")}catch(e){D.db=null}if(!D.db)await openDB()};
 const write=async ops=>{await apen();return new Promise(ok=>{if(!D.db)return ok(false);try{const tx=D.db.transaction([...new Set(ops.map(o=>o[0]))],"readwrite");
   for(const[s,m,v]of ops)tx.objectStore(s)[m](v);tx.oncomplete=()=>ok(true);tx.onerror=tx.onabort=()=>ok(false)}catch(e){ok(false)}})};
-async function save(ops){const ok=await write(ops);if(!ok)toast("Nettleseren fikk ikke lagret kortene");return ok}
+async function save(ops,kopi){const ok=await write(merk(ops,kopi));if(!ok)toast("Nettleseren fikk ikke lagret kortene");else if(window.FBSYNC&&FBSYNC.kortEndret)FBSYNC.kortEndret();return ok}
 /* leses og skrives i samme transaksjon, så to åpne faner ikke overskriver hverandre */
 async function logAdd(d,n,k){const v=D.logg.get(d)||{d,n:0,k:0};D.logg.set(d,{d,n:v.n+n,k:v.k+k});await apen();if(!D.db)return;
   try{const st=D.db.transaction("logg","readwrite").objectStore("logg"),q=st.get(d);q.onsuccess=()=>{const x=q.result||{d,n:0,k:0};x.n+=n;x.k+=k;st.put(x);D.logg.set(d,x)}}catch(e){}}
 function load(){return D.ready||(D.ready=(async()=>{await openDB();const [s,k,r,l]=await Promise.all(STORES.map(all));
-  s.forEach(x=>D.stokker.set(x.id,x));k.forEach(x=>D.kort.set(x.id,x));r.forEach(x=>D.rep.set(x.id,x));l.forEach(x=>D.logg.set(x.d,x));await loadWords()})())}
+  s.forEach(x=>D.stokker.set(x.id,x));k.forEach(x=>D.kort.set(x.id,x));r.forEach(x=>x.id.startsWith("x:")||D.rep.set(x.id,x));l.forEach(x=>(x.d.includes("@")?D.andre:D.logg).set(x.d,x));await loadWords()})())}
 async function loadWords(){if(D.ordOK)return;try{const r=await fetch("flashkort.json?b="+(window.BANKV||""),{cache:"no-cache"});if(!r.ok)throw 0;const A=await r.json(),J=A[EMNE]||[],N={};for(const x in A.niva||{})for(const w of A.niva[x])N[w]=x;
     const G={};for(const[k,f]of Object.entries(window.GLOS||{}))(G[f]=G[f]||[]).push(k); /* ord med samme forklaring er ett kort */
     const DL=(A.deler||{})[EMNE]||{};
     const flat=[];D.tema=J.map(([navn,ord])=>{const K=ord.map(k=>{if(!GLOS[k])return null;const sett=new Set(),like=G[GLOS[k]].filter(x=>{const l=x.toLowerCase();return !sett.has(l)&&sett.add(l)});
       return {id:"o:"+k.toLowerCase(),f:[k,...like.filter(x=>x.toLowerCase()!==k.toLowerCase())].slice(0,3).join(" / "),b:GLOS[k],fra:navn,niva:N[k]||"k"}});flat.push(...K);return {navn,kort:K.filter(Boolean),deler:(DL[navn]||[]).map(([n,I])=>({navn:n,kort:I.map(i=>K[i]).filter(Boolean)}))}});D.fra=Object.fromEntries(Object.entries((A.fra||{})[EMNE]||{}).map(([d,I])=>[d,I.map(i=>flat[i]).filter(Boolean)]));D.ordOK=true}catch(e){D.tema=[]}}
 async function clear(){await load();if(D.db){const ok=await new Promise(res=>{const tx=D.db.transaction(STORES,"readwrite");STORES.forEach(s=>tx.objectStore(s).clear());tx.oncomplete=()=>res(true);tx.onerror=tx.onabort=()=>res(false)});if(!ok)throw new Error("Flashkort kunne ikke slettes")}
-  D.stokker.clear();D.kort.clear();D.rep.clear();D.logg.clear();nivaa="k";try{localStorage.removeItem(NKEY);localStorage.removeItem(PKEY);per=PER;Object.keys(localStorage).filter(k=>k.startsWith("fkSess:")).forEach(k=>localStorage.removeItem(k))}catch(e){}R=null}
+  D.stokker.clear();D.kort.clear();D.rep.clear();D.logg.clear();D.andre.clear();nivaa="k";try{localStorage.removeItem(NKEY);localStorage.removeItem(PKEY);per=PER;Object.keys(localStorage).filter(k=>k.startsWith("fkSess:")).forEach(k=>localStorage.removeItem(k))}catch(e){}R=null}
 
 /* ---------- repetisjon ---------- */
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
@@ -4304,7 +4305,7 @@ function fill(W){topBox=el("div",{},today());body=el("div",{class:"fk-body"});
   W.replaceChildren(resumeCard(),topBox,tabs,body);W._tabs=tabs;paint();
   function paint(){tabs.querySelectorAll("button").forEach(b=>b.setAttribute("aria-selected",b.dataset.k===V.sub?"true":"false"));
     body.replaceChildren(V.sub==="ord"?wordTab():V.sub==="egne"?ownTab():history())}}
-function today(){const n=dueAll().length,l=D.logg.get(iso(new Date())),gjort=l&&l.n>0,ny=!D.rep.size;
+function today(){const n=dueAll().length,l=dager().get(iso(new Date())),gjort=l&&l.n>0,ny=!D.rep.size;
   return el("div",{class:"card fk-idag"},el("div",{},el("b",{class:"fk-stor",text:n?`${nk(n)} å repetere i dag`:ny?"Lær ordene med flashkort":"Ingen kort å repetere nå"}),
     el("div",{class:"hint",text:gjort?`I dag har du gjort ${nk(l.n)} og kunne ${l.k}.`:ny?"Kort du ikke kunne, kommer igjen i samme økt og dagen etter. Kort du kunne, kommer igjen etter 3 dager, så 7, 16 og 35.":n?"Kortene du er i ferd med å glemme, kommer først.":"Velg noe under for å lære nye kort."})),
     n?el("button",{class:"primary",onclick:()=>{start("Repetisjon",kilde("due"));top()},text:n>per?`Repeter ${per}`:"Repeter"}):"")}
@@ -4346,7 +4347,7 @@ function wordTab(){const B=el("div");
   B.append(el("p",{class:"fk-hva",text:"Ordlista er fagord og forkortelser som er brukt i oppgavene og forklaringene. Ordet står på forsiden av kortet, og hva det betyr, står på baksiden. Nye ord kommer i rekkefølge etter hvor mange eksamensoppgaver de er brukt i, med de vanligste først."}),el("p",{class:"hint",text:(D.tema.some(t=>t.deler.length)?"Trykk på et fag og velg alle ordene eller et mindre tema. ":"Trykk på et tema for å øve. ")+"Kan du et ord godt, trykker du «Kan fra før» på kortet, og så kommer det ikke igjen."}),linje,valg,rows);paint();
   return B}
 function ownTab(){const S=[...D.stokker.values()].sort((a,b)=>a.navn.localeCompare(b.navn,"no",{numeric:true})),B=el("div");
-  B.append(el("p",{class:"hint",text:(window.DELEKORT?"Kortene er private til du selv velger å dele en kortstokk. ":"Bare du ser disse kortene. ")+"De ligger i denne nettleseren og følger ikke med til andre enheter ennå."}));
+  B.append(el("p",{class:"hint",text:(window.DELEKORT?"Kortene er private til du selv velger å dele en kortstokk. ":"Bare du ser disse kortene. ")+(window.FBSYNC&&FBSYNC.kortTekst?FBSYNC.kortTekst():"De ligger i denne nettleseren.")}));
   if(S.length)B.append(el("div",{class:"fk-rows"},S.length>1?row("Alle egne kort",ownCards(),kilde("egne")):"",S.map(s=>row(s.navn,ownCards(s.id),kilde("s:"+s.id),()=>deck({id:s.id}),null,()=>cardForm(null,s.id,"",()=>toOwn())))));
   B.append(el("div",{class:"row fk-knapper"},el("button",{onclick:()=>cardForm(),text:"Lag et kort"}),el("button",{onclick:importPage,text:"Importer fra Anki"}),el("button",{class:"link",onclick:()=>BILDER.kopi(()=>FLASH.redraw()),text:"Sikkerhetskopi"})));if(window.DELEKORT)B.append(DELEKORT.rad());
   return B}
@@ -4372,7 +4373,7 @@ function deck(d){const s=d.id&&D.stokker.get(d.id);if(d.id&&!s)return toOwn();V.
     L.length>8?el("input",{type:"search",class:"fk-inp",placeholder:`Søk i ${nk(L.length)}`,"aria-label":"Søk i kortene",oninput:e=>{q=e.target.value;vis=50;paint()}}):"",box,mer]);paint()}
 function deckMenu(s){const inn=el("input",{class:"fk-inp",value:s.navn,"aria-label":"Navn på kortstokken",maxlength:"120"});
   const del=el("button",{class:"fk-slett",text:"Slett kortstokken"});
-  del.onclick=async()=>{const K=[...D.kort.values()].filter(k=>k.s===s.id);if(!toTrykk(del,`Trykk igjen for å slette ${nk(K.length)}. Det kan ikke angres.${s.pub?" Den delte kopien blir liggende til du trekker den tilbake under «Delte kortstokker».":""}`))return;
+  del.onclick=async()=>{const K=[...D.kort.values()].filter(k=>k.s===s.id);if(!toTrykk(del,`Trykk igjen for å slette ${nk(K.length)}${window.FBSYNC&&FBSYNC.canShare()?" på alle enhetene dine":""}. Det kan ikke angres.${s.pub?" Den delte kopien blir liggende til du trekker den tilbake under «Delte kortstokker».":""}`))return;
     if(!await save([["stokker","delete",s.id],...K.flatMap(k=>[["kort","delete",k.id],["rep","delete","k:"+k.id]])]))return;
     D.stokker.delete(s.id);K.forEach(k=>{D.kort.delete(k.id);D.rep.delete("k:"+k.id)});toast("Kortstokken er slettet");toOwn()};
   return el("details",{class:"fk-mer"},el("summary",{text:"Gi nytt navn, last ned eller slett kortstokken"}),el("div",{class:"card"},el("label",{class:"f",text:"Navn"}),el("div",{class:"row"},inn,el("button",{onclick:async()=>{const n=inn.value.trim();if(!n)return;
@@ -4496,32 +4497,92 @@ async function kopi(){await load();if(!D.db)throw new Error("kortene er ikke les
 async function hentKopi(o){await load();const L=x=>Array.isArray(x)?x.filter(y=>y&&typeof y==="object"):[],tekst=x=>typeof x==="string",ops=[],lagt=[],nyK=[],nyR=[],S=new Map(),naa=Date.now(),naar=x=>Math.min(+x.e||+x.t||0,naa);
   const navn=new Map(L(o.stokker).filter(s=>tekst(s.id)&&tekst(s.navn)).map(s=>[s.id,s.navn])),temaer=new Map(L(o.stokker).filter(s=>tekst(s.id)&&tekst(s.tema)&&/^[tl]:./.test(s.tema)&&tekst(s.emne)).map(s=>[s.id,{emne:s.emne,tema:s.tema}]));for(const s of L(o.stokker))if(tekst(s.id)&&tekst(s.fra)&&s.fra)temaer.set(s.id,{...temaer.get(s.id),fra:s.fra.slice(0,40),av:tekst(s.av)?s.av.slice(0,40):""}); /* en stokk fra andre er fortsatt det etter at den er hentet inn */
   for(const k of L(o.kort)){if(!tekst(k.id)||!k.id||!tekst(k.f)||!tekst(k.b))continue;const x={id:k.id,f:k.f,b:k.b,t:Math.min(+k.t||naa,naa)};for(const n of ["fi","bi"])if(BILDER.gyldig(k[n]))x[n]=k[n];
-    if(!x.f&&!x.fi||!x.b&&!x.bi)continue;if(tekst(k.g))x.g=k.g;if(k.m)x.m=1;if(k.e)x.e=naar(k);const har=D.kort.get(x.id);
+    if(!x.f&&!x.fi||!x.b&&!x.bi)continue;if(tekst(k.g))x.g=k.g;if(k.m)x.m=1;if(k.e)x.e=naar(k);const har=D.kort.get(x.id);if(!har)x.l=naa; /* hentet inn igjen etter at det ble slettet */
     if(har){const lik=["f","b","fi","bi"].every(n=>(har[n]||"")===(x[n]||""));if(lik||naar(har)>=naar(x))continue;x.s=har.s}
     else{if(!S.has(k.s))S.set(k.s,D.stokker.has(k.s)?D.stokker.get(k.s):stokkFor(navn.get(k.s)||"",ops,lagt,temaer.get(k.s)));x.s=S.get(k.s).id}
     ops.push(["kort","put",x]);nyK.push(x)}
   const finnes=new Set([...D.kort.keys(),...nyK.map(k=>k.id)]);
   for(const r of L(o.rep)){if(!tekst(r.id)||!finnes.has(r.id.slice(2))||r.id.slice(0,2)!=="k:"||!["box","due","d"].every(n=>Number.isFinite(r[n]))||r.box<-1||r.box>=STEG.length)continue;const m=D.rep.get(r.id);if(m&&(m.d||0)>=r.d)continue;const x={id:r.id,box:Math.round(r.box),due:r.due,d:Math.min(r.d,dayNo())};ops.push(["rep","put",x]);nyR.push(x)}
-  if(ops.length&&!await save(ops))return null;lagt.forEach(s=>D.stokker.set(s.id,s));nyK.forEach(k=>D.kort.set(k.id,k));nyR.forEach(r=>D.rep.set(r.id,r));return {nye:nyK.length}}
+  if(ops.length&&!await save(ops,true))return null;lagt.forEach(s=>D.stokker.set(s.id,s));nyK.forEach(k=>D.kort.set(k.id,k));nyR.forEach(r=>D.rep.set(r.id,r));return {nye:nyK.length}}
 /* bildene som er i bruk på kortene. null = kortene er ikke lest */
 async function bilder(){await load();if(!D.db)return null;return (await all("kort")).concat([...D.kort.values()]).flatMap(k=>[k.fi,k.bi]).filter(Boolean)}
 
+/* ---------- kortene følger kontoen (sync.js sender og henter) ---------- */
+/* Formen på kontoen: {stokker,kort,rep: {id:rad}, slett:{"<k|s|r>:<id>":{t,til}}, logg:{<enhet>:{<dag>:[n,k]}}}.
+   slett husker hva som er slettet, så det ikke kommer tilbake fra en annen enhet. til = kortet eller stokken den ble slått sammen med.
+   I nettleseren ligger disse i «rep» med id "x:<k|s|r>:<id>", og "x:" har navnet på enheten. Historikken telles per enhet og legges sammen når den vises; rader fra andre enheter har d = "<dag>@<enhet>". */
+const js=JSON.stringify,tid=x=>x.e||x.t||(x.d||0)*864e5,levende=x=>Math.max(tid(x),x.l||0),HUSK=400*864e5;
+const likRad=(x,y)=>{if(x===y)return true;if(!x||!y)return false;const a=Object.keys(x);return a.length===Object.keys(y).length&&a.every(k=>x[k]===y[k]||typeof x[k]==="object"&&js(x[k])===js(y[k]))};
+/* stempler det som lagres, og husker det som slettes. kopi = fra en sikkerhetskopi: repetisjonen er like gammel som den var der. */
+function merk(ops,kopi){const t=Date.now(),kort=new Set(ops.filter(o=>o[0]==="kort"&&o[1]==="delete").map(o=>"k:"+o[2])),ut=[];
+  for(const[s,m,v]of ops){if(m==="put"){if(s==="stokker")v.e=t;else if(s==="rep")v.t=kopi?(v.d||0)*864e5:t}else if(!(s==="rep"&&kort.has(v)))ut.push(["rep","put",{id:`x:${s[0]}:${v}`,t}])}
+  return ops.concat(ut)}
+const fraRader=([S,K,P,G])=>{const o={stokker:{},kort:{},rep:{},slett:{},logg:{}};let dev="";for(const x of S)o.stokker[x.id]=x;for(const x of K)o.kort[x.id]=x;
+  for(const x of P)if(x.id==="x:")dev=x.v;else if(x.id.startsWith("x:"))o.slett[x.id.slice(2)]={t:x.t,...(x.til&&{til:x.til})};else o.rep[x.id]=x;
+  for(const x of G){const[d,e=dev]=x.d.split("@");(o.logg[e]=o.logg[e]||{})[d]=[x.n,x.k]}return {o,dev}};
+/* Slår sammen A (kontoen) og B (nettleseren). Rekkefølgen har ikke noe å si for resultatet, så alle enheter ender likt.
+   Den nyeste utgaven av et kort gjelder. Kort endret etter at det ble slettet, beholdes. Stokker med samme navn blir én, og like kort i samme stokk blir ett. */
+function slaa(A,B,dev){const T={stokker:{},kort:{},rep:{},slett:{},logg:{}};A={...T,...A};const o={logg:{...A.logg},slett:{...A.slett}};
+  for(const[e,v]of Object.entries(B.logg))if(!(e in o.logg)||e===dev&&js(v)!==js(o.logg[e]))o.logg[e]=v;
+  for(const[k,v]of Object.entries(B.slett)){const y=o.slett[k];if(!y||v.t>y.t||v.t===y.t&&(v.til||"")>(y.til||""))o.slett[k]=v}
+  const nyest=(x,y)=>{if(likRad(x,y))return y;const d=tid(x)-tid(y),v=d>0||!d&&js(x)>js(y)?x:y,l=Math.max(x.l||0,y.l||0);return l===(v.l||0)?v:{...v,l}};
+  for(const s of ["stokker","kort","rep"]){o[s]={...A[s]};for(const[id,x]of Object.entries(B[s]))o[s][id]=o[s][id]?nyest(x,o[s][id]):x}
+  const alleS={...o.stokker},slettet=(b,id,x)=>{const v=o.slett[b+":"+id];return !!v&&levende(x)<=v.t};
+  for(const[b,s]of [["s","stokker"],["k","kort"],["r","rep"]])for(const id in o[s])if(slettet(b,id,o[s][id]))delete o[s][id];
+  const folg=(b,s,id)=>{for(let i=0;i<20&&!o[s][id];i++){const v=o.slett[b+":"+id];if(!v||!v.til)break;id=v.til}return id};
+  const eldst=(a,b)=>(a.t||0)-(b.t||0)||(a.id<b.id?-1:1);
+  /* et kort som er lagt til på én enhet mens stokken ble slettet på en annen, beholder stokken */
+  const rettStokk=()=>{for(const id in o.kort){const k=o.kort[id],s=folg("s","stokker",k.s);if(!o.stokker[s]){const v=o.slett["s:"+s];o.stokker[s]={...(alleS[s]||{id:s,navn:"Mine kort",emne:"med6",t:k.t||0}),e:v?v.t+1:k.t||0}}if(s!==k.s)o.kort[id]={...k,s}}};
+  /* én sammenslåing kan gi grunnlag for en ny, så det gjentas til ingenting mer skjer */
+  for(let mer=true;mer;){mer=false;rettStokk();
+  const N=new Map();for(const s of Object.values(o.stokker).sort(eldst)){if(s.fra||s.pub)continue;const n=s.navn.toLowerCase(),L=N.get(n)||[],i=L.findIndex(y=>(!y.emne||!s.emne||y.emne===s.emne)&&(!y.tema||!s.tema||y.tema===s.tema));
+    if(i<0){L.push(s);N.set(n,L);continue}
+    const y=L[i];if(s.tema&&!y.tema)o.stokker[y.id]=L[i]={...y,emne:s.emne,tema:s.tema,e:Math.max(tid(y),tid(s))+1};
+    mer=true;delete o.stokker[s.id];o.slett["s:"+s.id]={t:levende(s)+1,til:y.id}}
+  if(mer)rettStokk();
+  const F=new Map();for(const k of Object.values(o.kort).sort(eldst)){const n1=k.s+"\n#"+(k.g||k.id),n2=[k.s,k.f,k.b,k.fi||"",k.bi||""].join("\u0000"),id=F.get(n1)||F.get(n2);
+    if(!id){F.set(n1,k.id);F.set(n2,k.id);continue}
+    const y=o.kort[id];if(levende(k)>levende(y)||tid(k)>tid(y)){const x={...y};if(tid(k)>tid(y)){Object.assign(x,{f:k.f,b:k.b,e:tid(k)});for(const n of ["fi","bi","m"])if(k[n])x[n]=k[n];else delete x[n]}if(k.l>levende(x))x.l=k.l;o.kort[id]=x;F.set(n2,id)}
+    mer=true;delete o.kort[k.id];o.slett["k:"+k.id]={t:levende(k)+1,til:id}}}
+  for(const id in o.rep)if(id[0]==="k"&&!o.kort[id.slice(2)]){const til="k:"+folg("k","kort",id.slice(2)),r={...o.rep[id],id:til};delete o.rep[id];if(o.kort[til.slice(2)]&&(!o.rep[til]||tid(r)>tid(o.rep[til])))o.rep[til]=r}
+  const gml=Date.now()-HUSK;for(const k in o.slett)if(o.slett[k].t<gml&&!o.slett[k].til)delete o.slett[k];
+  const lik=s=>{const a=Object.keys(A[s]),b=Object.keys(o[s]);return a.length===b.length&&b.every(k=>likRad(o[s][k],A[s][k]))};
+  return {M:o,kort:!lik("kort"),annet:["stokker","rep","slett","logg"].some(s=>!lik(s))}}
+/* leser alt i én transaksjon. f får radene og kan skrive i den samme, så ingenting fra en annen fane blir borte i mellomtiden. null = nettleseren svarer ikke */
+async function iBase(f){await load();await apen();if(!D.db)return null;return new Promise(ok=>{let ut=null;try{const tx=D.db.transaction(STORES,"readwrite"),R=[];STORES.forEach((s,i)=>{const q=tx.objectStore(s).getAll();q.onsuccess=()=>{R[i]=q.result;if(STORES.every((_,j)=>R[j]))ut=f(R,tx)}});
+  tx.oncomplete=()=>ok(ut);tx.onerror=tx.onabort=()=>ok(null)}catch(e){ok(null)}})}
+const sky={slaa,
+  les:()=>iBase((R,tx)=>{const x=fraRader(R);if(!x.dev){x.dev=uid().slice(0,8);tx.objectStore("rep").put({id:"x:",v:x.dev});const l=x.o.logg[""];if(l){delete x.o.logg[""];x.o.logg[x.dev]=l}}return x}),
+  /* legger M inn i nettleseren. Gir antall endrede rader, og null hvis det ikke gikk. */
+  async bruk(M){let X;const n=await iBase((R,tx)=>{const {o,dev}=fraRader(R);let n=0;X=slaa(M,o,dev).M;const put=(s,v)=>{tx.objectStore(s).put(v);n++};
+      for(const s of ["stokker","kort","rep"]){for(const id in X[s])if(!likRad(o[s][id],X[s][id]))put(s,X[s][id]);for(const id in o[s])if(!X[s][id]){tx.objectStore(s).delete(id);n++}}
+      for(const e in X.logg)if(e!==dev)for(const d in X.logg[e]){const [a,b]=X.logg[e][d],v={d:d+"@"+e,n:a,k:b};if(js((o.logg[e]||{})[d])!==js([a,b]))put("logg",v);D.andre.set(v.d,v)}
+      for(const k in X.slett)if(!likRad(o.slett[k],X.slett[k]))tx.objectStore("rep").put({id:"x:"+k,...X.slett[k]});for(const k in o.slett)if(!X.slett[k])tx.objectStore("rep").delete("x:"+k);
+      return n});
+    if(n==null)return null;
+    /* det som vises, også når det var en annen fane som endret det. Er noe endret her mens vi ventet, er det nyere og blir stående. */
+    let vist=0;for(const s of ["stokker","kort","rep"]){for(const id in X[s]){const v=X[s][id],h=D[s].get(id);if(!likRad(h,v)&&(!h||tid(h)<=tid(v))){D[s].set(id,v);vist++}}
+      for(const[id,h]of D[s]){const v=X.slett[s[0]+":"+id];if(!X[s][id]&&(v&&levende(h)<=v.t||s==="rep"&&id[0]==="k"&&!X.kort[id.slice(2)]&&!D.kort.has(id.slice(2)))){D[s].delete(id);vist++}}}
+    return n+vist}};
+/* historikken fra alle enhetene lagt sammen, dag for dag */
+function dager(){const m=new Map([...D.logg].map(([d,x])=>[d,{...x}]));for(const x of D.andre.values()){const d=x.d.split("@")[0],y=m.get(d)||{d,n:0,k:0};m.set(d,{d,n:y.n+x.n,k:y.k+x.k})}return m}
+
 /* ---------- historikk ---------- */
-function history(){const N=30,dager=[];for(let i=N-1;i>=0;i--){const d=new Date();d.setHours(12);d.setDate(d.getDate()-i);const v=D.logg.get(iso(d));dager.push({d,n:v?v.n:0,k:v?v.k:0})}
-  const sum=dager.reduce((a,x)=>({n:a.n+x.n,k:a.k+x.k,d:a.d+(x.n?1:0)}),{n:0,k:0,d:0}),tot=[...D.logg.values()].reduce((a,x)=>a+x.n,0);
+function history(){const N=30,LG=dager(),dg=[];for(let i=N-1;i>=0;i--){const d=new Date();d.setHours(12);d.setDate(d.getDate()-i);const v=LG.get(iso(d));dg.push({d,n:v?v.n:0,k:v?v.k:0})}
+  const sum=dg.reduce((a,x)=>({n:a.n+x.n,k:a.k+x.k,d:a.d+(x.n?1:0)}),{n:0,k:0,d:0}),tot=[...LG.values()].reduce((a,x)=>a+x.n,0);
   if(!tot)return el("div",{class:"card"},el("b",{text:"Ingen historikk ennå"}),el("p",{class:"hint",text:"Når du har øvd, ser du hvor mange kort du har gjort hver dag, og hvor mange du kunne."}));
-  const maks=Math.max(...dager.map(x=>x.n),4),trinn=[1,2,5,10,20,25,50,100,200,250,500,1000].find(s=>s*4>=maks)||Math.ceil(maks/4),topp=trinn*Math.ceil(maks/trinn);
+  const maks=Math.max(...dg.map(x=>x.n),4),trinn=[1,2,5,10,20,25,50,100,200,250,500,1000].find(s=>s*4>=maks)||Math.ceil(maks/4),topp=trinn*Math.ceil(maks/trinn);
   const dl=d=>d.toLocaleDateString("no",{day:"numeric",month:"short"}),tip=el("div",{class:"fctip",hidden:true});
   const plot=el("div",{class:"fk-plot"});for(let v=0;v<=topp;v+=trinn)plot.append(el("div",{class:"fk-gl",style:`bottom:${100*v/topp}%`},el("span",{text:String(v)})));
-  const kol=el("div",{class:"fk-kol"},dager.map((x,i)=>{const t=x.n?`${dl(x.d)}: ${nk(x.n)}, kunne ${x.k}`:`${dl(x.d)}: ingen kort`,vis=()=>{tip.textContent=t;tip.hidden=false;tip.style.left=Math.min(82,Math.max(18,100*(i+.5)/N))+"%";tip.style.top=(100-100*x.n/topp)+"%"};
+  const kol=el("div",{class:"fk-kol"},dg.map((x,i)=>{const t=x.n?`${dl(x.d)}: ${nk(x.n)}, kunne ${x.k}`:`${dl(x.d)}: ingen kort`,vis=()=>{tip.textContent=t;tip.hidden=false;tip.style.left=Math.min(82,Math.max(18,100*(i+.5)/N))+"%";tip.style.top=(100-100*x.n/topp)+"%"};
     return el("div",{class:"fk-k",onmouseenter:vis,onclick:vis,onmouseleave:()=>{tip.hidden=true}},x.n>x.k?el("i",{class:"nei",style:`height:${100*(x.n-x.k)/topp}%`}):"",x.k?el("i",{class:"ja",style:`height:${100*x.k/topp}%`}):"")}));
   plot.append(kol,tip);
   return el("div",{class:"card"},el("b",{class:"fk-stor",text:sum.n?`${nk(sum.n)} siste ${N} dager`:`Ingen kort siste ${N} dager`}),
     el("div",{class:"hint",text:(sum.n?`Du kunne ${pct(sum.k,sum.n)} %, og øvde ${sum.d===1?"én dag":sum.d+" dager"}. `:"")+`Totalt ${nk(tot)} siden du startet.`}),
     el("div",{class:"fk-leg"},el("span",{},el("i",{class:"ja"}),"Kunne"),el("span",{},el("i",{class:"nei"}),"Kunne ikke")),
-    el("div",{class:"fk-graf",role:"img","aria-label":`Antall kort per dag siste ${N} dager`},plot,el("div",{class:"fk-x"},[0,10,20,N-1].map(i=>el("span",{style:`left:${100*(i+.5)/N}%`,text:i===N-1?"i dag":dl(dager[i].d)})))),
+    el("div",{class:"fk-graf",role:"img","aria-label":`Antall kort per dag siste ${N} dager`},plot,el("div",{class:"fk-x"},[0,10,20,N-1].map(i=>el("span",{style:`left:${100*(i+.5)/N}%`,text:i===N-1?"i dag":dl(dg[i].d)})))),
     el("p",{class:"hint",style:"font-size:12px",text:"Hvert kort teller én gang per dag, med det første svaret ditt."}),
-    el("details",{class:"fk-tab"},el("summary",{text:"Vis som tabell"}),el("table",{class:"mdt"},el("thead",{},el("tr",{},["Dag","Kort","Kunne"].map(t=>el("th",{text:t})))),el("tbody",{},[...D.logg.values()].filter(x=>x.n>0).sort((a,b)=>a.d<b.d?1:-1).slice(0,60).map(x=>el("tr",{},el("td",{text:new Date(x.d+"T12:00").toLocaleDateString("no",{day:"numeric",month:"long"})}),el("td",{class:"n",text:String(x.n)}),el("td",{class:"n",text:`${x.k} (${pct(x.k,x.n)} %)`})))))))}
+    el("details",{class:"fk-tab"},el("summary",{text:"Vis som tabell"}),el("table",{class:"mdt"},el("thead",{},el("tr",{},["Dag","Kort","Kunne"].map(t=>el("th",{text:t})))),el("tbody",{},[...LG.values()].filter(x=>x.n>0).sort((a,b)=>a.d<b.d?1:-1).slice(0,60).map(x=>el("tr",{},el("td",{text:new Date(x.d+"T12:00").toLocaleDateString("no",{day:"numeric",month:"long"})}),el("td",{class:"n",text:String(x.n)}),el("td",{class:"n",text:`${x.k} (${pct(x.k,x.n)} %)`})))))))}
 
 /* ---------- stil ---------- */
 document.head.append(el("style",{text:`
@@ -4585,8 +4646,8 @@ button.fk-li:hover{background:#f8f7fb}.fk-list>p{padding:10px 14px;margin:0}
 window.FLASH={fraOppgaver,harOrd:t=>kilde("t:"+t)().length>0,start(src,navn){start(navn,kilde(src));top()},repeat(){start("Repetisjon",kilde("due"));top()},per:()=>per,render,clear,load,today,history,parseText,exportText,kopi,hentKopi,bilder,
   resumeCard,
   redraw(){if(V.page==="main"&&!R&&document.querySelector(".fk-body")){const y=scrollY;render();scrollTo(0,y)}},
-  stats(){return {forfalt:dueAll().length,idag:D.logg.get(iso(new Date()))||{n:0,k:0},logg:[...D.logg.values()]}},
-  async hasOwn(){await load();return D.kort.size>0||await BILDER.antall()>0},_D:D,
+  stats(){return {forfalt:dueAll().length,idag:dager().get(iso(new Date()))||{n:0,k:0},logg:[...dager().values()]}},
+  async harKort(){await load();return D.kort.size>0},sky,_D:D,
   del:{page,back,nk,list,toOwn,deck,nyStokk,save,toTrykk,side:n=>{V.page=n;R=null}}};
 })();
 
@@ -6242,7 +6303,7 @@ window.STRUKTUR={til,eksSide,start:()=>window.OSKE&&(/^#oske/.test(location.hash
 <script>
 window.FBCFG={"apiKey": "AIzaSyDrTpAwoiGrEGoxIPH5Z06KOuwUX4LSRxU", "authDomain": "medisinoving.firebaseapp.com", "projectId": "medisinoving", "storageBucket": "medisinoving.firebasestorage.app", "messagingSenderId": "243203299704", "appId": "1:243203299704:web:88b906ef85c57acee0908d", "clientId": "243203299704-i1f9h28ne07edk61kut56q2mujct28j8.apps.googleusercontent.com", "site": "https://medisinuib.github.io/Eksamenstrening/", "delt": true};window.FBSDKV="503c793245";
 /* Valgfri Google-innlogging. Vi ber Google bare om ID-nummeret (scope openid), aldri e-post eller navn. Alt lagres først lokalt, og slås sammen med kontoen når brukeren er innlogget.
-   Data: users/{uid}/emner/{med5|med6} = {v:1, z:<gzip+base64 av JSON>, at:<ms>}. Settes inn av build_split.py. */
+   Data: users/{uid}/emner/{med5|med6} = {v:1, z:<gzip+base64 av JSON>, at:<ms>}, og egne flashkort i users/{uid}/kort/{k0-k9}. Settes inn av build_split.py. */
 (function(){
 const CFG=window.FBCFG||null,DEMO=!CFG&&!!window.FBDEMO;
 if(!CFG&&!DEMO)return;
@@ -6381,6 +6442,33 @@ const kortApi={
     avvis:(x,grunn)=>skriv(b=>b.set(stokkRef(x.pubId),{avvist:true,grunn,emne:"",plass:x.plass,at:Date.now()}))}};
 if(DELT)FBSYNC.kort=kortApi;
 
+/* ---------- egne flashkort på kontoen ---------- */
+/* users/{uid}/kort/k0 = {stokker,rep,slett,logg,n:antall deler,h:merke på kortene}, k1–k9 = selve kortene, delt opp så hver del får plass. Samme form som «emner»: {v,z,at}.
+   Er merket det samme som sist, hentes ikke delene på nytt. Sammenslåingen ligger i flash.js (FLASH.sky). Bildene sendes aldri. */
+const kref=i=>F.sdk.doc(F.db,"users",F.user.uid,"kort","k"+i),DEL=6e5;
+async function delOpp(K){const L=Object.values(K).sort((a,b)=>(a.t||0)-(b.t||0)||(a.id<b.id?-1:1)),len=L.map(k=>JSON.stringify(k).length+20),sum=len.reduce((a,x)=>a+x,0);
+  for(let maks=Math.max(DEL,sum/8.8);;maks*=.7){const D=[];let n=0;L.forEach((k,i)=>{if(!D.length||n+len[i]>maks){D.push({});n=0}D[D.length-1][k.id]=k;n+=len[i]});if(D.length>9)throw Object.assign(new Error("for mange kort"),{code:"full"});
+    const z=await Promise.all(D.map(pack));if(z.every(x=>x.length<MAKS))return z}}
+/* Gir true hvis kortene her ble endret. En feil her stopper ikke synken av resten. */
+async function kortSynk(){if(!DELT||!window.FLASH)return false;const uid=F.user.uid;if(F.kk&&F.kk.uid!==uid)F.kk=null;if(F.kk&&!F.kortNy&&Date.now()-F.kk.at<PULLGAP)return false;
+  F.kortNy=false;F.kortOK=false;
+  try{const L=await FLASH.sky.les();if(!L)throw new Error("kortene er ikke lest");let M,kk;
+    await F.sdk.runTransaction(F.db,async tx=>{const s=await tx.get(kref(0)),R=s.exists()?await unpack(s.data().z):null;let z=[];
+      if(R){if(F.kk&&F.kk.h===R.h){R.kort=F.kk.kort;z=F.kk.z}
+        else{const D=await Promise.all(Array.from({length:R.n},(_,i)=>tx.get(kref(i+1))));z=D.map(d=>d.exists()?d.data().z:"");R.kort=Object.assign({},...await Promise.all(z.filter(Boolean).map(unpack)))}}
+      const r=FLASH.sky.slaa(R,L.o,L.dev);M=r.M;let h=R?R.h:"",nz=z;
+      if(r.kort||r.annet){const at=Date.now();
+        if(r.kort){nz=await delOpp(M.kort);h=rnd().slice(0,12);nz.forEach((x,i)=>{if(x!==z[i])tx.set(kref(i+1),{v:1,z:x,at})});for(let i=nz.length;i<z.length;i++)tx.delete(kref(i+1))}
+        const {kort,...resten}=M,z0=await pack({...resten,n:nz.length,h});if(z0.length>=MAKS)throw Object.assign(new Error("for stort for kontoen"),{code:"full"});tx.set(kref(0),{v:1,z:z0,at})}
+      kk={uid,h,kort:M.kort,z:nz,at:Date.now()}});
+    if(!F.user||F.user.uid!==uid||F.gone)return false;
+    F.kk=kk;const n=await FLASH.sky.bruk(M);if(n==null)throw new Error("kortene ble ikke lagret her");F.kortFull=false;F.kortOK=!F.kortNy;return n>0
+  }catch(e){F.kk=null;F.kortNy=true;F.kortFull=!!e&&e.code==="full";console.warn("flashkort",e&&e.code||e);clearTimeout(F.t);F.t=setTimeout(sync,60e3);return false}}
+FBSYNC.kortEndret=()=>{F.kortNy=true;F.kortOK=false;if(DELT)schedule()};
+FBSYNC.kortTekst=()=>!DELT?"De ligger i denne nettleseren og følger ikke med til andre enheter ennå.":!FBSYNC.on()?"De ligger i denne nettleseren. Logger du inn, får du dem på alle enhetene dine.":F.kortFull?"Det er ikke plass til flere kort på kontoen din, så de nyeste ligger bare i denne nettleseren.":"De følger kontoen din, så du har dem på både PC og mobil. Bilder på kortene ligger bare i nettleseren der du la dem inn.";
+/* venter på en synk som alt er i gang, så det siste også er med */
+const helSynk=async()=>{while(F.busy)await new Promise(r=>setTimeout(r,100));await sync()};
+
 /* ---------- synk ---------- */
 /* users/{uid}/delt/{emne}: ren tekst fra notatene brukeren har valgt å dele. Lages av de sammenslåtte notatene, så alle enheter gir samme innhold. */
 async function pushShared(){
@@ -6407,7 +6495,7 @@ async function sync(){
     /* svar gitt mens vi ventet på nettet skal ikke gå tapt */
     const N=await local();const M2=merge(M,N);changed=await apply(M2,N);if(window.LEKSYNC&&!LEKSYNC.venter&&F.user&&F.user.uid===uid&&!F.gone)huskLike(M.notes);if(!same(M2,M))F.again=true;
     F.last=F.pulled=Date.now();F.st="on";F.full=false;
-    await pushShared();
+    await pushShared();if(F.user&&F.user.uid===uid&&!F.gone&&await kortSynk())changed=true;
   }catch(e){
     if(e&&GONE.includes(e.code)){try{await F.sdk.signOut(F.auth)}catch(x){}toast("Du er logget ut")}
     else if(e&&e.code==="permission-denied"&&F.user){try{const s=await deletionStatus();if(s.marked)await showDeletionStatus(F.user,s);else{F.st="err";F.t=setTimeout(sync,60e3)}}catch(_){F.st="err"}}
@@ -6507,7 +6595,7 @@ const LOCAL_GLOBAL_KEYS=["emne","noOpts","skipHi","skip7","skip8","disclHidden",
 const isAppKey=k=>k&&(k.startsWith("med5quiz:")||k.startsWith("med6quiz:")||LOCAL_GLOBAL_KEYS.includes(k));
 function storageKeys(storage){const keys=[];for(let i=0;i<storage.length;i++){const k=storage.key(i);if(isAppKey(k))keys.push(k)}return keys}
 function clearAppStorage(storage){for(const k of storageKeys(storage))storage.removeItem(k);const left=storageKeys(storage);if(left.length)throw new Error("Lokale nøkler kunne ikke fjernes: "+left.join(", "))}
-async function hasLocal(){try{for(const k of storageKeys(localStorage))if(k.startsWith("med5quiz:")||k.startsWith("med6quiz:"))return true}catch(e){}if(!window.LEKSYNC)return false;const n=Object.keys(await LEKSYNC.notes()).length;return LEKSYNC.venter||n>0}
+async function hasLocal(){try{for(const k of storageKeys(localStorage))if(k.startsWith("med5quiz:")||k.startsWith("med6quiz:"))return true}catch(e){}if(window.FLASH&&await FLASH.harKort())return true;if(!window.LEKSYNC)return false;const n=Object.keys(await LEKSYNC.notes()).length;return LEKSYNC.venter||n>0}
 async function wipeLocal(){F.applying=true;try{
   qhist={};shist=[];CLOUD.resetAt=0;if(typeof Q!=="undefined")Q=null;if(typeof EX!=="undefined")EX=null;
   clearAppStorage(localStorage);clearAppStorage(sessionStorage);if(window.FLASH)await FLASH.clear();await wipeNotes();if(window.BILDER)await BILDER.clear()}finally{F.applying=false}}
@@ -6526,7 +6614,7 @@ function askKeep(){return new Promise(res=>{let v=null;const d=dialog("Du bruker
 const PRIV=[
   ["Du velger selv","Innlogging med Google er frivillig. Uten innlogging lagres alt bare i nettleseren din."],
   ["Hva siden får vite om deg","Siden ber verken om navn eller e-postadresse. Den får bare et unikt ID-nummer, som kjenner deg igjen på enhetene dine."],
-  ["Hva som lagres","Fremgang, avkryssinger, M-gruppe, notater og OSKE-forsøk med refleksjoner, slik at du får det samme på PC og mobil. Andre studenter kan ikke lese dataene dine"+(DELT?", bortsett fra flashkort du selv velger å dele.":".")],
+  ["Hva som lagres","Fremgang, avkryssinger, M-gruppe, notater, egne flashkort og OSKE-forsøk med refleksjoner, slik at du får det samme på PC og mobil. Andre studenter kan ikke lese dataene dine"+(DELT?", bortsett fra flashkort du selv velger å dele.":".")],
   ["Hvor det lagres","Oppgave- og notatdataene lagres hos Google i Stockholm. Innlogging og sletting går gjennom Google, som kan behandle tekniske opplysninger i USA eller andre land. Det kan være nettlesertype, feillogger og IP-adresse (nummeret som kobler deg til internett), og det brukes til sikkerhet og feilsøking."],
   ["Hvem som driver siden","Nettsiden drives av én medstudent, som teknisk sett kan se det som er lagret. Det er knyttet til ID-nummeret ditt, ikke til navn eller e-post."],
   ["Sletting","Under «Konto» kan du slette Medisinøving-kontoen, dataene i skyen og dataene i nettleseren du bruker. Google-kontoen din slettes ikke, og data på andre enheter må slettes der.",[
@@ -6534,20 +6622,20 @@ const PRIV=[
     "Google oppgir at innloggingsdata fjernes fra aktive systemer og sikkerhetskopier innen 180 dager. Enkelte sikkerhetslogger med IP-adresse beholdes i noen uker."]]];
 if(DELT){
   PRIV.splice(3,0,["Hvis du deler noe","Deling er av til du slår den på. Delte notater brukes bare til å lage og velge relevante tidligere eksamensoppgaver. Den som driver siden kan lese dem, og teksten kan sendes til en KI-tjeneste uten ID-nummeret ditt. Medstudenter ser dem ikke. Delte flashkort blir sett over først, og vises så for alle som er innlogget. Navnet ditt vises bare hvis du skriver det selv. Du kan slå av delingen når som helst. Da slettes den delte kopien, men oppgaver som allerede er laget, blir værende. Trekker du tilbake en delt kortstokk, kan ingen nye legge den til, men de som alt har lagt den til, beholder sin kopi."]);
-  PRIV.find(x=>x[0]==="Sletting")[2].unshift("Delte notater og delte flashkort slettes også når du sletter kontoen.")}
+  PRIV.find(x=>x[0]==="Sletting")[2].unshift("Egne flashkort, delte notater og delte flashkort slettes også når du sletter kontoen.")}
 const PRIV_TITLE="Innlogging og personvern";
 function privacyText(){return el("div",{class:"fbprivt"},
   PRIV.map(([h,t,li])=>[el("h3",{text:h}),el("p",{text:t}),li?el("ul",{},li.map(x=>el("li",{text:x}))):[]]).flat(),
   el("h3",{text:"Spørsmål?"}),el("p",{},"Send e-post til ",el("a",{href:"mailto:injoh5493@uib.no",text:"injoh5493@uib.no"})," eller en melding på Messenger :)"),
-  el("p",{},el("b",{text:"Viktig:"})," Ikke skriv pasientopplysninger, navnet ditt eller annet privat i notatene."))}
+  el("p",{},el("b",{text:"Viktig:"})," Ikke skriv pasientopplysninger, navnet ditt eller annet privat i notatene eller på flashkortene."))}
 function privacy(){return el("details",{class:"fbpriv"},el("summary",{text:PRIV_TITLE}),privacyText())}
 function account(){
   const msg=el("p",{class:"hint"});const d=dialog("Konto",[
     el("p",{text:"Du er innlogget med Google. Siden vet ikke hvem du er, bare ID-nummeret ditt."}),
-    el("p",{class:"hint",text:F.last?`Sist lagret kl. ${new Date(F.last).toLocaleTimeString("no",{hour:"2-digit",minute:"2-digit"})}. Oppgaver, avkrysning og notater følger med når du logger inn på en annen enhet.`:"Ikke lagret på kontoen ennå."}),
+    el("p",{class:"hint",text:F.last?`Sist lagret kl. ${new Date(F.last).toLocaleTimeString("no",{hour:"2-digit",minute:"2-digit"})}. Oppgaver, avkrysning, notater og egne flashkort følger med når du logger inn på en annen enhet.`:"Ikke lagret på kontoen ennå."}),
     el("div",{class:"fbbtn"},
-      el("button",{onclick:async()=>{await sync();await F.sdk.signOut(F.auth);d.close();toast("Du er logget ut")},text:"Logg ut"}),
-      el("button",{onclick:async()=>{await sync();if(F.st!=="on"){msg.textContent="Fikk ikke lagret på kontoen, så ingenting er fjernet. Prøv igjen når du er på nett.";return}if(window.FLASH&&!F.fkOK&&await FLASH.hasOwn()){F.fkOK=true;msg.textContent="Egne flashkort og bilder i notatene ligger bare i denne nettleseren og blir slettet. Lag en sikkerhetskopi under Flashkort, «Egne kort», først, eller trykk en gang til for å fortsette.";return}F.gone=true;await F.sdk.signOut(F.auth);await wipeLocal();lsSet("fbuid",null);location.reload()},text:"Logg ut og fjern fra denne enheten"})),
+      el("button",{onclick:async()=>{await helSynk();await F.sdk.signOut(F.auth);d.close();toast("Du er logget ut")},text:"Logg ut"}),
+      el("button",{onclick:async()=>{await helSynk();if(F.st!=="on"){msg.textContent="Fikk ikke lagret på kontoen, så ingenting er fjernet. Prøv igjen når du er på nett.";return}if(!F.fkOK){const k=window.FLASH&&!F.kortOK&&await FLASH.harKort(),b=window.BILDER&&await BILDER.antall()>0;if(k||b){F.fkOK=true;msg.textContent=(k&&b?"Egne flashkort og bilder":k?"Egne flashkort":"Bilder i notater og på flashkort")+" ligger bare i denne nettleseren og blir slettet. Lag en sikkerhetskopi under Flashkort, «Egne kort», først, eller trykk en gang til for å fortsette.";return}}F.gone=true;await F.sdk.signOut(F.auth);await wipeLocal();lsSet("fbuid",null);location.reload()},text:"Logg ut og fjern fra denne enheten"})),
     el("p",{class:"hint"},"ID-nummeret ditt: ",el("span",{class:"fbid",text:providerKey(F.user)})),
     DELT&&location.hash==="#drift"?el("button",{onclick:()=>exportShared(msg),text:"Last ned delte notater"}):"",
     DELT&&location.hash==="#drift"&&window.DELEKORT?el("button",{onclick:()=>{d.close();FLASH.load().then(DELEKORT.godkjenn)},text:"Se over delte flashkort"}):"",
@@ -6569,7 +6657,7 @@ function delBox(msg){return el("div",{class:"fbdelbox"},el("p",{text:"Du sendes 
     try{const key=providerKey(F.user);setHold(key,"start");while(F.busy)await new Promise(r=>setTimeout(r,100));await toGoogle(key)}
     catch(e){try{clearHold()}catch(_){};F.gone=!!F.hold;msg.textContent="Slettingen ble ikke startet. Prøv igjen."}},text:"Bekreft med Google og slett alt"}))}
 /* «Logg inn» øverst på siden: først hva som lagres, så videre til Google */
-const loggInn=()=>dialog("Logg inn",[el("p",{text:"Innlogging er frivillig. Fremgang og notater lagres i skyen, så du får det samme på PC og mobil. Uten innlogging lagres alt bare i denne nettleseren."}),
+const loggInn=()=>dialog("Logg inn",[el("p",{text:"Innlogging er frivillig. Fremgang, notater og egne flashkort lagres i skyen, så du får det samme på PC og mobil. Uten innlogging lagres alt bare i denne nettleseren."}),
   el("div",{class:"fbbtn"},el("button",{class:"primary",onclick:e=>{e.target.closest(".fbbg").querySelector(".fbh button").click();login()},text:"Logg inn med Google"})),
   el("details",{class:"fbpriv"},el("summary",{text:"Hva lagres?"}),privacyText())]);
 const showPrivacy=()=>dialog(PRIV_TITLE,[privacyText()]);
