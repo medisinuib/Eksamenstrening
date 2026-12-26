@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
-(function(){var V='97964bbee169',rort=false;function B(){return window.BANKV||''}
+(function(){var V='d618249b95e9',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -2016,7 +2016,7 @@ function summary(){
 function bar(a,b,cls){return el("div",{class:"lk-bar "+(cls||"")},el("i",{style:`width:${b?100*a/b:0}%`}))}
 function mood(v,done,past,pastDone){
   const T=todayStr();if(!v.length)return "";
-  if(T<v[0].d){const d=D(v[0].d);return `Semesteret starter ${DN[d.getDay()]} ${d.getDate()}. ${MN[d.getMonth()]}. Kryss av etter hvert som du jobber med forelesningene.`}
+  if(T<v[0].d){const d=D(v[0].d);return `Forelesningene starter ${DN[d.getDay()]} ${d.getDate()}. ${MN[d.getMonth()]}. Kryss av etter hvert som du jobber med forelesningene.`}
   const wk=v.filter(it=>weekKey(it.d)===weekKey(T)),wd=wk.filter(checked).length;
   const back=past.length-pastDone.length;
   if(done.length===v.length)return "Alt er krysset av. Sterkt jobbet!";
