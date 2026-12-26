@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
-(function(){var V='e32e7dae6d7f',rort=false;function B(){return window.BANKV||''}
+(function(){var V='dd125b17b565',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -1604,6 +1604,7 @@ function moveUI(){
   const so=document.getElementById("sistoppd");if(so&&ver.t)so.textContent="Sist oppdatert "+ver.t;
   /* oppgavene kan være klare (fra hurtiglageret) før resten av siden er lest. Da finnes ikke STRUKTUR ennå, og den gamle forsiden ville blitt vist. */
   if(document.readyState==="loading")await new Promise(r=>document.addEventListener("DOMContentLoaded",r,{once:true}));
+  if(window.RETT)RETT.start();
   window.STRUKTUR?STRUKTUR.start():renderSetup();
   if(window.MOVE)moveUI();
   cloudInit();
@@ -4228,7 +4229,7 @@ const input=(id,label,a)=>[el("label",{class:"f",for:id,text:label}),el(a.rows?"
 function session(){saveSess();const c=R.queue[0],n=R.cards.length,r=D.rep.get(c.id);
   setFab("Flashkort: "+(c.id[0]==="o"?c.f:"egne kort"),"Annet",false,"Gi tilbakemelding");
   const card=el("div",{class:"card fk-card"+(R.open?" open":"")+(c.fi&&c.bi?" to-bi":""),tabindex:"-1"},el("div",{class:"hint fk-fra",text:c.fra===R.title?"":c.fra}),
-    el("div",{class:"fk-f"+(c.f.length>90?" lang":"")},c.f,bilde(c.fi,"forsiden",false,!c.f)),R.open?el("div",{class:"fk-b"+(c.b.length>260?" lang":"")},baksiden(c),bilde(c.bi,"baksiden",false,!c.b),tegning(c),bildeKilde(c.fi,c.bi)):"",
+    el("div",{class:"fk-f"+(c.f.length>90?" lang":"")},c.f,bilde(c.fi,"forsiden",false,!c.f)),R.open?el("div",{class:"fk-b"+(c.b.length>260?" lang":"")},baksiden(c),bilde(c.bi,"baksiden",false,!c.b),tegning(c),bildeKilde(c.fi,c.bi),c.id[0]==="o"&&window.RETT?RETT.ord(c.b,session):""):"",
     c.id[0]==="o"?el("button",{class:"link fk-kan",title:"Ta bort kortet for godt. Du kan hente det tilbake under Ordlista.",onclick:e=>{e.stopPropagation();knew()},},"Kan fra før",el("span",{class:"fk-kan2",text:" (kommer ikke igjen)"})):"");
   if(!R.open)card.addEventListener("click",flip);
   const p=k=>om(plan(r,k).due-dayNo());
@@ -4668,7 +4669,7 @@ async function ordbok(){const n=nr,L=ordliste();let vis=100;
     bok.hidden=!!q;bok.replaceChildren(...["",..."ABCDEFGHIJKLMNOPQRSTUVWXYZÆØÅ#"].filter(b=>!b||har.has(b)).map(b=>el("button",{"aria-pressed":V.bok===b?"true":"false",onclick:()=>{V.bok=b;vis=100;mal()},text:b||"Alle"})));
     const R=q?finnOrd(q,A):V.bok?A.filter(r=>r.b===V.bok):A;
     antall.textContent=R.length?`${tall(R.length)} ${R.length===1?"ord":"ord og forkortelser"}`:"Ingen ord passer. Prøv et annet ord.";
-    liste.replaceChildren(...R.slice(0,vis).map(r=>el("div",{},el("dt",{text:r.o.slice(0,4).join(" / ")}),el("dd",{text:r.f}))));liste.hidden=!R.length;
+    liste.replaceChildren(...R.slice(0,vis).map(r=>el("div",{},el("dt",{text:r.o.slice(0,4).join(" / ")}),el("dd",{},r.f,window.RETT?RETT.ord(r.f,mal):""))));liste.hidden=!R.length;
     mer.replaceChildren(R.length>vis?el("button",{onclick:()=>{vis+=300;mal()},text:`Vis flere (${tall(R.length-vis)} til)`}):"")};
   kropp.replaceChildren(el("p",{class:"hint op-nop",text:"Ord og forkortelser som er brukt i oppgavene og forklaringene."}),el("div",{class:"op-rad op-nop"},sok("Søk i ordboka",()=>{vis=100;mal()}),velg),bok,antall,liste,mer);mal();
   if(window.FLASH)try{await FLASH.load();if(n!==nr)return;T=FLASH._D.tema;velg.append(...T.map(t=>el("option",{value:t.navn,text:t.navn,selected:t.navn===V.tema})));if(V.tema)mal()}catch(e){}}
@@ -6406,6 +6407,11 @@ const kortApi={
       if(!await this.hent(x)){await skriv(b=>b.delete(stokkRef(x.pubId)));return false}return true},
     avvis:(x,grunn)=>skriv(b=>b.set(stokkRef(x.pubId),{avvist:true,grunn,emne:"",plass:x.plass,at:Date.now()}))}};
 if(DELT)FBSYNC.kort=kortApi;
+/* rettelser rett på siden (rett.js). "rett": true i fb_config.json betyr at alle henter rettelser/ut når siden åpnes. Den som driver siden, bruker egen innlogging. */
+FBSYNC.rett={apen:!!CFG.rett,
+  async hent(del,inne){const sti=ROT()+"/rettelser/"+del;if(inne){const d=await rest(sti);return d?felter(d).j:null}
+    const r=await fetch((CFG.emu?`http://127.0.0.1:${CFG.emu[1]}`:"https://firestore.googleapis.com")+"/v1/"+sti+"?key="+CFG.apiKey);if(r.status===404)return null;if(!r.ok)throw new Error("Firestore "+r.status);return felter(await r.json()).j},
+  skriv:(del,j)=>skriv(b=>b.set(F.sdk.doc(F.db,"rettelser",del),{j,at:Date.now()}))};
 
 /* ---------- egne flashkort på kontoen ---------- */
 /* users/{uid}/kort/k0 = {stokker,rep,slett,logg,n:antall deler,h:merke på kortene}, k1–k9 = selve kortene, delt opp så hver del får plass. Samme form som «emner»: {v,z,at}.
@@ -6556,7 +6562,7 @@ async function startFresh(u){F.gone=true;try{
     el("button",{text:"Logg inn på nytt",onclick:()=>toGoogle()})])}}
 async function login(){if(DEMO)return dialog("Logg inn med Google",[el("p",{text:"I forhåndsvisningen er innloggingen slått av. Den kan prøves på testsiden."})]);
   try{await toGoogle()}catch(e){dialog("Innlogging",[el("p",{text:TIPS})])}}
-const LOCAL_GLOBAL_KEYS=["emne","noOpts","skipHi","skip7","skip8","disclHidden","loginInfoHidden","loginTips","oppSett","oppTall","fbuid","fblogin","trivsel","trivselTimer","rekke","drift"];
+const LOCAL_GLOBAL_KEYS=["emne","noOpts","skipHi","skip7","skip8","disclHidden","loginInfoHidden","loginTips","oppSett","oppTall","rettelser","fbuid","fblogin","trivsel","trivselTimer","rekke","drift"];
 const isAppKey=k=>k&&(k.startsWith("med5quiz:")||k.startsWith("med6quiz:")||LOCAL_GLOBAL_KEYS.includes(k));
 function storageKeys(storage){const keys=[];for(let i=0;i<storage.length;i++){const k=storage.key(i);if(isAppKey(k))keys.push(k)}return keys}
 function clearAppStorage(storage){for(const k of storageKeys(storage))storage.removeItem(k);const left=storageKeys(storage);if(left.length)throw new Error("Lokale nøkler kunne ikke fjernes: "+left.join(", "))}
@@ -6807,6 +6813,137 @@ document.head.append(el("style",{text:`
 .dk-v{grid-template-columns:minmax(0,1fr) minmax(0,2fr) 60px}.dk-v .link{padding:0;min-height:0}.dk-v.bort b,.dk-v.bort span{opacity:.4;text-decoration:line-through}
 @media (max-width:560px){.dk-v{grid-template-columns:1fr 60px}.dk-v span{grid-column:1/-1;grid-row:2}}`}));
 window.DELEKORT={rad,knapp,status,side,godkjenn,_sjekk:sjekk,_deler:deler};
+})();
+
+</script>
+<script>
+/* Rettelser rett på siden. Den som driver siden, får «Rediger» på oppgaver, fasiter, ordboka og flashkortene fra ordlista.
+   Hun ser endringen med en gang. Andre ser den når den er lagt ut. Settes inn av build_split.py før topp.js.
+   Lagres i Firestore (sync.js, FBSYNC.rett): rettelser/kladd = alt hun har endret, rettelser/ut = kopien andre får. {j: JSON, at}
+   JSON = {nøkkel: {h: sjekksum av teksten som ble rettet, v: ny tekst, t: tidspunkt}}. Nøkler: "q|<id>|title", "q|<id>|stem", "q|<id>|fasit", "q|<id>|o|A" og "g|<ord>".
+   En rettelse brukes bare når teksten den gjelder, er uendret. Når rettelsen er ført inn i kilden (ovingsside/rettelser.py), faller den derfor bort av seg selv. */
+(function(){
+"use strict";
+const LAGER="rettelser",G={kladd:null,ut:{},org:new Map(),drift:false};
+const les=k=>{try{return localStorage.getItem(k)}catch(e){return null}},skriv=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+/* samme utregning som i rettelser.py (FNV-1a over UTF-16) */
+const sum=s=>{let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return (h>>>0).toString(36)};
+
+/* ---------- tekstene ---------- */
+function finn(k){const [a,id,f,b]=k.split("|");
+  if(a==="g")return {get:()=>GLOS[id],set:v=>{const f0=GLOS[id];GLOS[id]=v;nyForklaring(f0,v)}};
+  const q=shared.get(id);if(!q)return null;
+  if(f==="o"){const i=(q.options||[]).findIndex(o=>o.k===b);if(i<0)return null;return {get:()=>q.options[i].t,set:v=>{q.options[i].t=v;ny(id)}}}
+  return {get:()=>q[f]||"",set:v=>{q[f]=v;if(f==="title"){const m=BANK.find(x=>x.id===id);if(m)m.title=v}ny(id)}}}
+const ny=id=>cache.delete(id);
+/* listene som alt er laget av ordboka */
+function nyForklaring(f0,v){if(window.OPPSLAG)for(const r of OPPSLAG.ordliste())if(r.f===f0)r.f=v;
+  if(window.FLASH&&FLASH._D&&FLASH._D.tema)for(const t of FLASH._D.tema)for(const c of t.kort)if(c.b===f0)c.b=v}
+const original=k=>{if(!G.org.has(k)){const x=finn(k);G.org.set(k,x&&x.get())}return G.org.get(k)};
+const gjelder=(k,r)=>{const o=original(k);return o!=null&&sum(o)===r.h};
+let brukt=new Set();
+/* setter alle tekstene slik de skal være med rettelsene i R. Gjør ingenting med tekster som alt er riktige. */
+function bruk(R){const naa=new Set();
+  for(const [k,r] of Object.entries(R||{}))if(r&&typeof r.v==="string"&&gjelder(k,r)){naa.add(k);const x=finn(k);if(x.get()!==r.v)x.set(r.v)}
+  for(const k of brukt)if(!naa.has(k)){const x=finn(k),o=original(k);if(x&&x.get()!==o)x.set(o)}
+  brukt=naa}
+const tolk=j=>{try{const o=JSON.parse(j);return o&&typeof o==="object"&&!Array.isArray(o)?o:{}}catch(e){return {}}};
+
+/* ---------- henting ---------- */
+/* kalles når oppgavene er lest. Sist hentede rettelser ligger i nettleseren, så siden ikke venter på nettet. */
+function start(){G.ut=tolk(les(LAGER));bruk(G.ut);G.klar=true;
+  const S=window.FBSYNC&&FBSYNC.rett;if(S&&S.apen)S.hent("ut").then(j=>{const ny=j||"{}";if(ny!==les(LAGER))skriv(LAGER,ny);G.ut=tolk(ny);if(!G.kladd)bruk(G.ut)}).catch(()=>{});
+  drift()}
+/* bare i nettlesere der man har åpnet siden med #drift. Reglene i databasen avgjør om man slipper inn. */
+let prover=false;
+async function drift(){const S=window.FBSYNC&&FBSYNC.rett;if(!S||!G.klar||G.drift||prover||!FBSYNC.on()||!(les("drift")==="1"||location.hash==="#drift"))return;prover=true;
+  try{const [k,u]=await Promise.all([S.hent("kladd",1),S.hent("ut",1)]);G.ut=tolk(u||"{}");G.kladd=k?tolk(k):{...G.ut};G.drift=true;skriv("drift","1");bruk(G.kladd);if(app.querySelector(".navtabs"))linje(app);else knappISett()}
+  catch(e){if(e.status!==403)console.warn("rettelser",e)}finally{prover=false}}
+/* kladden kan være endret på en annen enhet, så den leses på nytt før den lagres */
+async function lagre(f){const S=FBSYNC.rett,k=await S.hent("kladd",1),R=k?tolk(k):{...G.ut};f(R);await S.skriv("kladd",JSON.stringify(R));G.kladd=R;bruk(R)}
+async function leggUt(){const S=FBSYNC.rett,R=tolk(await S.hent("kladd",1)||"{}");
+  /* rettelser som er ført inn i kilden, trengs ikke lenger. De som gjelder det andre emnet, kan ikke sjekkes her. */
+  const j=JSON.stringify(R);await S.skriv("ut",j);G.ut=R;G.kladd=R;skriv(LAGER,j);bruk(R)}
+const venter=()=>{if(!G.drift)return [];const K=G.kladd,U=G.ut;return [...new Set([...Object.keys(K),...Object.keys(U)])].filter(k=>(K[k]&&K[k].v)!==(U[k]&&U[k].v))};
+const nk=n=>n===1?"1 rettelse":`${n} rettelser`;
+/* flere felt i samme oppgave telles som én, og ord med samme forklaring likeså */
+const gruppe=k=>k[0]==="q"?k.split("|").slice(0,2).join("|"):"g|"+((G.kladd[k]||G.ut[k]||{}).v||k);
+const grupper=L=>{const M=new Map();for(const k of L){const g=gruppe(k);M.has(g)?M.get(g).push(k):M.set(g,[k])}return [...M.values()]};
+
+/* ---------- formatert tekst ----------
+   Fasitene har egne merker (<part>, <pt>, <ans> …). I redigeringen vises de som bokser og tilbake igjen uten at noe går tapt. */
+const MERKER="b|i|strong|em|u|ul|li|details|summary|pt|ans|part|more|sh|fq";
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const tilHtml=s=>esc(s).replace(/(\\?)&lt;br\s*\/?&gt;/g,(m,b)=>b?m:"<br>").replace(new RegExp("(\\\\?)&lt;(/?)("+MERKER+")&gt;","g"),(m,b,s,t)=>b?m:/^(b|i|strong|em|u|ul|li)$/.test(t)?`<${s}${t}>`:s?`</rt-${t}>`:`<rt-${t}>`);
+function tilTekst(n){let s="";n.childNodes.forEach(c=>{
+    if(c.nodeType===3)return s+=c.nodeValue.replace(/\u00a0/g," ");if(c.nodeType!==1)return;
+    const t=c.localName.replace(/^rt-/,"");if(t==="br")return s+="<br />";
+    const i=tilTekst(c);if(new RegExp("^("+MERKER+")$").test(t))return s+=/^(b|i|strong|em|u|li)$/.test(t)&&!i.trim()?i:`<${t}>${i}</${t}>`;
+    if((t==="div"||t==="p")&&s&&!/<br \/>$/.test(s))s+="<br />";s+=i.replace(/^<br \/>$/,"")});return s}
+function rik(tekst){const d=el("div",{class:"rt-felt rt-rik",contenteditable:"true",role:"textbox","aria-multiline":"true"});d.innerHTML=tilHtml(tekst);
+  d.addEventListener("paste",e=>{e.preventDefault();document.execCommand("insertText",false,(e.clipboardData||window.clipboardData).getData("text/plain"))});
+  d.addEventListener("drop",e=>e.preventDefault());
+  d.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){const s=getSelection(),n=s.anchorNode,li=n&&(n.nodeType===1?n:n.parentElement).closest("li");if(!li||e.shiftKey){e.preventDefault();document.execCommand("insertLineBreak")}}});
+  const fra=tilTekst(d);return {e:d,les:()=>{const v=tilTekst(d);return v===fra?tekst:v}}}
+function enkel(tekst){const t=el("textarea",{class:"rt-felt",rows:"1"});t.value=tekst;const h=()=>{t.style.height="auto";t.style.height=t.scrollHeight+2+"px"};t.addEventListener("input",h);setTimeout(h);return {e:t,les:()=>t.value===tekst.replace(/\r/g,"")?tekst:t.value,h}}
+
+/* ---------- redigeringen ---------- */
+/* F = [[navn, nøkler, formatert?]] */
+function rediger(tittel,F,etter){
+  const felt=F.map(([navn,K,r],i)=>{const x=(r?rik:enkel)(finn(K[0]).get());x.e.id="rt"+i;x.e.setAttribute("aria-label",navn);return {navn,K,x}});
+  const status=el("p",{class:"hint",role:"status"}),kl=el("button",{class:"primary",text:"Lagre og legg ut"}),k=el("button",{text:"Bare lagre"});
+  const endret=()=>felt.filter(f=>f.x.les()!==finn(f.K[0]).get()),d=el("dialog",{class:"rt-dlg","aria-label":tittel},
+    el("div",{class:"rt-hode"},el("h2",{text:tittel}),el("button",{class:"ghost","aria-label":"Lukk",onclick:()=>lukk(),text:"✕"})),
+    el("div",{class:"rt-kropp"},felt.map(f=>el("div",{},el("label",{class:"f",for:f.x.e.id,text:f.navn}),f.x.e))),
+    el("div",{class:"rt-bunn"},status,el("div",{class:"rt-kn"},k,kl)));
+  let sikker=false;const lukk=()=>{if(endret().length&&!sikker){sikker=true;status.textContent="Du har endringer som ikke er lagret. Trykk ✕ en gang til for å forkaste dem.";return}d.close()};
+  d.addEventListener("cancel",e=>{e.preventDefault();lukk()});d.addEventListener("close",()=>d.remove());d.addEventListener("input",()=>{sikker=false;status.textContent=""});
+  const kjor=ut=>async()=>{const E=endret();if(E.some(f=>!f.x.les().trim())){status.textContent="En tekst kan ikke være tom.";return}
+    if(!E.length&&!ut)return d.close();kl.disabled=k.disabled=true;status.textContent="Lagrer …";
+    try{const t=Date.now();if(E.length){const N=E.map(f=>[f.K,f.x.les()]);await lagre(R=>{for(const [K,v] of N)for(const n of K){const o=original(n);if(v===o)delete R[n];else R[n]={h:sum(o),v,t}}})}
+      if(ut)await leggUt();sikker=true;d.close();toast(ut?"Lagt ut for alle ✓":"Lagret. Bare du ser det til du legger det ut.");etter()}
+    catch(e){console.warn("rettelser",e);kl.disabled=k.disabled=false;status.textContent=e.status===403||e.code==="permission-denied"?"Databasen slapp deg ikke inn. Sjekk at de nye reglene er limt inn i Firebase.":"Fikk ikke lagret. Sjekk nettet og prøv igjen. Teksten din står fortsatt her."}};
+  kl.onclick=kjor(true);k.onclick=kjor(false);document.body.append(d);d.showModal();felt.forEach(f=>f.x.h&&f.x.h())}
+const blyant=f=>G.drift?el("button",{class:"link rt-kn1",onclick:e=>{e.stopPropagation();f()},text:"Rediger"}):"";
+function oppgave(id,etter){const q=shared.get(id),n=f=>["q|"+id+"|"+f];
+  rediger("Rediger oppgaven",[["Tittel",n("title")],["Oppgavetekst",n("stem")],...(q.options||[]).map(o=>["Svar "+o.k+(o.k===q.correct?" (riktig)":""),n("o|"+o.k)]),["Fasit og forklaring",n("fasit"),true]],etter)}
+/* ord med samme forklaring rettes sammen */
+function ord(f,etter){const K=Object.keys(GLOS).filter(k=>GLOS[k]===f&&!k.includes("|"));if(K.length)rediger("Rediger «"+K[0]+"»",[["Forklaring",K.map(k=>"g|"+k)]],etter)}
+
+/* ---------- knappene på siden ---------- */
+function knappISett(){const m=G.drift?app.querySelector(".card>.meta"):null;if(!m||m.querySelector(".rt-kn1")||typeof Q==="undefined"||!Q||!Q.list||!app.querySelector(".qnav"))return;const x=Q.list[Q.i];if(!x)return;
+  m.append(blyant(()=>oppgave(x.id,()=>{if(Q&&Q.list&&Q.list[Q.i]===x&&app.querySelector(".qnav")){try{kladdNaa()}catch(e){}showQ()}})))}
+const _showQ=showQ;showQ=async function(){const r=await _showQ.apply(this,arguments);knappISett();return r};
+/* fasiter andre steder: gjennomgangen av en eksamen og oppgavene i «Oppslag» */
+const _fasit=fasitBox;fasitBox=function(q){const b=_fasit.apply(this,arguments);if(G.drift&&q&&shared.has(q.id)&&!app.querySelector(".meta .rt-kn1")){const k=blyant(()=>oppgave(q.id,()=>{const f=_fasit({...q,...shared.get(q.id)});f.append(k);b.replaceChildren(...f.childNodes)}));b.append(k)}return b};
+const _topp=pageTop;pageTop=function(A,bare){const r=_topp.apply(this,arguments);if(!bare)linje(A);return r};
+/* linjen under toppen når noe ikke er lagt ut */
+function linje(A){const gml=A.querySelector(".rt-linje");if(gml)gml.remove();if(!G.drift)return;const T=A.querySelector(".toprow");if(!T)return;const n=grupper(venter()).length,alle=grupper(Object.keys(G.kladd)).length;if(!n&&location.hash!=="#drift")return;
+  const ut=el("button",{class:"primary",text:"Legg ut",onclick:async()=>{ut.disabled=true;try{await leggUt();toast("Lagt ut for alle ✓");linje(A)}catch(e){console.warn("rettelser",e);ut.disabled=false;toast("Fikk ikke lagt ut. Prøv igjen.")}}});
+  T.after(el("section",{class:"card rt-linje","aria-label":"Rettelser"},el("span",{text:n?`${nk(n)} er ikke lagt ut.`:alle?`${nk(alle)} er lagt ut.`:"Redigering er slått på."}),alle||n?el("button",{class:"link",onclick:()=>liste(A),text:"Se dem"}):"",n?ut:""))}
+function liste(A){const inn=el("div",{class:"rt-kropp"}),d=el("dialog",{class:"rt-dlg","aria-label":"Rettelser"},el("div",{class:"rt-hode"},el("h2",{text:"Rettelser"}),el("button",{class:"ghost","aria-label":"Lukk",onclick:()=>d.close(),text:"✕"})),inn);
+  const ren=s=>s.replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim(),kort=s=>s.length>260?s.slice(0,260)+" …":s,FN={title:"Tittel",stem:"Oppgavetekst",fasit:"Fasit",o:"Svar "};
+  const tegn=()=>{const V=new Set(venter()),L=grupper([...new Set([...Object.keys(G.kladd),...V])]).sort((a,b)=>((G.kladd[b[0]]||{}).t||0)-((G.kladd[a[0]]||{}).t||0));
+    inn.replaceChildren(...(L.length?L.map(K=>{const p=K[0].split("|"),q=p[0]==="q"&&shared.get(p[1]),borte=K.every(k=>!G.kladd[k]),b=el("button",{class:"link",text:"Angre"});
+      b.onclick=async()=>{b.disabled=true;try{await lagre(R=>K.forEach(k=>delete R[k]));tegn();linje(A)}catch(e){console.warn("rettelser",e);b.disabled=false;toast("Fikk ikke lagret. Prøv igjen.")}};
+      return el("section",{class:"rt-rad"},el("div",{class:"rt-hode"},el("b",{text:p[0]==="g"?K.map(k=>k.slice(2)).join(" / "):q?q.title:"Oppgave i det andre emnet"}),el("span",{class:"hint",text:borte?"Angret, ikke lagt ut":K.some(k=>V.has(k))?"Ikke lagt ut":"Lagt ut"}),borte?"":b),
+        borte?"":K.slice(0,p[0]==="g"?1:9).map(k=>{const f=k.split("|"),o=original(k),r=G.kladd[k];if(!r)return "";return el("div",{class:"rt-for"},p[0]==="q"?el("span",{class:"hint",text:FN[f[2]]+(f[3]||"")}):"",o==null?"":gjelder(k,r)?[el("p",{class:"rt-gml",text:kort(ren(o))}),el("p",{text:kort(ren(r.v))})]:o===r.v?el("p",{class:"hint",text:"Rettelsen er ført inn i siden for godt."}):el("p",{class:"hint",text:"Teksten på siden er endret etter at du rettet den, så rettelsen brukes ikke lenger."}))}))}):[el("p",{class:"hint",text:"Du har ingen rettelser."})]))};
+  tegn();d.addEventListener("close",()=>d.remove());document.body.append(d);d.showModal()}
+if(window.FBSYNC){const _t=FBSYNC.on;setInterval(()=>{if(!G.drift&&_t())drift()},1500);addEventListener("hashchange",drift)}
+
+document.head.append(el("style",{text:`
+.rt-kn1{min-height:0;padding:2px 6px;font-size:.88rem;margin-left:auto}.fasit>.rt-kn1{display:block;margin:8px 0 0}dd .rt-kn1{margin:0 0 0 6px}
+.rt-linje{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0 0 12px;padding:8px 14px;width:fit-content;max-width:100%;box-sizing:border-box}.rt-linje button{min-height:36px}
+.rt-dlg{width:min(760px,calc(100vw - 20px));max-height:calc(100dvh - 24px);box-sizing:border-box;padding:0;border:0;border-radius:18px;background:var(--card,#fff);color:var(--ink)}.rt-dlg[open]{display:flex;flex-direction:column}.rt-dlg::backdrop{background:rgb(30 20 60 / .45)}
+.rt-hode{display:flex;align-items:center;gap:10px}.rt-dlg>.rt-hode{padding:12px 12px 8px 18px}.rt-hode h2,.rt-hode b{flex:1;min-width:0;margin:0}.rt-hode h2{font-size:1.15rem}
+.rt-kropp{flex:1;min-height:0;overflow:auto;padding:0 18px 12px}.rt-kropp label.f{margin:12px 0 4px}
+.rt-felt.rt-felt{display:block;width:100%;min-height:0;box-sizing:border-box;padding:9px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:inherit;font:inherit;line-height:1.5;resize:none;overflow:hidden}.rt-felt:focus{outline:2px solid #7c4dff;outline-offset:1px}
+.rt-rik{white-space:pre-wrap;overflow-wrap:anywhere}.rt-rik ul{margin:2px 0;padding-left:22px;white-space:normal}.rt-rik rt-part,.rt-rik rt-details,.rt-rik rt-more,.rt-rik rt-ans,.rt-rik rt-sh{display:block}.rt-rik rt-part+rt-part{margin-top:14px}.rt-rik rt-ans,.rt-rik rt-more{margin-top:6px;padding-left:10px;border-left:2px solid #c9bbf3}.rt-rik rt-summary{display:block;margin-top:8px;font-weight:600}.rt-rik rt-fq{font-weight:700}.rt-rik rt-pt{margin-right:6px;padding:0 6px;border-radius:6px;background:#efe9ff;font-size:.88em}
+.rt-bunn{padding:10px 18px 14px;border-top:1px solid var(--line)}.rt-bunn p{margin:0 0 8px}.rt-bunn p:empty{display:none}.rt-kn{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.rt-rad{padding:10px 0;border-top:1px solid var(--line)}.rt-rad:first-child{border-top:0}.rt-for p{margin:2px 0}.rt-gml{color:var(--muted);text-decoration:line-through}
+@media (max-width:560px){.rt-kn button{flex:1}.rt-felt.rt-felt{font-size:16px}}
+`}));
+window.RETT={start,ord:(f,etter)=>blyant(()=>ord(f,etter)),_:{G,sum,tilHtml,tilTekst,venter}};
 })();
 
 </script>
