@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
-(function(){var V='10f74a998c5a',rort=false;function B(){return window.BANKV||''}
+(function(){var V='3aa562f9db6e',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -1612,7 +1612,7 @@ function moveUI(){
 </script>
 <div id="footbox" style="text-align:left;font-size:12px;color:#6b6b80;padding:24px 14px 8px;width:100%;box-sizing:border-box"><span id="disclfoot">Laget av en medstudent, ikke offisielt fra UiB. Oppgaver og forklaringer er laget med hjelp av KI og kan inneholde feil.</span><span id="sistoppd"></span></div><style>body{padding-bottom:0!important;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}#app{flex:1 0 auto}#footbox{margin-top:auto}#disclfoot:has(+#sistoppd:not(:empty))::after{content:" ·"}#sistoppd{position:static!important;display:inline!important;padding:0!important}#sistoppd:not(:empty){margin-left:4px}</style>
 <script>
-window.BILDEBANKV="8469c9fa45";
+window.BILDEBANKV="554a2d08a6";
 /* Bilder på egne flashkort. Settes inn av build_split.py før prog6.js (MED5 og MED6).
    Bildene velges fra bildebanken. Man kan ikke laste opp egne. Banken ligger i bildebank.json (lages av bildebank/lag.py):
      [{id:"bb-…",f:bildefil,m:liten utgave,w,h,n:navn,g:type,o:ord det kan søkes på,b:beskrivelse,k:kilde,l:lenke,li:lisens,ll:lenke til lisensen,ph:papirhastighet i mm/s på EKG,ut:1 hvis bildet er tatt ut}]
@@ -1644,8 +1644,8 @@ let BANKEN=null,henter=null;
 /* Map med id -> bilde. null = fikk ikke hentet den */
 function bank(){return BANKEN?Promise.resolve(BANKEN):henter=henter||fetch("bildebank.json?v="+(window.BILDEBANKV||"")).then(r=>{if(!r.ok)throw 0;return r.json()}).then(L=>BANKEN=new Map(L.map(x=>[x.id,x]))).catch(()=>null).finally(()=>{henter=null})}
 const lenke=(t,u)=>el("a",{href:u,target:"_blank",rel:"noopener",text:t});
-/* kilden til et bilde fra banken */
-function kilde(id){const W=el("div",{class:"bi-kilde"});if(fraBank(id))bank().then(B=>{const x=B&&B.get(id);if(x&&!x.ut)W.append("Bildekilde: ",lenke(x.k,x.l),", ",lenke(x.li,x.ll),".")});return W}
+/* hva bildet viser, og kilden */
+function kilde(id){const W=el("div",{class:"bi-kilde"});if(fraBank(id))bank().then(B=>{const x=B&&B.get(id);if(x&&!x.ut)W.append(el("div",{class:"bi-tekst",text:x.b.replace(/[^.!?]$/,"$&.")}),"Bildekilde: ",lenke(x.k,x.l),", ",lenke(x.li,x.ll),".")});return W}
 /* papirhastigheten på et EKG. Røper ikke svaret, og må stå der når man skal regne ut frekvensen. */
 const hast=x=>x.ph?x.ph+" mm/s":"";
 function fart(id){const W=el("div",{class:"bi-fart"});if(fraBank(id))bank().then(B=>{const x=B&&B.get(id);if(x&&!x.ut)W.textContent=hast(x)});return W}
@@ -1745,7 +1745,7 @@ img[data-bilde]{display:block;width:auto;height:auto;max-width:min(100%,460px);m
 .bi-dlb img{margin:auto;max-width:100%;max-height:100%;background:#fff;cursor:zoom-in}.bi-dlg.hel .bi-dlb img{max-width:none;max-height:none;cursor:zoom-out}
 .bi-dlt{gap:12px;align-items:center}.bi-dlt button{flex:none}.bi-dlt .bi-kilde{color:#e6e2f0;margin:0 auto 0 0}.bi-dlt .bi-kilde a{color:#fff}
 .bi-fart{font-size:.88rem;line-height:1.4;color:var(--muted);margin:6px 0 0;text-align:center;font-weight:400}.bi-fart:empty{display:none}.bi-dlt .bi-fart{color:#fff;margin:0 auto 0 0;white-space:nowrap}.bi-dlt .bi-fart:not(:empty)+.bi-kilde{margin-left:0}
-.bi-kilde{font-size:.82rem;line-height:1.4;color:var(--muted);margin:6px 0 0;overflow-wrap:anywhere;font-weight:400}.bi-kilde:empty{display:none}.bi-kilde a{color:inherit}
+.bi-kilde{font-size:.82rem;line-height:1.4;color:var(--muted);margin:6px 0 0;overflow-wrap:anywhere;font-weight:400}.bi-tekst{font-size:.92rem;margin-bottom:3px}.bi-kilde:empty{display:none}.bi-kilde a{color:inherit}
 .bb-dlg{width:min(860px,calc(100vw - 24px));height:min(760px,calc(100dvh - 24px));border:0;border-radius:16px;padding:18px 20px 12px;color:inherit;background:#fff;box-shadow:0 12px 40px rgba(0,0,0,.25);overflow:hidden}.bb-dlg[open]{display:flex;flex-direction:column}.bb-dlg::backdrop{background:rgba(30,25,50,.45)}
 .bb-felt{display:flex;gap:8px;margin:12px 0 0}.bb-felt input,.bb-felt select{font:inherit;font-size:16px;color:inherit;background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-height:44px;margin:0;box-sizing:border-box}.bb-felt .bb-sok{flex:1;min-width:0}.bb-felt select{flex:none;width:auto;max-width:42%}.bb-dlg>.hint{margin:10px 0 6px}
 .bb-liste{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:10px;align-content:start;grid-auto-rows:max-content;padding:3px}
