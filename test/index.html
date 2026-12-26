@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
-(function(){var V='8a68fe9d09ac',rort=false;function B(){return window.BANKV||''}
+(function(){var V='c34cff6a70d4',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -5583,7 +5583,7 @@ window.KOBLE={navn:NAVN,om:OM,boks,side};
 
 </script>
 <script>
-window.FAGORDV="a09870bd94";
+window.FAGORDV="9dfcbef749";
 /* «Fagordet» (MED6): dagens ord, og flere ord når man vil. Man får forklaringen og skriver ordet. Hver bokstav man ber om, eller hvert feil svar, viser én bokstav til.
    Settes inn av build_split.py etter spill.js, som viser boksen og har det som er felles for spillene.
    Ordene ligger i fagord_med6.json, som lages av med6/fagord/lag.py. Forklaringen hentes fra ordlisten på siden (GLOS).
