@@ -7929,5 +7929,22 @@
 "endeplatene": "Flatene øverst og nederst på en ryggvirvel, der den møter skivene.",
 "clear space": "Avstanden mellom beina i ankelen på røntgen. Er den for stor, kan båndene være skadet.",
 "lukket reposisjon": "Bruddet settes på plass utenfra, uten å åpne huden.",
-"åpen reposisjon": "Bruddet settes på plass i en operasjon der man åpner huden."
+"åpen reposisjon": "Bruddet settes på plass i en operasjon der man åpner huden.",
+"absolutt biotilgjengelighet": "Hvor stor del av dosen som når blodet, sammenlignet med å gi legemidlet rett i en blodåre.",
+"aktiv metabolitt": "Et stoff kroppen lager av legemidlet, og som også har effekt.",
+"nullte orden": "Kroppen fjerner like mye legemiddel hver time, uansett hvor mye det er i blodet.",
+"første ordens kinetikk": "Kroppen fjerner en fast andel av legemidlet hver time. Er det mye i blodet, fjernes det mer.",
+"kompetitiv antagonisme": "To stoffer kjemper om samme plass på reseptoren. Det ene hindrer det andre i å virke.",
+"sterisk passform": "At formen på legemidlet passer til plassen det skal feste seg på.",
+"villtype": "Den vanlige utgaven av et gen.",
+"ultraraske omsettere": "Personer med gener som gjør at de omdanner et legemiddel mye raskere enn vanlig.",
+"langsomme omsettere": "Personer med gener som gjør at de omdanner et legemiddel saktere enn vanlig.",
+"alfa1-glykoprotein": "Et protein i blodet som noen legemidler fester seg til.",
+"bunnkonsentrasjon": "Den laveste mengden legemiddel i blodet, rett før neste dose.",
+"glukokortikoid effekt": "Virkning som ligner kortisol: demper betennelse og øker blodsukkeret.",
+"koronar stjeling": "Friske deler av hjertet får mer blod, og den syke delen får mindre.",
+"positivt inotrop": "Gjør at hjertet slår kraftigere.",
+"na/k-atpase": "En pumpe i cellen som sender natrium ut og kalium inn.",
+"kostnadseffektivitet": "Om nytten er stor nok i forhold til prisen.",
+"vedlikeholdsdose": "Den faste dosen som holder mengden i blodet jevn."
 }
