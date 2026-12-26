@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
-(function(){var V='3aa562f9db6e',rort=false;function B(){return window.BANKV||''}
+(function(){var V='c9997d07079a',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -1612,7 +1612,7 @@ function moveUI(){
 </script>
 <div id="footbox" style="text-align:left;font-size:12px;color:#6b6b80;padding:24px 14px 8px;width:100%;box-sizing:border-box"><span id="disclfoot">Laget av en medstudent, ikke offisielt fra UiB. Oppgaver og forklaringer er laget med hjelp av KI og kan inneholde feil.</span><span id="sistoppd"></span></div><style>body{padding-bottom:0!important;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}#app{flex:1 0 auto}#footbox{margin-top:auto}#disclfoot:has(+#sistoppd:not(:empty))::after{content:" ·"}#sistoppd{position:static!important;display:inline!important;padding:0!important}#sistoppd:not(:empty){margin-left:4px}</style>
 <script>
-window.BILDEBANKV="554a2d08a6";
+window.BILDEBANKV="dec561507f";
 /* Bilder på egne flashkort. Settes inn av build_split.py før prog6.js (MED5 og MED6).
    Bildene velges fra bildebanken. Man kan ikke laste opp egne. Banken ligger i bildebank.json (lages av bildebank/lag.py):
      [{id:"bb-…",f:bildefil,m:liten utgave,w,h,n:navn,g:type,o:ord det kan søkes på,b:beskrivelse,k:kilde,l:lenke,li:lisens,ll:lenke til lisensen,ph:papirhastighet i mm/s på EKG,ut:1 hvis bildet er tatt ut}]
