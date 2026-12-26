@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
-(function(){var V='a9514ecfcc7f',rort=false;function B(){return window.BANKV||''}
+(function(){var V='d26a5d71c2ba',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -1613,7 +1613,7 @@ function moveUI(){
 </script>
 <div id="footbox" style="text-align:left;font-size:12px;color:#6b6b80;padding:24px 14px 8px;width:100%;box-sizing:border-box"><span id="disclfoot">Laget av en medstudent, ikke offisielt fra UiB. Oppgaver og forklaringer er laget med hjelp av KI og kan inneholde feil.</span><span id="sistoppd"></span></div><style>body{padding-bottom:0!important;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}#app{flex:1 0 auto}#footbox{margin-top:auto}#disclfoot:has(+#sistoppd:not(:empty))::after{content:" ·"}#sistoppd{position:static!important;display:inline!important;padding:0!important}#sistoppd:not(:empty){margin-left:4px}</style>
 <script>
-window.BILDEBANKV="aa9291dac6";
+window.BILDEBANKV="1b25ef5a9c";
 /* Bilder på egne flashkort. Settes inn av build_split.py før prog6.js (MED5 og MED6).
    Bildene velges fra bildebanken. Man kan ikke laste opp egne. Banken ligger i bildebank.json (lages av bildebank/lag.py):
      [{id:"bb-…",f:bildefil,m:liten utgave,w,h,n:navn,g:type,o:ord det kan søkes på,b:beskrivelse,k:kilde,l:lenke,li:lisens,ll:lenke til lisensen,ph:papirhastighet i mm/s på EKG,ut:1 hvis bildet er tatt ut}]
@@ -4634,7 +4634,7 @@ window.FLASH={fraOppgaver,harOrd:t=>kilde("t:"+t)().length>0,start(src,navn){sta
 (function(){
 "use strict";
 const NOTAT=()=>EMNE!=="med5"&&!!window.LEKW;
-const V={fane:"ord",q:"",bilde:"",btype:"",tema:"",bok:"",ktema:"",utkast:false,ordkort:false};
+const V={fane:"ord",q:"",bilde:"",btype:"",bvis:"",tema:"",bok:"",ktema:"",utkast:false,ordkort:false};
 const kol=new Intl.Collator("no",{numeric:true,sensitivity:"base"}),tall=n=>n.toLocaleString("no");
 let ORD=null;
 /* ord med samme forklaring er én rad, slik som i flashkortene */
@@ -4674,24 +4674,33 @@ async function ordbok(){const n=nr,L=ordliste();let vis=100;
     if(V.bok&&!har.has(V.bok))V.bok="";
     bok.hidden=!!q;bok.replaceChildren(...["",..."ABCDEFGHIJKLMNOPQRSTUVWXYZÆØÅ#"].filter(b=>!b||har.has(b)).map(b=>el("button",{"aria-pressed":V.bok===b?"true":"false",onclick:()=>{V.bok=b;vis=100;mal()},text:b||"Alle"})));
     const R=q?finnOrd(q,A):V.bok?A.filter(r=>r.b===V.bok):A;
-    antall.textContent=R.length?`${tall(R.length)} ${R.length===1?"ord":"ord og forkortelser"}`:"Ingen ord passer. Prøv et annet ord.";
+    antall.replaceChildren(R.length?`${tall(R.length)} ${R.length===1?"ord":"ord og forkortelser"}`:"Ingen ord passer. Prøv et annet ord.");
+    if(q&&NOTAT())bilderAv(q).then(H=>{if(H.length&&V.fane==="ord"&&V.q.trim()===q)antall.append(" · ",el("button",{class:"link",onclick:()=>render("bilde",q),text:H.length===1?"Se 1 bilde":`Se ${tall(H.length)} bilder`}))});
     liste.replaceChildren(...R.slice(0,vis).map(r=>el("div",{},el("dt",{text:r.o.slice(0,4).join(" / ")}),el("dd",{},r.f,window.RETT?RETT.ord(r.f,mal):""))));liste.hidden=!R.length;
     mer.replaceChildren(R.length>vis?el("button",{onclick:()=>{vis+=300;mal()},text:`Vis flere (${tall(R.length-vis)} til)`}):"")};
   kropp.replaceChildren(el("p",{class:"hint op-nop",text:"Ord og forkortelser som er brukt i oppgavene og forklaringene."}),el("div",{class:"op-rad op-nop"},sok("Søk i ordboka",()=>{vis=100;mal()}),velg),bok,antall,liste,mer);mal();
   if(window.FLASH)try{await FLASH.load();if(n!==nr)return;T=FLASH._D.tema;velg.append(...T.map(t=>el("option",{value:t.navn,text:t.navn,selected:t.navn===V.tema})));if(V.tema)mal()}catch(e){}}
 
 /* ---------- bilder ---------- */
+const bilderAv=async q=>{const B=await BILDER.bank();return B?BILDER._finn([...B.values()].filter(x=>!x.ut),q):[]};
 /* alle bildene i bildebanken. Ett bilde åpnes med navnet, forklaringen og kilden, og man kan bla videre i lista man søkte fram. */
 async function bilder(){const n=nr;kropp.replaceChildren(el("p",{class:"hint",text:"Henter bildene …"}));const B=await BILDER.bank();if(n!==nr)return;
   if(!B){kropp.replaceChildren(el("p",{class:"hint",text:"Fikk ikke hentet bildene. Sjekk nettforbindelsen og prøv igjen."}));return}
   const alle=[...B.values()].filter(x=>!x.ut),T=[...new Set(alle.map(x=>x.g))].sort(kol.compare),bl=n=>n===1?"1 bilde":`${tall(n)} bilder`;let vis=60,L=alle,plass=0;
-  const type=el("select",{class:"lk-sel op-velg","aria-label":"Type bilde",onchange:e=>{V.btype=e.target.value;vis=60;mal()}},el("option",{value:"",text:"Alle typer"}),T.map(t=>el("option",{value:t,selected:t===V.btype,text:`${t} (${alle.filter(x=>x.g===t).length})`})));
-  const antall=el("p",{class:"hint",role:"status"}),liste=el("div",{class:"op-bilder"}),mer=el("div"),onske=el("p",{class:"hint"});
-  const rute=x=>el("button",{type:"button",class:"bb-valg","data-id":x.id,onclick:()=>{plass=scrollY;ett(x.id)}},el("span",{class:"bb-ram"},el("img",{src:x.m,alt:"",loading:"lazy",decoding:"async"})),el("span",{class:"bb-navn",text:x.n}),el("span",{class:"hint",text:x.g+(x.ph?` · ${x.ph} mm/s`:"")}));
-  const mal=()=>{const q=V.q.trim(),A=alle.filter(x=>!V.btype||x.g===V.btype);L=BILDER._finn(A,q);antall.textContent=L.length?bl(L.length):"Ingen bilder passer. Prøv et annet ord eller en annen type.";
-    liste.replaceChildren(...L.slice(0,vis).map(rute));const flere=()=>mer.replaceChildren(L.length>vis?el("button",{onclick:()=>{const N=L.slice(vis,vis+60).map(rute);vis+=60;liste.append(...N);flere();N[0].focus({preventScroll:true})},text:`Vis flere (${tall(L.length-vis)} til)`}):"");flere();
+  /* visningen huskes i nettleseren: små ruter, store ruter, eller store bilder med teksten under */
+  if(!V.bvis){try{V.bvis=localStorage.getItem("oppslag:bilder")||""}catch(e){}if(!["sma","store","tekst"].includes(V.bvis))V.bvis="sma"}
+  const side1=()=>V.bvis==="tekst"?20:60;vis=side1();
+  const type=el("select",{class:"lk-sel op-velg","aria-label":"Type bilde",onchange:e=>{V.btype=e.target.value;vis=side1();mal()}},el("option",{value:"",text:"Alle typer"}),T.map(t=>el("option",{value:t,selected:t===V.btype,text:`${t} (${alle.filter(x=>x.g===t).length})`})));
+  const antall=el("p",{class:"hint",role:"status"}),liste=el("div",{class:"op-bilder"}),mer=el("div"),onske=el("p",{class:"hint"}),flereTyper=el("button",{class:"link",onclick:()=>{V.btype=type.value="";vis=side1();mal()}});
+  const visning=el("div",{class:"op-bvis",role:"group","aria-label":"Visning"},[["sma","Små"],["store","Store"],["tekst","Med tekst"]].map(([k,t])=>el("button",{type:"button","aria-pressed":V.bvis===k?"true":"false",onclick:e=>{if(V.bvis===k)return;V.bvis=k;try{localStorage.setItem("oppslag:bilder",k)}catch(e){}[...visning.children].forEach(b=>b.setAttribute("aria-pressed",b===e.currentTarget?"true":"false"));vis=side1();mal()},text:t})));
+  const apne=x=>()=>{plass=scrollY;ett(x.id)};
+  const rute=x=>V.bvis==="tekst"?el("article",{class:"op-btk"},el("button",{type:"button",class:"op-btb","data-id":x.id,"aria-label":`Åpne «${x.n}»`,onclick:apne(x)},el("img",{src:x.f,alt:"",width:x.w,height:x.h,loading:"lazy",decoding:"async"})),el("h3",{text:x.n}),el("p",{class:"hint",text:x.g+(x.ph?` · ${x.ph} mm/s`:"")}),BILDER.kilde(x.id)):el("button",{type:"button",class:"bb-valg","data-id":x.id,onclick:apne(x)},el("span",{class:"bb-ram"},el("img",{src:V.bvis==="store"?x.f:x.m,alt:"",loading:"lazy",decoding:"async"})),el("span",{class:"bb-navn",text:x.n}),el("span",{class:"hint",text:x.g+(x.ph?` · ${x.ph} mm/s`:"")}));
+  const mal=()=>{const q=V.q.trim(),H=BILDER._finn(alle,q);L=V.btype?H.filter(x=>x.g===V.btype):H;liste.className="op-bilder "+V.bvis;
+    antall.replaceChildren(L.length?bl(L.length):V.btype&&H.length?`Ingen bilder passer under «${V.btype}».`:"Ingen bilder passer. Prøv et annet ord.");
+    if(q&&H.length>L.length){flereTyper.textContent=`Vis treff i alle typer (${tall(H.length)})`;antall.append(" ",flereTyper)}
+    liste.replaceChildren(...L.slice(0,vis).map(rute));const flere=()=>mer.replaceChildren(L.length>vis?el("button",{onclick:()=>{const N=L.slice(vis,vis+side1()).map(rute);vis+=side1();liste.append(...N);flere();(N[0].querySelector(".op-btb")||N[0]).focus({preventScroll:true})},text:`Vis flere (${tall(L.length-vis)} til)`}):"");flere();
     const o=fbLink("Bildebanken. Ønske om bilde: "+(L.length?"":q),"Annet","Legg inn et ønske");onske.replaceChildren(...(o?["Savner du et bilde? ",o]:[]))};
-  const side=[el("p",{class:"hint op-nop",text:"Trykk på et bilde for å se det stort, med forklaring og kilde."}),el("div",{class:"op-rad op-nop"},sok("Søk etter bilder på norsk eller latin",()=>{vis=60;mal()}),type),antall,liste,mer,onske];
+  const side=[el("p",{class:"hint op-nop",text:"Trykk på et bilde for å se det stort, med forklaring og kilde."}),el("div",{class:"op-rad op-nop"},sok("Søk etter bilder på norsk eller latin",()=>{vis=side1();mal()}),type),el("div",{class:"op-btopp"},antall,visning),liste,mer,onske];
   const tilbake=id=>{V.bilde="";inne=null;blai.replaceChildren();kropp.replaceChildren(...side);scrollTo(0,plass);const k=id&&liste.querySelector(`[data-id="${id}"]`);if(k)k.focus({preventScroll:true})};
   const ett=id=>{V.bilde=id;const x=B.get(id),i=L.findIndex(y=>y.id===id),til=(d,t)=>el("button",{type:"button",disabled:!L[i+d],onclick:()=>{ett(L[i+d].id);const k=blai.children[d<0?0:1];(k.disabled?blai.previousSibling:k).focus({preventScroll:true})},text:t});
     kropp.replaceChildren(el("div",{class:"op-bett"+(x.w<x.h*1.35?" hoy":"")},
@@ -4794,20 +4803,21 @@ function oppgaver(){let vis=20;const tema=t=>String(t).replace(/^Tema [\d–-]+:
 let lukkPanel=null;
 function panel(){if(lukkPanel)return;const fra=document.activeElement,sel=getSelection(),plass=fra&&fra.isContentEditable&&sel.rangeCount?sel.getRangeAt(0).cloneRange():null,fri=!!app.querySelector(".navtabs"),oppg=!document.querySelector(".hud,.exbar,.extop,.fk-top");
   const ut=el("div",{class:"op-treff"}),inn=el("input",{type:"search",class:"op-sok","aria-label":"Slå opp",placeholder:oppg?(NOTAT()?"Søk i ord, notater og oppgaver":"Søk i ord og oppgaver"):NOTAT()?"Søk i ord og notater":"Søk etter et ord",autocomplete:"off",enterkeyhint:"search",oninput:()=>{clearTimeout(t);t=setTimeout(mal,100)}});
-  let t=0,A=[],vis=12,visO=5,visK=5;
+  let t=0,A=[],vis=12,visO=5,visK=5,BB=null;
   const hele=(fane,tekst)=>el("button",{class:"link",onclick:()=>{const q=inn.value.trim();lukk(true);if(NOTAT())LEKW.lagre();render(fane,q)},text:tekst});
   const snutt=(x,w)=>{const s=[x.sum,x.stikk].filter(Boolean).map(e=>e.textContent).join(" ").replace(/\s+/g," "),i=Math.max(0,s.toLowerCase().indexOf(w[0])-40);return (i?"… ":"")+s.slice(i,i+130)+(s.length>i+130?" …":"")};
   const mal=()=>{const q=inn.value.trim(),w=deler(q);
     if(!w.length){ut.replaceChildren(el("p",{class:"hint",text:NOTAT()?"Skriv et ord, en forkortelse eller noe fra notatene eller flashkortene dine.":"Skriv et ord, en forkortelse eller noe fra flashkortene dine."}),fri?el("div",{class:"op-hele"},hele("ord","Hele ordboka →"),NOTAT()?[hele("bilde","Alle bildene →"),hele("kort","Alle flashkortene →")]:window.FLASH?el("button",{class:"link",onclick:()=>{lukk(true);FLASH.render();scrollTo(0,0)},text:"Alle flashkortene →"}):"",NOTAT()?[hele("stikk","Alle stikkordene →"),hele("notat","Alle notatene →"),hele("oppg","Alle oppgavene →")]:""):"");return}
     const O=finnOrd(q),N=A.map(x=>({...x,...x.lag()})).filter(x=>{const s=(x.tittel+" "+[x.sum,x.stikk].filter(Boolean).map(e=>e.textContent).join(" ")).toLowerCase();return har(s,w)});
-    const P=oppg?finnOppg(q):[],n=P.length,K=finnKort(q);
+    const P=oppg?finnOppg(q):[],n=P.length,K=finnKort(q),I=BB?BILDER._finn(BB,q):[];
     ut.replaceChildren(
       N.length?el("section",{},el("h3",{text:"Notatene dine"}),N.slice(0,5).map(x=>el("details",{class:"op-n"},el("summary",{},el("b",{text:x.tittel}),el("span",{class:"hint",text:snutt(x,w)})),el("div",{class:"op-not"},x.sum||"",x.stikk||"",fri&&x.apne?el("button",{class:"link",onclick:()=>{lukk(true);x.apne()},text:"Åpne forelesningen →"}):"")))):"",
       K.length?el("section",{class:"op-opps"},el("h3",{text:"Flashkort"}),K.slice(0,visK).map(kortRad),K.length>visK?el("button",{class:"link op-flere",onclick:e=>{const f=visK;visK+=10;const L=K.slice(f,visK).map(kortRad);e.target.before(...L);L[0].firstChild.focus();if(K.length>visK)e.target.textContent=`Vis flere (${tall(K.length-visK)} til)`;else e.target.remove()},text:`Vis flere (${tall(K.length-visK)} til)`}):""):"",
       O.length?el("section",{},el("h3",{text:"Ord"}),el("dl",{class:"op-ord"},O.slice(0,vis).map(r=>el("div",{},el("dt",{text:r.o.slice(0,4).join(" / ")}),el("dd",{text:r.f})))),O.length>vis?el("button",{class:"link",onclick:()=>{vis+=40;mal()},text:`Vis flere (${tall(O.length-vis)} til)`}):""):"",
+      I.length?el("section",{},el("h3",{text:I.length===1?"1 bilde":`${tall(I.length)} bilder`}),el("div",{class:"op-pbild"},I.slice(0,6).map(x=>el("button",{type:"button",class:"bb-valg",onclick:()=>BILDER.stort({dataset:{bilde:x.id},src:x.f,alt:x.n,closest:()=>null})},el("span",{class:"bb-ram"},el("img",{src:x.m,alt:"",decoding:"async"})),el("span",{class:"bb-navn",text:x.n})))),I.length>6&&fri?hele("bilde",`Vis alle ${tall(I.length)} bildene →`):""):"",
       n?el("section",{class:"op-opps"},el("h3",{text:n===1?"1 oppgave":`${tall(n)} oppgaver`}),P.slice(0,visO).map(oppgRad),n>visO?el("button",{class:"link op-flere",onclick:e=>{const f=visO;visO+=10;const L=P.slice(f,visO).map(oppgRad);e.target.before(...L);L[0].firstChild.focus();if(n>visO)e.target.textContent=`Vis flere (${tall(n-visO)} til)`;else e.target.remove()},text:`Vis flere (${tall(n-visO)} til)`}):"",
         el("div",{},ovKnapp(P,()=>{lukk(true);if(NOTAT())LEKW.lagre()}))):"",
-      !O.length&&!N.length&&!K.length&&!n?el("p",{class:"hint",text:"Ingen treff. Prøv et annet ord eller en kortere del av ordet."}):"")};
+      !O.length&&!N.length&&!K.length&&!I.length&&!n?el("p",{class:"hint",text:"Ingen treff. Prøv et annet ord eller en kortere del av ordet."}):"")};
   const tast=e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();lukk();return}
     if(e.key==="Tab"){const F=[...boks.querySelectorAll("button,input,summary,a[href],[tabindex='0']")].filter(x=>x.offsetParent),i=F.indexOf(document.activeElement),n=e.shiftKey?(i<=0?F.length-1:-1):(i===F.length-1?0:-1);if(n>=0){e.preventDefault();F[n].focus()}}
     e.stopPropagation()}; /* tallene og mellomrom skal ikke svare på oppgaven under */
@@ -4816,6 +4826,7 @@ function panel(){if(lukkPanel)return;const fra=document.activeElement,sel=getSel
   const lukk=uten=>{clearTimeout(t);bak.remove();document.documentElement.classList.remove("op-apen");lukkPanel=null;if(uten||!fra||!fra.isConnected)return;fra.focus({preventScroll:true});if(plass){sel.removeAllRanges();sel.addRange(plass)}};
   lukkPanel=lukk;bak.addEventListener("keydown",tast);boks.addEventListener("scroll",()=>dispatchEvent(new Event("scroll")),{passive:true}); /* skjuler ordforklaringen */
   inn.addEventListener("input",()=>{vis=12;visO=5;visK=5});document.body.append(bak);document.documentElement.classList.add("op-apen");mal();inn.focus();
+  if(NOTAT()&&oppg)BILDER.bank().then(B=>{BB=B&&[...B.values()].filter(x=>!x.ut);if(BB&&lukkPanel===lukk&&inn.value.trim())mal()});
   if(window.FLASH)FLASH.load().then(()=>{if(lukkPanel===lukk&&FLASH._D.kort.size&&inn.value.trim())mal()}).catch(()=>{});
   if(NOTAT())LEKW.alleNotater().then(L=>{A=L.filter(x=>x.egen);if(lukkPanel===lukk&&inn.value.trim())mal()}).catch(()=>{})}
 /* knappen som åpner vinduet. liten = bare ikonet, brukt inne i oppgavesett og flashkort */
@@ -4831,7 +4842,10 @@ document.head.append(el("style",{text:`
 .op-velg{font:inherit;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:#fff;color:var(--ink);min-height:44px;max-width:100%;flex:0 1 260px;min-width:0}
 .op-bok{display:flex;flex-wrap:wrap;gap:2px;margin:6px 0}.op-bok button{border:none;background:none;min-height:34px;min-width:30px;padding:0 6px;border-radius:8px;color:var(--muted);font-weight:600}.op-bok button:hover{background:#f1f0f5}.op-bok button[aria-pressed=true]{background:#3b3650;color:#fff}
 .op-ord{margin:8px 0 14px;background:var(--card);border:1px solid var(--line);border-radius:14px}.op-ord>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr);gap:2px 18px;padding:10px 16px}.op-ord>div+div{border-top:1px solid var(--line)}.op-ord dt{font-weight:700;overflow-wrap:anywhere}.op-ord dd{margin:0;overflow-wrap:anywhere}
-.op-bilder{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:10px;margin:6px 0 14px}.op-linje{position:sticky;top:0;z-index:30;display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 -8px 4px;padding:calc(8px + var(--st,0px)) 8px 8px}#app .op-linje .op-tilb{position:static;margin:0;white-space:nowrap}.op-bbla{display:flex;gap:8px}.op-bbla button{min-height:38px;padding:4px 13px;white-space:nowrap}@media (max-width:360px){.op-linje{gap:4px}.op-bbla{gap:4px}.op-bbla button{padding:4px 7px;font-size:.9rem}}.op-bett h2{margin:4px 0 0;font-size:1.3rem}.op-bett>.hint{margin:2px 0 6px}img[data-bilde].op-bstor{max-width:100%;max-height:min(620px,68vh)}.op-bett .bi-fart{text-align:left}.op-bett .bi-kilde{max-width:70ch;margin-top:10px}.op-bett .bi-tekst{font-size:1rem;line-height:1.5;color:var(--ink);margin-bottom:12px}
+.op-bilder{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:10px;margin:6px 0 14px}.op-bilder.store{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}.op-bilder.store .bb-ram{height:210px;max-height:none}.op-bilder.store .bb-ram img{max-height:210px}.op-bilder.tekst{grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px;align-items:start}
+.op-btk{border:1px solid var(--line);border-radius:12px;background:#fff;padding:12px;min-width:0}.op-btk h3{margin:10px 0 0;font-size:1.05rem;overflow-wrap:anywhere}.op-btk>.hint{margin:0 0 6px}.op-btb{display:block;width:100%;padding:0;border:0;background:none;min-height:0}.op-btb img{display:block;width:auto;height:auto;max-width:100%;max-height:420px;margin:0 auto;border-radius:6px}
+.op-btopp{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 14px;margin:8px 0}.op-btopp>p{margin:0}.op-bvis{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}.op-bvis button{border:0;border-radius:0;background:none;padding:6px 14px;min-height:40px;font-weight:400}.op-bvis button+button{border-left:1px solid var(--line)}.op-bvis button[aria-pressed=true]{background:#ece9f3;font-weight:600}.op-pbild{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.op-linje{position:sticky;top:0;z-index:30;display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 -8px 4px;padding:calc(8px + var(--st,0px)) 8px 8px}#app .op-linje .op-tilb{position:static;margin:0;white-space:nowrap}.op-bbla{display:flex;gap:8px}.op-bbla button{min-height:38px;padding:4px 13px;white-space:nowrap}@media (max-width:360px){.op-linje{gap:4px}.op-bbla{gap:4px}.op-bbla button{padding:4px 7px;font-size:.9rem}}.op-bett h2{margin:4px 0 0;font-size:1.3rem}.op-bett>.hint{margin:2px 0 6px}img[data-bilde].op-bstor{max-width:100%;max-height:min(620px,68vh)}.op-bett .bi-fart{text-align:left}.op-bett .bi-kilde{max-width:70ch;margin-top:10px}.op-bett .bi-tekst{font-size:1rem;line-height:1.5;color:var(--ink);margin-bottom:12px}
 .op-valg{display:flex;flex-wrap:wrap;gap:0 26px}.op-innh{margin:4px 0 14px}.op-innh summary{cursor:pointer;font-weight:600;padding:8px 0}.op-innh ul{list-style:none;margin:0;padding:0 0 0 2px}.op-innh ul ul{margin:0 0 8px}.op-innh .link{text-align:left;min-height:32px;padding:0}
 .op-dok h2{margin:26px 0 8px;font-size:1.25rem}.op-not{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:0 0 10px;overflow-wrap:anywhere}.op-not h3{margin:0 0 6px;font-size:1.05rem;scroll-margin-top:14px;outline:none}.op-not h4{margin:10px 0 2px;font-size:.82rem;color:var(--muted)}.op-not ul,.op-not ol{margin:4px 0 8px;padding-left:22px}.op-not p{margin:4px 0 8px}.op-not table{border-collapse:collapse;max-width:100%}.op-not td,.op-not th{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
 .op-not .op-kilde{font-size:.82rem;margin:10px 0 0}.op-nh{display:flex;align-items:flex-start;gap:12px}.op-nh h3{flex:1;min-width:0}.op-red{flex:none;display:inline-flex;align-items:center;gap:6px;border:none;background:none;color:var(--muted);font-size:.85rem;font-weight:500;min-height:32px;padding:0 8px;margin:-4px -8px 0 0}.op-red:hover,.op-red:focus-visible{color:var(--ink);background:#f1f0f5}@media (pointer:coarse){.op-red{min-height:44px;margin-top:-10px}}
@@ -4845,7 +4859,7 @@ document.head.append(el("style",{text:`
 .op-antov{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:6px 0 10px;min-height:44px}.op-antov .hint,.op-antov .op-ov{margin:0}
 .op-apen .gltip{z-index:9500}.op-lup{display:inline-flex;align-items:center;justify-content:center}html.op-apen{overflow:hidden;scrollbar-gutter:stable}
 @media (min-width:900px){body:has(.op-tilb) main{max-width:900px}.hoy .op-bto{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:start}.hoy .op-bto .bi-kilde{margin-top:6px}}
-@media (max-width:560px){.op-bilder{grid-template-columns:1fr 1fr}.op-sub{display:grid;grid-template-columns:repeat(3,1fr);gap:0 8px}.op-sub button{padding:8px 0;font-size:.95rem;margin:0}.op-ord>div{grid-template-columns:1fr}.op-velg{flex:1 1 100%}}
+@media (max-width:560px){.op-bilder.sma{grid-template-columns:1fr 1fr}.op-bilder.store,.op-bilder.tekst{grid-template-columns:minmax(0,1fr)}.op-sub{display:grid;grid-template-columns:repeat(3,1fr);gap:0 8px}.op-sub button{padding:8px 0;font-size:.95rem;margin:0}.op-ord>div{grid-template-columns:1fr}.op-velg{flex:1 1 100%}}
 @media print{body:has(.op)>*:not(#app),.op-nop{display:none!important}body:has(.op),html:has(.op){background:none!important}body:has(.op) main{max-width:none;padding:0}.op-bareut{display:block}.op-not{border:none;padding:0;margin:0 0 14px}.op-not h3,.op-not h4,.op-dok h2{break-after:avoid}}
 `}));
 window.OPPSLAG={panel,knapp,render,notater:notatside,ordliste,finnOrd};
