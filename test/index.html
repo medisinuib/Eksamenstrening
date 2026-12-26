@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
-(function(){var V='966c1ef444e7',rort=false;function B(){return window.BANKV||''}
+(function(){var V='3cce5656d48b',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -1130,7 +1130,7 @@ function finish(){setFab("Resultatsiden","",false,"Gi tilbakemelding");flettSess
     const d=el("div",{class:"weak"},el("div",{class:"h"},el("span",{text:r.title}),el("span",{style:`color:${col(pct(r.score,r.max))};white-space:nowrap`,text:`${fmt(r.score)}/${fmt(r.max)}`})));
     {const fq=shared.get(r.id);if(fq&&fq.stem){const w=paras(fq.stem);w.className="wstem";d.append(w)}}
     if(r.miss)d.append(el("div",{class:"note"},el("b",{text:"Manglet: "}),r.miss));
-    if(r.type==="Flervalg"&&r.correct)d.append(el("div",{class:"note"},el("div",{},el("b",{text:"Du svarte: "}),`${r.chosen}${r.chosenT?" – "+r.chosenT:""}`),el("div",{},el("b",{text:"Riktig: "}),`${r.correct}${r.correctT?" – "+r.correctT:""}`)));
+    if(r.type==="Flervalg"&&r.correct)d.append(el("div",{class:"note"},r.chosen||r.answer?el("div",{},el("b",{text:"Du svarte: "}),r.chosen?`${r.chosen}${r.chosenT?" – "+r.chosenT:""}`:r.answer):null,el("div",{},el("b",{text:"Riktig: "}),`${r.correct}${r.correctT?" – "+r.correctT:""}`)));
     wk.append(d);
   }
   if(weak.length&&window.STRUKTUR)wk.append(el("p",{class:"hint",style:"margin:14px 0 0",text:weak.length===1?`Oppgaven kommer tilbake i «Repeter» ${REPSTED} i morgen.`:`Oppgavene kommer tilbake i «Repeter» ${REPSTED} fra i morgen.`}));
@@ -3383,7 +3383,7 @@ function noteBox(it){
     editTitle=it.t;
     const ed1=richEditor(sumInit,"Oppsummering","Skriv oppsummering … — / for kommandoer");
     const ed2=richEditor(stikkInit,"Stikkord","Skriv stikkord … — / for kommandoer");
-    autoEd=[ed1,ed2];autoDirty=false;richEd=null;richSel=null;if(ki&&!hasMine)KORT.init=[ed1,ed2].map(e=>htmlEmpty(e.innerHTML)?"":sanitizeHtml(e.innerHTML));
+    autoEd=[ed1,ed2];autoDirty=false;richEd=ed1;richSel=null;if(ki&&!hasMine)KORT.init=[ed1,ed2].map(e=>htmlEmpty(e.innerHTML)?"":sanitizeHtml(e.innerHTML));
     const markDirty=()=>{autoDirty=true};
     const hint=el("p",{class:"hint",text:"Bildene ligger bare i denne nettleseren. De synkes ikke og deles ikke. Ikke legg inn bilder av pasienter eller fra journalen."}),bildeHint=()=>{hint.hidden=!ed1.querySelector("img")&&!ed2.querySelector("img")};bildeHint();
     for(const e of [ed1,ed2])new MutationObserver(M=>{if(M.every(m=>m.attributeName==="src"||m.attributeName==="style"&&m.target.nodeName==="IMG"))return;markDirty();uhRecord(e);bildeHint()}).observe(e,{childList:true,subtree:true,characterData:true,attributes:true});
@@ -6226,6 +6226,7 @@ function ut(v,m){if(v.l===9)return lukk();
   const b=app.querySelector(UT)||(app.querySelector(".exrett")?knapper().find(b=>b.textContent==="Lagre og gå ut"):pil());if(b)return b.click();
   if(app.querySelector(".slutt")){saveSess();toast("Økten er lagret. Du kan fortsette fra forsiden.")}Q=null;keyH=null;gaaTil(m.l<2?m:{l:0,h:m.h})}
 addEventListener("popstate",e=>{const s=e.state;if(!s||!s.mov)return;const fram=s.i>i,v=naa(),m=s.v;i=s.i;her=m;far=s.far;
+  if(!window.GLOS)return; /* oppgavene er ikke hentet ennå, siden tegnes når de er her */
   if(!v)return gaaTil({l:0,h:m.h});
   if(fram){if(m.l<2&&v.l<2)gaaTil(m);const n=naa();if(n&&!lik(n,her))skriv(n);return}
   if(lik(v,m)||m.l>=2&&m.l>=v.l)return history.back(); /* duplikat, eller noe som er avsluttet */

@@ -1,4 +1,6 @@
 [
+{"d": null, "k": null, "p": "Tabellknappen gjorde ingenting i et helt tomt notat.", "e": "Nå virker den med en gang, også før du har skrevet noe.", "f": 0, "t": "2026-12-26 01:00"},
+{"d": null, "k": null, "p": "Svarte du med «Skriv selv», viste resultatsiden «undefined» i stedet for svaret ditt.", "e": "Nå står teksten du skrev, ved siden av det riktige svaret.", "f": 0, "t": "2026-12-26 01:00"},
 {"d": null, "k": null, "p": "Endret du det samme notatet på PC og mobil før de hadde fått med seg hverandre, forsvant teksten fra den ene.", "e": "Nå slås de to utgavene sammen. Den nyeste beholdes, og linjene som bare finnes i den andre, legges nederst.", "f": 0, "t": "2026-12-26 00:24"},
 {"d": null, "k": null, "p": "Når siden hadde ligget lenge i bakgrunnen, kunne nettleseren slutte å lagre notater og flashkort til siden ble lastet på nytt.", "e": "Siden kobler seg til lageret igjen av seg selv.", "f": 0, "t": "2026-12-26 00:24"},
 {"d": null, "k": null, "p": "«Repeter» kom ikke frem på «Oversikt» hvis siden sto åpen over natten.", "e": "«Oversikt» tegnes på nytt når det blir en ny dag.", "f": 0, "t": "2026-12-26 00:24"},
