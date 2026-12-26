@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
-(function(){var V='bb669bb2401c',rort=false;function B(){return window.BANKV||''}
+(function(){var V='ed9e8fb3a04c',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -6852,7 +6852,7 @@ window.DELEKORT={rad,knapp,status,side,godkjenn,_sjekk:sjekk,_deler:deler};
    Hun ser endringen med en gang. Andre ser den når den er ført inn i kilden ved neste oppdatering (valgt 26. des 2026).
    Med "rett": true i sync/fb_config.json (APEN) får andre den med en gang hun legger ut. Da må personvernteksten endres først. Settes inn av build_split.py før topp.js.
    Lagres i Firestore (sync.js, FBSYNC.rett): rettelser/kladd = alt hun har endret, rettelser/ut = kopien andre får. {j: JSON, at}
-   JSON = {nøkkel: {h: sjekksum av teksten som ble rettet, v: ny tekst, t: tidspunkt}}. Nøkler: "q|<id>|title", "q|<id>|stem", "q|<id>|fasit", "q|<id>|o|A" og "g|<ord>".
+   JSON = {nøkkel: {h: sjekksum av teksten som ble rettet, v: ny tekst, t: tidspunkt}}. Nøkler: "q|<id>|title", "q|<id>|stem", "q|<id>|fasit", "q|<id>|o|A", "g|<ord>" og "t|<fast tekst>".
    En rettelse brukes bare når teksten den gjelder, er uendret. Når rettelsen er ført inn i kilden (ovingsside/rettelser.py), faller den derfor bort av seg selv. */
 (function(){
 "use strict";
@@ -6862,11 +6862,33 @@ const les=k=>{try{return localStorage.getItem(k)}catch(e){return null}},skriv=(k
 const sum=s=>{let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return (h>>>0).toString(36)};
 
 /* ---------- tekstene ---------- */
-function finn(k){const [a,id,f,b]=k.split("|");
+function finn(k){if(k[0]==="t"){const p=k.slice(2);return {get:()=>T.has(p)?T.get(p):p,set:v=>{v===p?T.delete(p):T.set(p,v);tegnTekster()}}}
+  const [a,id,f,b]=k.split("|");
   if(a==="g")return {get:()=>GLOS[id],set:v=>{const f0=GLOS[id];GLOS[id]=v;nyForklaring(f0,v)}};
   const q=shared.get(id);if(!q)return null;
   if(f==="o"){const i=(q.options||[]).findIndex(o=>o.k===b);if(i<0)return null;return {get:()=>q.options[i].t,set:v=>{q.options[i].t=v;ny(id)}}}
   return {get:()=>q[f]||"",set:v=>{q[f]=v;if(f==="title"){const m=BANK.find(x=>x.id===id);if(m)m.title=v}ny(id)}}}
+/* Faste tekster: overskrifter, knapper og forklaringer. Nøkkelen er teksten slik den står i koden, med tallene byttet ut med {1}, {2} …, så «Øv på 15 oppgaver» og «Øv på 20 oppgaver» er samme tekst.
+   T = teksten i koden -> teksten som vises. TEKSTER kommer fra tekster.json (build_split.py) og gjelder for alle. Alt som tegnes på siden, går gjennom vis(). */
+const T=new Map(Object.entries(window.TEKSTER||{})),NODER=new WeakMap();
+const IKKE="script,style,textarea,select,svg,[contenteditable],.rt-dlg,.rt-linje,.rt-bar,.logo,.lk-rich,.lk-rtext,.stem,.opts,.fasit,.fk-f,.fk-b";
+/* tekster koden selv leser for å kjenne igjen en knapp (struktur.js) */
+const FAST=/^← (Forrige|Avslutt)|oppgavelisten|resultatoversikten|^Lukk$/;
+/* {f: foran, p: mønster, b: bak, n: tallene}. Pilene og mellomrommene i kantene er ikke en del av teksten. */
+function del(s){const m=/^(\s*(?:← )?)([^]*?)((?: →)?\s*)$/.exec(s),n=[];
+  const p=m[2].replace(/\d+/g,(x,i,h)=>i&&/[\p{L}\d]/u.test(h[i-1])?x:"{"+n.push(x)+"}");return {f:m[1],p,b:m[3],n}}
+const medTall=(v,n)=>v.replace(/\{(\d+)\}/g,(m,i)=>n[i-1]==null?m:n[i-1]);
+/* tilbake fra det hun skrev: tall som sto der fra før, følger fortsatt med når de endrer seg */
+function utenTall(v,n){const brukt=new Set();return v.replace(/\d+/g,(x,i,h)=>{if(i&&/[\p{L}\d]/u.test(h[i-1]))return x;let j=n.findIndex((y,k)=>y===x&&!brukt.has(k));if(j<0)j=n.indexOf(x);if(j<0)return x;brukt.add(j);return "{"+(j+1)+"}"})}
+/* en tekstnode, eller hjelpeteksten i et søkefelt */
+const les1=n=>n.nodeType===3?n.nodeValue:n.placeholder,raa=n=>{const m=NODER.get(n),v=les1(n);return m&&m.v===v?m.o:v};
+function vis(n){const e=n.nodeType===3?n.parentElement:n;if(!e||(n.nodeType===3?e.closest(IKKE):e.closest(".rt-dlg")))return;
+  const o=raa(n);if(!o||!/\p{L}{2}/u.test(o)||o.length>1500)return;const d=del(o),v=T.has(d.p)&&!FAST.test(o)?d.f+medTall(T.get(d.p),d.n)+d.b:o;
+  if(v!==les1(n)){NODER.set(n,{o,v});if(n.nodeType===3)n.nodeValue=v;else n.placeholder=v}}
+function visAlle(rot){if(rot.nodeType===3)return vis(rot);if(rot.nodeType!==1)return;const w=document.createTreeWalker(rot,NodeFilter.SHOW_TEXT),L=[];while(w.nextNode())L.push(w.currentNode);L.forEach(vis);
+  if(rot.matches("input[placeholder]"))vis(rot);rot.querySelectorAll("input[placeholder]").forEach(vis)}
+let foelger=false;
+function tegnTekster(){if(!foelger){if(!T.size)return;foelger=true;new MutationObserver(L=>{for(const m of L)m.type==="characterData"?vis(m.target):m.addedNodes.forEach(visAlle)}).observe(document.body,{childList:true,subtree:true,characterData:true})}visAlle(document.body)}
 const ny=id=>cache.delete(id);
 /* listene som alt er laget av ordboka */
 function nyForklaring(f0,v){if(window.OPPSLAG)for(const r of OPPSLAG.ordliste())if(r.f===f0)r.f=v;
@@ -6901,7 +6923,7 @@ const venter=()=>{if(!G.drift)return [];const K=G.kladd,U=G.ut;return [...new Se
 const inne=k=>!!G.kladd[k]&&original(k)===G.kladd[k].v;
 const nk=n=>n===1?"1 rettelse":`${n} rettelser`;
 /* flere felt i samme oppgave telles som én, og ord med samme forklaring likeså */
-const gruppe=k=>k[0]==="q"?k.split("|").slice(0,2).join("|"):"g|"+((G.kladd[k]||G.ut[k]||{}).v||k);
+const gruppe=k=>k[0]==="t"?k:k[0]==="q"?k.split("|").slice(0,2).join("|"):"g|"+((G.kladd[k]||G.ut[k]||{}).v||k);
 const grupper=L=>{const M=new Map();for(const k of L){const g=gruppe(k);M.has(g)?M.get(g).push(k):M.set(g,[k])}return [...M.values()]};
 
 /* ---------- formatert tekst ----------
@@ -6922,17 +6944,17 @@ function rik(tekst){const d=el("div",{class:"rt-felt rt-rik",contenteditable:"tr
 function enkel(tekst){const t=el("textarea",{class:"rt-felt",rows:"1"});t.value=tekst;const h=()=>{t.style.height="auto";t.style.height=t.scrollHeight+2+"px"};t.addEventListener("input",h);setTimeout(h);return {e:t,les:()=>t.value===tekst.replace(/\r/g,"")?tekst:t.value,h}}
 
 /* ---------- redigeringen ---------- */
-/* F = [[navn, nøkler, formatert?]] */
-function rediger(tittel,F,etter){
-  const felt=F.map(([navn,K,r],i)=>{const x=(r?rik:enkel)(finn(K[0]).get());x.e.id="rt"+i;x.e.setAttribute("aria-label",navn);return {navn,K,x}});
+/* F = [[navn, nøkler, formatert?, tallene i en fast tekst, kan være tom?]] */
+function rediger(tittel,F,etter,ekstra){
+  const felt=F.map(([navn,K,r,tall,tom],i)=>{const x=(r?rik:enkel)(tall?medTall(finn(K[0]).get(),tall):finn(K[0]).get());if(tall){const l=x.les,fra=l(),t0=finn(K[0]).get();x.les=()=>l()===fra?t0:utenTall(l().trim(),tall)}x.e.id="rt"+i;x.e.setAttribute("aria-label",navn);return {navn,K,x,tom}});
   const status=el("p",{class:"hint",role:"status"}),kl=el("button",{class:"primary",text:APEN?"Lagre og legg ut":"Lagre"}),k=el("button",{text:"Bare lagre",hidden:!APEN});
   const endret=()=>felt.filter(f=>f.x.les()!==finn(f.K[0]).get()),d=el("dialog",{class:"rt-dlg","aria-label":tittel},
     el("div",{class:"rt-hode"},el("h2",{text:tittel}),el("button",{class:"ghost","aria-label":"Lukk",onclick:()=>lukk(),text:"✕"})),
-    el("div",{class:"rt-kropp"},felt.map(f=>el("div",{},el("label",{class:"f",for:f.x.e.id,text:f.navn}),f.x.e))),
+    el("div",{class:"rt-kropp"},felt.map(f=>el("div",{},el("label",{class:"f",for:f.x.e.id,text:f.navn}),f.x.e)),ekstra?ekstra(()=>lukk()):""),
     el("div",{class:"rt-bunn"},status,el("div",{class:"rt-kn"},k,kl)));
   let sikker=false;const lukk=()=>{if(endret().length&&!sikker){sikker=true;status.textContent="Du har endringer som ikke er lagret. Trykk ✕ en gang til for å forkaste dem.";return}d.close()};
   d.addEventListener("cancel",e=>{e.preventDefault();lukk()});d.addEventListener("close",()=>d.remove());d.addEventListener("input",()=>{sikker=false;status.textContent=""});
-  const kjor=ut=>async()=>{const E=endret();if(E.some(f=>!f.x.les().trim())){status.textContent="En tekst kan ikke være tom.";return}
+  const kjor=ut=>async()=>{const E=endret();if(E.some(f=>!f.tom&&!f.x.les().trim())){status.textContent="En tekst kan ikke være tom.";return}
     if(!E.length&&(!ut||!APEN))return d.close();kl.disabled=k.disabled=true;status.textContent="Lagrer …";
     try{const t=Date.now();if(E.length){const N=E.map(f=>[f.K,f.x.les()]);await lagre(R=>{for(const [K,v] of N)for(const n of K){const o=original(n);if(v===o)delete R[n];else R[n]={h:sum(o),v,t}}})}
       if(ut)await leggUt();sikker=true;d.close();toast(ut?APEN?"Lagt ut for alle ✓":"Lagret ✓ Andre ser det etter neste oppdatering":"Lagret. Bare du ser det til du legger det ut.");etter()}
@@ -6943,6 +6965,36 @@ function oppgave(id,etter){const q=shared.get(id),n=f=>["q|"+id+"|"+f];
   rediger("Rediger oppgaven",[["Tittel",n("title")],["Oppgavetekst",n("stem")],...(q.options||[]).map(o=>["Svar "+o.k+(o.k===q.correct?" (riktig)":""),n("o|"+o.k)]),["Fasit og forklaring",n("fasit"),true]],etter)}
 /* ord med samme forklaring rettes sammen */
 function ord(f,etter){const K=Object.keys(GLOS).filter(k=>GLOS[k]===f&&!k.includes("|"));if(K.length)rediger("Rediger «"+K[0]+"»",[["Forklaring",K.map(k=>"g|"+k)]],etter)}
+
+/* ---------- faste tekster ----------
+   Etter «Rediger tekstene på siden» åpner et trykk på en tekst den for redigering. Knappene virker som vanlig igjen etter «Ferdig». */
+let KODE=null;
+/* bare tekst som står i koden, kan endres her. Forelesninger, oppgaver og egne notater kommer andre steder fra. */
+const iKoden=p=>{if(!KODE)KODE=[...document.scripts].filter(s=>!s.src).map(s=>s.textContent).join("\n").replace(/&nbsp;|\\u00a0/g,"\u00a0").replace(/\\(["'`])/g,"$1");
+  /* setninger kan være satt sammen av flere biter */
+  return p.split(/\{\d+\}|[.,:;·()]/).map(x=>x.trim()).filter(x=>/\p{L}{2}/u.test(x)).every(x=>KODE.includes(x))};
+const treff=(n,x,y)=>{const r=document.createRange();r.selectNodeContents(n);return [...r.getClientRects()].some(q=>x>=q.left-6&&x<=q.right+6&&y>=q.top-6&&y<=q.bottom+6)};
+const tekstnoder=rot=>{const w=document.createTreeWalker(rot,NodeFilter.SHOW_TEXT),L=[];while(w.nextNode()){const n=w.currentNode,e=n.parentElement;if(/\p{L}{2}/u.test(n.nodeValue)&&e.getClientRects().length&&getComputedStyle(e).visibility!=="hidden")L.push(n)}return L};
+let gaar=false;
+function trykk(e){if(!document.body.classList.contains("rt-paa")||gaar)return;const m=e.target;if(!(m instanceof Element)||m.closest(".rt-dlg,.rt-bar"))return;
+  const stopp=()=>{e.preventDefault();e.stopImmediatePropagation()};if(m.closest(".rt-linje"))return;
+  const kn=m.closest("button,a,summary,label,[role=button],input"),dlg=[...document.querySelectorAll("dialog[open],[aria-modal=true]")].pop(),rot=dlg||document.body;
+  let L=[],b=m;
+  if(m.matches("input[placeholder]")){if(!m.value)L=[m]}
+  else{const alle=tekstnoder(rot);let t=alle.filter(n=>treff(n,e.clientX,e.clientY));if(!t.length)t=alle.filter(n=>n.parentElement===m);if(!t.length&&kn)t=alle.filter(n=>kn.contains(n)).slice(0,1);
+    if(t.length){b=t[t.length-1].parentElement;while(/^(inline|contents)$/.test(getComputedStyle(b).display)&&b!==rot&&!b.matches("button,a.btn"))b=b.parentElement;const i=alle.filter(n=>b.contains(n));L=i.length<=8?i:t}}
+  if(!L.length){if(kn&&!m.closest("input"))return;/* knapper uten tekst virker som vanlig */stopp();return}
+  stopp();const sett=new Set(),F=[];
+  for(const n of L){const o=raa(n),d=del(o),p=n.nodeType===3?n.parentElement:n;if(sett.has(d.p)||(n.nodeType===3&&p.closest(IKKE))||FAST.test(o)||!iKoden(d.p))continue;sett.add(d.p);
+    F.push([d,!p.closest("button,a,summary,label,input,h1,h2,h3")])}
+  const videre=kn&&!kn.disabled&&!kn.matches("input")?lukk=>el("button",{class:"link rt-videre",text:"Trykk på knappen i stedet",onclick:()=>{lukk();if(document.querySelector(".rt-dlg[open]"))return;gaar=true;try{kn.click()}finally{gaar=false}}}):null;
+  if(!F.length){if(videre&&!FAST.test(raa(L[0]))){gaar=true;try{kn.click()}finally{gaar=false}return}
+    return toast(FAST.test(raa(L[0]))?"Denne teksten er låst fordi siden bruker den selv.":m.closest(".stem,.opts,.fasit,dd")?"Bruk «Rediger» ved siden av denne teksten.":"Dette er innhold, ikke fast tekst, og kan ikke endres her.")}
+  rediger("Rediger teksten",F.map(([d,tom],i)=>[F.length>1?"Tekst "+(i+1):"Tekst",["t|"+d.p],false,d.n,tom]),()=>{const A=app.querySelector(".rt-linje");if(A)linje(app)},
+    lukk=>el("div",{class:"rt-om"},el("p",{class:"hint",text:"Står den samme teksten flere steder på siden, endres den alle stedene."+(F.some(f=>f[0].n.length)?" Tall som siden regner ut, oppdateres fortsatt av seg selv.":"")+(F.some(f=>f[1])?" Tøm feltet for å fjerne teksten.":"")}),videre?videre(lukk):""))}
+addEventListener("click",trykk,true);
+function tekstmodus(paa){document.body.classList.toggle("rt-paa",paa);const g=document.querySelector(".rt-bar");if(g)g.remove();if(app.querySelector(".rt-linje"))linje(app);
+  if(paa)document.body.append(el("div",{class:"rt-bar",role:"region","aria-label":"Redigering av tekster"},el("span",{text:"Trykk på teksten du vil endre"}),el("button",{class:"primary",text:"Ferdig",onclick:()=>tekstmodus(false)})))}
 
 /* ---------- knappene på siden ---------- */
 function knappISett(){const m=G.drift?app.querySelector(".card>.meta"):null;if(!m||m.querySelector(".rt-kn1")||typeof Q==="undefined"||!Q||!Q.list||!app.querySelector(".qnav"))return;const x=Q.list[Q.i];if(!x)return;
@@ -6955,20 +7007,23 @@ const _topp=pageTop;pageTop=function(A,bare){const r=_topp.apply(this,arguments)
 function linje(A){const gml=A.querySelector(".rt-linje");if(gml)gml.remove();const T=A.querySelector(".toprow");if(!T)return;
   if(!G.drift){if(location.hash!=="#drift")return;const inn=window.FBSYNC&&FBSYNC.on();T.after(el("section",{class:"card rt-linje","aria-label":"Rettelser"},el("span",{text:G.nei||(inn?"Slår på redigering …":"Logg inn for å slå på redigering.")})));return}const n=grupper(venter()).length,alle=grupper(Object.keys(G.kladd).filter(k=>!inne(k))).length;
   const ut=el("button",{class:"primary",text:APEN?"Legg ut":"Send inn",onclick:async()=>{ut.disabled=true;try{await leggUt();toast(APEN?"Lagt ut for alle ✓":"Sendt inn ✓");linje(A)}catch(e){console.warn("rettelser",e);ut.disabled=false;toast("Fikk ikke lagt ut. Prøv igjen.")}}});
-  T.after(el("section",{class:"card rt-linje","aria-label":"Rettelser"},el("span",{text:n?`${nk(n)} er ikke ${APEN?"lagt ut":"sendt inn"}.`:alle?APEN?`${nk(alle)} er lagt ut.`:`${nk(alle)} kommer med i neste oppdatering.`:"Redigering er på. Trykk «Rediger» i en oppgave eller i ordboka."}),alle||n?el("button",{class:"link",onclick:()=>liste(A),text:"Se dem"}):"",n?ut:""))}
+  T.after(el("section",{class:"card rt-linje","aria-label":"Rettelser"},el("span",{text:n?`${nk(n)} er ikke ${APEN?"lagt ut":"sendt inn"}.`:alle?APEN?`${nk(alle)} er lagt ut.`:`${nk(alle)} kommer med i neste oppdatering.`:"Redigering er på. Oppgaver og ordboka har egne «Rediger»-knapper."}),document.body.classList.contains("rt-paa")?"":el("button",{class:"link rt-tekster",onclick:()=>tekstmodus(true),text:"Rediger tekstene på siden"}),alle||n?el("button",{class:"link",onclick:()=>liste(A),text:"Se dem"}):"",n?ut:""))}
 function liste(A){const inn=el("div",{class:"rt-kropp"}),d=el("dialog",{class:"rt-dlg","aria-label":"Rettelser"},el("div",{class:"rt-hode"},el("h2",{text:"Rettelser"}),el("button",{class:"ghost","aria-label":"Lukk",onclick:()=>d.close(),text:"✕"})),inn);
-  const ren=s=>s.replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim(),kort=s=>s.length>260?s.slice(0,260)+" …":s,FN={title:"Tittel",stem:"Oppgavetekst",fasit:"Fasit",o:"Svar "};
+  const ren0=s=>s.replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim(),kort=s=>s.length>260?s.slice(0,260)+" …":s,FN={title:"Tittel",stem:"Oppgavetekst",fasit:"Fasit",o:"Svar "};
   const tegn=()=>{const V=new Set(venter()),L=grupper([...new Set([...Object.keys(G.kladd),...V])].filter(k=>APEN||!inne(k))).sort((a,b)=>((G.kladd[b[0]]||{}).t||0)-((G.kladd[a[0]]||{}).t||0));
     inn.replaceChildren(...(L.length?L.map(K=>{const p=K[0].split("|"),q=p[0]==="q"&&shared.get(p[1]),borte=K.every(k=>!G.kladd[k]),b=el("button",{class:"link",text:"Angre"});
       b.onclick=async()=>{b.disabled=true;try{await lagre(R=>K.forEach(k=>delete R[k]));if(!APEN)await leggUt();tegn();linje(A)}catch(e){console.warn("rettelser",e);b.disabled=false;toast("Fikk ikke lagret. Prøv igjen.")}};
-      return el("section",{class:"rt-rad"},el("div",{class:"rt-hode"},el("b",{text:p[0]==="g"?K.map(k=>k.slice(2)).join(" / "):q?q.title:"Oppgave i det andre emnet"}),el("span",{class:"hint",text:borte?"Angret, ikke lagt ut":K.some(k=>V.has(k))?APEN?"Ikke lagt ut":"Ikke sendt inn":APEN?"Lagt ut":"Kommer i neste oppdatering"}),borte?"":b),
-        borte?"":K.slice(0,p[0]==="g"?1:9).map(k=>{const f=k.split("|"),o=original(k),r=G.kladd[k];if(!r)return "";return el("div",{class:"rt-for"},p[0]==="q"?el("span",{class:"hint",text:FN[f[2]]+(f[3]||"")}):"",o==null?"":gjelder(k,r)?[el("p",{class:"rt-gml",text:kort(ren(o))}),el("p",{text:kort(ren(r.v))})]:o===r.v?el("p",{class:"hint",text:"Rettelsen er ført inn i siden for godt."}):el("p",{class:"hint",text:"Teksten på siden er endret etter at du rettet den, så rettelsen brukes ikke lenger."}))}))}):[el("p",{class:"hint",text:"Du har ingen rettelser."})]))};
+      return el("section",{class:"rt-rad"},el("div",{class:"rt-hode"},el("b",{text:p[0]==="t"?"Tekst på siden":p[0]==="g"?K.map(k=>k.slice(2)).join(" / "):q?q.title:"Oppgave i det andre emnet"}),el("span",{class:"hint",text:borte?"Angret, ikke lagt ut":K.some(k=>V.has(k))?APEN?"Ikke lagt ut":"Ikke sendt inn":APEN?"Lagt ut":"Kommer i neste oppdatering"}),borte?"":b),
+        borte?"":K.slice(0,p[0]==="g"?1:9).map(k=>{const f=k.split("|"),o=original(k),r=G.kladd[k],ren=s=>f[0]==="t"?s.replace(/\{\d+\}/g,"…")||"(fjernet)":ren0(s);if(!r)return "";return el("div",{class:"rt-for"},p[0]==="q"?el("span",{class:"hint",text:FN[f[2]]+(f[3]||"")}):"",o==null?"":gjelder(k,r)?[el("p",{class:"rt-gml",text:kort(ren(o))}),el("p",{text:kort(ren(r.v))})]:o===r.v?el("p",{class:"hint",text:"Rettelsen er ført inn i siden for godt."}):el("p",{class:"hint",text:"Teksten på siden er endret etter at du rettet den, så rettelsen brukes ikke lenger."}))}))}):[el("p",{class:"hint",text:"Du har ingen rettelser."})]))};
   tegn();d.addEventListener("close",()=>d.remove());document.body.append(d);d.showModal()}
 if(window.FBSYNC){const _t=FBSYNC.on;setInterval(()=>{if(!G.drift&&_t())drift()},1500);addEventListener("hashchange",()=>{G.nei="";if(app.querySelector(".navtabs"))linje(app);drift()})}
 
 document.head.append(el("style",{text:`
 .rt-kn1{min-height:0;padding:2px 6px;font-size:.88rem;margin-left:auto}.fasit>.rt-kn1{display:block;margin:8px 0 0}dd .rt-kn1{margin:0 0 0 6px}
 .rt-linje{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0 0 12px;padding:8px 14px;width:fit-content;max-width:100%;box-sizing:border-box}.rt-linje button{min-height:36px}
+.rt-bar{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box;padding:8px 8px 8px 18px;border-radius:999px;background:var(--ink);color:#fff;font-weight:600;box-shadow:0 6px 24px rgb(30 20 60 / .3)}.rt-bar button{min-height:38px}
+.rt-paa{cursor:text}.rt-paa main :disabled,.rt-paa main [inert]{pointer-events:none}@media (hover:hover){.rt-paa main :is(h1,h2,h3,h4,p,li,a,button,span,b,summary,label,th,td,div):hover:not(:has(:hover)){outline:1.5px dashed #7c4dff;outline-offset:2px;cursor:text}}
+.rt-om{margin-top:10px}.rt-om p{margin:0 0 6px}.rt-dlg .rt-videre{padding-left:0}
 .rt-dlg{width:min(760px,calc(100vw - 20px));max-height:calc(100dvh - 24px);box-sizing:border-box;padding:0;border:0;border-radius:18px;background:var(--card,#fff);color:var(--ink)}.rt-dlg[open]{display:flex;flex-direction:column}.rt-dlg::backdrop{background:rgb(30 20 60 / .45)}
 .rt-hode{display:flex;align-items:center;gap:10px}.rt-dlg>.rt-hode{padding:12px 12px 8px 18px}.rt-hode h2,.rt-hode b{flex:1;min-width:0;margin:0}.rt-hode h2{font-size:1.15rem}
 .rt-kropp{flex:1;min-height:0;overflow:auto;padding:0 18px 12px}.rt-kropp label.f{margin:12px 0 4px}
@@ -6976,9 +7031,11 @@ document.head.append(el("style",{text:`
 .rt-rik{white-space:pre-wrap;overflow-wrap:anywhere}.rt-rik ul{margin:2px 0;padding-left:22px;white-space:normal}.rt-rik rt-part,.rt-rik rt-details,.rt-rik rt-more,.rt-rik rt-ans,.rt-rik rt-sh{display:block}.rt-rik rt-part+rt-part{margin-top:14px}.rt-rik rt-ans,.rt-rik rt-more{margin-top:6px;padding-left:10px;border-left:2px solid #c9bbf3}.rt-rik rt-summary{display:block;margin-top:8px;font-weight:600}.rt-rik rt-fq{font-weight:700}.rt-rik rt-pt{margin-right:6px;padding:0 6px;border-radius:6px;background:#efe9ff;font-size:.88em}
 .rt-bunn{padding:10px 18px 14px;border-top:1px solid var(--line)}.rt-bunn p{margin:0 0 8px}.rt-bunn p:empty{display:none}.rt-kn{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
 .rt-rad{padding:10px 0;border-top:1px solid var(--line)}.rt-rad:first-child{border-top:0}.rt-for p{margin:2px 0}.rt-gml{color:var(--muted);text-decoration:line-through}
+@media (max-width:700px){body:has(.navtabs) .rt-bar{bottom:calc(76px + var(--sb,0px))}}
 @media (max-width:560px){.rt-kn button{flex:1}.rt-felt.rt-felt{font-size:16px}}
 `}));
-window.RETT={start,ord:(f,etter)=>blyant(()=>ord(f,etter)),_:{G,sum,tilHtml,tilTekst,venter}};
+if(T.size)tegnTekster();
+window.RETT={start,ord:(f,etter)=>blyant(()=>ord(f,etter)),_:{G,sum,tilHtml,tilTekst,venter,T,del,utenTall,iKoden}};
 })();
 
 </script>
