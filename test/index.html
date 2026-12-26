@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
-(function(){var V='13f353cb98a1',rort=false;function B(){return window.BANKV||''}
+(function(){var V='8a68fe9d09ac',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -2114,7 +2114,7 @@ function card(it,compact){
   const c=checked(it),ps=it.q.length?pstats(it.q):null,ex=it.k==="Eksamen";
   const tags=el("div",{class:"lk-tags"});
   const ant=n=>n===1?"1 oppgave":`${n} oppgaver`,ov=(n,d,f)=>el("button",{class:"link lk-antall",title:`Øv på oppgavene fra «${d}»`,"aria-label":`Øv på ${ant(n)} fra «${d}»`,onclick:f,text:ant(n)});
-  /* store kort har alt «Øv på dette (N)» til høyre. Der trengs knappene bare når timen er delt i flere deler. */
+  /* store kort har alt «N oppgaver» til høyre. Der trengs knappene bare når timen er delt i flere deler. */
   if(compact){if(it.q.length)tags.append(ov(it.q.length,it.t,()=>practise(it)))}
   else if(it.ds.length>1)it.ds.forEach(d=>{const n=BANK.filter(b=>b.d===d).length;if(n)tags.append(el("span",{class:"lk-timedel"},el("span",{text:d}),ov(n,d,()=>practiseD(d))))});
   tags.append(el("span",{class:"lk-tag",text:it.tema}));
@@ -2122,7 +2122,7 @@ function card(it,compact){
   if(!compact&&!it.q.length&&it.count)tags.append(el("span",{class:"lk-tag",title:"Oppgaver lages når lysbilder eller notater fra timen er tilgjengelige",text:"Oppgaver kommer"}));
   const unc=uncertain(it)&&ST.mg?el("span",{class:"lk-unc",title:"TP sier ikke hvilke M-grupper dette gjelder",text:"Sjekk om dette gjelder deg"}):null;
   const right=compact?null:el("div",{class:"lk-right"},
-    it.q.length?el("button",{class:"primary lk-ov",onclick:()=>practise(it),text:`Øv på dette (${it.q.length})`}):null,
+    it.q.length?ov(it.q.length,it.t,()=>practise(it)):null,
     ex?null:el("button",{class:"small",onclick:()=>LEKW.open(it),text:hasNote(it)?"✎ Notater":"Notater"}),
     null);
   const meta=[it.st,it.rom].filter(Boolean).join(" · ");
@@ -3528,7 +3528,7 @@ document.head.append(el("style",{text:`
 .lk-unc{display:inline-block;font-size:.74rem;color:#7a4f00;margin-top:3px}.lk-unc::before{content:"ⓘ ";}
 .lk-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:0 0 auto}
 .lk-right .small{min-height:32px;font-size:.82rem;padding:0 10px;border-radius:9px}.lk-right .small.on{background:#f3f1f8}
-.lk-ov{min-height:34px!important;font-size:.84rem;padding:0 12px}
+.lk-right .lk-antall{font-size:.92rem}
 .lk-hide{font-size:.76rem;min-height:26px;color:var(--muted)!important;padding:0}
 .lk-note{border:1px solid var(--line);border-top:none;border-radius:0 0 12px 12px;padding:12px 14px 12px 52px;background:#fff;margin-bottom:8px;font-size:.92rem}
 .lk-nh{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}.lk-nsrc{font-size:.75rem;color:var(--muted)}
