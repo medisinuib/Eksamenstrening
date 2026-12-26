@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
-(function(){var V='ea6b36bbc4b8',rort=false;function B(){return window.BANKV||''}
+(function(){var V='8b6fa8919b7c',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -1613,7 +1613,7 @@ function moveUI(){
 </script>
 <div id="footbox" style="text-align:left;font-size:12px;color:#6b6b80;padding:24px 14px 8px;width:100%;box-sizing:border-box"><span id="disclfoot">Laget av en medstudent, ikke offisielt fra UiB. Oppgaver og forklaringer er laget med hjelp av KI og kan inneholde feil.</span><span id="sistoppd"></span></div><style>body{padding-bottom:0!important;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}#app{flex:1 0 auto}#footbox{margin-top:auto}#disclfoot:has(+#sistoppd:not(:empty))::after{content:" ·"}#sistoppd{position:static!important;display:inline!important;padding:0!important}#sistoppd:not(:empty){margin-left:4px}</style>
 <script>
-window.BILDEBANKV="86707bce56";
+window.BILDEBANKV="f0c1b195c1";
 /* Bilder på egne flashkort. Settes inn av build_split.py før prog6.js (MED5 og MED6).
    Bildene velges fra bildebanken. Man kan ikke laste opp egne. Banken ligger i bildebank.json (lages av bildebank/lag.py):
      [{id:"bb-…",f:bildefil,m:liten utgave,w,h,n:navn,g:type,o:ord det kan søkes på,b:beskrivelse,k:kilde,l:lenke,li:lisens,ll:lenke til lisensen,ph:papirhastighet i mm/s på EKG,ut:1 hvis bildet er tatt ut}]
@@ -1657,9 +1657,9 @@ function kilde(id,vis){const W=el("div",{class:"bi-kilde"});if(fraBank(id))bank(
 const hast=x=>x.ph?x.ph+" mm/s":"";
 function fart(id){const W=el("div",{class:"bi-fart"});if(fraBank(id))bank().then(B=>{const x=B&&B.get(id);if(x&&!x.ut)W.textContent=hast(x)});return W}
 const enkel=t=>t.toLowerCase().normalize("NFC").replace(/[éèê]/g,"e").replace(/ö/g,"ø").replace(/ä/g,"æ").replace(/[^a-z0-9æøå]+/g," ").trim();
-/* Alle ordene må finnes. Hele ord i navnet kommer først, så søkeordene, så treff inne i ord. */
+/* Alle ordene må finnes. Navnet teller mest, så søkeordene, så det man ser på bildet, og minst «Les mer» og treff inne i ord. */
 function finn(L,q){const Q=enkel(q).split(" ").filter(Boolean);if(!Q.length)return L;
-  return L.map(x=>{const n=" "+enkel(x.n)+" ",o=" "+enkel(x.o+" "+x.g+" "+x.b+" "+(x.e||"")+" "+hast(x))+" ";let p=0;for(const w of Q){const v=n.includes(" "+w+" ")?10:n.includes(" "+w)?8:o.includes(" "+w+" ")?6:o.includes(" "+w)?4:w.length<3?0:n.includes(w)?2:o.includes(w)?1:0;if(!v)return null;p+=v}return [p,x]}).filter(Boolean).sort((a,b)=>b[0]-a[0]).map(x=>x[1])}
+  return L.map(x=>{const F=[[x.n,10,8,3],[x.o+" "+x.g+" "+hast(x),7,6,2],[x.b,5,4,1],[x.e||"",2,2,1]].map(([t,...v])=>[" "+enkel(t)+" ",...v]);let p=0;for(const w of Q){const v=Math.max(...F.map(([t,hel,start,inni])=>t.includes(" "+w+" ")?hel:t.includes(" "+w)?start:w.length>2&&t.includes(w)?inni:0));if(!v)return null;p+=v}return [p,x]}).filter(Boolean).sort((a,b)=>b[0]-a[0]).map(x=>x[1])}
 /* vinduet der man velger. ferdig(id) kalles når et bilde er valgt. */
 async function velg(ferdig){const sok=el("input",{type:"search",class:"bb-sok",placeholder:"Søk på norsk eller latin","aria-label":"Søk i bildebanken",autocomplete:"off"}),type=el("select",{"aria-label":"Type bilde"}),ant=el("p",{class:"hint",role:"status",text:"Henter bildene …"}),G=el("div",{class:"bb-liste"}),onske=el("p",{class:"bb-onske"});
   const d=el("dialog",{class:"bb-dlg","aria-label":"Velg bilde fra bildebanken"},el("div",{class:"bi-kh"},el("h2",{text:"Bildebanken"}),el("button",{class:"ghost","aria-label":"Lukk",onclick:()=>d.close(),text:"✕"})),el("div",{class:"bb-felt"},sok,type),ant,G,onske);
@@ -4610,7 +4610,7 @@ document.head.append(el("style",{text:`
 .fk-list{display:grid;margin:10px 0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
 .fk-li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:4px 16px;padding:10px 14px;text-align:left;border:none;border-radius:0;min-height:0;background:none;white-space:pre-line;overflow-wrap:anywhere;align-items:start}.fk-li+.fk-li{border-top:1px solid var(--line)}.fk-ord,.fk-eg{grid-template-columns:minmax(0,1fr) minmax(0,2fr) 104px}.fk-ord .fk-kan{justify-self:end;padding:0;min-height:0;opacity:0}.fk-ord:hover .fk-kan,.fk-ord .fk-kan:focus-visible,.fk-ord.av .fk-kan{opacity:1}.fk-ord.av>b,.fk-ord.av>span{opacity:.45}
 .fk-img{margin:14px auto 0!important;max-height:min(38vh,340px)!important;max-width:100%!important}.fk-img.alene{margin-top:0!important}.fk-card.to-bi .fk-img{max-height:min(27vh,250px)!important}.fk-card:has(.fk-img){padding-bottom:22px}
-.fk-bv{margin:4px 0 0}.fk-bv .link{padding:4px 0;font-size:.9rem}.fk-bv1{display:flex;align-items:center;gap:14px}.fk-form .fk-img{margin:4px 0!important;max-width:200px!important;max-height:130px!important}.fk-bv1{flex-wrap:wrap;gap:4px 14px}.fk-bv1 .link{display:block;white-space:nowrap}.fk-form .bi-kilde{margin:2px 0 6px}.fk-form .bi-fart{text-align:left;margin:2px 0 0}.fk-card .bi-kilde{margin:14px auto 0;text-align:center}
+.fk-bv{margin:4px 0 0}.fk-bv .link{padding:4px 0;font-size:.9rem}.fk-bv1{display:flex;align-items:center;gap:14px}.fk-form .fk-img{margin:4px 0!important;max-width:200px!important;max-height:130px!important}.fk-bv1{flex-wrap:wrap;gap:4px 14px}.fk-bv1 .link{display:block;white-space:nowrap}.fk-form .bi-kilde{margin:2px 0 6px}.fk-form .bi-fart{text-align:left;margin:2px 0 0}.fk-card .bi-kilde{margin:14px auto 0;text-align:left}
 button.fk-li:hover{background:#f8f7fb}.fk-list>p{padding:10px 14px;margin:0}
 .fk-inp{width:100%;min-height:42px;font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:inherit}.fk-form textarea.fk-inp{min-height:64px;background:var(--bg)}
 .fk-form label.f:first-child{margin-top:0}.fk-mer{flex-basis:100%}.fk-mer summary,.fk-lim summary,.fk-tab summary{cursor:pointer;padding:8px 0;color:var(--muted);font-weight:600}.fk-mer .card>button{margin-top:14px}.fk-mer .row{flex-wrap:nowrap}.fk-mer .row button{flex:none}
@@ -4625,7 +4625,7 @@ button.fk-li:hover{background:#f8f7fb}.fk-list>p{padding:10px 14px;margin:0}
 .fk-x{position:relative;height:0}.fk-x span{position:absolute;top:6px;transform:translateX(-50%);font-size:11px;color:var(--muted);white-space:nowrap}
 .fk-tab table{width:100%;margin-top:6px}
 @media (max-width:560px){.fk-li{grid-template-columns:1fr}.fk-ord,.fk-eg{grid-template-columns:1fr auto}.fk-ord>span,.fk-eg>span{grid-column:1/-1;grid-row:2}.fk-ord .fk-kan{padding:4px 0}.fk-go{padding-right:154px}.fk-egen .fk-go{padding:10px 76px 46px 14px}.fk-valg{left:14px;right:auto;top:auto;bottom:2px;transform:none;gap:18px}.fk-valg .fk-se{padding-left:0;padding-right:0}.fk-card{min-height:260px;padding:44px 18px 50px}.fk-f{font-size:1.4rem}.navtabs{display:flex}.navtabs button{flex:1 1 auto;min-width:0;padding:0 6px;font-size:.92rem}}
-@media (max-width:640px){.fk-okt{padding-bottom:70px}}
+@media (max-width:640px){.fk-okt{padding-bottom:70px}.fk-card:has(.bi-tekst)~.fk-act{position:sticky;bottom:calc(8px + var(--sb,0px));z-index:3}}
 `}));
 
 window.FLASH={fraOppgaver,harOrd:t=>kilde("t:"+t)().length>0,start(src,navn){start(navn,kilde(src));top()},repeat(){start("Repetisjon",kilde("due"));top()},per:()=>per,render,clear,load,today,history,parseText,exportText,kopi,hentKopi,bilder,
