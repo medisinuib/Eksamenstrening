@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
-(function(){var V='dbc6149b1771',rort=false;function B(){return window.BANKV||''}
+(function(){var V='736c111ad1f4',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -60,6 +60,7 @@ h2{font-size:1.05rem;margin:1.4em 0 .5em}
 button{font:inherit;cursor:pointer;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 16px}
 button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 button.primary{background:linear-gradient(135deg,#7c4dff,#a855f7);border-color:transparent;box-shadow:0 4px 14px rgb(124 77 255 / .3);color:#fff;font-weight:600}
+.sliktest h4{margin:12px 0 2px;font-size:1rem}.sliktest ol{margin:4px 0 6px;padding-left:22px}.sliktest li{margin:3px 0}.sliktest p{margin:4px 0 8px}
 button.primary:disabled{opacity:1;background:#ddd0ff;color:#4a3a80;box-shadow:none;cursor:not-allowed}
 button.ghost{background:transparent}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -929,13 +930,22 @@ function glossify(root){
   document.addEventListener("focusout",e=>{if(e.target.classList&&(e.target.classList.contains("gl")||e.target.classList.contains("tipx")))hide()});
   window.addEventListener("scroll",hide,{passive:true});
 })();
+/* «Slik gjør du testen» under forklaringen. TESTER = fremgangsmåten til hver undersøkelse, TESTOPPG = hvilke tester en oppgave skal vise. */
+const TESTER={
+  pivot:{navn:"Pivot shift",steg:["Pasienten ligger på ryggen med strakt kne og slapper av i beinet.","Vri leggen innover med den ene hånden. Press utsiden av kneet innover med den andre (valgus).","Hold presset og bøy kneet langsomt."],pos:"Leggbeinet hopper på plass ved omtrent 20–40 graders bøyning, ofte med en «klunk».",video:"https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/ortopaedi/undersoegelser/test-for-korsbaandskade-i-knaeet/"},
+  lachman:{navn:"Lachmans test",steg:["Pasienten ligger på ryggen med kneet bøyd 15–20 grader og slapper av i beinet.","Hold fast låret rett over kneet med den ene hånden, og ta rundt leggen rett under kneet med den andre.","Trekk leggen raskt og kraftig fram."],pos:"Leggen glir lenger fram enn på den friske siden, og det kommer ikke et tydelig stopp.",video:"https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/ortopaedi/undersoegelser/test-for-korsbaandskade-i-knaeet/"}};
+const TESTOPPG={"m6-orto-6319f6e4fd":["pivot","lachman"]};
+function slikTest(q){const L=(TESTOPPG[q.id]||[]).map(k=>TESTER[k]);if(!L.length)return null;
+  return el("details",{class:"figtog sliktest"},el("summary",{text:L.length>1?"Slik gjør du testene":"Slik gjør du testen"}),L.map(t=>el("div",{},el("h4",{text:t.navn}),el("ol",{},t.steg.map(x=>el("li",{text:x}))),el("p",{},el("b",{text:"Positiv test: "}),t.pos))),
+    [...new Set(L.map(t=>t.video))].map(u=>el("p",{},el("a",{href:u,target:"_blank",rel:"noopener",text:"Se video av "+(L.length>1?"testene":"testen")+" (Lægehåndbogen, dansk)"}))))}
 function fasitBox(q){
   {const t=document.querySelector(".qtitle");if(t)t.textContent=q.title}
   const b=el("div",{class:"fasit"},el("h3",{text:q.offisiell?"Fasit":"Fasit (laget av Claude)"}));
   if(q.fasitKilde)b.append(el("p",{class:"hint",style:"margin:0 0 8px"},q.offisiell?el("b",{text:q.fasitKilde}):el("span",{text:q.fasitKilde})));
   b.append(glossify(paras(markQ(q)||"Fant ingen fasit på denne oppgaven.")));
+  const ut=slikTest(q);if(ut)b.append(ut);
   const figs=(q.fimg||[]).map(f=>el("figure",{class:"fimg"},el("a",{href:f.src,target:"_blank",rel:"noopener"},el("img",{src:f.src,loading:"lazy",alt:"Figur av hormonaksen"})),f.cap?(()=>{const c=el("figcaption");c.innerHTML=f.cap;return glossify(c)})():null));
-  if(figs.length){const ds=b.querySelectorAll("details");const d=ds.length?ds[ds.length-1]:null;if(d)d.append(...figs);else{const t=el("details",{class:"figtog"},el("summary",{text:"Figur: hormonaksen"}));t.append(...figs);b.append(t)}}
+  if(figs.length){const ds=b.querySelectorAll("details:not(.sliktest)");const d=ds.length?ds[ds.length-1]:null;if(d)d.append(...figs);else{const t=el("details",{class:"figtog"},el("summary",{text:"Figur: hormonaksen"}));t.append(...figs);b.append(t)}}
   const kl=kompLinks(q.tema);if(kl)b.append(kl);
   return b;
 }
