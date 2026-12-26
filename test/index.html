@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
-(function(){var V='736c111ad1f4',rort=false;function B(){return window.BANKV||''}
+(function(){var V='13f353cb98a1',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -5092,10 +5092,10 @@ async function lesedager(){const S=new Set(RK().dager||[]);for(const v of Object
   return [...S].sort().slice(-600)}
 const MAAL=[5,10,20,40,60,80,100];
 async function rekke(){const v=RK(),D=await lesedager(),T=iDagNr(),R=regnRekke(D,T),S=new Set(D.map(nr)),man=T-(T+3)%7;v.dager=D;
-  if(R.n<(v.feiret||0))v.feiret=0;const m=MAAL.filter(x=>x<=R.n).pop();if(m&&m>(v.feiret||0)&&R.idag){v.feiret=m;if(m===R.n)setTimeout(()=>window.TRIVSEL?TRIVSEL.feir(`${m} lesedager på rad. Så bra!`):toast(`${m} lesedager på rad!`),400)}RKput(v);
-  return kort("Rekka di",R.n?el("div",{class:"wg-stor",text:ant(R.n,"dag","dager")}):el("b",{class:"wg-h",text:"Ny start"}),
-    el("div",{class:"rk-uke",role:"img","aria-label":"Lesedager denne uka: "+(["mandag","tirsdag","onsdag","torsdag","fredag"].filter((_,i)=>S.has(man+i)).join(", ")||"ingen ennå")},["ma","ti","on","to","fr"].map((t,i)=>el("span",{class:(S.has(man+i)?"rk-ja":fri(man+i)?"rk-fri":"")+(man+i===T?" rk-naa":"")},el("i"),t))),
-    hint(R.fri?"I dag er fri, så rekka står stille.":R.idag?"I dag er med.":"Én oppgave, ett flashkort eller et notat er nok i dag."),R.maks>R.n?hint(`Lengste rekke: ${ant(R.maks,"dag","dager")}.`):"",R.n<2?hint("Helger, røde dager og ferier er fri, og én fridag i uka tåles alltid."):"")}
+  if(R.n<(v.feiret||0))v.feiret=0;const m=MAAL.filter(x=>x<=R.n).pop();if(m&&m>(v.feiret||0)&&R.idag){v.feiret=m;if(m===R.n)setTimeout(()=>window.TRIVSEL?TRIVSEL.feir(`${m} dager på rad. Så bra!`):toast(`${m} dager på rad!`),400)}RKput(v);
+  return kort("Streak (dager på rad)",R.n?el("div",{class:"wg-stor",text:ant(R.n,"dag","dager")}):el("b",{class:"wg-h",text:"Ny start"}),
+    el("div",{class:"rk-uke",role:"img","aria-label":"Dager du har øvd denne uka: "+(["mandag","tirsdag","onsdag","torsdag","fredag"].filter((_,i)=>S.has(man+i)).join(", ")||"ingen ennå")},["ma","ti","on","to","fr"].map((t,i)=>el("span",{class:(S.has(man+i)?"rk-ja":fri(man+i)?"rk-fri":"")+(man+i===T?" rk-naa":"")},el("i"),t))),
+    hint(R.fri?"I dag er fri, så streaken står stille.":R.idag?"I dag er med.":"Én oppgave, ett flashkort eller et notat er nok i dag."),R.maks>R.n?hint(`Lengste streak: ${ant(R.maks,"dag","dager")}.`):"",R.n<2?hint("Helger, røde dager og ferier er fri, og én fridag i uka tåles alltid."):"")}
 /* rekka var før en bryter i innstillingene. Hadde man slått den på, ligger den nå blant boksene man selv har lagt til på «Oversikt». */
 if(P6&&RK().paa){const v=RK(),o=store.get("oversikt",[]),l=Array.isArray(o)?o:[];if(!l.some(x=>x&&x.t==="rekke"))store.set("oversikt",[...l,{t:"rekke",b:0}]);delete v.paa;RKput(v)}
 /* forslag til en økt på 50 minutter. Man velger om man helst jobber med oppgaver, flashkort eller notater. */
@@ -5177,10 +5177,11 @@ function svakest(){const R=temaer().filter(r=>r.p!=null).sort((a,b)=>a.p-b.p).sl
 const W=[ /* type, navn, bred fra start, lag, finnes, gruppe */
   ["idag","Forelesninger i dag",0,L&&tp(idag,true),P6,"Timeplan og forelesninger"],["timeplan","Neste undervisningsdag",0,L&&tp(neste,true),P6],["uke","Timeplan hele uka",1,L&&tp(uka,true),P6],["eksamen","Dager til eksamen",0,L&&tp(eksamen),P6],
   ["kryss","Forelesninger krysset av",0,L&&tp(kryss,true),P6],["igjen","Ikke krysset av ennå",0,L&&tp(igjen,true),P6],["notater","Siste notater",0,L&&tp(notater),P6],
-  ["ovalt","Blandet øving",0,blandet,true,"Oppgaver"],["repeter","Repeter",0,repeter,true],["oppvarm","Oppvarming fra MED5",0,oppvarm,P6],["nesteuke","Oppvarming til neste uke",0,L&&tp(nesteuke),P6],["okta","Forslag til økt",1,okta,true],["fortsett","Fortsett der du slapp",0,fortsett,true],["bommet","Øv på feil",0,bommet,true],["svakest","Svakeste temaer",0,svakest,true],["uketall","Oppgaver siste sju dager",0,uketall,true],["rekke","Rekke med lesedager",0,rekke,true],
+  ["ovalt","Blandet øving",0,blandet,true,"Oppgaver"],["repeter","Repeter",0,repeter,true],["oppvarm","Oppvarming fra MED5",0,oppvarm,P6],["nesteuke","Oppvarming til neste uke",0,L&&tp(nesteuke),P6],["okta","Forslag til økt",1,okta,true],["fortsett","Fortsett der du slapp",0,fortsett,true],["bommet","Øv på feil",0,bommet,true],["svakest","Svakeste temaer",0,svakest,true],["uketall","Oppgaver siste sju dager",0,uketall,true],
   ["total","Totalprosent",0,()=>{const p=pool();return totCard(p,totSets(p))},true],["anbefalt","Anbefalt nå",0,()=>!P6?recCard(pool()):halvveis()?anbefalt(pool()):kort("Anbefalt nå",hint("Kommer fra midten av semesteret, når dere har hatt mer undervisning.")),true,0,()=>P6&&!halvveis()],
   ["graf","Graf over nye oppgaver",1,()=>firstChart()||kort("Andel riktig på nye oppgaver",hint("Grafen kommer når du har øvd på nye oppgaver i tre ulike dager.")),true],
   ["sirkel","Sirkeldiagram over temaer",0,sirkel,true],["alle","Alle temaer",1,alle,true],["forsok","Mine eksamensforsøk",0,forsok,true],
+  ["rekke","Streak (dager på rad)",0,rekke,true,"Streak"],
   ["flash","Flashkort",0,flash,!!window.FLASH,P6?"Flashkort og spill":"Flashkort"],["flashhist","Flashkort per dag",1,flashhist,!!window.FLASH],
   ["runde","Dagens spill",0,()=>SPILL.widget(kort,lenke),P6] /* spill.js lastes etter denne filen */,["gjett","Dagens pasient",0,()=>GJETT.widget(kort),P6],
   ["oppslag",P6?"Oppslag":"Ordbok",0,oppslag,!!O,"Oppslag"],["sok","Søk",0,sok,!!O],["dagens","Dagens ord",0,dagens,!!window.FLASH]
