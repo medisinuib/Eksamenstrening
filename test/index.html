@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
-(function(){var V='ba98a3e934a1',rort=false;function B(){return window.BANKV||''}
+(function(){var V='2de2da8f35a8',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -4841,9 +4841,13 @@ function stokkLenke(k,navn,ut){const s=FLASH.stokk(k);if(s.n<2)return "";
 const linjer=x=>[x.sum,x.stikk].filter(Boolean).flatMap(e=>{const L=[...e.querySelectorAll("li,p,h3,h4,td,th")].filter(y=>!y.querySelector("li,p,td"));return (L.length?L:[e]).map(y=>y.textContent.replace(/\s+/g," ").trim())}).filter(Boolean).join(" · ");
 /* treff av én type i «Slå opp»: de første FORST ligger i boks, og «Vis flere» legger FLERE til uten at man forlater søket. ANT husker hvor mange som vises, så lista er like lang når man kommer tilbake. */
 const FORST=3,FLERE=10;let ANT={};
-function bunke(type,boks,L,lag){let v=ANT[type]||FORST;boks.append(...L.slice(0,v).map(lag));if(L.length<=v)return [boks];
-  const tekst=()=>`Vis flere (${tall(L.length-v)} til)`,b=el("button",{class:"link op-flere",onclick:()=>{const N=L.slice(v,v+FLERE).map(lag);ANT[type]=v+=FLERE;boks.append(...N);
-    let f=N[0].matches("button")?N[0]:N[0].querySelector("summary,button");if(!f){f=N[0];f.tabIndex=-1}f.focus();if(L.length>v)b.textContent=tekst();else b.remove()},text:tekst()});return [boks,b]}
+function bunke(type,boks,L,lag){let v=Math.min(ANT[type]||FORST,L.length);boks.append(...L.slice(0,v).map(lag));if(L.length<=FORST)return [boks];
+  const flere=el("button",{class:"link op-flere",onclick:()=>{const N=L.slice(v,v+FLERE).map(lag);v=Math.min(v+FLERE,L.length);ANT[type]=v;boks.append(...N);sett();
+    let f=N[0].matches("button")?N[0]:N[0].querySelector("summary,button");if(!f){f=N[0];f.tabIndex=-1}f.focus()}});
+  /* tilbake til de første. Overskriften rulles fram hvis den er over kanten, så man ikke havner langt nede i en annen liste. */
+  const mindre=el("button",{class:"link op-mindre",onclick:()=>{v=FORST;delete ANT[type];while(boks.children.length>v)boks.lastChild.remove();sett();flere.focus({preventScroll:true});const s=boks.closest("section"),p=s.closest(".op-panel");if(p&&s.getBoundingClientRect().top<p.getBoundingClientRect().top+76)s.scrollIntoView({block:"start"})},text:"Vis mindre"});
+  const sett=()=>{flere.hidden=v>=L.length;flere.textContent=`Vis flere (${tall(L.length-v)} til)`;mindre.hidden=v<=FORST};sett();
+  return [boks,el("div",{class:"op-fm"},flere,mindre)]}
 /* ett bilde i søket: lite, og stort på egen rad med teksten under når man trykker */
 function bildeRute(x){const fart=()=>x.ph?el("p",{class:"hint",text:x.ph+" mm/s"}):"",w=el("div",{class:"op-pb"});
   const tegn=(stor,fokus)=>{w.classList.toggle("stor",stor);
@@ -4941,6 +4945,7 @@ document.head.append(el("style",{text:`
 .op-om{display:block;margin-top:3px;font-size:.84rem;color:var(--muted)}.op-oppg summary b{font-weight:600;line-height:1.4}.op-oppg[open] summary b{display:none}.op-oppg[open] summary .op-om{margin:0}.op-ok .opt{cursor:default}.op-ok .fasit{margin-top:12px}.op-ok .opt{border-radius:12px}.op-kl{margin-top:8px}.op-ok>button{display:block}.op-ok>button,.op-ov{margin-top:10px;min-height:40px;padding:6px 14px}.op-opps .link{display:block}
 .op-antov{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:6px 0 10px;min-height:44px}.op-antov .hint,.op-antov .op-ov{margin:0}
 .op-fkr{position:relative}.op-tilh{position:absolute;top:0;right:0;padding:10px 14px;min-height:44px}.op-fkr summary{padding-right:128px}.op-stokk{white-space:nowrap}.op-ord dt:has(.op-stokk){display:flex;justify-content:space-between;align-items:baseline;gap:12px}.op-ord dt span{min-width:0}.op-ord .op-stokk{flex:none;padding:6px 0;margin:-6px 0;min-height:0;font-size:.9rem;font-weight:500}
+.op-fm{display:flex;flex-wrap:wrap;gap:0 18px}.op-fm [hidden]{display:none!important}.op-treff section{scroll-margin-top:76px}
 .op-forel{display:block;width:100%;text-align:left;padding:10px 14px;font-weight:400}.op-forel b{overflow-wrap:anywhere}.op-forel .op-om{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .op-apen .gltip{z-index:9500}.op-lup{display:inline-flex;align-items:center;justify-content:center}html.op-apen{overflow:hidden;scrollbar-gutter:stable}
 @media (min-width:900px){body:has(.op-tilb) main{max-width:900px}.hoy .op-bto{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:start}.hoy .op-bto .bi-kilde{margin-top:6px}}
