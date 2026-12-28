@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
-(function(){var V='d618249b95e9',rort=false;function B(){return window.BANKV||''}
+(function(){var V='e84ff665b961',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -3690,9 +3690,9 @@ function visSide(fokus){if(!FL)return STRUKTUR.til("lek");LK.editing=FL.skriver?
   const smal=innerWidth<=640,t=app.querySelector(".fl");scrollTo(0,smal?t.getBoundingClientRect().top+scrollY-8:0);if(fokus&&FL.skriver){markor();setTimeout(markor,60)}}
 /* markøren sist i notatfeltet. Kalles rett etter trykket, ellers åpner ikke iPhone tastaturet. */
 function markor(){const e=document.querySelector(".lk-note .lk-rich");if(!e||document.activeElement===e||document.activeElement&&document.activeElement.closest(".lk-note"))return;e.focus({preventScroll:true});const s=getSelection();s.selectAllChildren(e);s.collapseToEnd()}
-function tilbake(){const {fra,y}=FL,H=y+innerHeight+"px";lagre();FL=null;HOME=fra;
+function tilbake(){const {fra,y,etter}=FL,H=y+innerHeight+"px";lagre();FL=null;HOME=fra;
   /* rull før tegningen, siden egne faner holder fanene der de er */
-  app.style.minHeight=H;scrollTo(0,y);goHome();if(!FANER.holder)app.style.minHeight=H;scrollTo(0,y);setTimeout(()=>{if(app.style.minHeight===H&&!FANER.holder)app.style.minHeight=""},700)}
+  app.style.minHeight=H;scrollTo(0,y);goHome();if(!FANER.holder)app.style.minHeight=H;scrollTo(0,y);setTimeout(()=>{if(app.style.minHeight===H&&!FANER.holder)app.style.minHeight=""},700);if(etter)etter()}
 function forberedBoks(it,n){const b=baseNote(it),har=hasNote(it),les=har?"Les gjennom notatet ditt":b?"Les KI-utkastet":"",o=n?`${les?" og prøv":"Prøv"} ${Math.min(5,n)===1?"oppgaven":Math.min(5,n)+" oppgaver"} før timen`:"";
   return el("div",{class:"card fl-boks fl-forb"},el("h3",{text:"Forbered deg på 10 minutter"}),el("p",{class:"hint",text:`${les}${o}.${n?" Det gjør ikke noe om du bommer. Da vet du hva du skal høre etter.":" Se etter det du ikke forstår, så vet du hva du skal høre etter."}`}),
     n?el("button",{onclick:()=>{lagre();startOv({kind:"lek",label:`forelesningen «${it.ds.join("», «")}»`,make:()=>mixSet(pstats(it.q),5),all:()=>it.q})},text:Math.min(5,n)===1?"Prøv oppgaven":`Prøv ${Math.min(5,n)} oppgaver`}):"")}
@@ -3710,7 +3710,7 @@ function tegnSide(){const it=FL.it=(LK.items||[]).find(x=>x.id===FL.it.id)||FL.i
   const uk=FL.forb&&app.querySelector(".lk-utkast");if(uk){uk.open=true;app.querySelector(".fl-forb .hint").after(uk)}
   app.style.minHeight="";scrollTo(0,y);
   if(n&&window.FLASH)FLASH.load().then(()=>{const l=FLASH.fraOppgaver(it.ds);if(!l.length||!ord.isConnected)return;ord.hidden=false;
-    ord.append(el("h3",{text:"Ord"}),el("p",{class:"hint",text:l.length===1?"1 ord fra oppgavene, som flashkort.":l.length+" ord fra oppgavene, som flashkort."}),el("button",{onclick:()=>{lagre();FLASH.start("f:"+JSON.stringify(it.ds),it.t)},text:"Øv på ordene"}))}).catch(()=>{})}
+    ord.append(el("h3",{text:"Flashkort"}),el("p",{class:"hint",text:l.length+" flashkort med ord fra oppgavene."}),el("button",{"aria-label":"Øv på dette, flashkort",onclick:()=>{lagre();FLASH.start("f:"+JSON.stringify(it.ds),it.t)},text:"Øv på dette"}))}).catch(()=>{})}
 window.LEKW={get flId(){return FL?FL.it.id:null},flTil(id,fra){const it=(LK.items||[]).find(x=>x.id===id);if(!it)return STRUKTUR.til("lek");lagre();FL=null;HOME=fra||"lek";apne(it)},get fra(){return FL&&FL.fra!=="fl"?FL.fra:"lek"},hasNote,practise,lagre,timeplan(){lagre();renderLek()},sub(k){LK.sub=k},bar:subTabs,checked,ck,mgSelect,dayLab,hm,isoWeek,D,weekKey,todayStr,nowStr,uncertain,get mg(){return ST.mg},notes:()=>LK.notes,
   get stille(){return LK.dbok?null:notesStille()},
   async items(){await Promise.all([loadData(!LK.items),notesKlar()]);if(!LK.items)return null;if(LK.builtN!==BANK.length)build();return visible()},
@@ -3729,7 +3729,7 @@ window.LEKW={get flId(){return FL?FL.it.id:null},flTil(id,fra){const it=(LK.item
   /* rediger notatet i elementet plass. ferdig() kalles etter «Lagre» og «Avbryt». kortSlutt() lagrer og lukker når siden under byttes. */
   kort(it,plass,ferdig){if(KORT)lagre();LK.full=null;editSnap=null;KORT={it,plass,ferdig};LK.editing=it.key;tegnKort();markor()},kortSlutt(){if(KORT)lagre()},
   /* «Skriv notat» åpner notatet med markøren i feltet, open viser forelesningen */
-  skriv(it){apne(it,true)},open(it){apne(it)},kanForberede:it=>!!(it.q.length||baseNote(it)),
+  skriv(it){apne(it,true)},/* etter = kalles når man går «← Tilbake», f.eks. for å åpne søket igjen */open(it,etter){apne(it);if(FL&&typeof etter==="function")FL.etter=etter},kanForberede:it=>!!(it.q.length||baseNote(it)),
   /* «Forbered deg»: siden til forelesningen med KI-utkastet åpent og et forslag til de ti minuttene */
   forbered(it){apne(it,false,true)},side(){visSide(matchMedia("(pointer:fine)").matches)}};
 })();
@@ -4183,7 +4183,17 @@ function plan(r,kunne){const t=dayNo();if(!kunne)return {box:-1,due:t};
 /* de som skal repeteres først, så nye. Er ingen klare, tas de som kommer først. */
 function pick(cards){const by=(a,b)=>D.rep.get(a.id).due-D.rep.get(b.id).due,due=shuffle(cards.filter(isDue)).sort(by),L=[...due,...cards.filter(isNew)].slice(0,per);
   return L.length?L:cards.slice().sort(by).slice(0,per)}
-function start(title,get){const L=pick(get());if(!L.length)return;R={title,get,cards:L,queue:shuffle(L),done:0,miss:new Map(),first:new Map(),open:false,undo:null};session()}
+/* o.forst = kortet som skal komme først, også når nivået ikke er valgt. o.ut = hvor «Avslutt» og «Ferdig» fører */
+function start(title,get,o={}){let L=pick(get()),forst=o.forst&&[...words(),...ownCards()].find(c=>c.id===o.forst);if(forst)L=[forst,...L.filter(c=>c.id!==forst.id)].slice(0,per);if(!L.length)return;
+  R={title,get,cards:L,queue:forst?[forst,...shuffle(L.slice(1))]:shuffle(L),done:0,miss:new Map(),first:new Map(),open:false,undo:null,ut:o.ut};session()}
+/* kortstokken et kort hører til: det lille temaet, ellers faget (også når det lille temaet har under fem kort). Egne kort: temaet de er lagt i, ellers sin egen stokk. n teller med kortet selv. */
+function stokk(k){let src,navn,id=k.id;
+  if(k.s){const s=D.stokker.get(k.s)||{};id="k:"+k.id;src=s.tema&&s.emne===EMNE?s.tema:"s:"+k.s;navn=src[0]==="s"?s.navn||"Egne kort":temaNavn(src)}
+  else{const t=D.tema.find(t=>t.navn===k.fra),l=t&&t.deler.find(l=>l.navn!=="Andre ord"&&l.kort.some(c=>c.id===id)&&kilde(`l:${t.navn}|${l.navn}`)().length>4);src=l?`l:${t.navn}|${l.navn}`:"t:"+k.fra;navn=l?l.navn:k.fra}
+  const L=kilde(src)();return {src,navn,id,n:L.length+(L.some(c=>c.id===id)?0:1)}}
+/* flashkortet til en forklaring i ordboka */
+let FK=null;
+function ordKort(f){if(!FK||FK.D!==D.tema){FK=new Map();FK.D=D.tema;for(const c of words())if(c.niva!=="v"&&!FK.has(c.b))FK.set(c.b,c)}return FK.get(f)}
 /* knapper for antall kort per økt, brukt før start og i ⋮ */
 const ANT=[10,15,20,30];
 function antallValg(pick){const inn=el("input",{type:"number",min:"1",max:"200",class:"cnum"+(ANT.includes(per)?"":" on"),"aria-label":"Eget antall kort",placeholder:"Eget",value:ANT.includes(per)?"":String(per)}),sett=n=>{per=n;try{localStorage.setItem(PKEY,n)}catch(e){}pick()};
@@ -4268,12 +4278,12 @@ document.addEventListener("keydown",e=>{if(!R||(e.target&&e.target.tagName==="IN
   if(e.key==="1"||e.key==="ArrowLeft"){e.preventDefault();answer(false)}
   else if(e.key==="2"||e.key==="ArrowRight"){e.preventDefault();answer(true)}
   else if(e.key===" "&&fri)e.preventDefault()});
-function leave(){R=null;clearSess();["prog","idag","fl"].includes(HOME)?goHome():render();top()} /* startet fra en egen fane: tilbake dit */
-function result(){clearSess();const n=R.first.size,k=[...R.first.values()].filter(Boolean).length,m=[...R.miss.values()],T=R.title,G=R.get,rest=G().filter(c=>isDue(c)||isNew(c)).length;
+function leave(){const ut=R&&R.ut;R=null;clearSess();if(ut)return ut();["prog","idag","fl"].includes(HOME)?goHome():render();top()} /* startet fra en egen fane: tilbake dit */
+function result(){clearSess();const n=R.first.size,k=[...R.first.values()].filter(Boolean).length,m=[...R.miss.values()],T=R.title,G=R.get,ut=R.ut,rest=G().filter(c=>isDue(c)||isNew(c)).length;
   setFab("Flashkort","Annet",false,"Gi tilbakemelding");
   app.replaceChildren(el("div",{class:"fk"},el("div",{class:"card"},el("div",{class:"hint",text:T}),el("h1",{text:`Du kunne ${k} av ${n}`}),
     el("p",{class:"hint",text:m.length?k?"Kortene du bommet på, kommer igjen i morgen. Resten kommer om noen dager.":"Kortene du bommet på, kommer igjen i morgen.":"Kortene kommer igjen om noen dager, så du husker dem lenge."}),
-    el("div",{class:"row fk-knapper"},rest?el("button",{class:"fk-hoved",onclick:()=>{start(T,G);top()},text:rest>=per?`${nk(per)} til`:`Fortsett med ${nk(rest)}`}):"",el("button",{onclick:leave,text:"Ferdig"}))),
+    el("div",{class:"row fk-knapper"},rest?el("button",{class:"fk-hoved",onclick:()=>{start(T,G,{ut});top()},text:rest>=per?`${nk(per)} til`:`Fortsett med ${nk(rest)}`}):"",el("button",{onclick:leave,text:"Ferdig"}))),
     m.length?[el("h2",{text:"Disse kunne du ikke"}),list(m)]:""));top()}
 const list=L=>el("div",{class:"fk-list"},L.map(c=>el("div",{class:"fk-li"},rad(c))));
 
@@ -4628,7 +4638,7 @@ button.fk-li:hover{background:#f8f7fb}.fk-list>p{padding:10px 14px;margin:0}
 @media (max-width:640px){.fk-okt{padding-bottom:70px}.fk-card:has(.bi-tekst)~.fk-act{position:sticky;bottom:calc(8px + var(--sb,0px));z-index:3}}
 `}));
 
-window.FLASH={fraOppgaver,harOrd:t=>kilde("t:"+t)().length>0,start(src,navn){start(navn,kilde(src));top()},repeat(){start("Repetisjon",kilde("due"));top()},per:()=>per,render,clear,load,today,history,parseText,exportText,kopi,hentKopi,bilder,
+window.FLASH={fraOppgaver,harOrd:t=>kilde("t:"+t)().length>0,stokk,ordKort,start(src,navn,o){start(navn,kilde(src),o);top()},repeat(){start("Repetisjon",kilde("due"));top()},per:()=>per,render,clear,load,today,history,parseText,exportText,kopi,hentKopi,bilder,
   resumeCard,
   redraw(){if(V.page==="main"&&!R&&document.querySelector(".fk-body")){const y=scrollY;render();scrollTo(0,y)}},
   stats(){return {forfalt:dueAll().length,idag:dager().get(iso(new Date()))||{n:0,k:0},logg:[...dager().values()]}},
@@ -4639,6 +4649,7 @@ window.FLASH={fraOppgaver,harOrd:t=>kilde("t:"+t)().length>0,start(src,navn){sta
 </script>
 <script>
 /* Oppslag: ordbok, bilder, flashkort, stikkord, notater og oppgaver samlet på én side. Settes inn av build_split.py etter flash.js og før faner.js.
+   Stikkord og notater vises ikke som valg før man har skrevet noe selv (harEgne).
    Ordbok = alle ord i GLOS (MED5 og MED6), med temaene fra FLASH. Stikkord og notater = egne notater fra prog6.js (LEKW.alleNotater), bare MED6.
    Siden endrer ingen data. OPPSLAG.render(fane,søk) åpner den, OPPSLAG.panel() er søket som legger seg over siden man er på («Slå opp»), OPPSLAG.ordliste() og OPPSLAG.finnOrd(q) brukes av boksene i faner.js. */
 (function(){
@@ -4647,6 +4658,9 @@ const NOTAT=()=>EMNE!=="med5"&&!!window.LEKW;
 const V={fane:"ord",q:"",bilde:"",btype:"",bvis:"",bsok:false,tema:"",bok:"",ktema:"",utkast:false,ordkort:false};
 const kol=new Intl.Collator("no",{numeric:true,sensitivity:"base"}),tall=n=>n.toLocaleString("no");
 let ORD=null;
+/* har man skrevet egne stikkord og notater? Huskes mellom visningene, så fanene ikke hopper fram. Kan ikke notatene leses, vises valgene, for siden bak dem sier fra. */
+let EGNE={stikk:false,notat:false};
+function harEgne(A){const E=A.filter(x=>x.egen);return EGNE=LEKW.stille?{stikk:true,notat:true}:{notat:E.length>0,stikk:E.some(x=>x.lag().stikk)}}
 /* ord med samme forklaring er én rad, slik som i flashkortene */
 function ordliste(){if(ORD)return ORD;const M=new Map();
   for(const[k,f]of Object.entries(window.GLOS||{})){const r=M.get(f);r?r.push(k):M.set(f,[k])}
@@ -4665,10 +4679,12 @@ function finnOrd(q,L=ordliste()){const w=deler(q);if(!w.length)return L;const h=
 let kropp=null,nr=0,inne=null,blai=null,pil=null; /* inne = veien ut av ett bilde, blai = plassen til pilene ved siden av «Tilbake», pil(-1|1) = bla til forrige eller neste bilde */
 function render(fane,q){if(fane)V.fane=fane;if(q!=null){V.q=q;V.bilde=""}if(!NOTAT())V.fane="ord";setFab("Oppslag","Annet",false,"Gi tilbakemelding");
   const F=[["ord","Ordbok"],["bilde","Bilder"],["kort","Flashkort"],["stikk","Stikkord"],["notat","Notater"],["oppg","Oppgaver"]];
+  const skjult=k=>k in EGNE&&!EGNE[k]&&V.fane!==k;
   kropp=el("div",{class:"op-kropp"});
-  const tabs=NOTAT()?el("div",{class:"op-sub op-nop",role:"tablist","aria-label":"Oppslag"},F.map(([k,t])=>el("button",{role:"tab","aria-selected":V.fane===k?"true":"false",onclick:()=>{if(V.fane===k)return;V.fane=k;V.q="";V.bilde="";tabs.querySelectorAll("button").forEach((b,i)=>b.setAttribute("aria-selected",F[i][0]===k?"true":"false"));tegn()},text:t}))):"";
+  const tabs=NOTAT()?el("div",{class:"op-sub op-nop",role:"tablist","aria-label":"Oppslag"},F.map(([k,t])=>el("button",{role:"tab","aria-selected":V.fane===k?"true":"false","data-k":k,hidden:skjult(k),onclick:()=>{if(V.fane===k)return;V.fane=k;V.q="";V.bilde="";tabs.querySelectorAll("button").forEach((b,i)=>b.setAttribute("aria-selected",F[i][0]===k?"true":"false"));tegn()},text:t}))):"";
   blai=el("div",{class:"op-bbla"});const linje=el("div",{class:"op-linje op-nop"},el("button",{class:"link op-tilb",onclick:()=>{if(inne)return inne();if(NOTAT())LEKW.kortSlutt();goHome();scrollTo(0,0)},text:"← Tilbake"}),blai);linje.style.background=getComputedStyle(document.body).background; /* samme bakgrunn som siden, så teksten ikke skinner gjennom når man ruller */
   app.replaceChildren(el("div",{class:"op"},linje,el("h1",{class:NOTAT()?"op-nop":"",text:NOTAT()?"Oppslag":"Ordbok"}),tabs,kropp));
+  if(tabs)LEKW.alleNotater().then(A=>{harEgne(A);tabs.querySelectorAll("button").forEach(b=>b.hidden=skjult(b.dataset.k))}).catch(()=>{});
   tegn();scrollTo(0,0)}
 /* notatene som egen side under «Forelesninger» (struktur.js) */
 function notatside(){V.fane="notat";V.q="";setFab("Mine notater","Annet",false,"Gi tilbakemelding");kropp=el("div",{class:"op-kropp"});app.replaceChildren();pageTop(app,false,"notat");app.append(el("div",{class:"op"},kropp));tegn()}
@@ -4739,13 +4755,14 @@ async function flashkort(){const n=nr;kropp.replaceChildren(el("p",{class:"hint"
   const fraOrd=()=>{const S=new Set(),L=[];for(const t of T)if(!V.ktema||t.navn===V.ktema)for(const c of t.kort)if(c.niva!=="v"&&!S.has(c.b)){S.add(c.b);L.push(c)}return L.sort((a,b)=>kol.compare(a.f,b.f))};
   const velg=el("select",{class:"lk-sel op-velg","aria-label":"Tema",onchange:e=>{V.ktema=e.target.value;vis=50;mal()}},el("option",{value:"",text:"Alle temaer"}),T.map(t=>el("option",{value:t.navn,text:t.navn,selected:t.navn===V.ktema})));
   const antall=el("p",{class:"hint",role:"status"}),liste=el("div",{class:"op-liste"}),mer=el("div"),tk=(n,o)=>`${tall(n)} ${n===1?o:o==="eget kort"?"egne kort":o}`;
-  const mal=()=>{const q=V.q.trim(),E=finnKort(q,egne.filter(k=>!V.ktema||fag(k)===V.ktema)),O=finnKort(q,fraOrd()),R=V.ordkort?[...E,...O]:E;
-    antall.textContent=R.length?V.ordkort?`${tk(E.length,"eget kort")} og ${tall(O.length)} fra ordboka`:tk(E.length,"eget kort")
-      :V.ordkort?"Ingen kort passer. Prøv et annet ord eller et annet tema.":(egne.length?"Ingen av dine egne kort passer.":"Du har ikke laget eller lagt til egne kort ennå.")+(O.length?q?` ${tk(O.length,"kort")} fra ordboka passer. Slå på bryteren for å se ${O.length===1?"det":"dem"}.`:" Slå på bryteren for å se kortene fra ordboka.":"");
-    liste.replaceChildren(...R.slice(0,vis).map(kortRad));
-    mer.replaceChildren(R.length>vis?el("button",{onclick:()=>{const f=vis;vis+=100;mal();liste.children[f].firstChild.focus({preventScroll:true})},text:`Vis flere (${tall(R.length-vis)} til)`}):"")};
+  const ut=()=>{const y=scrollY,q=V.q;return ()=>{render("kort",q);const n=nr;requestAnimationFrame(()=>setTimeout(()=>{if(n===nr)scrollTo(0,y)},60))}}; /* etter økten: tilbake til samme søk og plass */
+  const mal=()=>{const q=V.q.trim(),E=finnKort(q,egne.filter(k=>!V.ktema||fag(k)===V.ktema)),O=finnKort(q,fraOrd()),alle=V.ordkort||!egne.length,R=alle?[...E,...O]:E;
+    antall.textContent=R.length?!egne.length?`${tall(O.length)} kort fra ordboka`:V.ordkort?`${tk(E.length,"eget kort")} og ${tall(O.length)} fra ordboka`:tk(E.length,"eget kort")
+      :alle?"Ingen kort passer. Prøv et annet ord eller et annet tema.":"Ingen av dine egne kort passer."+(O.length?` ${tk(O.length,"kort")} fra ordboka passer. Slå på bryteren for å se ${O.length===1?"det":"dem"}.`:"");
+    liste.replaceChildren(...R.slice(0,vis).map(k=>kortRad(k,ut)));
+    mer.replaceChildren(R.length>vis?el("button",{onclick:()=>{const f=vis;vis+=100;mal();liste.children[f].querySelector("summary").focus({preventScroll:true})},text:`Vis flere (${tall(R.length-vis)} til)`}):"")};
   kropp.replaceChildren(el("p",{class:"hint op-nop",text:"Trykk på et kort for å se baksiden."}),el("div",{class:"op-rad op-nop"},sok("Søk i flashkortene",()=>{vis=50;mal()}),velg),
-    el("div",{class:"op-valg op-nop"},el("label",{class:"toggle"},el("input",{type:"checkbox",checked:V.ordkort,onchange:e=>{V.ordkort=e.target.checked;vis=50;mal()}}),"Vis også kortene fra ordboka")),antall,liste,mer);mal()}
+    egne.length?el("div",{class:"op-valg op-nop"},el("label",{class:"toggle"},el("input",{type:"checkbox",checked:V.ordkort,onchange:e=>{V.ordkort=e.target.checked;vis=50;mal()}}),"Vis også kortene fra ordboka")):"",antall,liste,mer);mal()}
 
 /* ---------- stikkord og notater ---------- */
 async function notater(bareStikk){const n=nr;kropp.replaceChildren(el("p",{class:"hint",text:"Henter notatene …"}));
@@ -4808,9 +4825,32 @@ function finnKort(q,L){const w=deler(q),a=[],b=[];if(!window.FLASH)return a;if(!
   for(const k of L||FLASH._D.kort.values()){const f=(k.f||"").toLowerCase();if(har(f,w))a.push(k);else if(har(f+" "+(k.b||"").toLowerCase(),w))b.push(k)}
   return [...a,...b]}
 /* ett kort: forsiden synlig, baksiden når man trykker. Bildene hentes først da. */
-function kortRad(k){const bilde=(id,side)=>id?BILDER.lag(id,{class:"fk-img",alt:"Bilde på "+side}):"",
-    d=el("details",{class:"op-n op-fk"},el("summary",{},el("b",{text:k.f||"Kort med bare bilde på forsiden"}),el("span",{class:"op-om",text:k.niva?"Fra ordboka · "+k.fra:(FLASH._D.stokker.get(k.s)||{}).navn||"Egne kort"})));
-  d.addEventListener("toggle",()=>{if(d.open&&d.children.length<2)d.append(el("div",{class:"op-not"},bilde(k.fi,"forsiden"),k.b?el("div",{class:"op-fb",text:k.b}):"",bilde(k.bi,"baksiden"),...[...new Set([k.fi,k.bi])].filter(BILDER.fraBank).map(BILDER.kilde)))});return d}
+/* ut() gir veien tilbake etter en økt. Uten ut (midt i et sett) er det ingen lenke til kortstokken. */
+function kortRad(k,ut){const bilde=(id,side)=>id?BILDER.lag(id,{class:"fk-img",alt:"Bilde på "+side}):"",
+    d=el("details",{class:"op-n op-fk"},el("summary",{},el("b",{text:k.f||"Kort med bare bilde på forsiden"}),el("span",{class:"op-om",text:k.niva?"Fra ordboka · "+[...new Set([k.fra,FLASH.stokk(k).navn])].join(" · "):(FLASH._D.stokker.get(k.s)||{}).navn||"Egne kort"})));
+  d.addEventListener("toggle",()=>{if(d.open&&d.children.length<2)d.append(el("div",{class:"op-not"},bilde(k.fi,"forsiden"),k.b?el("div",{class:"op-fb",text:k.b}):"",bilde(k.bi,"baksiden"),...[...new Set([k.fi,k.bi])].filter(BILDER.fraBank).map(BILDER.kilde)))});
+  const l=ut&&stokkLenke(k,k.f,ut);if(!l)return d;l.classList.add("op-tilh");return el("div",{class:"op-fkr"},d,l)}
+/* «55 flashkort»: starter kortstokken til temaet, med dette kortet først */
+function stokkLenke(k,navn,ut){const s=FLASH.stokk(k);if(s.n<2)return "";
+  return el("button",{class:"link op-stokk","aria-label":`${tall(s.n)} flashkort, øv på «${s.navn}»`,title:`Øv på «${s.navn}»${navn?`, med «${navn}» først`:""}`,onclick:()=>{const tilbake=ut();FLASH.start(s.src,s.navn,{forst:s.id,ut:tilbake})},text:tall(s.n)+" flashkort"})}
+/* notatet som én linje tekst, med prikk mellom punktene */
+const linjer=x=>[x.sum,x.stikk].filter(Boolean).flatMap(e=>{const L=[...e.querySelectorAll("li,p,h3,h4,td,th")].filter(y=>!y.querySelector("li,p,td"));return (L.length?L:[e]).map(y=>y.textContent.replace(/\s+/g," ").trim())}).filter(Boolean).join(" · ");
+/* de første treffene og «Vis flere», som viser flere på samme sted */
+const FORST=5,FLERE=10;
+function bunke(L,lag,forst=FORST){let v=forst;const B=L.slice(0,v).map(lag);if(L.length<=v)return B;
+  const tekst=()=>`Vis flere (${tall(L.length-v)} til)`,b=el("button",{class:"link op-flere",onclick:()=>{const N=L.slice(v,v+FLERE).map(lag);v+=FLERE;b.before(...N);const f=N[0].matches("button")?N[0]:N[0].querySelector("summary,button");if(f)f.focus();if(L.length>v)b.textContent=tekst();else b.remove()},text:tekst()});return [...B,b]}
+/* forelesninger som handler om det man søker på: treff i navnet først, så i notatet (eget eller KI-utkast), så der minst to og minst 5 % av oppgavene nevner det.
+   Korte ord (høyst tre tegn, som PE og EKG) må stå som eget ord, ellers treffer de nesten alt. */
+function forelesninger(items,A){const N=new Map(A.map(x=>[x.key,x])),M=new Map(),naa=LEKW.nowStr();
+  for(const it of items){if(it.k==="Eksamen")continue;(M.get(it.key)||M.set(it.key,[]).get(it.key)).push(it)}
+  return [...M.values()].map(I=>{const it=I.find(i=>i.e.replace("T"," ")>=naa)||I[I.length-1],x=N.get(it.key),d=x?x.lag():null;
+    return {it,x,t:it.t.toLowerCase(),n:d?linjer(d):""}})}
+function finnForel(q,F){const w=deler(q);if(!w.length||q.trim().length<2)return [];
+  const ord=w.map(x=>x.length>3?null:new RegExp("(^|[^a-z0-9æøå])"+x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?![a-z0-9æøå])")),i=t=>w.every((x,j)=>ord[j]?ord[j].test(t):har(t,[x]));
+  const T=new Set(alleOppg().filter(x=>i(x.t+" "+x.s+" "+x.a)).map(x=>x.b.id)),R=[];
+  for(const f of F){const n=f.it.q.filter(b=>T.has(b.id)).length,av=f.it.q.length,r=i(f.t)?0:f.n&&i(f.n.toLowerCase())?1:n>1&&n/av>=.05?2:3;if(r<3)R.push({f,r,n,av,v:n/(av+8)})}
+  return R.sort((a,b)=>a.r-b.r||b.v-a.v)}
+
 
 /* «Øv på …» for en liste med oppgaver. før = lukker vinduet først */
 function ovKnapp(P,f){const n=P.length,m=n>50?15:n;return el("button",{class:"op-ov",onclick:()=>{if(f)f();startSession(shuffle(P.map(x=>x.b)).slice(0,m),{scope:{ids:P.map(x=>x.b.id)},f:newFlt({count:m===n?-1:m})})},text:n===1?"Øv på denne":m===n?`Øv på alle ${n}`:`Øv på ${m} av ${tall(n)}`})}
@@ -4826,23 +4866,26 @@ function oppgaver(){let vis=20;const tema=t=>String(t).replace(/^Tema [\d–-]+:
 /* ---------- «Slå opp» over siden man er på ---------- */
 /* Et vindu med ett søk i ord, egne notater, egne flashkort og oppgaver. Midt i et sett eller en eksamen er oppgavene ikke med, for der kan svaret stå. Siden under blir stående, så et oppgavesett eller et notat man skriver på, forsvinner ikke. */
 let lukkPanel=null;
-function panel(){if(lukkPanel)return;const fra=document.activeElement,sel=getSelection(),plass=fra&&fra.isContentEditable&&sel.rangeCount?sel.getRangeAt(0).cloneRange():null,fri=!!app.querySelector(".navtabs"),oppg=!document.querySelector(".hud,.exbar,.extop,.fk-top");
+function panel(q0,y0){if(lukkPanel)return;const igjen=typeof q0==="string";const fra=document.activeElement,sel=getSelection(),plass=fra&&fra.isContentEditable&&sel.rangeCount?sel.getRangeAt(0).cloneRange():null,fri=!!app.querySelector(".navtabs"),oppg=!document.querySelector(".hud,.exbar,.extop,.fk-top");
   const ut=el("div",{class:"op-treff"}),inn=el("input",{type:"search",class:"op-sok","aria-label":"Slå opp",placeholder:oppg?(NOTAT()?"Søk i ord, notater og oppgaver":"Søk i ord og oppgaver"):NOTAT()?"Søk i ord og notater":"Søk etter et ord",autocomplete:"off",enterkeyhint:"search",oninput:()=>{clearTimeout(t);t=setTimeout(mal,100)}});
-  let t=0,A=[],vis=12,visO=5,visK=5,BB=null;
+  if(igjen)inn.value=q0;let t=0,A=[],F=[],vis=12,BB=null,y1=igjen?y0:0;
+  /* veien tilbake hit fra en forelesning eller en kortstokk */
+  const hit=()=>{const q=inn.value,y=boks.scrollTop;return ()=>panel(q,y)},kortUt=()=>{const p=hit();lukk(true);if(NOTAT())LEKW.lagre();return ()=>{goHome();p()}},aapne=it=>()=>{const p=hit();lukk(true);LEKW.open(it,p)};
   const hele=(fane,tekst)=>el("button",{class:"link",onclick:()=>{const q=inn.value.trim();lukk(true);if(NOTAT())LEKW.lagre();render(fane,q)},text:tekst});
-  const snutt=(x,w)=>{const s=[x.sum,x.stikk].filter(Boolean).map(e=>e.textContent).join(" ").replace(/\s+/g," "),i=Math.max(0,s.toLowerCase().indexOf(w[0])-40);return (i?"… ":"")+s.slice(i,i+130)+(s.length>i+130?" …":"")};
+  const snutt=(x,w)=>{const s=linjer(x),k=s.toLowerCase().indexOf(w[0]),i=k<50?0:s.indexOf(" ",k-40)+1;return (i?"… ":"")+s.slice(i,i+130)+(s.length>i+130?" …":"")};
   const mal=()=>{const q=inn.value.trim(),w=deler(q);
-    if(!w.length){ut.replaceChildren(el("p",{class:"hint",text:NOTAT()?"Skriv et ord, en forkortelse eller noe fra notatene eller flashkortene dine.":"Skriv et ord, en forkortelse eller noe fra flashkortene dine."}),fri?el("div",{class:"op-hele"},hele("ord","Hele ordboka →"),NOTAT()?[hele("bilde","Alle bildene →"),hele("kort","Alle flashkortene →")]:window.FLASH?el("button",{class:"link",onclick:()=>{lukk(true);FLASH.render();scrollTo(0,0)},text:"Alle flashkortene →"}):"",NOTAT()?[hele("stikk","Alle stikkordene →"),hele("notat","Alle notatene →"),hele("oppg","Alle oppgavene →")]:""):"");return}
-    const O=finnOrd(q),N=A.map(x=>({...x,...x.lag()})).filter(x=>{const s=(x.tittel+" "+[x.sum,x.stikk].filter(Boolean).map(e=>e.textContent).join(" ")).toLowerCase();return har(s,w)});
-    const P=oppg?finnOppg(q):[],n=P.length,K=finnKort(q),I=BB?BILDER._finn(BB,q):[];
+    if(!w.length){ut.replaceChildren(el("p",{class:"hint",text:NOTAT()?"Skriv et ord, en forkortelse eller noe fra notatene eller flashkortene dine.":"Skriv et ord, en forkortelse eller noe fra flashkortene dine."}),fri?el("div",{class:"op-hele"},hele("ord","Hele ordboka →"),NOTAT()?[hele("bilde","Alle bildene →"),hele("kort","Alle flashkortene →")]:window.FLASH?el("button",{class:"link",onclick:()=>{lukk(true);FLASH.render();scrollTo(0,0)},text:"Alle flashkortene →"}):"",NOTAT()?[EGNE.stikk?hele("stikk","Alle stikkordene →"):"",EGNE.notat?hele("notat","Alle notatene →"):"",hele("oppg","Alle oppgavene →")]:""):"");return}
+    const O=finnOrd(q),N=A.filter(x=>x.egen).map(x=>({...x,...x.lag()})).filter(x=>{const s=(x.tittel+" "+[x.sum,x.stikk].filter(Boolean).map(e=>e.textContent).join(" ")).toLowerCase();return har(s,w)});
+    const P=oppg?finnOppg(q):[],n=P.length,K=finnKort(q),L=fri?finnForel(q,F):[],I=BB?BILDER._finn(BB,q):[];
     ut.replaceChildren(
-      N.length?el("section",{},el("h3",{text:"Notatene dine"}),N.slice(0,5).map(x=>el("details",{class:"op-n"},el("summary",{},el("b",{text:x.tittel}),el("span",{class:"hint",text:snutt(x,w)})),el("div",{class:"op-not"},x.sum||"",x.stikk||"",fri&&x.apne?el("button",{class:"link",onclick:()=>{lukk(true);x.apne()},text:"Åpne forelesningen →"}):"")))):"",
-      K.length?el("section",{class:"op-opps"},el("h3",{text:"Flashkort"}),K.slice(0,visK).map(kortRad),K.length>visK?el("button",{class:"link op-flere",onclick:e=>{const f=visK;visK+=10;const L=K.slice(f,visK).map(kortRad);e.target.before(...L);L[0].firstChild.focus();if(K.length>visK)e.target.textContent=`Vis flere (${tall(K.length-visK)} til)`;else e.target.remove()},text:`Vis flere (${tall(K.length-visK)} til)`}):""):"",
-      O.length?el("section",{},el("h3",{text:"Ord"}),el("dl",{class:"op-ord"},O.slice(0,vis).map(r=>el("div",{},el("dt",{text:r.o.slice(0,4).join(" / ")}),el("dd",{text:r.f})))),O.length>vis?el("button",{class:"link",onclick:()=>{vis+=40;mal()},text:`Vis flere (${tall(O.length-vis)} til)`}):""):"",
+      L.length?el("section",{},el("h3",{text:"Forelesninger"}),bunke(L,({f,r,n,av})=>el("button",{class:"op-n op-forel",onclick:aapne(f.it)},el("b",{text:f.it.t}),el("span",{class:"op-om",text:r===0?f.it.tema:r===1?(f.x.egen?"Notatet ditt: ":"KI-utkast: ")+snutt(f.x.lag(),w):`${n} av ${av} oppgaver nevner dette`})))):"",
+      N.length?el("section",{},el("h3",{text:"Notatene dine"}),N.slice(0,5).map(x=>el("details",{class:"op-n"},el("summary",{},el("b",{text:x.tittel}),el("span",{class:"hint",text:snutt(x,w)})),el("div",{class:"op-not"},x.sum||"",x.stikk||"",fri&&x.apne?el("button",{class:"link",onclick:aapne(x.it),text:"Åpne forelesningen →"}):"")))):"",
+      K.length?el("section",{class:"op-opps"},el("h3",{text:"Flashkort"}),bunke(K,k=>kortRad(k,fri&&kortUt))):"",
+      O.length?el("section",{},el("h3",{text:"Ord"}),el("dl",{class:"op-ord"},O.slice(0,vis).map(r=>{const k=fri&&window.FLASH&&FLASH.ordKort(r.f);return el("div",{},el("dt",{},el("span",{text:r.o.slice(0,4).join(" / ")}),k?stokkLenke(k,r.o[0],kortUt):""),el("dd",{text:r.f}))})),O.length>vis?el("button",{class:"link",onclick:()=>{vis+=40;mal()},text:`Vis flere (${tall(O.length-vis)} til)`}):""):"",
       I.length?el("section",{},el("h3",{text:I.length===1?"1 bilde":`${tall(I.length)} bilder`}),el("div",{class:"op-pbild"},I.slice(0,6).map(x=>el("button",{type:"button",class:"bb-valg",onclick:()=>BILDER.stort({dataset:{bilde:x.id},src:x.f,alt:x.n,closest:()=>null})},el("span",{class:"bb-ram"},el("img",{src:x.m,alt:"",decoding:"async"})),el("span",{class:"bb-navn",text:x.n})))),I.length>6&&fri?hele("bilde",`Vis alle ${tall(I.length)} bildene →`):""):"",
-      n?el("section",{class:"op-opps"},el("h3",{text:n===1?"1 oppgave":`${tall(n)} oppgaver`}),P.slice(0,visO).map(oppgRad),n>visO?el("button",{class:"link op-flere",onclick:e=>{const f=visO;visO+=10;const L=P.slice(f,visO).map(oppgRad);e.target.before(...L);L[0].firstChild.focus();if(n>visO)e.target.textContent=`Vis flere (${tall(n-visO)} til)`;else e.target.remove()},text:`Vis flere (${tall(n-visO)} til)`}):"",
+      n?el("section",{class:"op-opps"},el("h3",{text:n===1?"1 oppgave":`${tall(n)} oppgaver`}),bunke(P,oppgRad),
         el("div",{},ovKnapp(P,()=>{lukk(true);if(NOTAT())LEKW.lagre()}))):"",
-      !O.length&&!N.length&&!K.length&&!I.length&&!n?el("p",{class:"hint",text:"Ingen treff. Prøv et annet ord eller en kortere del av ordet."}):"")};
+      !L.length&&!O.length&&!N.length&&!K.length&&!I.length&&!n?el("p",{class:"hint",text:"Ingen treff. Prøv et annet ord eller en kortere del av ordet."}):"");if(y1)boks.scrollTop=y1};
   const tast=e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();lukk();return}
     if(e.key==="Tab"){const F=[...boks.querySelectorAll("button,input,summary,a[href],[tabindex='0']")].filter(x=>x.offsetParent),i=F.indexOf(document.activeElement),n=e.shiftKey?(i<=0?F.length-1:-1):(i===F.length-1?0:-1);if(n>=0){e.preventDefault();F[n].focus()}}
     e.stopPropagation()}; /* tallene og mellomrom skal ikke svare på oppgaven under */
@@ -4850,12 +4893,12 @@ function panel(){if(lukkPanel)return;const fra=document.activeElement,sel=getSel
   const bak=el("div",{class:"op-bak",onclick:e=>{if(e.target===bak)lukk()}},boks);
   const lukk=uten=>{clearTimeout(t);bak.remove();document.documentElement.classList.remove("op-apen");lukkPanel=null;if(uten||!fra||!fra.isConnected)return;fra.focus({preventScroll:true});if(plass){sel.removeAllRanges();sel.addRange(plass)}};
   lukkPanel=lukk;bak.addEventListener("keydown",tast);boks.addEventListener("scroll",()=>dispatchEvent(new Event("scroll")),{passive:true}); /* skjuler ordforklaringen */
-  inn.addEventListener("input",()=>{vis=12;visO=5;visK=5});document.body.append(bak);document.documentElement.classList.add("op-apen");mal();inn.focus();
+  inn.addEventListener("input",()=>{vis=12;y1=0});document.body.append(bak);document.documentElement.classList.add("op-apen");if(igjen)boks.tabIndex=-1;mal();igjen&&!matchMedia("(pointer:fine)").matches?boks.focus():inn.focus();for(const h of ["wheel","touchstart"])boks.addEventListener(h,()=>{y1=0},{passive:true});
   if(NOTAT()&&oppg)BILDER.bank().then(B=>{BB=B&&[...B.values()].filter(x=>!x.ut);if(BB&&lukkPanel===lukk&&inn.value.trim())mal()});
-  if(window.FLASH)FLASH.load().then(()=>{if(lukkPanel===lukk&&FLASH._D.kort.size&&inn.value.trim())mal()}).catch(()=>{});
-  if(NOTAT())LEKW.alleNotater().then(L=>{A=L.filter(x=>x.egen);if(lukkPanel===lukk&&inn.value.trim())mal()}).catch(()=>{})}
+  if(window.FLASH)FLASH.load().then(()=>{if(lukkPanel===lukk&&inn.value.trim())mal()}).catch(()=>{});
+  if(NOTAT())LEKW.alleNotater().then(async L=>{const f=JSON.stringify(EGNE);A=L;harEgne(L);if(fri)F=forelesninger(await LEKW.items()||[],L);if(lukkPanel===lukk&&(inn.value.trim()||f!==JSON.stringify(EGNE)))mal()}).catch(()=>{})}
 /* knappen som åpner vinduet. liten = bare ikonet, brukt inne i oppgavesett og flashkort */
-function knapp(liten){const b=el("button",{class:liten?"ghost op-lup":"slaa","aria-label":"Slå opp",title:NOTAT()?"Slå opp ord, notater, flashkort og oppgaver":"Slå opp ord, flashkort og oppgaver",onclick:panel});b.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>';if(!liten)b.append(el("span",{text:"Slå opp"}));return b}
+function knapp(liten){const b=el("button",{class:liten?"ghost op-lup":"slaa","aria-label":"Slå opp",title:NOTAT()?"Slå opp ord, forelesninger, notater, flashkort og oppgaver":"Slå opp ord, flashkort og oppgaver",onclick:()=>panel()});b.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>';if(!liten)b.append(el("span",{text:"Slå opp"}));return b}
 
 /* sammenleggbare deler må være åpne på papir */
 let apnet=[];addEventListener("beforeprint",()=>{apnet=[...document.querySelectorAll(".op-dok details:not([open])")];apnet.forEach(d=>d.open=true)});addEventListener("afterprint",()=>{apnet.forEach(d=>d.open=false);apnet=[]});
@@ -4884,9 +4927,11 @@ document.head.append(el("style",{text:`
 .op-n summary b{overflow-wrap:anywhere}.op-fb{white-space:pre-line}.op-fk .fk-img{margin:6px 0!important}
 .op-om{display:block;margin-top:3px;font-size:.84rem;color:var(--muted)}.op-oppg summary b{font-weight:600;line-height:1.4}.op-oppg[open] summary b{display:none}.op-oppg[open] summary .op-om{margin:0}.op-ok .opt{cursor:default}.op-ok .fasit{margin-top:12px}.op-ok .opt{border-radius:12px}.op-kl{margin-top:8px}.op-ok>button{display:block}.op-ok>button,.op-ov{margin-top:10px;min-height:40px;padding:6px 14px}.op-opps .link{display:block}
 .op-antov{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:6px 0 10px;min-height:44px}.op-antov .hint,.op-antov .op-ov{margin:0}
+.op-fkr{position:relative}.op-tilh{position:absolute;top:0;right:0;padding:10px 14px;min-height:44px}.op-fkr summary{padding-right:128px}.op-stokk{white-space:nowrap}.op-ord dt:has(.op-stokk){display:flex;justify-content:space-between;align-items:baseline;gap:12px}.op-ord dt span{min-width:0}.op-ord .op-stokk{flex:none;padding:6px 0;margin:-6px 0;min-height:0;font-size:.9rem;font-weight:500}
+.op-forel{display:block;width:100%;text-align:left;padding:10px 14px;font-weight:400}.op-forel b{overflow-wrap:anywhere}.op-forel .op-om{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .op-apen .gltip{z-index:9500}.op-lup{display:inline-flex;align-items:center;justify-content:center}html.op-apen{overflow:hidden;scrollbar-gutter:stable}
 @media (min-width:900px){body:has(.op-tilb) main{max-width:900px}.hoy .op-bto{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:start}.hoy .op-bto .bi-kilde{margin-top:6px}}
-@media (max-width:560px){.op-btopp .op-velg{flex:1 1 120px}.op-bvis button{padding:6px 11px}.op-bilder.navn{grid-template-columns:1fr 1fr}.op-bilder.kort{grid-template-columns:minmax(0,1fr)}.op-sub{display:grid;grid-template-columns:repeat(3,1fr);gap:0 8px}.op-sub button{padding:8px 0;font-size:.95rem;margin:0}.op-ord>div{grid-template-columns:1fr}.op-velg{flex:1 1 100%}}
+@media (max-width:560px){.op-btopp .op-velg{flex:1 1 120px}.op-bvis button{padding:6px 11px}.op-bilder.navn{grid-template-columns:1fr 1fr}.op-bilder.kort{grid-template-columns:minmax(0,1fr)}.op-sub{display:grid;grid-template-columns:repeat(3,1fr);gap:0 8px}.op-sub button{padding:8px 0;font-size:.95rem;margin:0}.op-sub:has(button[hidden]~button[hidden]){grid-template-columns:repeat(4,auto)}.op-ord>div{grid-template-columns:1fr}.op-velg{flex:1 1 100%}}
 @media print{body:has(.op)>*:not(#app),.op-nop{display:none!important}body:has(.op),html:has(.op){background:none!important}body:has(.op) main{max-width:none;padding:0}.op-bareut{display:block}.op-not{border:none;padding:0;margin:0 0 14px}.op-not h3,.op-not h4,.op-dok h2{break-after:avoid}}
 `}));
 window.OPPSLAG={bla:(r,bare)=>!!pil&&pil(r,bare),panel,knapp,render,notater:notatside,ordliste,finnOrd};
