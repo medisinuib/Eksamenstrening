@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
-(function(){var V='8c46f3bd1b06',rort=false;function B(){return window.BANKV||''}
+(function(){var V='036742d073d5',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -208,6 +208,7 @@ a{color:var(--acc)}
 .wstem{font-size:14px;line-height:1.45;margin:8px 0 6px;padding:8px 10px;background:#f7f5fc;border-radius:8px;color:#3b3550;white-space:pre-line}
 .gl{border-bottom:1.5px dotted #8b7fc7;cursor:help}.gl:focus{outline:2px solid #c9bff0;outline-offset:1px;border-radius:2px}
 .gltip{position:absolute;z-index:1000;display:none;background:#2a2540;color:#fff;font-size:13.5px;line-height:1.45;padding:9px 11px;border-radius:9px;box-shadow:0 6px 24px rgba(0,0,0,.25)}.gltip b{color:#d9d2ff}
+.kildeb{font-size:.82rem;line-height:1.45;margin-top:8px}.kildeb summary{cursor:pointer;color:var(--muted);width:fit-content;padding:4px 8px 4px 0}.kildeb summary:hover{color:var(--acc)}.kildeb ul{margin:2px 0 4px;padding-left:18px}.kildeb li{margin:2px 0}.kildeb a{overflow-wrap:anywhere}.fasit .kildeb{margin-top:12px}.op-ord .kildeb,.op-ord .kildeb summary{margin-top:0}.fk-b .kildeb{text-align:left;white-space:normal;margin-top:14px}.gltip .kildeb{margin-top:4px}.gltip .kildeb summary{color:#cfc8f5}.gltip .kildeb summary:hover{color:#fff}.gltip .kildeb a{color:#d9d2ff}@media (pointer:coarse){.kildeb summary{padding:10px 14px 10px 0}}
 .card.resume{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border:2px solid #c9bff0;margin-bottom:14px}
 body.exam #fbfab{bottom:76px;z-index:60}@media (max-width:640px){body.exam #fbfab{bottom:76px}}body.exam{background:#f3f3f3}
 .exq{background:#fff;border:1px solid var(--line);border-radius:10px;padding:22px;margin-bottom:90px}
@@ -921,22 +922,44 @@ function glossify(root){
   }
   return root;
 }
+/* «Kilde» som kan åpnes under forklaringene. KILDER = ord → [navn, lenke], laget av build_split.py fra kilder.json. Samme forklaring har samme kilde, så det slås opp på teksten. */
+let KILDE_T=null;
+function kildeBoks(L){return el("details",{class:"kildeb"},el("summary",{text:L.length>1?"Kilder":"Kilde"}),el("ul",{},L.map(([n,u])=>el("li",{},u?el("a",{href:u,target:"_blank",rel:"noopener",text:n}):n))))}
+function kildeOrd(tekst){if(!window.KILDER||!window.GLOS)return null;if(!KILDE_T)KILDE_T=new Map(Object.entries(KILDER).map(([k,v])=>[GLOS[k],v]));const k=KILDE_T.get(tekst);return k?kildeBoks([k]):null}
+/* nettsider som brukes som kilde i oppgavene. Forelesninger og eksamener står bare med navn. */
+const KILDELENKE=[[/^NHI\.no: Addisons sykdom/,"https://nhi.no/sykdommer/hormoner-og-naring/binyresykdommer/addisons-sykdom"],[/^NHI\.no: Akromegali/,"https://nhi.no/sykdommer/hormoner-og-naring/hypofysesykdommer/akromegali"],[/^NHI\.no: Bronkiektasi/,"https://nhi.no/sykdommer/lunger/diverse/bronkiektasi"],[/^NHI\.no: Cystisk fibrose/,"https://nhi.no/sykdommer/barn/lunger-og-luftveier/cystisk-fibrose"],[/^NHI\.no: Hypofysesykdommer/,"https://nhi.no/sykdommer/hormoner-og-naring/hypofysesykdommer/hypofysesykdommer"],
+  [/^Bystad/,"https://tidsskriftet.no/2014/03/oversiktsartikkel/depresjon-eller-demens-av-alzheimers-type"],[/^Brustugun: Håp/,"https://tidsskriftet.no/2023/03/leder/hap-nar-haplosheten-truer"],[/^FHI: Slik fjerner du flåtten/,"https://www.fhi.no/nyheter/2016/slik-fjerner-du-flatten/"],[/^Norsk standard for anestesi/,"https://www.nsf.no/sites/default/files/2024-02/norsk-standard-for-anestesi-2024.pdf"],
+  [/ESC-retningslinjene for atrieflimmer 2024/,"https://www.escardio.org/Guidelines/Clinical-Practice-Guidelines/Atrial-fibrillation-management"],[/antibiotikabruk i sykehus \(C\. difficile\)/,"https://www.helsedirektoratet.no/retningslinjer/antibiotika-i-sykehus/infeksjoner-i-abdomen"]];
+const KILDE_RE=/(?:<br\s*\/?>\s*)*<i>Kilde til forklaringen:([\s\S]*?)<\/i>\s*$/;
+function kildeOppg(q){
+  const m=String(q.fasit||"").match(KILDE_RE),fk=String(q.fasitKilde||"").replace(/\s*Ikke offisiell fasit\.\s*$/,""),L=[];
+  let s=m?m[1]:/^Laget av Claude basert på /.test(q.kilde||"")?q.kilde.replace(/^Laget av Claude basert på /,""):"";
+  s=(()=>{const d=document.createElement("div");d.innerHTML=s;return d.textContent.trim().replace(/\.$/,"")})();
+  if(q.offisiell&&fk)L.push(somKI(fk));
+  for(let x of s.split(/;\s+(?![^()]*\))/)){x=x.trim();
+    if(!x||q.offisiell&&fk&&/^offisiell (?:fasit|sensorveiledning)(?: i sensorveiledningen)?(?: \(MED[^()]*\))?$/i.test(x))continue;
+    if(/^forklaringen er Claudes$/.test(x))x="Resten av forklaringen er laget av KI, uten egen kilde";
+    L.push(somKI(x[0].toUpperCase()+x.slice(1)))}
+  if(!L.length)L.push(somKI(fk||q.kilde||""));
+  const U=[...new Set(L)].filter(Boolean);return U.length?kildeBoks(U.map(n=>[n,(KILDELENKE.find(([r])=>r.test(n))||[])[1]])):null;
+}
 (function(){
-  let tip=null,cur=null;
-  const hide=()=>{if(tip)tip.style.display="none";cur=null};
-  const show=t=>{const H=t.closest("dialog[open]")||document.body;if(!tip)tip=el("div",{class:"gltip",role:"tooltip"});if(tip.parentNode!==H)H.append(tip); /* et åpent vindu ligger over siden, så forklaringen må ligge i vinduet */
+  let tip=null,cur=null,ventH=0;
+  const hide=()=>{clearTimeout(ventH);if(tip)tip.style.display="none";cur=null},iTip=x=>!!(tip&&x&&x.nodeType&&tip.contains(x)),sen=()=>{clearTimeout(ventH);ventH=setTimeout(hide,350)}; /* litt ventetid, så musa rekker bort til «Kilde» */
+  const show=t=>{clearTimeout(ventH);const H=t.closest("dialog[open]")||document.body;if(!tip)tip=el("div",{class:"gltip",role:"tooltip"});if(tip.parentNode!==H)H.append(tip); /* et åpent vindu ligger over siden, så forklaringen må ligge i vinduet */
     const hr=H===document.body?{left:-window.scrollX,top:-window.scrollY}:{left:H.getBoundingClientRect().left-H.scrollLeft,top:H.getBoundingClientRect().top-H.scrollTop};
-    if(t.dataset.tip!=null)tip.replaceChildren(el("b",{text:t.dataset.tiph+": "}),t.dataset.tip);else{const k=t.dataset.k;tip.replaceChildren(el("b",{text:k+": "}),GLOS[k]||"")}tip.style.display="block";cur=t;
+    if(t.dataset.tip!=null)tip.replaceChildren(el("b",{text:t.dataset.tiph+": "}),t.dataset.tip);else{const k=t.dataset.k;tip.replaceChildren(el("b",{text:k+": "}),GLOS[k]||"",kildeOrd(GLOS[k])||"");const d=tip.querySelector(".kildeb");if(d)d.addEventListener("toggle",()=>{if(cur===t)plasser(t,hr)})}tip.style.display="block";cur=t;plasser(t,hr)};
+  const plasser=(t,hr)=>{
     const r=t.getBoundingClientRect(),w=Math.min(320,window.innerWidth-16);tip.style.width=w+"px";
     let x=r.left+r.width/2-w/2;x=Math.max(8,Math.min(x,window.innerWidth-w-8));
     tip.style.left=(x-hr.left)+"px";tip.style.top=(r.bottom-hr.top+6)+"px";
     const tr=tip.getBoundingClientRect();if(tr.bottom>window.innerHeight&&r.top>tr.height+10)tip.style.top=(r.top-hr.top-tr.height-6)+"px"};
-  document.addEventListener("pointerover",e=>{if(e.pointerType!=="mouse")return;const t=e.target.closest&&e.target.closest(".gl,.tipx");if(t&&t!==cur)show(t)});
-  document.addEventListener("pointerout",e=>{if(e.pointerType!=="mouse")return;const t=e.target.closest&&e.target.closest(".gl,.tipx");if(t&&!t.contains(e.relatedTarget))hide()});
-  document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest(".gl,.tipx");if(t){e.preventDefault();e.stopPropagation();if(cur===t)hide();else show(t)}else hide()},true);
-  let pdown=0;document.addEventListener("pointerdown",()=>{pdown=Date.now()},true);
+  document.addEventListener("pointerover",e=>{if(e.pointerType!=="mouse")return;const t=e.target.closest&&e.target.closest(".gl,.tipx");if(t&&t===cur||iTip(e.target))return clearTimeout(ventH);if(t)show(t)});
+  document.addEventListener("pointerout",e=>{if(e.pointerType!=="mouse")return;const t=e.target.closest&&e.target.closest(".gl,.tipx");if(t&&!t.contains(e.relatedTarget)||iTip(e.target)&&!iTip(e.relatedTarget))sen()});
+  document.addEventListener("click",e=>{if(iTip(e.target))return;const t=e.target.closest&&e.target.closest(".gl,.tipx");if(t){e.preventDefault();e.stopPropagation();if(cur===t)hide();else show(t)}else hide()},true);
+  let pdown=0,pTip=false;document.addEventListener("pointerdown",e=>{pdown=Date.now();pTip=iTip(e.target)},true);
   document.addEventListener("focusin",e=>{if(Date.now()-pdown<800)return;if(e.target.classList&&(e.target.classList.contains("gl")||e.target.classList.contains("tipx")))show(e.target)});
-  document.addEventListener("focusout",e=>{if(e.target.classList&&(e.target.classList.contains("gl")||e.target.classList.contains("tipx")))hide()});
+  document.addEventListener("focusout",e=>{if(e.target.classList&&(e.target.classList.contains("gl")||e.target.classList.contains("tipx"))&&!iTip(e.relatedTarget)&&!(pTip&&Date.now()-pdown<800))hide()});
   window.addEventListener("scroll",hide,{passive:true,capture:true}); /* capture: også når man ruller inne i et vindu */
 })();
 /* «Slik gjør du testen» under forklaringen. TESTER = fremgangsmåten til hver undersøkelse, TESTOPPG = hvilke tester en oppgave skal vise. */
@@ -953,10 +976,11 @@ function fasitBox(q){
   {const t=document.querySelector(".qtitle");if(t)t.textContent=q.title}
   const b=el("div",{class:"fasit"},el("h3",{text:q.offisiell?"Fasit":"Fasit (laget av KI)"}));
   if(q.fasitKilde)b.append(el("p",{class:"hint",style:"margin:0 0 8px"},q.offisiell?el("b",{text:somKI(q.fasitKilde)}):el("span",{text:somKI(q.fasitKilde)})));
-  b.append(glossify(paras(somKI(markQ(q))||"Fant ingen fasit på denne oppgaven.")));
+  b.append(glossify(paras(somKI(markQ({...q,fasit:String(q.fasit||"").replace(KILDE_RE,"")}))||"Fant ingen fasit på denne oppgaven.")));
   const ut=slikTest(q);if(ut)b.append(ut);
   const figs=(q.fimg||[]).map(f=>el("figure",{class:"fimg"},el("a",{href:f.src,target:"_blank",rel:"noopener"},el("img",{src:f.src,loading:"lazy",alt:"Figur av hormonaksen"})),f.cap?(()=>{const c=el("figcaption");c.innerHTML=f.cap;return glossify(c)})():null));
   if(figs.length){const ds=b.querySelectorAll("details:not(.sliktest)");const d=ds.length?ds[ds.length-1]:null;if(d)d.append(...figs);else{const t=el("details",{class:"figtog"},el("summary",{text:"Figur: hormonaksen"}));t.append(...figs);b.append(t)}}
+  const ki=kildeOppg(q);if(ki)b.append(ki);
   const kl=kompLinks(q.tema);if(kl)b.append(kl);
   return b;
 }
@@ -1615,11 +1639,11 @@ function moveUI(){
   async function J(u){const r=await fetch(u,{cache:"no-store"});if(!r.ok)throw new Error(u+" "+r.status);return r.json()}
   let ver={};try{ver=await J("version.json?t="+Date.now())}catch(e){}
   window.BANKV=ver.b||"";const q=ver.b?"?b="+ver.b:"";
-  let all,gl;
+  let all,gl;const kp=J("kilder.json"+q).catch(()=>({}));
   const BF=EMNE==="med5"?"bank.json":"bank_"+EMNE+".json";const qb=EMNE==="med5"?q:(ver["b_"+EMNE]?"?b="+ver["b_"+EMNE]:"");
   try{[all,gl]=await Promise.all([J(BF+qb),J("glossary.json"+q)])}
   catch(e){if(EMNE!=="med5"&&/ 404$/.test(e.message)){app.replaceChildren(el("div",{class:"toprow"},el("h1",{text:"Medisinøving"}),emneSwitch()),el("div",{class:"card"},el("p",{text:EMNELAB+" er ikke klart ennå. Velg et annet emne over."})));return}return fail("Fikk ikke hentet oppgavene. Sjekk nettforbindelsen og prøv igjen.")}
-  window.GLOS=gl;
+  window.GLOS=gl;window.KILDER=await kp;
   all.forEach(v=>{if(v&&v.id&&v.tema)shared.set(v.id,v)});
   BANK=[...shared.values()].filter(v=>!v.ax).map(v=>({id:v.id,title:v.title,tema:v.tema,type:v.type,kilde:v.kilde,g:!!v.g,u:!!v.utenfor,us:!!v.usikker,c:!!v.claude,d:v.d||""}));
   const so=document.getElementById("sistoppd");if(so&&ver.t)so.textContent="Sist oppdatert "+ver.t;
@@ -4276,7 +4300,7 @@ const input=(id,label,a)=>[el("label",{class:"f",for:id,text:label}),el(a.rows?"
 function session(){saveSess();const c=R.queue[0],n=R.cards.length,r=D.rep.get(c.id);
   setFab("Flashkort: "+(c.id[0]==="o"?c.f:"egne kort"),"Annet",false,"Gi tilbakemelding");
   const card=el("div",{class:"card fk-card"+(R.open?" open":"")+(c.fi&&c.bi?" to-bi":""),tabindex:"-1"},el("div",{class:"hint fk-fra",text:c.fra===R.title?"":c.fra}),
-    el("div",{class:"fk-f"+(c.f.length>90?" lang":"")},c.f,bilde(c.fi,"forsiden",false,!c.f)),R.open?el("div",{class:"fk-b"+(c.b.length>260?" lang":"")},baksiden(c),bilde(c.bi,"baksiden",false,!c.b),tegning(c),bildeKilde(c.fi,c.bi),c.id[0]==="o"&&window.RETT?RETT.ord(c.b,session):""):"",
+    el("div",{class:"fk-f"+(c.f.length>90?" lang":"")},c.f,bilde(c.fi,"forsiden",false,!c.f)),R.open?el("div",{class:"fk-b"+(c.b.length>260?" lang":"")},baksiden(c),c.id[0]==="o"?kildeOrd(c.b):"",bilde(c.bi,"baksiden",false,!c.b),tegning(c),bildeKilde(c.fi,c.bi),c.id[0]==="o"&&window.RETT?RETT.ord(c.b,session):""):"",
     c.id[0]==="o"?el("button",{class:"link fk-kan",title:"Ta bort kortet for godt. Du kan hente det tilbake under Ordlista.",onclick:e=>{e.stopPropagation();knew()},},"Kan fra før",el("span",{class:"fk-kan2",text:" (kommer ikke igjen)"})):"");
   if(!R.open)card.addEventListener("click",flip);
   const p=k=>om(plan(r,k).due-dayNo());
@@ -4795,7 +4819,7 @@ async function ordbok(){const n=nr,L=ordliste();let vis=100;
     const R=q?finnOrd(q,A):V.bok?A.filter(r=>r.b===V.bok):A;
     antall.replaceChildren(R.length?`${tall(R.length)} ${R.length===1?"ord":"ord og forkortelser"}`:"Ingen ord passer. Prøv et annet ord.");
     rettet1.replaceChildren(...rettLinje(q0,rt,iFeltet));if(q&&NOTAT())bilderAv(q).then(H=>{if(H.length&&V.fane==="ord"&&V.q.trim()===q0)antall.append(" · ",el("button",{class:"link",onclick:()=>render("bilde",q),text:H.length===1?"Se 1 bilde":`Se ${tall(H.length)} bilder`}))});
-    liste.replaceChildren(...R.slice(0,vis).map(r=>el("div",{},el("dt",{text:r.o.slice(0,4).join(" / ")}),el("dd",{},r.f,window.RETT?RETT.ord(r.f,mal):""))));liste.hidden=!R.length;
+    liste.replaceChildren(...R.slice(0,vis).map(r=>el("div",{},el("dt",{text:r.o.slice(0,4).join(" / ")}),el("dd",{},r.f,kildeOrd(r.f),window.RETT?RETT.ord(r.f,mal):""))));liste.hidden=!R.length;
     mer.replaceChildren(R.length>vis?el("button",{onclick:()=>{vis+=300;mal()},text:`Vis flere (${tall(R.length-vis)} til)`}):"")};
   kropp.replaceChildren(el("p",{class:"hint op-nop",text:"Ord og forkortelser fra oppgavene og forklaringene, og forkortelser du kan møte ellers."}),el("div",{class:"op-rad op-nop"},sok("Søk i ordboka",()=>{vis=100;mal()}),velg),bok,rettet1,antall,liste,mer);mal();
   if(window.FLASH)try{await FLASH.load();if(n!==nr)return;T=FLASH._D.tema;velg.append(...T.map(t=>el("option",{value:t.navn,text:t.navn,selected:t.navn===V.tema})));if(V.tema)mal()}catch(e){}}
@@ -4987,7 +5011,7 @@ function treffListe(q,{A,F,BB,fri,oppg,kortUt,aapne,ovUt}){const w=deler(q);
     return [
       del("forel","Forelesninger",d(),L,x=>forelRad(x,w,aapne)),
       del("notat","Notatene dine",d(),N,x=>el("details",{class:"op-n"},el("summary",{},el("b",{text:x.tittel}),el("span",{class:"hint",text:snutt(x,w)}),gjorMindre()),el("div",{class:"op-not"},x.sum||"",x.stikk||"",fri&&x.apne?el("button",{class:"link",onclick:aapne(x.it),text:"Åpne forelesningen →"}):""))),
-      del("ord","Ord",el("dl",{class:"op-ord"}),O,r=>{const k=fri&&window.FLASH&&FLASH.ordKort(r.f);return el("div",{},el("dt",{},el("span",{text:r.o.slice(0,4).join(" / ")}),k?stokkLenke(k,r.o[0],kortUt):""),el("dd",{text:r.f}))}),
+      del("ord","Ord",el("dl",{class:"op-ord"}),O,r=>{const k=fri&&window.FLASH&&FLASH.ordKort(r.f);return el("div",{},el("dt",{},el("span",{text:r.o.slice(0,4).join(" / ")}),k?stokkLenke(k,r.o[0],kortUt):""),el("dd",{},r.f,kildeOrd(r.f)))}),
       del("kort","Flashkort",d(),K,k=>kortRad(k,fri&&kortUt)),
       del("bilde",I.length===1?"1 bilde":`${tall(I.length)} bilder`,el("div",{class:"op-pbild"}),I,bildeRute),
       del("oppg",n===1?"1 oppgave":`${tall(n)} oppgaver`,d(),P,oppgRad,el("div",{},ovKnapp(P,ovUt))),
