@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
-(function(){var V='d8f1c32608a9',rort=false;function B(){return window.BANKV||''}
+(function(){var V='8c46f3bd1b06',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -5165,9 +5165,16 @@ function paabegynt(){const U=[],s=savedSess(),k=P6&&window.FLASH&&FLASH.paabegyn
   if(o)U.push(o);if(k)U.push(k);
   return U.sort((a,b)=>(b.sist||0)-(a.sist||0))}
 const exTid=()=>{const m=Math.ceil(exLeft()/6e4),t=Math.floor(m/60);return t?`${t} t ${m%60} min`:`${m} min`};
-function fortsett(){const U=paabegynt();if(!U.length)return kort("Fortsett der du slapp",hint("Du har ikke begynt på noe som ikke er ferdig."),lenke("Lag oppgavesett →",()=>{renderSetup();scrollTo(0,0)}));
-  return kort("Fortsett der du slapp",U.map((x,n)=>el("div",{class:"fs-rad"},el("b",{class:"wg-h",text:x.t}),hint(x.i),el("div",{class:"fs-kn"},el("button",{class:n?"":"primary","aria-label":"Fortsett: "+x.t,onclick:x.gaa,text:"Fortsett"}),
-    el("button",{class:"link fs-dropp","aria-label":"Forkast: "+x.t,onclick:e=>{const b=e.currentTarget;if(!toTrykk(b,"Sikker? Trykk igjen"))return;x.dropp();toast(x.sagt,3500);redraw()},text:"Forkast"})))))}
+/* «Oversikt»: én lav rad øverst med det siste man holdt på med, resten bak «Vis 2 til». I egne faner er boksen som de andre (fortsett). */
+let fsAlle=false;
+const fsKnapper=(x,n)=>[el("button",{class:n?"":"primary","aria-label":"Fortsett: "+x.t,onclick:x.gaa,text:"Fortsett"}),
+  el("button",{class:"link fs-dropp","aria-label":"Forkast: "+x.t,onclick:e=>{const b=e.currentTarget;if(!toTrykk(b,"Sikker? Trykk igjen"))return;x.dropp();toast(x.sagt,3500);redraw()},text:"Forkast"})];
+function fortsettLav(){const U=paabegynt(),C=el("section",{class:"card fs-lav","aria-label":"Fortsett der du slapp"}),n=U.length-1;
+  const tegn=()=>C.replaceChildren(...U.slice(0,fsAlle?U.length:1).map((x,i)=>el("div",{class:"fs-rad"},el("div",{class:"fs-t"},el("b",{class:"wg-h",text:x.t}),hint(x.i)),el("div",{class:"fs-kn"},fsKnapper(x,i)))),
+    ...(n>0?[el("button",{class:"link fs-fler","aria-expanded":String(fsAlle),onclick:()=>{fsAlle=!fsAlle;tegn();C.querySelector(".fs-fler").focus({preventScroll:true})},text:fsAlle?"Vis færre":`Vis ${n} til`})]:[]));
+  tegn();return C}
+function fortsett(navn,egen){if(!egen&&paaStd()&&paabegynt().length)return fortsettLav();const U=paabegynt();if(!U.length)return kort("Fortsett der du slapp",hint("Du har ikke begynt på noe som ikke er ferdig."),lenke("Lag oppgavesett →",()=>{renderSetup();scrollTo(0,0)}));
+  return kort("Fortsett der du slapp",U.map((x,n)=>el("div",{class:"fs-rad"},el("b",{class:"wg-h",text:x.t}),hint(x.i),el("div",{class:"fs-kn"},fsKnapper(x,n)))))}
 function bommet(){const l=pstats(pool()).feil,n=Math.min(15,l.length);
   return kort("Øv på feil",el("div",{class:"wg-stor",text:l.length===1?"1 oppgave":`${l.length} oppgaver`}),hint("der du fikk under 70 % sist"),
     n?el("button",{class:"primary",onclick:()=>startSession(shuffle(l).slice(0,n),{scope:{all:1},f:newFlt({mode:"bommet",count:n===l.length?-1:n})}),text:n===1?"Øv på den":`Øv på ${n}`}):"")}
@@ -5420,11 +5427,11 @@ const naa=()=>store.get("lsub",P6?"lek":"oppg");
 let fraTil=false;
 function til(sub){store.set("lsub",sub);if(P6)L.sub(sub);fraTil=true;IDAG()?idagSide():renderProgress();fraTil=false}
 /* «I dag» (struktur.js): oversikten er en fast side med de samme boksene, og egne faner ligger ved siden av */
-const std=()=>{if(erNy())return {id:"std",n:"Oversikt",w:[{t:"velkommen",b:1}]};const f=paabegynt().length?[{t:"fortsett"}]:[],spF=window.SPILL&&SPILL.ferdigIDag(),spO=window.SPILL&&!spF?[{t:"runde",b:1}]:[],runde=spF?[{t:"runde",b:1}]:[],bo=borteLenge()?[{t:"borte",b:1}]:[],rep=noeAaRepetere()?[{t:"repeter"}]:[];
+const std=()=>{if(erNy())return {id:"std",n:"Oversikt",w:[{t:"velkommen",b:1}]};const f=paabegynt().length?[{t:"fortsett",b:1}]:[],spF=window.SPILL&&SPILL.ferdigIDag(),spO=window.SPILL&&!spF?[{t:"runde",b:1}]:[],runde=spF?[{t:"runde",b:1}]:[],bo=borteLenge()?[{t:"borte",b:1}]:[],rep=noeAaRepetere()?[{t:"repeter"}]:[];
   /* rekkefølgen her er rekkefølgen på siden. Smale bokser (uten b) deler rad, se rader(). */
-  if(!foer())return {id:"std",n:"Oversikt",w:[...bo,...spO,...(spor()?[{t:"skift",b:1}]:[]),{t:"idag",b:1},...f,...rep,...(foerStart()?[{t:"oppvarm"},{t:"nesteuke"}]:[{t:"ovalt"},...(foersteUke()?[{t:"oppvarm"}]:[]),...(ukeSlutt()?[{t:"nesteuke"}]:[])]),{t:"timeplan",b:1},...runde]};
-  const smaa=[{t:"eksamen"},...f,...rep,{t:"ovalt"},...(temaer().some(r=>r.p!=null)?[{t:"svakest"}]:[]),...(store.get("exams",[]).length?[{t:"forsok"}]:[])],o={t:"okta",b:1};
-  return {id:"std",n:"Oversikt",w:[...bo,...spO,...((nesteEks()||{}).oske?[o,...smaa]:[...smaa,o]),{t:"idag",b:1},...runde]}};
+  if(!foer())return {id:"std",n:"Oversikt",w:[...f,...bo,...spO,...(spor()?[{t:"skift",b:1}]:[]),{t:"idag",b:1},...rep,...(foerStart()?[{t:"oppvarm"},{t:"nesteuke"}]:[{t:"ovalt"},...(foersteUke()?[{t:"oppvarm"}]:[]),...(ukeSlutt()?[{t:"nesteuke"}]:[])]),{t:"timeplan",b:1},...runde]};
+  const smaa=[{t:"eksamen"},...rep,{t:"ovalt"},...(temaer().some(r=>r.p!=null)?[{t:"svakest"}]:[]),...(store.get("exams",[]).length?[{t:"forsok"}]:[])],o={t:"okta",b:1};
+  return {id:"std",n:"Oversikt",w:[...f,...bo,...spO,...((nesteEks()||{}).oske?[o,...smaa]:[...smaa,o]),{t:"idag",b:1},...runde]}};
 /* bokser man selv har lagt til under de faste på «Oversikt»: store "oversikt" = [{t,b}]. En boks som allerede er blant de faste, vises ikke to ganger. */
 let EO=false; /* egne bokser på «Oversikt» endres nå */
 const egne=()=>{const F=std().w.map(x=>x.t),v=store.get("oversikt",[]);return (Array.isArray(v)?v:[]).filter(x=>x&&def(x.t)&&!F.includes(x.t)&&!(def(x.t).skjult&&def(x.t).skjult()))};
@@ -5433,10 +5440,9 @@ function egneDel(){const D=el("section",{class:"wg-egne","aria-label":"Egne boks
     if(w.length)D.append(raderEl(w,true));
     D.append(el("button",{class:"wg-legg",onclick:()=>{EO=true;tegn();D.querySelector(".wg-ferdig").focus({preventScroll:true})},text:w.length?"Endre boksene dine":"+ Legg til bokser"}))};tegn();return D}
 const raderEl=(w,egen)=>el("div",{class:"wg-grid rader"+(egen?"":" wg-fast")},rader(w).map(([x,s,m])=>{const b=el("div",{class:"wg-w",style:`--s:${s};--m:${m}`,"data-t":x.t});if(egen)b.dataset.egen="1";fyll(b,def(x.t));return b}));
-/* «Oversikt» på PC: faste rader som alltid fyller bredden. Brede bokser får egen rad, smale deler rad to eller tre sammen,
-   og «Fortsett» står ved siden av dagens forelesninger. Gir [boks, sjettedeler på bred skjerm, sjettedeler på smal]. */
+/* «Oversikt» på PC: faste rader som alltid fyller bredden. Brede bokser får egen rad, smale deler rad to eller tre sammen.
+   Gir [boks, sjettedeler på bred skjerm, sjettedeler på smal]. */
 function rader(w){const U=[];for(let i=0;i<w.length;){
-    if(w[i].t==="idag"&&w[i+1]&&w[i+1].t==="fortsett"){U.push([w[i],4,4],[w[i+1],2,2]);i+=2;continue}
     if(w[i].b){U.push([w[i++],6,6]);continue}
     let n=0;while(w[i+n]&&!w[i+n].b)n++;
     while(n){const r=n===4||n===2?2:Math.min(3,n);for(let k=0;k<r;k++)U.push([w[i++],6/r,r===3&&k===2?6:r===1?6:3]);n-=r}}
@@ -5539,7 +5545,7 @@ document.head.append(el("style",{text:`
 .wg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch}.wg-w{min-width:0}.wg-w.bred{grid-column:1/-1}
 .wg-grid.pakk{grid-auto-rows:2px;grid-auto-flow:row dense;row-gap:0;align-items:start}.wg-w>.card{margin:0!important}.wg-c{padding:16px 18px}.wg-c .hint{margin:2px 0 0}.wg-c>.exwh,.wg-w>.card>.exwh{margin-bottom:8px}.wg-c .primary{margin-top:12px}
 .id-rad{flex-wrap:wrap;align-items:center;padding:9px 0}.id-rad .wg-ot{flex:1 1 210px}.id-tit{font-weight:600}.id-kn{display:flex;gap:8px;margin-left:auto}.id-kn button,.wg-c .id-kn .primary{margin:0;min-height:40px;padding:6px 14px;font-size:.92rem}
-.id-rad.naa{background:#fff7e6;margin:0 -18px;padding:12px 18px;border-top:none}.id-rad.naa+.id-rad{border-top:none}.id-not{font-weight:600}.wg-c .id-kn.tx{gap:20px}.wg-c .id-kn.tx button{padding:0;min-height:40px;font-weight:600}.wg-c .id-kn.tx .id-not{color:var(--ink)}.id-vis{display:none}.fs-rad+.fs-rad{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}.wg-c .fs-kn{display:flex;gap:16px;align-items:center;margin-top:8px}.wg-c .fs-kn button{margin:0;min-height:40px}.wg-c .fs-dropp{color:var(--muted);padding:0}@media (max-width:640px){.id-kn{flex-basis:100%;margin-left:40px}.id-rad:has(>.id-kn.tx){row-gap:0;padding-bottom:4px}.id-kn.tx{margin-top:-4px}.id-rad.id-mer{display:none}.id-vis{display:block;min-height:44px;padding:0;margin-left:40px}}.id-not.mork{background:#2a2438;border-color:#2a2438;color:#fff}
+.id-rad.naa{background:#fff7e6;margin:0 -18px;padding:12px 18px;border-top:none}.id-rad.naa+.id-rad{border-top:none}.id-not{font-weight:600}.wg-c .id-kn.tx{gap:20px}.wg-c .id-kn.tx button{padding:0;min-height:40px;font-weight:600}.wg-c .id-kn.tx .id-not{color:var(--ink)}.id-vis{display:none}.fs-rad+.fs-rad{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}.wg-c .fs-kn{display:flex;gap:16px;align-items:center;margin-top:8px}.wg-c .fs-kn button{margin:0;min-height:40px}.wg-c .fs-dropp{color:var(--muted);padding:0}.fs-lav{padding:9px 14px 9px 18px}.fs-lav .fs-rad{display:flex;align-items:center;gap:12px}.fs-lav .fs-rad+.fs-rad{margin-top:8px;padding-top:8px}.fs-t{flex:1;min-width:0;overflow-wrap:anywhere}.fs-t .wg-h{display:block;margin:0;font-size:1rem;line-height:1.3}.fs-t .hint{margin:0;font-size:.9rem;line-height:1.3}.fs-lav .fs-kn{display:flex;flex:none;gap:18px;align-items:center}.fs-lav .fs-kn button{margin:0;min-height:40px;padding:6px 14px;font-size:.92rem}.fs-lav .fs-kn .fs-dropp{width:80px;font-size:.88rem;padding:0;color:var(--muted);text-align:center;white-space:normal;line-height:1.2}.fs-lav .fs-fler{padding:0;min-height:32px;font-size:.9rem}@media (max-width:640px){.fs-lav{padding:8px 8px 8px 15px}.fs-lav .fs-kn{gap:10px}}@media (max-width:359px){.fs-lav{padding-left:12px}.fs-lav .fs-rad{gap:8px}.fs-lav .fs-kn{gap:8px}.fs-lav .fs-kn button{padding:6px 8px}.fs-lav .fs-kn .fs-dropp{width:60px}}@media (max-width:640px){.id-kn{flex-basis:100%;margin-left:40px}.id-rad:has(>.id-kn.tx){row-gap:0;padding-bottom:4px}.id-kn.tx{margin-top:-4px}.id-rad.id-mer{display:none}.id-vis{display:block;min-height:44px;padding:0;margin-left:40px}}.id-not.mork{background:#2a2438;border-color:#2a2438;color:#fff}
 .wg-bl{display:block;font-size:.88rem;color:var(--muted)}/* den ene lenken i en boks står nederst til høyre */.wg-c:has(>.wg-l:last-child):not(:has(>.wg-l~.wg-l)){display:flex;flex-direction:column;align-items:flex-start}.wg-c>.wg-okt{align-self:stretch}.wg-c:not(:has(>.wg-l~.wg-l))>.wg-l:last-child{margin:auto 0 -4px auto!important;padding-top:10px}.wg-c:has(>.wg-bunn){display:flex;flex-direction:column}.wg-bunn{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:auto;padding-top:12px}.wg-c .wg-bunn>*{margin:0}.wg-c .wg-bunn .primary{margin:0}.wg-c .wg-bunn>.wg-l{margin-left:auto}@media (min-width:900px) and (max-width:1150px){.wg-bunn button:not(.wg-l){padding-left:12px;padding-right:12px}}.wg-stor{font-size:1.9rem;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}.wg-h{display:block;margin-bottom:6px}.wg-l{padding:0;margin-top:8px}.wg-c .wg-liten{font-size:12px;margin-top:10px}
 .wg-dag{margin:14px 0 2px;font-size:.85rem;color:var(--muted)}.wg-mg .lk-sel{margin-top:8px}.wg-c.wg-mg{border:2px solid var(--accent,#7c4dff)}.wg-c .wg-bytt{display:block;padding:0;min-height:26px;margin:-4px 0 4px;color:var(--muted)}.wg-bytt:hover{text-decoration:underline}.wg-inn:has(.wg-mg){opacity:1;-webkit-mask-image:none;mask-image:none}.wg-inn:has(.wg-mg) .card{padding-top:12px}.wg-okt .lk-time{white-space:nowrap}
 .wg-okt{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--line)}.wg-h+.wg-okt,.wg-dag+.wg-okt{border-top:none}
