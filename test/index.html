@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
-(function(){var V='41b7984b5b4c',rort=false;function B(){return window.BANKV||''}
+(function(){var V='58268cd5ad41',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -827,7 +827,7 @@ function hud(){
   const done=Q.i, n=Q.list.length;
   const s=el("div",{class:"streak",title:"Rekke med riktige svar",text:Q.streak>=2?`🔥 ${Q.streak}`:`${done}/${n}`});
   const wrap=el("div",{});const ovb=el("button",{class:"ghost ovdots","aria-label":"Velg oppgaver i settet","aria-expanded":Q.ovOpen?"true":"false",title:"Velg oppgaver i settet",onclick:e=>{Q.ovOpen=!Q.ovOpen;Q.fd=null;e.currentTarget.setAttribute("aria-expanded",Q.ovOpen?"true":"false");const o=wrap.querySelector(".ovinfo");if(o)o.remove();if(Q.ovOpen)wrap.querySelector(".hud").after(ovInfo())},text:"⋮"});
-  wrap.append(el("div",{class:"hud"},el("button",{class:"ghost","aria-label":"Lagre og gå ut",title:"Økten lagres, og du kan fortsette der du slapp fra forsiden",onclick:()=>{saveSess();Q=null;keyH=null;toast("Økten er lagret. Du kan fortsette fra forsiden.");goHome()},text:"✕"}),el("div",{class:"bar","aria-label":`Oppgave ${done+1} av ${n}`},(()=>{const i=el("i");requestAnimationFrame(()=>i.style.width=pct(done,n)+"%");return i})()),s,window.STRUKTUR?OPPSLAG.knapp(true):"",ovb));if(Q.ovOpen)wrap.append(ovInfo());wrap.append(qnav());return wrap;
+  wrap.append(el("div",{class:"hud"},el("button",{class:"ghost","aria-label":"Lagre og gå ut",title:"Økten lagres, og du kan fortsette der du slapp fra forsiden",onclick:()=>{tellEgne(Q.i);saveSess();Q=null;keyH=null;toast("Økten er lagret. Du kan fortsette fra forsiden.");goHome()},text:"✕"}),el("div",{class:"bar","aria-label":`Oppgave ${done+1} av ${n}`},(()=>{const i=el("i");requestAnimationFrame(()=>i.style.width=pct(done,n)+"%");return i})()),s,window.STRUKTUR?OPPSLAG.knapp(true):"",ovb));if(Q.ovOpen)wrap.append(ovInfo());wrap.append(qnav());return wrap;
 }
 function goTo(i){if(i<0)return;Q.i=i;showQ()}
 /* noen oppgaver er hoppet over: spør før settet avsluttes */
@@ -840,10 +840,10 @@ function qnav(){
   return el("div",{class:"qnav"},
     el("button",{class:"ghost",disabled:Q.i===0,"aria-label":"Forrige oppgave",onclick:()=>goTo(Q.i-1),text:"← Forrige"}),
     el("span",{class:"qnavtxt",text:(()=>{const got=Q.res.reduce((t,r)=>t+r.score,0),mx=Q.res.reduce((t,r)=>t+r.max,0),tot=Q.list.reduce((t,x)=>{const q=(typeof shared!=="undefined"&&shared.get&&shared.get(x.id))||x;return t+exPts(q)},0);return `Oppgave ${Q.i+1} av ${n} · ${fmt(got)} av ${fmt(mx)} p så langt · totalt ${fmt(tot)} p`})()}),
-    el("button",{class:"ghost","aria-label":last?"Avslutt og se resultat":"Neste oppgave",onclick:()=>{if(!last)return goTo(Q.i+1);if(!ans)return goHome();Q.i=n;showQ()},text:last?(ans?"Se resultat":"Avslutt"):"Neste →"}));
+    el("button",{class:"ghost","aria-label":last?"Avslutt og se resultat":"Neste oppgave",onclick:()=>{tellEgne(Q.i);if(!last)return goTo(Q.i+1);if(!Q.res.length)return goHome();Q.i=n;showQ()},text:last?(ans?"Se resultat":"Avslutt"):"Neste →"}));
 }
 async function showQ(){
-  if(Q.i>=Q.list.length){if(!Q.res.length||Q.list.every(m=>Q.done[m.id]))return finish();return slutt()}
+  if(Q.i>=Q.list.length){tellEgne();if(!Q.res.length||Q.list.every(m=>Q.done[m.id]))return finish();return slutt()}
   saveSess();
   const meta=Q.list[Q.i];
   app.replaceChildren(hud(),el("div",{class:"card loading"},el("div",{},el("div",{class:"spin"}),"Henter oppgaven …")));
@@ -963,6 +963,9 @@ function record(q,score,extra={}){
   hentLagret();qhist[q.id]=qRec(qhist[q.id],frac);store.set("q",qhist);saveSess();
   const nav=app.querySelector(".qnav");if(nav)nav.replaceWith(qnav());
 }
+/* poeng man har gitt seg på et kortsvar, teller også når man går videre uten «Lagre og neste». i = bare den oppgaven, uten i = hele settet. */
+function tellEgne(i){for(const m of i==null?Q.list:[Q.list[i]].filter(Boolean)){const E=Q.egen[m.id];if(!E||Q.done[m.id])continue;const p=tall(E.p||"");if(p==null)continue;
+  const q=shared.get(m.id)||m,max=Math.max(1,parseFloat(E.m)||q.max||1);record({id:m.id,title:q.title,tema:q.tema,type:q.type,max},Math.min(p,max),{answer:(Q.draft[m.id]||"").trim(),ok:(E.ok||"").trim(),miss:(E.miss||"").trim()})}}
 /* flytter markøren når siden er tegnet, men ikke ut av et vindu som er åpnet i mellomtiden («Slå opp») */
 const fokus=e=>setTimeout(()=>{if(!document.querySelector("[aria-modal=true]"))e.focus({preventScroll:true})},60);
 /* får ikke markøren: da ville siden rullet forbi svaret, og mellomrom ville hoppet over fasiten. Enter går videre (keyH). */
@@ -1111,7 +1114,7 @@ document.addEventListener("keydown",e=>{
   if(keyH)keyH(e)});
 
 /* ---------- results ---------- */
-function finish(){setFab("Resultatsiden","",false,"Gi tilbakemelding");flettSess();clearTimeout(kladdT);kladdT=0;if((store.get("sess",null)||{}).startedAt===Q.startedAt)clearSess();
+function finish(){setFab("Resultatsiden","",false,"Gi tilbakemelding");flettSess();tellEgne();clearTimeout(kladdT);kladdT=0;if((store.get("sess",null)||{}).startedAt===Q.startedAt)clearSess();
   keyH=null;
   if(!Q.res.length)return goHome();
   const skipped=Q.list.length-Q.res.length;
