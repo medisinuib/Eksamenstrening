@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
-(function(){var V='b5c3cd0305c2',rort=false;function B(){return window.BANKV||''}
+(function(){var V='cdf24545c7da',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -4245,16 +4245,18 @@ function resize(){const nå=R.queue[0].id,rør=c=>c.id===nå||R.first.has(c.id);
   if(R.cards.length<per){const m=new Set(R.cards.map(c=>c.id)),nye=R.get().filter(c=>!m.has(c.id)&&(isDue(c)||isNew(c))).slice(0,per-R.cards.length);R.cards.push(...nye);R.queue.push(...nye)}
   if(R.cards.length!==per)toast(R.cards.length<per?`Det er bare ${nk(R.cards.length)} å øve på her`:`Du har allerede begynt på ${nk(R.cards.length)}`);
   R.undo=null;R.menu=false;session()}
-/* avbrutt økt: lagres for hvert kort og fjernes når økten er ferdig */
+/* avbrutt økt: lagres for hvert kort, blir liggende når man går ut midtveis, og fjernes når økten er ferdig. rort = et kort er snudd eller besvart */
 const SKEY="fkSess:"+EMNE;
-function saveSess(){try{localStorage.setItem(SKEY,JSON.stringify({title:R.title,src:R.get.src,cards:R.cards.map(c=>c.id),queue:R.queue.map(c=>c.id),miss:[...R.miss.keys()],first:[...R.first],open:R.open,t:Date.now()}))}catch(e){}}
+function saveSess(){if(!R.rort&&begynt(savedSess()))return; /* en ny økt der ingen kort er snudd, tar ikke plassen til den forrige */
+  try{localStorage.setItem(SKEY,JSON.stringify({title:R.title,src:R.get.src,cards:R.cards.map(c=>c.id),queue:R.queue.map(c=>c.id),miss:[...R.miss.keys()],first:[...R.first],open:R.open,rort:!!R.rort,t:Date.now()}))}catch(e){}}
 function clearSess(){try{localStorage.removeItem(SKEY)}catch(e){}}
 function savedSess(){try{const s=JSON.parse(localStorage.getItem(SKEY));return s&&s.src&&s.queue.length?s:null}catch(e){return null}}
+const begynt=s=>!!s&&(s.rort||s.open||s.first.length>0);
 /* til «Fortsett der du slapp» på «Oversikt» (faner.js) */
-const paabegynt=()=>{const s=savedSess();return s&&s.first.length>0&&{t:"Flashkort: "+s.title,i:`${s.cards.length-s.queue.length} av ${s.cards.length} kort ferdig`,sist:s.t,gaa:resume,dropp:clearSess,sagt:"Økten er forkastet. Kortene du har svart på, teller fortsatt."}};
+const paabegynt=()=>{const s=savedSess();return s&&begynt(s)&&{t:"Flashkort: "+s.title,i:s.queue.length<s.cards.length?`${s.cards.length-s.queue.length} av ${s.cards.length} kort ferdig`:`Du har begynt på ${nk(s.cards.length)}`,sist:s.t,gaa:resume,dropp:clearSess,sagt:"Økten er forkastet. Kortene du har svart på, teller fortsatt."}};
 async function resume(){const s=savedSess();if(!s)return;await load();const M=new Map([...words(),...ownCards()].filter(c=>!kan(c)).map(c=>[c.id,c])),kort=l=>l.filter(i=>M.has(i)).map(i=>M.get(i)),queue=kort(s.queue);
   if(!queue.length){if(D.ordOK)clearSess();toast(D.ordOK?"Kortene i økten finnes ikke lenger":"Fikk ikke hentet ordlista. Sjekk nettforbindelsen.");return render()}
-  const cards=kort(s.cards);R={title:s.title,get:kilde(s.src),cards,queue,done:cards.length-queue.length,miss:new Map(kort(s.miss).map(c=>[c.id,c])),first:new Map(s.first),open:s.open&&queue[0].id===s.queue[0],undo:null};session();top()}
+  const cards=kort(s.cards);R={title:s.title,get:kilde(s.src),cards,queue,done:cards.length-queue.length,miss:new Map(kort(s.miss).map(c=>[c.id,c])),first:new Map(s.first),open:s.open&&queue[0].id===s.queue[0],undo:null,rort:begynt(s)};session();top()}
 /* boksen på «Lag oppgavesett» og på Flashkort */
 function resumeCard(){const s=savedSess();if(!s)return "";const n=s.cards.length,box=el("div",{class:"card resume fk-resume"},el("div",{},el("b",{text:"Du har en uavsluttet flashkortøkt"}),el("div",{class:"hint",text:`${s.title} · ${n-s.queue.length} av ${n} kort ferdig`})),
     el("div",{class:"row",style:"gap:8px;flex-wrap:wrap"},el("button",{class:"link",onclick:()=>{clearSess();box.remove()},text:"Forkast"}),el("button",{class:"primary",onclick:resume,text:"Fortsett der du slapp →"})));return box}
@@ -4263,12 +4265,12 @@ function answer(kunne){const c=R.queue[0],id=c.id,r=D.rep.get(id),t=dayNo(),toda
   const n={id,...plan(r,kunne),d:t};D.rep.set(id,n);save([["rep","put",n]]);
   if(ny)logAdd(today,1,kunne?1:0); /* bare første svar på et kort hver dag teller i historikken */
   if(!R.first.has(id))R.first.set(id,kunne);
-  R.queue.shift();if(kunne)R.done++;else{R.miss.set(id,c);R.queue.splice(Math.min(4,R.queue.length),0,c)}
+  R.rort=true;R.queue.shift();if(kunne)R.done++;else{R.miss.set(id,c);R.queue.splice(Math.min(4,R.queue.length),0,c)}
   R.open=false;R.queue.length?session():result()}
 /* tar bort kortet for godt og fyller på med et nytt, så økten er like lang */
 function knew(){const c=R.queue[0],id=c.id,r=D.rep.get(id);if(id[0]!=="o")return;
   R.undo={queue:R.queue.slice(),cards:R.cards.slice(),done:R.done,rep:r?{...r}:null,id,day:null,k:0,first:new Map(R.first),miss:new Map(R.miss),open:R.open};
-  setKan(id,true);R.miss.delete(id);R.queue=R.queue.filter(x=>x.id!==id);R.cards=R.cards.filter(x=>x.id!==id);
+  R.rort=true;setKan(id,true);R.miss.delete(id);R.queue=R.queue.filter(x=>x.id!==id);R.cards=R.cards.filter(x=>x.id!==id);
   const har=new Set(R.cards.map(x=>x.id)),ny=R.get().find(x=>!har.has(x.id)&&(isDue(x)||isNew(x)));if(ny){R.cards.push(ny);R.queue.push(ny)}
   R.open=false;R.queue.length?session():R.first.size?result():leave()}
 function undo(){const u=R.undo;if(!u)return;u.rep?D.rep.set(u.id,u.rep):D.rep.delete(u.id);save([["rep",u.rep?"put":"delete",u.rep||u.id]]);if(u.day)logAdd(u.day,-1,-u.k);
@@ -4305,14 +4307,14 @@ function session(){saveSess();const c=R.queue[0],n=R.cards.length,r=D.rep.get(c.
       el("button",{class:"fk-yes",onclick:()=>{if(!dobbel())answer(true)}},el("b",{text:"Kunne"}),el("span",{},el("span",{class:"fk-pc",text:"kortet kommer "}),"igjen "+p(true))))
     :el("div",{class:"fk-act en"},el("button",{class:"fk-flip",onclick:flip},el("b",{text:"Vis svaret"})));
   app.replaceChildren(el("div",{class:"fk fk-okt"},
-    el("div",{class:"fk-top"},link("← Avslutt",()=>R.first.size?result():leave()),el("span",{class:"hint",text:R.title}),el("span",{class:"fk-topr"},R.undo?link("Angre",undo):"",window.STRUKTUR?OPPSLAG.knapp(true):"",el("button",{class:"ghost fk-dots","aria-label":"Velg antall kort","aria-expanded":String(!!R.menu),title:"Velg antall kort",onclick:()=>{R.menu=!R.menu;session();app.querySelector(".fk-dots").focus({preventScroll:true})},text:"⋮"}))),
+    el("div",{class:"fk-top"},link("← Avslutt",()=>R.first.size?result(true):leave()),el("span",{class:"hint",text:R.title}),el("span",{class:"fk-topr"},R.undo?link("Angre",undo):"",window.STRUKTUR?OPPSLAG.knapp(true):"",el("button",{class:"ghost fk-dots","aria-label":"Velg antall kort","aria-expanded":String(!!R.menu),title:"Velg antall kort",onclick:()=>{R.menu=!R.menu;session();app.querySelector(".fk-dots").focus({preventScroll:true})},text:"⋮"}))),
     R.menu?el("div",{class:"card fk-meny"},antallValg(resize)):"",
     el("div",{class:"bar",role:"progressbar","aria-label":"Kort ferdig","aria-valuemin":"0","aria-valuemax":String(n),"aria-valuenow":String(R.done)},el("i",{style:`width:${100*R.done/n}%`})),
     el("p",{class:"hint fk-n",text:`${R.done} av ${n} ferdig`}),card,act,
     el("p",{class:"hint kbtip fk-tast",text:(R.open?"Tastatur: 1 = kunne ikke, 2 = kunne":"Tastatur: mellomrom viser svaret")+(c.id[0]==="o"?", 3 = kan fra før":"")})));
   const neste=R.queue[1];[c,neste].forEach(x=>x&&[x.fi,x.bi].forEach(i=>i&&BILDER.lag(i,{}))); /* hentes på forhånd */
   (R.open?card:act.firstChild).focus({preventScroll:true})}
-function flip(){R.open=true;session()}
+function flip(){R.open=R.rort=true;session()}
 document.addEventListener("keydown",e=>{if(!R||(e.target&&e.target.tagName==="INPUT")||e.repeat||e.ctrlKey||e.metaKey||e.altKey||!document.querySelector(".fk-okt")||document.querySelector(".fbbg,.tv-bg,.op-bak,dialog[open]"))return;
   const a=document.activeElement,fri=!a||a===document.body||a.classList.contains("fk-card");
   if(e.key==="3"){e.preventDefault();return knew()}
@@ -4320,12 +4322,14 @@ document.addEventListener("keydown",e=>{if(!R||(e.target&&e.target.tagName==="IN
   if(e.key==="1"||e.key==="ArrowLeft"){e.preventDefault();answer(false)}
   else if(e.key==="2"||e.key==="ArrowRight"){e.preventDefault();answer(true)}
   else if(e.key===" "&&fri)e.preventDefault()});
-function leave(){const ut=R&&R.ut;R=null;clearSess();if(ut)return ut();["prog","idag","fl"].includes(HOME)?goHome():render();top()} /* startet fra en egen fane: tilbake dit */
-function result(){clearSess();const n=R.first.size,k=[...R.first.values()].filter(Boolean).length,m=[...R.miss.values()],T=R.title,G=R.get,ut=R.ut,rest=G().filter(c=>isDue(c)||isNew(c)).length;
+/* går man ut midtveis, blir økten liggende. Er ingen kort snudd, er det ingenting å fortsette på. */
+function leave(){const ut=R&&R.ut;if(!R||!R.queue.length||!R.rort&&!begynt(savedSess()))clearSess();R=null;if(ut)return ut();["prog","idag","fl"].includes(HOME)?goHome():render();top()} /* startet fra en egen fane: tilbake dit */
+function result(midt){midt?saveSess():clearSess();const n=R.first.size,k=[...R.first.values()].filter(Boolean).length,m=[...R.miss.values()],T=R.title,G=R.get,ut=R.ut,rest=G().filter(c=>isDue(c)||isNew(c)).length;
   setFab("Flashkort","Annet",false,"Gi tilbakemelding");
   app.replaceChildren(el("div",{class:"fk"},el("div",{class:"card"},el("div",{class:"hint",text:T}),el("h1",{text:`Du kunne ${k} av ${n}`}),
     el("p",{class:"hint",text:m.length?k?"Kortene du bommet på, kommer igjen i morgen. Resten kommer om noen dager.":"Kortene du bommet på, kommer igjen i morgen.":"Kortene kommer igjen om noen dager, så du husker dem lenge."}),
-    el("div",{class:"row fk-knapper"},rest?el("button",{class:"fk-hoved",onclick:()=>{start(T,G,{ut});top()},text:rest>=per?`${nk(per)} til`:`Fortsett med ${nk(rest)}`}):"",el("button",{onclick:leave,text:"Ferdig"}))),
+    midt?el("p",{class:"hint",text:`Økten er lagret, ${nk(R.queue.length)} igjen. Du kan fortsette når du vil fra «${window.STRUKTUR?"Oversikt":"Flashkort"}».`}):"",
+    el("div",{class:"row fk-knapper"},midt?[el("button",{class:"fk-hoved",onclick:()=>{session();top()},text:"Fortsett økten"}),el("button",{onclick:leave,text:"Ferdig for nå"})]:[rest?el("button",{class:"fk-hoved",onclick:()=>{start(T,G,{ut});top()},text:rest>=per?`${nk(per)} til`:`Fortsett med ${nk(rest)}`}):"",el("button",{onclick:leave,text:"Ferdig"})])),
     m.length?[el("h2",{text:"Disse kunne du ikke"}),list(m)]:""));top()}
 const list=L=>el("div",{class:"fk-list"},L.map(c=>el("div",{class:"fk-li"},rad(c))));
 
