@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
-(function(){var V='0a7902a27820',rort=false;function B(){return window.BANKV||''}
+(function(){var V='57550a270def',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -4690,7 +4690,7 @@ window.FLASH={paabegynt,fraOppgaver,harOrd:t=>kilde("t:"+t)().length>0,stokk,ord
 
 </script>
 <script>
-/* «MED6-bibelen» (tidligere «Oppslag»): ett søkefelt med filtrene Alle, Forelesninger, Notater, Stikkord, Ordbok, Flashkort, Bilder og Oppgaver på én side. Settes inn av build_split.py etter flash.js og før faner.js.
+/* «MED6-bibelen» (tidligere «Oppslag»): ett søkefelt med filtrene Alle, Ordbok, Forelesninger, Bilder, Oppgaver, Notater, Flashkort og Stikkord på én side. Settes inn av build_split.py etter flash.js og før faner.js.
    Stikkord og notater vises ikke som valg før man har skrevet noe selv (harEgne).
    Ordbok = alle ord i GLOS (MED5 og MED6), med temaene fra FLASH. Stikkord og notater = egne notater fra prog6.js (LEKW.alleNotater), bare MED6.
    Siden endrer ingen data. OPPSLAG.render(fane,søk) åpner den, forstørrelsesglasset åpner den på «Alle». Midt i et sett, et spill eller et notat åpner glasset i stedet OPPSLAG.panel(), som legger seg over siden man er på, OPPSLAG.ordliste() og OPPSLAG.finnOrd(q) brukes av boksene i faner.js. */
@@ -4781,7 +4781,7 @@ let kropp=null,nr=0,inne=null,blai=null,pil=null; /* inne = veien ut av ett bild
 /* til = {y,ant} når man kommer tilbake fra en forelesning eller en kortstokk: samme plass og like lange lister */
 function render(fane,q,til){if(fane)V.fane=fane;if(q!=null){V.q=q;V.bilde=""}if(!NOTAT())V.fane="ord";setFab(NOTAT()?TITTEL():"Ordbok","Annet",false,"Gi tilbakemelding");ANT=til&&til.ant||{};
   if(!til&&app.querySelector(".navtabs"))S0={y:scrollY,h:app.offsetHeight,home:HOME,fl:HOME==="fl"&&NOTAT()?[LEKW.flId,LEKW.fra]:null};
-  const F=[["alle","Alle"],["forel","Forelesninger"],["notat","Notater"],["stikk","Stikkord"],["ord","Ordbok"],["kort","Flashkort"],["bilde","Bilder"],["oppg","Oppgaver"]];
+  const F=[["alle","Alle"],["ord","Ordbok"],["forel","Forelesninger"],["bilde","Bilder"],["oppg","Oppgaver"],["notat","Notater"],["kort","Flashkort"],["stikk","Stikkord"]];
   const skjult=k=>k in EGNE&&!EGNE[k]&&V.fane!==k;
   kropp=el("div",{class:"op-kropp"});
   const tabs=NOTAT()?el("div",{class:"op-sub op-nop",role:"tablist","aria-label":"Vis"},F.map(([k,t])=>el("button",{role:"tab","aria-selected":V.fane===k?"true":"false","data-k":k,hidden:skjult(k),onclick:()=>{if(V.fane===k)return;V.fane=k;V.bilde="";ANT={};tabs.querySelectorAll("button").forEach((b,i)=>b.setAttribute("aria-selected",F[i][0]===k?"true":"false"));synlig();tegn();scrollTo(0,0)},text:t}))):"";
@@ -4999,18 +4999,18 @@ function oppgaver(){let vis=20;const tema=t=>String(t).replace(/^Tema [\d–-]+:
 /* ---------- treffene på et ord ---------- */
 const snutt=(x,w)=>{const s=linjer(x),k=s.toLowerCase().indexOf(w[0]),i=k<50?0:s.indexOf(" ",k-40)+1;return (i?"… ":"")+s.slice(i,i+130)+(s.length>i+130?" …":"")};
 const forelRad=({f,r,n,av},w,aapne)=>el("button",{class:"op-n op-forel",onclick:aapne(f.it)},el("b",{text:f.it.t}),el("span",{class:"op-om",text:r===0?f.it.tema:r===1?(f.x.egen?"Notatet ditt: ":"KI-utkast: ")+snutt(f.x.lag(),w):`${n} av ${av} oppgaver nevner dette`}));
-/* tre av hver type, brukt av «Alle» og av vinduet. A = notatene, F = forelesningene, BB = bildene. fri = man kan gå herfra til en forelesning eller en kortstokk, oppg = oppgavene er med */
+/* rekkefølgen er Ingeborgs valg (29. des) og er den samme som på filtrene. Tre av hver type, brukt av «Alle» og av vinduet. A = notatene, F = forelesningene, BB = bildene. fri = man kan gå herfra til en forelesning eller en kortstokk, oppg = oppgavene er med */
 function treffListe(q,{A,F,BB,fri,oppg,kortUt,aapne,ovUt}){const w=deler(q);
     const EG=A.filter(x=>x.egen).map(x=>({...x,...x.lag(),id:x.key})).map(x=>({...x,s:(x.tittel+" "+[x.sum,x.stikk].filter(Boolean).map(e=>e.textContent).join(" ")).toLowerCase()})),O=finnOrd(q),N=rangert(q,y=>{const w=deler(y);return EG.filter(x=>har(x.s,w)).sort((a,b)=>har(b.tittel.toLowerCase(),w)-har(a.tittel.toLowerCase(),w))},x=>x.s);
     const P=oppg?finnOppg(q):[],n=P.length,K=finnKort(q),L=fri?finnForel(q,F):[],I=BB?finnBilde(q,BB):[];
     const del=(type,navn,boks,X,lag,...etter)=>X.length?el("section",{class:type==="oppg"||type==="kort"?"op-opps":"","data-t":type},el("h3",{text:navn}),bunke(type,boks,X,lag),...etter):"",d=()=>el("div");
     return [
-      del("forel","Forelesninger",d(),L,x=>forelRad(x,w,aapne)),
-      del("notat","Notatene dine",d(),N,x=>el("details",{class:"op-n"},el("summary",{},el("b",{text:x.tittel}),el("span",{class:"hint",text:snutt(x,w)}),gjorMindre()),el("div",{class:"op-not"},x.sum||"",x.stikk||"",fri&&x.apne?el("button",{class:"link",onclick:aapne(x.it),text:"Åpne forelesningen →"}):""))),
       del("ord","Ord",el("dl",{class:"op-ord"}),O,r=>{const k=fri&&window.FLASH&&FLASH.ordKort(r.f);return el("div",{},el("dt",{},el("span",{text:r.o.slice(0,4).join(" / ")}),k?stokkLenke(k,r.o[0],kortUt):""),el("dd",{},r.f,kildeOrd(r.f)))}),
-      del("kort","Flashkort",d(),K,k=>kortRad(k,fri&&kortUt)),
+      del("forel","Forelesninger",d(),L,x=>forelRad(x,w,aapne)),
       del("bilde",I.length===1?"1 bilde":`${tall(I.length)} bilder`,el("div",{class:"op-pbild"}),I,bildeRute),
       del("oppg",n===1?"1 oppgave":`${tall(n)} oppgaver`,d(),P,oppgRad,el("div",{},ovKnapp(P,ovUt))),
+      del("notat","Notatene dine",d(),N,x=>el("details",{class:"op-n"},el("summary",{},el("b",{text:x.tittel}),el("span",{class:"hint",text:snutt(x,w)}),gjorMindre()),el("div",{class:"op-not"},x.sum||"",x.stikk||"",fri&&x.apne?el("button",{class:"link",onclick:aapne(x.it),text:"Åpne forelesningen →"}):""))),
+      del("kort","Flashkort",d(),K,k=>kortRad(k,fri&&kortUt)),
       !L.length&&!O.length&&!N.length&&!K.length&&!I.length&&!n?el("p",{class:"hint",text:"Ingen treff. Prøv et annet ord eller en kortere del av ordet."}):""]}
 /* det «Alle» og «Forelesninger» søker i. Beholdes mellom visningene, så lista står klar når man kommer tilbake. */
 const D={A:[],F:null,BB:null};
@@ -5038,7 +5038,7 @@ function panel(q0,y0,a0){if(lukkPanel)return;const igjen=typeof q0==="string";AN
   const hit=()=>{const q=inn.value,y=boks.scrollTop,a={...ANT};return ()=>panel(q,y,a)},kortUt=()=>{const p=hit();lukk(true);if(NOTAT())LEKW.lagre();return ()=>{goHome();p()}},aapne=it=>()=>{const p=hit();lukk(true);LEKW.open(it,p)};
   const hele=(fane,tekst)=>el("button",{class:"link",onclick:()=>{const q=inn.value.trim();lukk(true);if(NOTAT())LEKW.lagre();render(fane,q)},text:tekst});
   const mal=()=>{const q0=inn.value.trim();D.A=A;if(F.length)D.F=F;if(BB)D.BB=BB;const r=rettet(q0,()=>{if(lukkPanel===lukk&&inn.value.trim())mal()}),q=r.q,w=deler(q);
-    if(!w.length){ut.replaceChildren(el("p",{class:"hint",text:NOTAT()?"Skriv et ord, en forkortelse eller noe fra notatene eller flashkortene dine.":"Skriv et ord, en forkortelse eller noe fra flashkortene dine."}),fri?el("div",{class:"op-hele"},hele("ord","Hele ordboka →"),NOTAT()?[hele("bilde","Alle bildene →"),hele("kort","Alle flashkortene →")]:window.FLASH?el("button",{class:"link",onclick:()=>{lukk(true);FLASH.render();scrollTo(0,0)},text:"Alle flashkortene →"}):"",NOTAT()?[EGNE.stikk?hele("stikk","Alle stikkordene →"):"",EGNE.notat?hele("notat","Alle notatene →"):"",hele("oppg","Alle oppgavene →")]:""):"");return}
+    if(!w.length){ut.replaceChildren(el("p",{class:"hint",text:NOTAT()?"Skriv et ord, en forkortelse eller noe fra notatene eller flashkortene dine.":"Skriv et ord, en forkortelse eller noe fra flashkortene dine."}),fri?el("div",{class:"op-hele"},hele("ord","Hele ordboka →"),NOTAT()?[hele("bilde","Alle bildene →"),hele("oppg","Alle oppgavene →"),EGNE.notat?hele("notat","Alle notatene →"):"",hele("kort","Alle flashkortene →"),EGNE.stikk?hele("stikk","Alle stikkordene →"):""]:window.FLASH?el("button",{class:"link",onclick:()=>{lukk(true);FLASH.render();scrollTo(0,0)},text:"Alle flashkortene →"}):""):"");return}
     ut.replaceChildren(...rettLinje(q0,r,o=>{inn.value=o;ANT={};mal()}),...treffListe(q,{A,F,BB,fri,oppg,kortUt,aapne,ovUt:()=>{lukk(true);if(NOTAT())LEKW.lagre()}}));if(y1)boks.scrollTop=y1};
   const tast=e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();lukk();return}
     if(e.key==="Tab"){const F=[...boks.querySelectorAll("button,input,summary,a[href],[tabindex='0']")].filter(x=>x.offsetParent),i=F.indexOf(document.activeElement),n=e.shiftKey?(i<=0?F.length-1:-1):(i===F.length-1?0:-1);if(n>=0){e.preventDefault();F[n].focus()}}
@@ -5406,7 +5406,7 @@ function alle(){const nr=t=>parseInt((/^Tema (\d+)/.exec(t)||[])[1]||0),R=temaer
 
 /* ---------- oppslag ---------- */
 const O=window.OPPSLAG,opn=(f,q)=>()=>O.render(f,q||"");
-const oppslag=()=>P6?kort(EMNE.toUpperCase()+"-bibelen",hint("Bla og søk i alt som er samlet på ett sted."),el("div",{class:"wg-op"},[["alle","Søk i alt"],["ord","Ordbok"],["bilde","Bilder"],["kort","Flashkort"],["stikk","Mine stikkord"],["notat","Mine notater"],["oppg","Alle oppgaver"]].map(([f,t])=>el("button",{onclick:opn(f),text:t}))))
+const oppslag=()=>P6?kort(EMNE.toUpperCase()+"-bibelen",hint("Bla og søk i alt som er samlet på ett sted."),el("div",{class:"wg-op"},[["alle","Søk i alt"],["ord","Ordbok"],["forel","Forelesninger"],["bilde","Bilder"],["oppg","Alle oppgaver"],["notat","Mine notater"],["kort","Flashkort"],["stikk","Mine stikkord"]].map(([f,t])=>el("button",{onclick:opn(f),text:t}))))
   :kort("Ordbok",hint("Alle ord og forkortelser som er forklart på siden."),el("div",{class:"wg-op"},el("button",{onclick:opn("ord"),text:"Åpne ordboka"})));
 /* ett felt som finner ord, egne notater og oppgaver */
 let sokQ="";
