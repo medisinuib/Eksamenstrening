@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
-(function(){var V='57550a270def',rort=false;function B(){return window.BANKV||''}
+(function(){var V='78fe698437ff',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -7383,14 +7383,14 @@ function rull(p){const n=++runde,H=p.h+"px",slutt=performance.now()+900;app.styl
 window.RULL=rull;rull.glem=()=>{P=null;runde++}; /* brukt av «← Tilbake» i oppslag.js. glem = start øverst (eksamen på pause) */
 
 document.head.append(el("style",{text:`
-/* ikonene på rekka har samme størrelse, strek og avstand */
-.ny .toprow :is(.slaa,.bjelle,.tv-gear,.logg) svg{width:22px;height:22px;stroke-width:2}.ny .toprow .tv-gear{width:42px;padding:0;display:inline-grid;place-items:center}
-.ny .toprow{gap:4px;margin-bottom:12px}.ny .toprow h1{margin:0 auto 0 0;line-height:0;flex:none}.logo{display:block;width:104px;height:auto}.logo1{display:none}.ny .toprow .slaa{width:42px;padding:0;justify-content:center}.slaa span{display:none}
+/* ikonene på rekka har samme størrelse og strek. Det er like langt (ca. 19 px) fra kanten av søkeboksen til bjella, videre til innstillingene og til «Logg inn». */
+.ny .toprow :is(.slaa,.bjelle,.tv-gear,.logg) svg{width:22px;height:22px;stroke-width:2}.ny .toprow .tv-gear{width:36px;min-width:0;padding:0;display:inline-grid;place-items:center}
+.ny .toprow{gap:0;margin-bottom:12px}.ny .toprow h1{margin:0 auto 0 0;line-height:0;flex:none}.logo{display:block;width:104px;height:auto}.logo1{display:none}.ny .toprow .slaa{width:42px;padding:0;justify-content:center}.slaa span{display:none}
 /* bare søket har hvit bakgrunn, så det er lettest å finne. «Logg inn» er tekst helt til høyre, og blir et personikon når man er logget inn. */
 .ny .toprow .logg,.ny .toprow .bjelle,.ny .toprow .slaa,.ny .toprow .tv-gear{min-height:42px;height:42px;margin:0;border:0;border-radius:12px;background:none;box-shadow:none;color:var(--ink);flex:none}
-.ny .toprow .slaa{border:1.5px solid #c9bbf3;background:var(--card,#fff);color:#5a2fe0}
+.ny .toprow .slaa{margin-right:10px;border:1.5px solid #c9bbf3;background:var(--card,#fff);color:#5a2fe0}
 @media (hover:hover){.ny .toprow :is(.logg,.bjelle,.tv-gear):hover{background:rgb(90 47 224 / .09)}}
-.ny .toprow .logg:not(.inne){padding:0 6px 0 12px;margin-right:-6px;color:#5a2fe0}.logg{font-size:.92rem;font-weight:500;white-space:nowrap}.ny .toprow .logg.inne{margin-right:-10px}.logg.inne,.bjelle{width:42px;padding:0;display:inline-grid;place-items:center}.logg[hidden]{display:none}
+.ny .toprow .logg:not(.inne){padding:0 6px 0 10px;margin-right:-6px;color:#5a2fe0}.logg{font-size:.92rem;font-weight:500;white-space:nowrap}.ny .toprow .logg.inne{margin-right:-10px}.logg.inne,.bjelle{width:36px;padding:0;display:inline-grid;place-items:center}.logg[hidden]{display:none}
 .bjelle{position:relative}.bjelle i{position:absolute;top:-3px;right:-4px;min-width:20px;box-sizing:border-box;padding:0 5px;border-radius:99px;background:#c9255c;color:#fff;font:700 12px/20px system-ui,sans-serif;text-align:center}.bjelle i[hidden]{display:none}
 .tlinje:not(.feil){display:none}
 .enl.enl{width:fit-content;max-width:100%;box-sizing:border-box;padding:8px 6px 8px 13px;background:var(--card,#fff);border:1.5px solid var(--line);border-radius:12px}.enl-rad{gap:4px}.enl-rad .ghost{flex:none;display:inline-grid;place-items:center;margin:-4px 0;min-width:36px;min-height:36px;padding:0;border:0;color:var(--ink);font-weight:700}.enl-mer{padding-right:8px}
@@ -7405,7 +7405,7 @@ div:has(>.hud):not(.gj):not(#app){display:contents}.sp-st:empty{min-height:0;mar
 @media (min-width:641px){.logo:not(.logo1){display:none}.logo1{display:block;width:216px}}
 @media (max-width:440px){.logo{width:100px}}
 @media (max-width:380px){.logo{width:92px}}
-@media (max-width:350px){#exbtn#exbtn,#osbtn#osbtn{width:100px!important;padding:0 4px}.logo{width:72px}.logg{font-size:.86rem}.ny .toprow .logg:not(.inne){padding-left:8px}.ny .toprow .bjelle,.ny .toprow .slaa.slaa,.ny .toprow .tv-gear.tv-gear,.ny .toprow .logg.inne{width:36px;padding:0}}
+@media (max-width:350px){#exbtn#exbtn,#osbtn#osbtn{width:100px!important;padding:0 4px}.logo{width:72px}.logg{font-size:.86rem}.ny .toprow .slaa.slaa{width:36px;padding:0}}
 @media print{#app .gj-tilb,#app .op-tilb{position:static}}
 `}));
 })();
