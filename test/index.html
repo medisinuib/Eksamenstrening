@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
-(function(){var V='72782b3a626e',rort=false;function B(){return window.BANKV||''}
+(function(){var V='b5c3cd0305c2',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -5447,11 +5447,11 @@ const naa=()=>store.get("lsub",P6?"lek":"oppg");
 let fraTil=false;
 function til(sub){store.set("lsub",sub);if(P6)L.sub(sub);fraTil=true;IDAG()?idagSide():renderProgress();fraTil=false}
 /* «I dag» (struktur.js): oversikten er en fast side med de samme boksene, og egne faner ligger ved siden av */
-const std=()=>{if(erNy())return {id:"std",n:"Oversikt",w:[{t:"velkommen",b:1}]};const f=paabegynt().length?[{t:"fortsett",b:1}]:[],spF=window.SPILL&&SPILL.ferdigIDag(),spO=window.SPILL&&!spF?[{t:"runde",b:1}]:[],runde=spF?[{t:"runde",b:1}]:[],bo=borteLenge()?[{t:"borte",b:1}]:[],rep=noeAaRepetere()?[{t:"repeter"}]:[];
+const std=()=>{if(erNy())return {id:"std",n:"Oversikt",w:[{t:"velkommen",b:1}]};const f=paabegynt().length?[{t:"fortsett",b:1}]:[],spO=window.SPILL?[{t:"runde",b:1}]:[],bo=borteLenge()?[{t:"borte",b:1}]:[],rep=noeAaRepetere()?[{t:"repeter"}]:[];
   /* rekkefølgen her er rekkefølgen på siden. Smale bokser (uten b) deler rad, se rader(). */
-  if(!foer())return {id:"std",n:"Oversikt",w:[...f,...bo,...spO,...(spor()?[{t:"skift",b:1}]:[]),{t:"idag",b:1},...rep,...(foerStart()?[{t:"oppvarm"},{t:"nesteuke"}]:[{t:"ovalt"},...(foersteUke()?[{t:"oppvarm"}]:[]),...(ukeSlutt()?[{t:"nesteuke"}]:[])]),{t:"timeplan",b:1},...runde]};
+  if(!foer())return {id:"std",n:"Oversikt",w:[...f,...bo,...spO,...(spor()?[{t:"skift",b:1}]:[]),{t:"idag",b:1},...rep,...(foerStart()?[{t:"oppvarm"},{t:"nesteuke"}]:[{t:"ovalt"},...(foersteUke()?[{t:"oppvarm"}]:[]),...(ukeSlutt()?[{t:"nesteuke"}]:[])]),{t:"timeplan",b:1}]};
   const smaa=[{t:"eksamen"},...rep,{t:"ovalt"},...(temaer().some(r=>r.p!=null)?[{t:"svakest"}]:[]),...(store.get("exams",[]).length?[{t:"forsok"}]:[])],o={t:"okta",b:1};
-  return {id:"std",n:"Oversikt",w:[...f,...bo,...spO,...((nesteEks()||{}).oske?[o,...smaa]:[...smaa,o]),{t:"idag",b:1},...runde]}};
+  return {id:"std",n:"Oversikt",w:[...f,...bo,...spO,...((nesteEks()||{}).oske?[o,...smaa]:[...smaa,o]),{t:"idag",b:1}]}};
 /* bokser man selv har lagt til under de faste på «Oversikt»: store "oversikt" = [{t,b}]. En boks som allerede er blant de faste, vises ikke to ganger. */
 let EO=false; /* egne bokser på «Oversikt» endres nå */
 const egne=()=>{const F=std().w.map(x=>x.t),v=store.get("oversikt",[]);return (Array.isArray(v)?v:[]).filter(x=>x&&def(x.t)&&!F.includes(x.t)&&!(def(x.t).skjult&&def(x.t).skjult()))};
@@ -5623,12 +5623,11 @@ async function render(){iRunde=fraSvar=false;hjem=null;app.replaceChildren();pag
 let iRunde=false,hjem=null; /* hjem = siden man startet fra, når det ikke var siden til spillet */
 const ledd=()=>spill().map(s=>s.dag).filter(Boolean),dagLast=()=>Promise.all(ledd().map(d=>d.last())),igjenIDag=()=>ledd().filter(d=>!d.gjort());
 const startDag=()=>{iRunde=true;igjenIDag()[0].start();scrollTo(0,0)};
-/* den flate boksen på «Oversikt» (faner.js). Er man ferdig for i dag, ligger den nederst: ferdigIDag() husker det, så siden vet det før dataene er hentet. */
-const idag=()=>{const p=new URLSearchParams(location.search).get("idag"),d=p?new Date(p+"T12:00"):new Date();return d.toDateString()}; /* ?idag= brukes bare i test */
-const ferdigIDag=()=>store.get("spFerdig","")===idag();
-async function widget(){await dagLast();const I=igjenIDag(),L=ledd();if(!I.length)store.set("spFerdig",idag());
-  return el("section",{class:"card sp-flat"},el("div",{},el("b",{text:"Dagens spill"}),I.length?el("p",{class:"hint"},L.map((d,i)=>[i?" · ":"",el("span",{class:d.gjort()?"gjort":"",text:(d.gjort()?"✓ ":"")+d.navn})]).flat()):el("p",{class:"hint",text:"Ferdig for i dag ✓ Det kommer nye i morgen."})),
-    I.length?el("button",{class:"primary",onclick:()=>{hjem=HOME;startDag()},text:I.length<L.length?"Fortsett":"Start"}):el("button",{class:"link sp-gikk",onclick:()=>{hjem=HOME;ferdigSide()},text:"Slik gikk det"}))}
+/* den flate boksen på «Oversikt» (faner.js). Er man ferdig for i dag, blir den stående på samme plass som en lavere rad. */
+async function widget(){await dagLast();const I=igjenIDag(),L=ledd();
+  if(!I.length)return el("section",{class:"card sp-flat sp-lav"},el("div",{},el("b",{text:"Dagens spill"}),el("span",{class:"gjort",text:"✓ Ferdig for i dag"})),el("button",{class:"link sp-gikk",onclick:()=>{hjem=HOME;ferdigSide()},text:"Slik gikk det"}));
+  return el("section",{class:"card sp-flat"},el("div",{},el("b",{text:"Dagens spill"}),el("p",{class:"hint"},L.map((d,i)=>[i?" · ":"",el("span",{class:d.gjort()?"gjort":"",text:(d.gjort()?"✓ ":"")+d.navn})]).flat())),
+    el("button",{class:"primary",onclick:()=>{hjem=HOME;startDag()},text:I.length<L.length?"Fortsett":"Start"}))}
 /* har man bare sett svarene i begge gjettespillene, står det «Ferdig for i dag», uten konfetti */
 const klarteNoe=()=>ledd().filter(d=>d.res()==="Du så svaret").length<2;
 /* siden etter det siste av dagens spill: hvordan det gikk på hvert av dem. jubel = 1 når man nettopp ble ferdig. fraSvar: et svar åpnet herfra går tilbake hit. */
@@ -5642,7 +5641,7 @@ function ferdigSide(jubel){iRunde=fraSvar=false;setFab("Dagens spill","Annet",fa
 function gaaHjem(){if(fraSvar){ferdigSide();return true}if(!hjem)return false;HOME=hjem;hjem=null;iRunde=false;goHome();return true}
 /* på svarsiden: knappen til neste del når man er i gang med «Dagens spill», ellers null */
 function dagNeste(){if(!iRunde)return null;const I=igjenIDag();if(I.length)return el("button",{class:"primary",onclick:()=>{I[0].start();scrollTo(0,0)},text:"Neste: "+I[0].navn});
-  iRunde=false;store.set("spFerdig",idag());return el("button",{class:"primary",onclick:()=>ferdigSide(1),text:"Slik gikk det"})}
+  iRunde=false;return el("button",{class:"primary",onclick:()=>ferdigSide(1),text:"Slik gikk det"})}
 /* siden til ett spill. lag() gir innholdet når dataene er hentet. */
 async function side(navn,om,lag){if(gaaHjem())return;iRunde=false;HOME="gjett";setFab(navn,"Annet",false,"Gi tilbakemelding");const inn=el("div",{},el("p",{class:"hint",text:"Henter …"})),boks=el("div",{class:"gj sp-side"},pil(render),el("h2",{class:"sp-tittel",text:navn}),el("p",{class:"sp-hjelp",text:om}),inn);app.replaceChildren(boks);
   try{const L=await lag();if(boks.isConnected)inn.replaceChildren(...L.filter(Boolean))}catch(e){if(boks.isConnected)inn.replaceChildren(el("p",{text:"Fikk ikke hentet spillet. Sjekk nettet og prøv igjen."}),el("button",{onclick:()=>side(navn,om,lag),text:"Prøv igjen"}))}}
@@ -5698,7 +5697,7 @@ document.head.append(el("style",{text:`
 .sp-hva{margin:4px 0 10px;font-size:.9rem;line-height:1.45;color:var(--muted)}.sp-st{margin:auto 0 8px;min-height:1.5em;font-size:.85rem;color:#574d70}.sp-st .link{min-height:0;padding:0;font:inherit;color:#241c33;text-decoration:underline;text-underline-offset:3px;text-align:left}
 .sp-kn{display:flex;gap:8px;flex-wrap:wrap;min-height:40px}.sp-k{flex:1 1 0;min-width:0;min-height:40px;margin:0;padding:6px;border:1px solid var(--line);border-radius:12px;background:#fff;color:#241c33;font:inherit;font-size:.92rem;white-space:nowrap;cursor:pointer}.sp-k.hel{flex:1 1 100%}.sp-k small{display:block;font-size:.8rem;font-weight:400;line-height:1.2;color:var(--muted)}.sp-k.alarm{color:#9d2a20}
 @media (hover:hover){.sp-boks:hover{border-color:#8d74d6}.sp-k:hover{background:#f3effd;border-color:#8d74d6}}
-.sp-flat .sp-gikk{min-width:0;padding:6px 0;font-size:.92rem}.sp-slutt{max-width:560px}.sp-slutt ul{list-style:none;margin:0 0 14px;padding:0}.sp-slutt li{display:flex;align-items:center;gap:12px;margin-bottom:8px;padding:11px 16px;border:1.5px solid #9fd3b3;border-radius:14px;background:#e4f4e9;color:#241c33}.sp-slutt li div{flex:1;min-width:0}.sp-slutt li b,.sp-slutt li span{display:block}.sp-slutt li span{font-size:.92rem;color:#0b5c37}.sp-slutt li .link{flex:none}.sp-rekord{position:relative;margin:0 0 14px}.sp-rekord b{font-size:1.15rem;color:#5b34d6}.sp-konf{position:absolute;left:55px;top:12px;pointer-events:none}.sp-konf i{position:absolute;width:8px;height:8px;border-radius:2px;background:#7c4dff;opacity:0;animation:spkonf 1.1s ease-out .15s}.sp-konf i:nth-child(3n){background:#c9b8fb}.sp-konf i:nth-child(3n+1){background:#f59e0b}@keyframes spkonf{0%{opacity:1;transform:none}70%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
+.sp-lav.sp-lav{padding-top:3px;padding-bottom:3px}.sp-lav>div{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px}.sp-lav b{font-size:1rem}.sp-lav .gjort{font-size:.92rem}.sp-flat .sp-gikk{min-width:0;padding:6px 0;font-size:.92rem}.sp-slutt{max-width:560px}.sp-slutt ul{list-style:none;margin:0 0 14px;padding:0}.sp-slutt li{display:flex;align-items:center;gap:12px;margin-bottom:8px;padding:11px 16px;border:1.5px solid #9fd3b3;border-radius:14px;background:#e4f4e9;color:#241c33}.sp-slutt li div{flex:1;min-width:0}.sp-slutt li b,.sp-slutt li span{display:block}.sp-slutt li span{font-size:.92rem;color:#0b5c37}.sp-slutt li .link{flex:none}.sp-rekord{position:relative;margin:0 0 14px}.sp-rekord b{font-size:1.15rem;color:#5b34d6}.sp-konf{position:absolute;left:55px;top:12px;pointer-events:none}.sp-konf i{position:absolute;width:8px;height:8px;border-radius:2px;background:#7c4dff;opacity:0;animation:spkonf 1.1s ease-out .15s}.sp-konf i:nth-child(3n){background:#c9b8fb}.sp-konf i:nth-child(3n+1){background:#f59e0b}@keyframes spkonf{0%{opacity:1;transform:none}70%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
 .sp-tempi{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}.sp-tempo{margin:0;padding:12px 10px;min-height:0;border:2px solid transparent;border-radius:14px;font:inherit;color:#241c33;display:flex;flex-direction:column;align-items:center;gap:1px;white-space:normal;cursor:pointer}.sp-tempo span{font-size:.86rem;font-weight:400}
 .sp-tempo{background:#f3effd}.sp-tempo.alarm b{color:#9d2a20}.sp-tempo[aria-pressed=true]{border-color:#5b34d6;background:#ece6fa}
 .sp-tid{font-variant-numeric:tabular-nums;font-weight:700;font-size:1.15rem;align-self:center;margin-right:10px}.sp-tid.snart{color:#b3170d;font-size:1.5rem}
@@ -5711,7 +5710,7 @@ document.head.append(el("style",{text:`
 .sp-usynlig{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media (max-width:560px){.gj-paa .sp-rad{flex-wrap:wrap;gap:8px 10px}.gj-paa .sp-rad>div{flex-basis:100%}.sp-k{flex:1 1 auto}.sp-rute{gap:12px;grid-template-columns:1fr}.sp-boks{padding:14px}.sp-flat{padding:11px 12px 11px 15px;gap:10px}.sp-flat button{min-width:84px}.sp-start select{flex:1;min-width:0}.sp-hist{padding:13px 14px}.sp-tempi{gap:8px}.sp-tempo{padding:10px 4px}.sp-kort{padding:13px 14px}.sp-rad{gap:12px}.sp-rad>button{min-width:92px}}
 `}));
-window.SPILL={render,side,dagNeste,beste,besteTekst,brukt,tempoKnapper,kort,mer,tempo,TEMPO,klokke,tid,dato,legg,historikk,startRad,widget,ferdigIDag,gaaHjem,velg,topp,pil,ovKnapp,vekselvis,bland,henter,kilder};
+window.SPILL={render,side,dagNeste,beste,besteTekst,brukt,tempoKnapper,kort,mer,tempo,TEMPO,klokke,tid,dato,legg,historikk,startRad,widget,gaaHjem,velg,topp,pil,ovKnapp,vekselvis,bland,henter,kilder};
 })();
 
 </script>
