@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
-(function(){var V='30b9ab1e27d1',rort=false;function B(){return window.BANKV||''}
+(function(){var V='b1faea5a7bd9',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -924,7 +924,7 @@ function glossify(root){
 }
 /* «Kilde» som kan åpnes under forklaringene. KILDER = ord → [navn, lenke], laget av build_split.py fra kilder.json. Samme forklaring har samme kilde, så det slås opp på teksten. */
 let KILDE_T=null;
-function kildeBoks(L){return el("details",{class:"kildeb"},el("summary",{text:L.length>1?"Kilder":"Kilde"}),el("ul",{},L.map(([n,u])=>el("li",{},u?el("a",{href:u,target:"_blank",rel:"noopener",text:n}):n))))}
+function kildeBoks(L,navn){return el("details",{class:"kildeb"},el("summary",{text:navn||(L.length>1?"Kilder":"Kilde")}),el("ul",{},L.map(([n,u])=>el("li",{},u?el("a",{href:u,target:"_blank",rel:"noopener",text:n}):n))))}
 function kildeOrd(tekst){if(!window.KILDER||!window.GLOS)return null;if(!KILDE_T)KILDE_T=new Map(Object.entries(KILDER).map(([k,v])=>[GLOS[k],v]));const k=KILDE_T.get(tekst);return k?kildeBoks([k]):null}
 /* nettsider som brukes som kilde i oppgavene. Forelesninger og eksamener står bare med navn. */
 const KILDELENKE=[[/^NHI\.no: Addisons sykdom/,"https://nhi.no/sykdommer/hormoner-og-naring/binyresykdommer/addisons-sykdom"],[/^NHI\.no: Akromegali/,"https://nhi.no/sykdommer/hormoner-og-naring/hypofysesykdommer/akromegali"],[/^NHI\.no: Bronkiektasi/,"https://nhi.no/sykdommer/lunger/diverse/bronkiektasi"],[/^NHI\.no: Cystisk fibrose/,"https://nhi.no/sykdommer/barn/lunger-og-luftveier/cystisk-fibrose"],[/^NHI\.no: Hypofysesykdommer/,"https://nhi.no/sykdommer/hormoner-og-naring/hypofysesykdommer/hypofysesykdommer"],
@@ -932,16 +932,12 @@ const KILDELENKE=[[/^NHI\.no: Addisons sykdom/,"https://nhi.no/sykdommer/hormone
   [/ESC-retningslinjene for atrieflimmer 2024/,"https://www.escardio.org/Guidelines/Clinical-Practice-Guidelines/Atrial-fibrillation-management"],[/antibiotikabruk i sykehus \(C\. difficile\)/,"https://www.helsedirektoratet.no/retningslinjer/antibiotika-i-sykehus/infeksjoner-i-abdomen"]];
 const KILDE_RE=/(?:<br\s*\/?>\s*)*<i>Kilde til forklaringen:([\s\S]*?)<\/i>\s*$/;
 function kildeOppg(q){
-  const m=String(q.fasit||"").match(KILDE_RE),fk=String(q.fasitKilde||"").replace(/\s*Ikke offisiell fasit\.\s*$/,""),L=[];
+  const m=String(q.fasit||"").match(KILDE_RE),L=[]; /* fasiten står alt øverst i ruten og gjentas ikke her */
   let s=m?m[1]:/^Laget av Claude basert på /.test(q.kilde||"")?q.kilde.replace(/^Laget av Claude basert på /,""):"";
   s=(()=>{const d=document.createElement("div");d.innerHTML=s;return d.textContent.trim().replace(/\.$/,"")})();
-  if(q.offisiell&&fk)L.push(somKI(fk));
-  for(let x of s.split(/;\s+(?![^()]*\))/)){x=x.trim();
-    if(!x||q.offisiell&&fk&&/^offisiell (?:fasit|sensorveiledning)(?: i sensorveiledningen)?(?: \(MED[^()]*\))?$/i.test(x))continue;
-    if(/^forklaringen er Claudes$/.test(x))x="Resten av forklaringen er laget av KI, uten egen kilde";
-    L.push(somKI(x[0].toUpperCase()+x.slice(1)))}
-  if(!L.length)L.push(somKI(fk||q.kilde||""));
-  const U=[...new Set(L)].filter(Boolean);return U.length?kildeBoks(U.map(n=>[n,(KILDELENKE.find(([r])=>r.test(n))||[])[1]])):null;
+  for(let x of s.split(/;\s+(?![^()]*\))/)){x=x.trim().replace(/^(?:Temaet står i|Undersøkelsesdelen:) /,"").replace(/\s*[–-]\s*fra MED5-banken$|\s*\(MED5-banken\)|\. Bildet er antatt å være.*$/g,"").replace("(MED5-banken, ","(").replace(/\s*\((?:økta|temaet|innholdet|tallet)[^()]*(?:mangler|ikke)[^()]*\)$/,"");
+    if(x&&!/^(?:offisiell\s|sensorveiledning(?:en)?\s*\(|forklaringen er |utregning |tolkning av verdiene|MED5-banken)/i.test(x))L.push(somKI(x[0].toUpperCase()+x.slice(1)))}
+  const U=[...new Set(L)];return U.length?kildeBoks(U.map(n=>[n,(KILDELENKE.find(([r])=>r.test(n))||[])[1]]),q.offisiell?"Andre kilder":""):null;
 }
 (function(){
   let tip=null,cur=null,ventH=0;
