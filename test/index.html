@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
-(function(){var V='cdf24545c7da',rort=false;function B(){return window.BANKV||''}
+(function(){var V='9703e9a487f9',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -435,7 +435,7 @@ function parseQ(meta,raw){
 const SIDX=new Map(),SIDXU=new Map(),utenBind=t=>t.replace(/[-\u2010\u2011]/g,"");
 function sText(b){let t=SIDX.get(b.id);if(t==null){const v=shared.get(b.id)||{};t=((v.stem||"")+" "+(v.options||[]).map(o=>o.t).join(" ")).replace(/<[^>]+>/g," ").replace(/&[a-z]+;/g," ").toLowerCase();SIDX.set(b.id,t)}return t}
 function sWords(q=S.q){return String(q||"").toLowerCase().split(/\s+/).filter(w=>w.length>0)}
-function sHit(b,q){const ws=q==null?sWords():sWords(q);if(!ws.length)return true;/* «AF» og «LE»: bare hele ordet, eller det forkortelsen står for */const kS=ws.length===1&&window.OPPSLAG&&OPPSLAG.kortSett(ws[0]);if(kS)return kS.has(b.id);const t=sText(b);if(ws.every(w=>t.includes(w)))return true;/* bindestrek teller ikke: «B-12» finner «B12» */const u=SIDXU.get(b.id)||utenBind(t);SIDXU.set(b.id,u);return ws.every(w=>t.includes(w)||utenBind(w)&&u.includes(utenBind(w)))}
+function sHit(b,q){const ws=q==null?sWords():sWords(q);if(!ws.length)return true;/* korte ord, som «AF», «lew» og «lewy leg»: hele ordet, det forkortelsen står for, eller et ord som begynner slik */const kS=window.OPPSLAG&&OPPSLAG.kortSett(ws.join(" "));if(kS)return kS.has(b.id);const t=sText(b);if(ws.every(w=>t.includes(w)))return true;/* bindestrek teller ikke: «B-12» finner «B12» */const u=SIDXU.get(b.id)||utenBind(t);SIDXU.set(b.id,u);return ws.every(w=>t.includes(w)||utenBind(w)&&u.includes(utenBind(w)))}
 function kildeTag(q){if(!q.kilde)return null;const k=String(q.kilde);if(/^Laget av Claude/.test(k))return el("span",{class:"tag plain tipx kilde",tabindex:"0","data-tiph":"Laget av KI","data-tip":(k.replace(/^Laget av Claude\s*/,"").replace(/^basert på\s*/i,"Basert på ")||k).replace(/\.?$/,". ")+"Lysbilder og forelesninger er fra fjorårets MED6-undervisning (V26), eller MED5 (H26).",text:"Laget av KI"});return el("span",{class:"tag plain",text:k})}
 function usikTag(q){const why=(q.uk||"Usikkert om dette er pensum i MED6")+".";return el("span",{class:"tag plain usik tipx",tabindex:"0","data-tiph":"Usikkert pensum","data-tip":why+" Oppgaven kan likevel komme på eksamen.",text:"Usikkert pensum"})}
 function okAns(q,k){return !!k&&(k===q.correct||(q.alsoOk||[]).includes(k))}
@@ -4721,16 +4721,24 @@ const uten=s=>s.replace(/[-\u2010\u2011]/g,""),har=(t,w)=>{if(w.every(x=>t.inclu
    Korte ord (høyst tre tegn, som AF og LE) finnes inne i nesten alt. Treff på hele ordet kommer derfor først. */
 const rx=x=>new RegExp("(^|[^a-z0-9æøå])"+x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?![a-z0-9æøå])");
 const rx0=x=>new RegExp("(^|[^a-z0-9æøå])"+x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")); /* begynnelsen av et ord: «øre» i «øregang» */
-const korte=w=>w.filter(x=>x.length<4).map(rx),helt=(t,K)=>K.every(r=>r.test(t));
+const korte=w=>w.filter(x=>x.length<4);
+/* står x som eget ord i ordboka? «dem» gjør ikke det, så da er det begynnelsen av «demens», ikke pronomenet, man er på vei til å skrive */
+let ORDSETT=null;const erOrd=x=>(ORDSETT=ORDSETT||new Set(ordliste().flatMap(r=>r.o.map(o=>o.toLowerCase())))).has(x);
+/* To prøver for de korte ordene i et søk. hel = alle står som hele ord (null når et av dem ikke er et ord). pre = det siste ordet er kanskje ikke skrevet ferdig, så det holder at et ord begynner slik: «lewy leg» finner «Lewy-legeme». */
+function prover(w){const K=korte(w),lag=f=>{const R=w.map((x,i)=>x.length<4?f(x,i):null).filter(Boolean);return t=>R.every(r=>r.test(t))};
+  return {hel:K.every(x=>x.length<3||erOrd(x)||staarFor(x))?lag(rx):null,pre:lag((x,i)=>i===w.length-1||x.length===3&&!erOrd(x)?rx0(x):rx(x))}}
 /* det forkortelsen står for: «AF» → «atrieflimmer». Hentes fra forklaringen i ordboka («Atrieflimmer: …») og fra andre navn med samme forklaring. */
 let FORK=null;
 function staarFor(q){if(!FORK){FORK=new Map();for(const[k,f]of Object.entries(window.GLOS||{})){if(k.length>6||(k.match(/[A-ZÆØÅ]/g)||[]).length<2)continue;
     const m=f.match(/^([^:.()]{5,60}?)(?: \([^)]*\))?(?::|\.$)/),n=m&&m[1].trim().toLowerCase();if(n&&n.split(" ").length<6)FORK.set(k.toLowerCase(),n)}}
   return FORK.get(q.trim().toLowerCase())||""}
-/* L sortert med treff på hele ordet først, så treff på det forkortelsen står for, så ord som begynner slik, og til slutt treff inne i andre ord.
-   To bokstaver treffer så mye at det siste sløyfes når det finnes noe bedre. bare = gjør det samme med tre bokstaver. finn(q) gir treffene, tekst(x) det som skal ha ordet. */
-function rangert(q,finn,tekst,bare){const w=deler(q),R=finn(q),K=korte(w);if(!K.length&&!staarFor(q))return R;const H=K.length?R.filter(x=>helt(tekst(x),K)):R,s=staarFor(q),S=s?finn(s):[],n=q.trim().length,B=K.length&&n>2?R.filter(x=>{const t=tekst(x);return w.every(y=>y.length>3||rx0(y).test(t))}):[],id=x=>x.b&&x.q?x.b:x.it?x.it.key:x.id||x,sett=new Set(),ut=[];
-  for(const x of [...H,...S,...B,...((n<3||bare&&n<4)&&(H.length||S.length||B.length)?[]:R)])if(!sett.has(id(x))){sett.add(id(x));ut.push(x)}return ut}
+/* søket med forkortelsene skrevet ut: «af behandling» → «atrieflimmer behandling». Tomt når det ikke er noen. */
+const utvid=q=>staarFor(q)||(w=>w.length>1&&w.some(x=>staarFor(x))?w.map(x=>staarFor(x)||x).join(" "):"")(deler(q));
+/* Treff på hele ordet først, så treff på det forkortelsen står for, så ord som begynner slik, og til slutt treff inne i andre ord.
+   Ett eller to tegn treffer så mye at det siste sløyfes når det finnes noe bedre. bare = gjør det samme med tre tegn. finn(q) gir treffene, tekst(x) det som skal ha ordet. */
+const samle=(id,...L)=>{const sett=new Set();return L.flat().filter(x=>!sett.has(id(x))&&sett.add(id(x)))};
+function rangert(q,finn,tekst,bare){const w=deler(q),R=finn(q),K=korte(w),s=utvid(q);if(!K.length&&!s)return R;const P=prover(w),H=!K.length?R:P.hel?R.filter(x=>P.hel(tekst(x))):[],S=s?finn(s):[],alene=w.length<2&&q.trim().length<3,B=K.length&&!alene?R.filter(x=>P.pre(tekst(x))):[],
+    kutt=!/\d/.test(q)&&K.some(x=>x.length<(bare?4:3))&&(H.length||S.length||B.length);return samle(x=>x.b&&x.q?x.b:x.id||x,H,S,B,kutt?[]:R)}
 /* Skrivefeil: står ordet ikke noe sted på siden, brukes det som ligner mest («atriflimer» → «atrieflimmer»).
    Ordene kommer fra ordboka, forelesningene, bildene og oppgavene. Ordene sammenlignes slik de høres ut (lyd), så «pnevmoni» og «sirose» også treffer. */
 const lyd=s=>s.replace(/ph/g,"f").replace(/rh/g,"r").replace(/th/g,"t").replace(/ch|ck|q/g,"k").replace(/c(?=[eiyæø])/g,"s").replace(/c/g,"k").replace(/x/g,"ks").replace(/z/g,"s").replace(/w/g,"v").replace(/eu/g,"ev").replace(/y/g,"i").replace(/ae/g,"e").replace(/[éèê]/g,"e").replace(/(.)\1+/g,"$1");
@@ -4769,8 +4777,8 @@ const rettLinje=(q,r,bruk)=>r.feil||r.andre.length?[el("p",{class:"op-rettet",ro
 const iFeltet=o=>{V.q=o;ANT={};if(felt)felt.value=o;if(feltF)feltF()};
 /* til søket under «Øv»: oppgavene som har det korte ordet, eller det forkortelsen står for. null = ikke et kort ord, eller ingen slike. */
 const KORTE=new Map();
-function kortSett(q){q=q.trim().toLowerCase();if(!q||q.length>5||/\s/.test(q)||q.length>3&&!staarFor(q))return null;const n=BANK.length;if(KORTE.n!==n){KORTE.clear();KORTE.n=n}if(KORTE.has(q))return KORTE.get(q);
-  const K=[(q.length>2&&!staarFor(q)?rx0:rx)(q)],s=staarFor(q),S=new Set(BANK.filter(b=>{const t=sText(b);return helt(t,K)||s&&t.includes(s)}).map(b=>b.id)),v=S.size?S:null;KORTE.set(q,v);return v}
+function kortSett(q){q=q.trim().toLowerCase();const w=deler(q),s=utvid(q),kort=korte(w).length;if(!kort&&!s||w.length>1&&/\d/.test(q))return null;const n=BANK.length;if(KORTE.n!==n){KORTE.clear();KORTE.n=n}if(KORTE.has(q))return KORTE.get(q);
+  const P=prover(w),lange=w.filter(x=>x.length>3),ja=w.length<2&&(s||q.length<3)?P.hel||P.pre:P.pre,S=new Set(BANK.filter(b=>{const t=sText(b);return har(t,lange)&&ja(t)||s&&har(t,deler(s))}).map(b=>b.id)),v=S.size?S:null;KORTE.set(q,v);return v}
 
 /* treff på selve ordet først, så treff i forklaringen */
 function finnOrd(q,L=ordliste()){const h=q.trim().toLowerCase();if(!h)return L;const R=rangert(q,x=>finnOrd0(x,L),r=>r.s+" "+r.f.toLowerCase());
@@ -4981,9 +4989,11 @@ function forelesninger(items,A){const N=new Map(A.map(x=>[x.key,x])),M=new Map()
   for(const it of items){if(it.k==="Eksamen")continue;(M.get(it.key)||M.set(it.key,[]).get(it.key)).push(it)}
   return [...M.values()].map(I=>{const it=I.find(i=>i.e.replace("T"," ")>=naa)||I[I.length-1],x=N.get(it.key),d=x?x.lag():null;
     return {it,x,t:it.t.toLowerCase(),n:d?linjer(d):""}})}
-const finnForel=(q,F)=>rangert(q,x=>finnForel0(x,F),()=>"x "+q.toLowerCase()+" x");
-function finnForel0(q,F){const w=deler(q);if(!w.length||q.trim().length<2)return [];
-  const ord=w.map(x=>x.length>3?null:rx(x)),i=t=>w.every((x,j)=>ord[j]?ord[j].test(t):har(t,[x]));
+/* samme rekkefølge som i rangert: hele ordet, det forkortelsen står for, og så ord som begynner slik. Treff inne i andre ord er ikke med. */
+function finnForel(q,F){const w=deler(q),s=utvid(q);if(!w.length||q.trim().length<2)return [];const lange=w.filter(x=>x.length>3),P=prover(w),finn=f=>finnForel0(t=>har(t,lange)&&f(t),F);
+  if(!korte(w).length&&!s)return finn(P.pre);const H=P.hel?finn(P.hel):[],S=s?finnForel0(t=>har(t,deler(s)),F):[];
+  return samle(x=>x.f.it.key,H,S,w.length<2&&q.trim().length<3&&(H.length||S.length)?[]:finn(P.pre))}
+function finnForel0(i,F){
   const T=new Set(alleOppg().filter(x=>i(x.t+" "+x.s+" "+x.a)).map(x=>x.b.id)),R=[];
   for(const f of F){const n=f.it.q.filter(b=>T.has(b.id)).length,av=f.it.q.length,r=i(f.t)?0:f.n&&i(f.n.toLowerCase())?1:n>1&&n/av>=.05?2:3;if(r<3)R.push({f,r,n,av,v:n/(av+8)})}
   return R.sort((a,b)=>a.r-b.r||b.v-a.v)}
