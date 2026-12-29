@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
-(function(){var V='9703e9a487f9',rort=false;function B(){return window.BANKV||''}
+(function(){var V='e62294b8aa53',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -4714,9 +4714,196 @@ function ordliste(){if(ORD)return ORD;const M=new Map();
   ORD=[...M].map(([f,K])=>{const sett=new Set(),o=K.filter(k=>{const l=k.toLowerCase();return !sett.has(l)&&sett.add(l)});return {o,f,s:o.join(" ").toLowerCase(),b:bokstav(o[0])}}).sort((a,b)=>kol.compare(a.o[0],b.o[0]));
   return ORD}
 const bokstav=o=>{const c=o[0].toUpperCase().normalize("NFC");return /[A-ZÆØÅ]/.test(c)?c:c==="É"?"E":"#"};
-const deler=q=>q.toLowerCase().split(/\s+/).filter(Boolean);
+/* ---------- ord som betyr det samme ----------
+   «rosen» og «erysipelas» skal gi de samme treffene. a=b=c er samme ting. a>b,c betyr at den som søker på a, også får b og c, men ikke omvendt (hverdagsord som er videre enn fagordet).
+   Bare ord som virkelig betyr det samme, skal stå her. */
+const SYN=`erysipelas=rosen
+herpes zoster=zona=helvetesild
+impetigo=brennkopper
+paronyki=neglevollsbetennelse=neglevoldsbetennelse
+abscess=byll
+trykksår=liggesår=decubitus
+urtikaria=urticaria=elveblest
+eksantem=utslett
+brannskade=forbrenning
+føflekkreft=malignt melanom
+basalcellekarsinom=basalcellekreft=basaliom
+nekrotiserende fasciitt=kjøttetende bakterier
+sepsis=blodforgiftning
+pneumoni=lungebetennelse
+mononukleose=kyssesyke
+gastroenteritt=omgangssyke
+meningitt=hjernehinnebetennelse
+encefalitt=hjernebetennelse
+borreliose>borrelia
+clostridioides difficile=clostridium difficile=c. difficile
+urinveisinfeksjon=UVI
+cystitt=blærebetennelse=blærekatarr
+pyelonefritt=nyrebekkenbetennelse
+hypertensjon=høyt blodtrykk
+hypotensjon=lavt blodtrykk
+hjerteinfarkt=myokardinfarkt
+hjerteattakk>hjerteinfarkt,myokardinfarkt
+hjerteanfall>hjerteinfarkt,myokardinfarkt
+hjerneslag=apopleksi
+slag>hjerneslag,apopleksi
+slaganfall>hjerneslag,apopleksi
+hjertekrampe=angina pectoris
+aterosklerose=åreforkalkning
+åreknuter>varicer
+atrieflimmer=forkammerflimmer=AF
+perikarditt=hjerteposebetennelse
+myokarditt=hjertemuskelbetennelse
+hjertebank=palpitasjoner
+takykardi=rask puls
+bradykardi=langsom puls
+synkope=besvimelse
+dyp venetrombose=DVT
+blodpropp>trombose,emboli
+claudicatio intermittens=røykebein
+abdominalt aortaaneurisme=AAA
+aortaaneurisme=aortaaneurysme
+hovne bein>leggødem,ankelødem,perifere ødemer,ødemer i beina,hevelse i beina,hovne ankler
+KOLS=kronisk obstruktiv lungesykdom
+pneumothorax=pneumotoraks=punktert lunge
+lungeødem=vann i lungene
+lungekreft=lungecancer=lungekarsinom
+dyspné=dyspnoe=dyspnø=tung pust=tungpust
+hemoptyse=hoste opp blod=hoster opp blod=blodig oppspytt
+trommestikkfingre=klubbefingre
+diabetes type 1=type 1-diabetes=DM1=T1D
+diabetes type 2=type 2-diabetes=DM2=T2D
+sukkersyke>diabetes
+svangerskapsdiabetes=gestasjonsdiabetes
+hypoglykemi=lavt blodsukker
+hyperglykemi=høyt blodsukker=hyperglycemi
+hypotyreose=lavt stoffskifte=hypothyreose
+hypertyreose=høyt stoffskifte=hyperthyreose
+skjoldbruskkjertel>tyreoidea,thyreoidea
+hypofysesvikt=hypopituitarisme
+addisons sykdom=primær binyrebarksvikt
+cushings syndrom=hyperkortisolisme
+primær hyperaldosteronisme=conns syndrom
+hyperparatyreoidisme=hyperparathyroidisme=hyperparathyreoidisme=hyperparatyreodisme
+osteoporose=benskjørhet=beinskjørhet
+artrose=slitasjegikt
+hofteartrose=hofteatrose=koksartrose=coxartrose
+kneartrose=kneatrose=gonartrose
+revmatoid artritt=leddgikt
+urinsyregikt>podagra
+podagra>urinsyregikt
+bekhterevs sykdom=ankyloserende spondylitt
+frossen skulder=frozen shoulder=adhesiv kapsulitt
+nakkesleng=nakkeslyng=whiplash
+tennisalbue=lateral epikondylitt
+spinal stenose=spinalstenose
+lårhalsbrudd=lårhalsfraktur=collumfraktur
+hoftebrudd=hoftefraktur
+leddsmerter=artralgi=vondt i leddene
+muskelsmerter=myalgi=vondt i musklene
+vondt i ryggen>ryggsmerter
+vondt i nakken>nakkesmerter
+vondt i kneet>knesmerter
+vondt i skulderen>skuldersmerter
+vondt i brystet>brystsmerter
+vondt i hodet>hodepine
+magesmerter=abdominalsmerter
+vondt i magen>magesmerter,abdominalsmerter
+gastroøsofageal refluks=reflukssykdom=refluksykdom=GERD=GØRS
+halsbrann>refluks,GERD,GØRS
+magesår=ulcus ventriculi=ventrikkelsår
+gallestein=kolelitiasis=cholelithiasis=galleblærestein
+kolecystitt=cholecystitt=galleblærebetennelse
+kolangitt=cholangitt=gallegangsbetennelse
+gallegangsstein=choledocholithiasis=koledokolitiasis=choledochusstein
+pankreatitt=bukspyttkjertelbetennelse=pancreatitt
+pankreaskreft=pankreascancer=bukspyttkjertelkreft=cancer pancreatis
+appendisitt=appendicitt=blindtarmsbetennelse
+divertikulitt=diverticulitt
+ileus=tarmslyng=tarmobstruksjon
+brokk=hernie
+lyskebrokk=inguinalhernie
+lårbrokk=femoralhernie=femoralbrokk
+crohns sykdom=morbus crohn
+chron>crohn
+chrons>crohns
+chrons sykdom>crohns sykdom
+irritabel tarm=IBS
+cøliaki=coeliaki=glutenenteropati
+cirrhose=skrumplever
+hepatocellulært karsinom=HCC
+leverkreft>hepatocellulært karsinom,HCC
+spiserørskreft=øsofaguskreft=øsofaguscancer=cancer øsofagi=cancer oesophagi
+akalasi=achalasi
+kolorektal kreft>kolorektalkreft,kolorektal cancer,tykktarmskreft,coloncancer,koloncancer,endetarmskreft,rektumcancer,tarmkreft
+tykktarmskreft=coloncancer=koloncancer
+magekreft=ventrikkelcancer=ventrikkelkreft
+hemoroider=hemorroider
+obstipasjon=forstoppelse
+melena=svart avføring
+hematemese=blodig oppkast=kaster opp blod=kaste opp blod
+hematochezi=blod i avføringen
+ikterus=gulsott=gul hud=gul i huden
+dysfagi=svelgvansker
+hematuri=blod i urinen
+dysuri=svie ved vannlating
+nyrestein=nefrolitiasis=urolithiasis
+akutt nyresvikt=akutt nyreskade=AKI
+kronisk nyresykdom=kronisk nyresvikt=CKD
+polycystisk nyresykdom=ADPKD=cystenyrer
+prostatahyperplasi=BPH
+prostatakreft=prostatacancer=prostatakarsinom
+blærekreft=blærecancer=urotelialt karsinom
+nyrekreft=nyrecancer=nyrecellekarsinom
+testikkelkreft=testiscancer=testikkelcancer
+testikkeltorsjon=testistorsjon
+brystkreft=brystcancer=cancer mammae=mammacancer
+anemi=blodmangel
+leukemi=blodkreft
+akutt myelogen leukemi=akutt myeloid leukemi=AML
+kronisk lymfatisk leukemi=KLL=CLL
+kronisk myelogen leukemi=kronisk myeloid leukemi=KML
+myelomatose=multippelt myelom=benmargskreft=beinmargskreft
+lymfom=lymfekreft
+hemofili=blødersykdom
+forstørrede lymfeknuter=lymfadenopati=hovne lymfeknuter
+delirium=delir
+forvirret>delirium,forvirring
+lewy body>lewy
+lammelse=parese=paralyse
+underernæring=malnutrisjon
+anafylaksi=anafylaktisk sjokk=allergisk sjokk
+hjertestans=hjertestopp
+narkose=generell anestesi
+lokalanestesi=lokalbedøvelse
+spinalanestesi=spinalbedøvelse
+veneflon=venflon=perifert venekateter=PVK
+paracetamol=paracet
+ibuprofen=ibux
+acetylsalisylsyre=ASA=albyl-e
+apiksaban=eliquis
+lidokain=xylocain
+warfarin=marevan
+diklofenak=voltaren=diclofenac
+blodfortynnende=antikoagulantia=antikoagulasjon
+diuretika=vanndrivende
+smertestillende=analgetika
+kvalmestillende=antiemetika
+protonpumpehemmer=PPI=syrehemmer`.split("\n").map(l=>l.includes(">")?{fra:[l.split(">")[0].toLowerCase()],alle:[l.split(">")[0],...l.split(">")[1].split(",")]}:{fra:l.toLowerCase().split("="),alle:l.split("=")});
+/* Er et søkeord kort, må det stå først i et ord (høyst tre tegn: hele ordet). Ellers ville «rosen» truffet «prosent». Mellomrom og bindestrek er det samme. */
+const synRx=t=>{const k=t.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/[- ]/g,"[- ]?");return new RegExp((t.length<7?"(^|[^a-z0-9æøå])":"")+k+(t.length<4?"(?![a-z0-9æøå])":""))};
+/* Står et slikt ord i søket (eller det meste av det, mens man skriver)? Gir ord = alle måtene å si det på, resten = de andre ordene i søket, treff(tekst) = prøven som brukes overalt, og q = søket skrevet på hver av måtene. */
+const SYNH=new Map();
+function samme(q){q=q.toLowerCase().trim().replace(/\s+/g," ");if(q.length<2)return null;if(SYNH.has(q))return SYNH.get(q);let b=null,delvis=false;const pad=" "+q.replace(/-/g," ")+" ";
+  for(const g of SYN)for(const f of g.fra){const x=f.replace(/-/g," ");if(pad.includes(" "+x+" ")&&(!b||x.length>b.x.length))b={g,x}}
+  if(!b){const K=[];for(const g of SYN)for(const f of g.fra){const x=f.replace(/-/g," "),p=pad.slice(1,-1);if(p.length>=Math.max(5,Math.ceil(x.length*.7))&&x.startsWith(p)){K.push({g,x});break}}if(K.length===1){b=K[0];delvis=true}}
+  let ut=null;if(b){const n=pad.replace(" "+b.x+" "," \u0001 "),rest=delvis?[]:n.replace("\u0001"," ").split(" ").filter(Boolean),R=b.g.alle.map(synRx),bare=rest.map(w=>w.length<4?rx0(w):null),raa=delvis?q.split(" "):null;
+    ut={ord:b.g.alle,typet:b.x,rest,delvis,q:b.g.alle.map(o=>delvis?o.toLowerCase():n.replace("\u0001",o.toLowerCase()).trim()),
+      treff:t=>R.some(r=>r.test(t))&&rest.every((w,i)=>bare[i]?bare[i].test(t):t.includes(w)||uten(t).includes(w))||!!raa&&raa.every(w=>t.includes(w))}}
+  if(SYNH.size>400)SYNH.clear();SYNH.set(q,ut);return ut}
+const deler=q=>{const w=q.toLowerCase().split(/\s+/).filter(Boolean);w.syn=samme(q);return w};
 /* bindestrek teller ikke: «B-12» finner «B12», og «T3tallet» finner «T3-tallet» */
-const uten=s=>s.replace(/[-\u2010\u2011]/g,""),har=(t,w)=>{if(w.every(x=>t.includes(x)))return true;const u=uten(t);return w.every(x=>t.includes(x)||uten(x)&&u.includes(uten(x)))};
+const uten=s=>s.replace(/[-\u2010\u2011]/g,""),har=(t,w)=>{if(w.syn)return w.syn.treff(t);if(w.every(x=>t.includes(x)))return true;const u=uten(t);return w.every(x=>t.includes(x)||uten(x)&&u.includes(uten(x)))};
 /* ---------- korte ord og skrivefeil ----------
    Korte ord (høyst tre tegn, som AF og LE) finnes inne i nesten alt. Treff på hele ordet kommer derfor først. */
 const rx=x=>new RegExp("(^|[^a-z0-9æøå])"+x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?![a-z0-9æøå])");
@@ -4737,7 +4924,7 @@ const utvid=q=>staarFor(q)||(w=>w.length>1&&w.some(x=>staarFor(x))?w.map(x=>staa
 /* Treff på hele ordet først, så treff på det forkortelsen står for, så ord som begynner slik, og til slutt treff inne i andre ord.
    Ett eller to tegn treffer så mye at det siste sløyfes når det finnes noe bedre. bare = gjør det samme med tre tegn. finn(q) gir treffene, tekst(x) det som skal ha ordet. */
 const samle=(id,...L)=>{const sett=new Set();return L.flat().filter(x=>!sett.has(id(x))&&sett.add(id(x)))};
-function rangert(q,finn,tekst,bare){const w=deler(q),R=finn(q),K=korte(w),s=utvid(q);if(!K.length&&!s)return R;const P=prover(w),H=!K.length?R:P.hel?R.filter(x=>P.hel(tekst(x))):[],S=s?finn(s):[],alene=w.length<2&&q.trim().length<3,B=K.length&&!alene?R.filter(x=>P.pre(tekst(x))):[],
+function rangert(q,finn,tekst,bare){const w=deler(q),R=finn(q),K=korte(w),s=utvid(q);if(w.syn||!K.length&&!s)return R;const P=prover(w),H=!K.length?R:P.hel?R.filter(x=>P.hel(tekst(x))):[],S=s?finn(s):[],alene=w.length<2&&q.trim().length<3,B=K.length&&!alene?R.filter(x=>P.pre(tekst(x))):[],
     kutt=!/\d/.test(q)&&K.some(x=>x.length<(bare?4:3))&&(H.length||S.length||B.length);return samle(x=>x.b&&x.q?x.b:x.id||x,H,S,B,kutt?[]:R)}
 /* Skrivefeil: står ordet ikke noe sted på siden, brukes det som ligner mest («atriflimer» → «atrieflimmer»).
    Ordene kommer fra ordboka, forelesningene, bildene og oppgavene. Ordene sammenlignes slik de høres ut (lyd), så «pnevmoni» og «sirose» også treffer. */
@@ -4770,18 +4957,24 @@ function ligner(x,alltid){if(x.length<4||/\d/.test(x))return [];const V=vokabula
 /* før forelesningene og bildene er hentet, rettes ingenting, for ordet kan stå der. igjen() tegner på nytt når de er her. */
 let klarP=null;const klart=()=>!NOTAT()||!!(D.F&&D.BB),igjenF=()=>{if(feltF&&V.q.trim()&&app.querySelector(".op"))feltF()};
 function rettet(q,igjen){const w=deler(q);if(!w.length)return {q,feil:false,andre:[]};if(!klart()){klarP=klarP||new Promise(r=>hentD(()=>{if(D.F&&D.BB)r()}));if(igjen)klarP.then(igjen);return {q,feil:false,andre:[]}}
-  const F=w.map(x=>ligner(x));if(!F.some(f=>f.length)){const T=w.map(x=>tips(x));return {q,feil:false,andre:T.some(t=>t.length)?[w.map((x,i)=>T[i][0]||x).join(" ")]:[]}}const sett=k=>w.map((x,i)=>F[i].length?F[i][Math.min(k,F[i].length-1)]:x).join(" "),b=sett(0);
+  const hopp=x=>w.syn&&(w.syn.delvis||!w.syn.rest.includes(x)),F=w.map(x=>hopp(x)?[]:ligner(x));if(!F.some(f=>f.length)){const T=w.map(x=>hopp(x)?[]:tips(x));return {q,feil:false,andre:T.some(t=>t.length)?[w.map((x,i)=>T[i][0]||x).join(" ")]:[]}}const sett=k=>w.map((x,i)=>F[i].length?F[i][Math.min(k,F[i].length-1)]:x).join(" "),b=sett(0);
   return {q:b,feil:true,andre:[...new Set([sett(1),sett(2)])].filter(x=>x!==b)}}
 /* linja over treffene når søket er rettet. bruk(ord) setter ordet inn i søkefeltet. */
-const rettLinje=(q,r,bruk)=>r.feil||r.andre.length?[el("p",{class:"op-rettet",role:"status"},...(r.feil?["Ingen treff på «"+q+"». Viser treff på «",el("b",{text:r.q}),"». "]:[]),...(r.andre.length?["Mente du ",...r.andre.flatMap((o,i)=>[i?" eller ":"",el("button",{class:"link",onclick:()=>bruk(o),text:o})]),"?"]:[]))]:[];
+const rettLinje=(q,r,bruk)=>[...rettLinje0(q,r,bruk),...ogsaa(r.q)];
+/* «Viser også treff på erysipelas», så man ser hvorfor de er med. Bare skrivemåter (appendisitt/appendicitt) nevnes ikke. */
+function ogsaa(q){const s=samme(q);if(!s||s.delvis)return [];const l=x=>lyd(x.toLowerCase().replace(/[- ]/g,"")),sett=new Set([l(s.typet)]),A=s.ord.filter(o=>!sett.has(l(o))&&sett.add(l(o))).slice(0,3);
+  return A.length?[el("p",{class:"hint op-ogsaa",text:"Viser også treff på "+A.join(A.length>2?", ":" og ").replace(/, ([^,]*)$/," og $1")+"."})]:[]}
+const rettLinje0=(q,r,bruk)=>r.feil||r.andre.length?[el("p",{class:"op-rettet",role:"status"},...(r.feil?["Ingen treff på «"+q+"». Viser treff på «",el("b",{text:r.q}),"». "]:[]),...(r.andre.length?["Mente du ",...r.andre.flatMap((o,i)=>[i?" eller ":"",el("button",{class:"link",onclick:()=>bruk(o),text:o})]),"?"]:[]))]:[];
 const iFeltet=o=>{V.q=o;ANT={};if(felt)felt.value=o;if(feltF)feltF()};
 /* til søket under «Øv»: oppgavene som har det korte ordet, eller det forkortelsen står for. null = ikke et kort ord, eller ingen slike. */
 const KORTE=new Map();
-function kortSett(q){q=q.trim().toLowerCase();const w=deler(q),s=utvid(q),kort=korte(w).length;if(!kort&&!s||w.length>1&&/\d/.test(q))return null;const n=BANK.length;if(KORTE.n!==n){KORTE.clear();KORTE.n=n}if(KORTE.has(q))return KORTE.get(q);
+function kortSett(q){q=q.trim().toLowerCase();const w=deler(q),s=utvid(q),kort=korte(w).length;if(!w.syn&&(!kort&&!s)||!w.syn&&w.length>1&&/\d/.test(q))return null;const n=BANK.length;if(KORTE.n!==n){KORTE.clear();KORTE.n=n}if(KORTE.has(q))return KORTE.get(q);
+  if(w.syn){const S=new Set(BANK.filter(b=>har(sText(b),w)).map(b=>b.id));KORTE.set(q,S);return S}
   const P=prover(w),lange=w.filter(x=>x.length>3),ja=w.length<2&&(s||q.length<3)?P.hel||P.pre:P.pre,S=new Set(BANK.filter(b=>{const t=sText(b);return har(t,lange)&&ja(t)||s&&har(t,deler(s))}).map(b=>b.id)),v=S.size?S:null;KORTE.set(q,v);return v}
 
 /* treff på selve ordet først, så treff i forklaringen */
 function finnOrd(q,L=ordliste()){const h=q.trim().toLowerCase();if(!h)return L;const R=rangert(q,x=>finnOrd0(x,L),r=>r.s+" "+r.f.toLowerCase());
+  const y=deler(q).syn;if(y){const N=[h,...y.q],p=r=>{const o=r.o.map(x=>x.toLowerCase()),i=N.findIndex(n=>o.includes(n));return i>=0?i:N.some(n=>n.length>3&&o.some(x=>x.startsWith(n)))?50:y.treff(r.s)?60:70};return R.map((r,i)=>[p(r),i,r]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(x=>x[2])}
   if(!korte(deler(q)).length)return R;const er=r=>r.o.some(o=>o.toLowerCase()===h)?0:1;return R.map((r,i)=>[er(r),i,r]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(x=>x[2])}
 function finnOrd0(q,L){const w=deler(q);if(!w.length)return L;const h=q.trim().toLowerCase(),a=[],b=[],c=[];
   for(const r of L){if(har(r.s,w))(r.o.some(o=>o.toLowerCase().startsWith(h)||uten(h)&&uten(o.toLowerCase()).startsWith(uten(h)))?a:b).push(r);else if(har(r.s+" "+r.f.toLowerCase(),w))c.push(r)}
@@ -4834,7 +5027,8 @@ async function ordbok(){const n=nr,L=ordliste();let vis=100;
 
 /* ---------- bilder ---------- */
 const bilderAv=async q=>{const B=await BILDER.bank();return B?finnBilde(q,[...B.values()].filter(x=>!x.ut)):[]};
-const finnBilde=(q,L)=>q.trim()?rangert(q,x=>BILDER._finn(L,x),x=>[x.n,x.o,x.g,x.b,x.e].join(" ").toLowerCase()):L;
+const finnBilde=(q,L)=>{const y=q.trim()&&samme(q);return y?samle(x=>x.id,...y.q.map(v=>BILDER._finn(L,v).filter(x=>y.treff(bTekst(x)))),L.filter(x=>y.treff(bTekst(x)))):finnBilde0(q,L)},bTekst=x=>[x.n,x.o,x.g,x.b,x.e].join(" ").toLowerCase();
+const finnBilde0=(q,L)=>q.trim()?rangert(q,x=>BILDER._finn(L,x),x=>[x.n,x.o,x.g,x.b,x.e].join(" ").toLowerCase()):L;
 /* alle bildene i bildebanken. Ett bilde åpnes med navnet, forklaringen og kilden, og man kan bla videre i lista man søkte fram. */
 async function bilder(){const n=nr;kropp.replaceChildren(el("p",{class:"hint",text:"Henter bildene …"}));const B=await BILDER.bank();if(n!==nr)return;
   if(!B){kropp.replaceChildren(el("p",{class:"hint",text:"Fikk ikke hentet bildene. Sjekk nettforbindelsen og prøv igjen."}));return}
@@ -4990,7 +5184,7 @@ function forelesninger(items,A){const N=new Map(A.map(x=>[x.key,x])),M=new Map()
   return [...M.values()].map(I=>{const it=I.find(i=>i.e.replace("T"," ")>=naa)||I[I.length-1],x=N.get(it.key),d=x?x.lag():null;
     return {it,x,t:it.t.toLowerCase(),n:d?linjer(d):""}})}
 /* samme rekkefølge som i rangert: hele ordet, det forkortelsen står for, og så ord som begynner slik. Treff inne i andre ord er ikke med. */
-function finnForel(q,F){const w=deler(q),s=utvid(q);if(!w.length||q.trim().length<2)return [];const lange=w.filter(x=>x.length>3),P=prover(w),finn=f=>finnForel0(t=>har(t,lange)&&f(t),F);
+function finnForel(q,F){const w=deler(q),s=utvid(q);if(!w.length||q.trim().length<2)return [];const lange=w.filter(x=>x.length>3),P=prover(w),finn=f=>finnForel0(t=>har(t,lange)&&f(t),F);if(w.syn)return finnForel0(w.syn.treff,F);
   if(!korte(w).length&&!s)return finn(P.pre);const H=P.hel?finn(P.hel):[],S=s?finnForel0(t=>har(t,deler(s)),F):[];
   return samle(x=>x.f.it.key,H,S,w.length<2&&q.trim().length<3&&(H.length||S.length)?[]:finn(P.pre))}
 function finnForel0(i,F){
@@ -5011,7 +5205,7 @@ function oppgaver(){let vis=20;const tema=t=>String(t).replace(/^Tema [\d–-]+:
   kropp.replaceChildren(el("p",{class:"hint op-nop",text:"Trykk på en oppgave for å lese den og se fasiten."}),el("div",{class:"op-rad op-nop"},sok("Søk i oppgaver og fasit",()=>{vis=20;mal()}),velg),rettet1,el("div",{class:"op-antov"},antall,ov),liste,mer);mal()}
 
 /* ---------- treffene på et ord ---------- */
-const snutt=(x,w)=>{const s=linjer(x),k=s.toLowerCase().indexOf(w[0]),i=k<50?0:s.indexOf(" ",k-40)+1;return (i?"… ":"")+s.slice(i,i+130)+(s.length>i+130?" …":"")};
+const snutt=(x,w)=>{const s=linjer(x),l=s.toLowerCase(),k=w.syn?Math.max(0,l.search(new RegExp(w.syn.ord.map(o=>synRx(o).source).join("|")))):l.indexOf(w[0]),i=k<50?0:s.indexOf(" ",k-40)+1;return (i?"… ":"")+s.slice(i,i+130)+(s.length>i+130?" …":"")};
 const forelRad=({f,r,n,av},w,aapne)=>el("button",{class:"op-n op-forel",onclick:aapne(f.it)},el("b",{text:f.it.t}),el("span",{class:"op-om",text:r===0?f.it.tema:r===1?(f.x.egen?"Notatet ditt: ":"KI-utkast: ")+snutt(f.x.lag(),w):`${n} av ${av} oppgaver nevner dette`}));
 /* rekkefølgen er Ingeborgs valg (29. des) og er den samme som på filtrene. Tre av hver type, brukt av «Alle» og av vinduet. A = notatene, F = forelesningene, BB = bildene. fri = man kan gå herfra til en forelesning eller en kortstokk, oppg = oppgavene er med */
 function treffListe(q,{A,F,BB,fri,oppg,kortUt,aapne,ovUt}){const w=deler(q);
@@ -5098,7 +5292,7 @@ document.head.append(el("style",{text:`
 .op-fkr{position:relative}.op-tilh{position:absolute;top:0;right:0;padding:10px 14px;min-height:44px}.op-fkr summary b{padding-right:114px}.op-stokk{white-space:nowrap}.op-ord dt:has(.op-stokk){display:flex;justify-content:space-between;align-items:baseline;gap:12px}.op-ord dt span{min-width:0}.op-ord .op-stokk{flex:none;padding:6px 0;margin:-6px 0;min-height:0;font-size:.9rem;font-weight:500}
 .op-pb.stor .op-btb img{cursor:zoom-out;width:100%;max-height:min(70dvh,620px);object-fit:contain}.op-heltb{display:block;padding:0;min-height:40px;margin:4px 0 -4px}
 .op-fm{display:flex;flex-wrap:wrap;gap:0 18px}.op-fm [hidden]{display:none!important}.op-treff section{scroll-margin-top:76px}
-.op-rettet{margin:8px 0 12px;padding:10px 14px;border-radius:12px;background:#f3f1f8}.op-rettet .link{display:inline;padding:0;min-height:0}@media (pointer:coarse){.op-rettet .link{padding:8px 2px}}
+.op-ogsaa{margin:2px 0 8px}.op-rettet{margin:8px 0 12px;padding:10px 14px;border-radius:12px;background:#f3f1f8}.op-rettet .link{display:inline;padding:0;min-height:0}@media (pointer:coarse){.op-rettet .link{padding:8px 2px}}
 .op-felt{display:block;width:100%;box-sizing:border-box;font-size:1.05rem;min-height:50px;padding:10px 16px;margin:4px 0 6px}.op-felt:focus{outline:2px solid var(--ink);outline-offset:-1px;box-shadow:none}.op:has(.op-bett) .op-felt{display:none}
 .op-side h3{font-size:1rem;color:var(--ink);margin:20px 0 8px}.op-side section:first-child h3{margin-top:6px}@media (min-width:640px){.op-side .op-ord>div{grid-template-columns:minmax(0,1fr) minmax(0,2.2fr)}.op-side .op-pbild{gap:12px}.op-side .op-pb .bb-ram{height:190px}.op-side .op-pb .bb-ram img{max-height:190px}}
 .op-forel{display:block;width:100%;text-align:left;padding:10px 14px;font-weight:400}.op-forel b{overflow-wrap:anywhere}.op-forel .op-om{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
@@ -5107,7 +5301,7 @@ document.head.append(el("style",{text:`
 @media (max-width:560px){.op-btopp .op-velg{flex:1 1 120px}.op-bvis button{padding:6px 11px}.op-bilder.navn{grid-template-columns:1fr 1fr}.op-bilder.kort{grid-template-columns:minmax(0,1fr)}.op-sub{gap:18px}.op-ord>div{grid-template-columns:1fr}.op-velg{flex:1 1 100%}}
 @media print{body:has(.op)>*:not(#app),.op-nop{display:none!important}body:has(.op),html:has(.op){background:none!important}body:has(.op) main{max-width:none;padding:0}.op-bareut{display:block}.op-not{border:none;padding:0;margin:0 0 14px}.op-not h3,.op-not h4,.op-dok h2{break-after:avoid}}
 `}));
-window.OPPSLAG={bla:(r,bare)=>!!pil&&pil(r,bare),panel,knapp,render,notater:notatside,ordliste,finnOrd,rettet,kortSett,staarFor};
+window.OPPSLAG={bla:(r,bare)=>!!pil&&pil(r,bare),panel,knapp,render,notater:notatside,ordliste,finnOrd,rettet,kortSett,staarFor,samme};
 })();
 
 </script>
