@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
-(function(){var V='9e1094f161aa',rort=false;function B(){return window.BANKV||''}
+(function(){var V='8899e7702aea',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -1770,10 +1770,11 @@ function fyll(rot){for(const i of rot.querySelectorAll("img[data-bilde]")){const
 const lag=(id,a)=>{const s=el("span",{class:"bi"},el("img",{"data-bilde":id,alt:"Bilde",...a}));fyll(s);return s.firstChild};
 /* stor visning. Trykk på bildet for full størrelse og tilbake. */
 function stort(i){if(i._st)return toast(tekst[i._st],6000);const id=i.dataset.bilde,im=el("img",{src:i.src,alt:i.alt});
-  /* åpnet fra et bilde i Oppslag: pilene blar videre uten at man må lukke vinduet */
-  const bla=i.closest(".op-bett")&&window.OPPSLAG?OPPSLAG.bla:null,til=r=>{d.close();bla(r);setTimeout(()=>{const n=document.querySelector("img.op-bstor");if(n)stort(n)})};
+  /* piler midt på hver side blar videre uten at man må lukke vinduet (Ingeborg 31. des): fra et åpnet bilde i Oppslag (OPPSLAG.bla), eller i en serie (i.serie: bildene i en oversikt eller i søketreffene) */
+  const S=i.serie&&i.serie.length>1?i.serie:null,bla=S?(r,bare)=>{const n=S[i.nr+r];if(n&&!bare)stort({dataset:{bilde:n.id},src:n.f,alt:n.n,closest:()=>null,serie:S,nr:i.nr+r});return !!n}:i.closest(".op-bett")&&window.OPPSLAG?OPPSLAG.bla:null,
+    til=r=>{d.close();bla(r);if(!S)setTimeout(()=>{const n=document.querySelector("img.op-bstor");if(n)stort(n)})};
   const pil=bla?[-1,1].map(r=>el("button",{class:"bi-pil","aria-label":r<0?"Forrige bilde":"Neste bilde",disabled:!bla(r,true),onclick:()=>til(r),text:r<0?"‹":"›"})):[];
-  const d=el("dialog",{class:"bi-dlg","aria-label":"Bildet i stor visning"},el("div",{class:"bi-dlt"},fart(id),...pil,el("button",{onclick:()=>d.close(),text:"Lukk"})),el("div",{class:"bi-dlk"},el("div",{class:"bi-dlb"},im),i.closest(".fk-card:not(.open)")?"":kilde(id))); /* kilden kan røpe svaret, så den vises først når kortet er snudd */
+  const d=el("dialog",{class:"bi-dlg","aria-label":"Bildet i stor visning"},el("div",{class:"bi-dlt"},fart(id),S?el("span",{class:"bi-nr",text:`${i.nr+1} av ${S.length}`}):"",el("button",{onclick:()=>d.close(),text:"Lukk"})),el("div",{class:"bi-dlk"},el("div",{class:"bi-dlv"},el("div",{class:"bi-dlb"},im),...pil),i.closest(".fk-card:not(.open)")?"":kilde(id))); /* kilden kan røpe svaret, så den vises først når kortet er snudd */
   d.addEventListener("click",e=>{if(e.target===im){d.classList.toggle("hel");maalt()}else if(e.target===d||e.target.className==="bi-dlb")d.close()});
   if(bla)d.addEventListener("keydown",e=>{const r=e.key==="ArrowLeft"?-1:e.key==="ArrowRight"?1:0;if(r&&bla(r,true)){e.preventDefault();til(r)}});
   /* bildet fyller plassen, også når filen er liten (høyst 2,5 ganger så stor som filen). Et trykk viser det dobbelt så stort. */
@@ -1835,7 +1836,7 @@ img[data-bilde]{display:block;width:auto;height:auto;max-width:min(100%,460px);m
 .bi-dlb img{margin:auto;flex:none;height:auto;max-width:100%;max-height:100%;background:#fff;cursor:zoom-in}.bi-dlg.hel .bi-dlb img{max-width:none;max-height:none;cursor:zoom-out}
 .bi-dlt{gap:12px;align-items:center}.bi-dlt button{flex:none}.bi-dlk .bi-kilde{color:#e6e2f0;flex:none;max-height:34dvh;overflow:auto;margin:0;padding:10px 16px calc(12px + var(--sb,0px));border-top:1px solid #3a3547}.bi-dlk .bi-kilde a{color:#fff}.bi-dlk .bi-tekst b{color:#fff}@media (min-width:900px){.bi-dlk{flex-direction:row}.bi-dlk .bi-kilde{width:340px;max-height:none;box-sizing:border-box;border-top:0;border-left:1px solid #3a3547}}
 .bi-fart{font-size:.88rem;line-height:1.4;color:var(--muted);margin:6px 0 0;text-align:center;font-weight:400}.bi-fart:empty{display:none}.bi-dlt .bi-fart{color:#fff;margin:0 auto 0 0;white-space:nowrap}
-.bi-kilde{font-size:.82rem;line-height:1.4;color:var(--muted);margin:6px 0 0;overflow-wrap:anywhere;font-weight:400}.bi-tekst{font-size:.92rem;margin-bottom:6px}.bi-tekst p{margin:0 0 6px}.bi-tekst .bi-fork{font-size:.8rem;color:var(--muted)}.bi-liste{list-style:none;margin:4px 0 6px;padding:0;columns:13em 3;column-gap:20px;font-size:.88rem}.bi-liste li{display:flex;gap:7px;break-inside:avoid;padding:1px 0}.bi-liste b{flex:0 0 1.4em;text-align:right;font-weight:700}.bi-mer{margin:6px 0 8px}.bi-mer summary{cursor:pointer;font-weight:600;color:#5b3fc4;padding:6px 0;display:inline-block;list-style:none}.bi-mer summary::-webkit-details-marker{display:none}.bi-mer summary::after{content:" ↓"}.bi-mer[open] summary::after{content:" ↑"}.bi-tekst>.bi-e{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}.bi-dlg .bi-mer summary{color:#d9cdff}.bi-dlg .bi-pil{min-width:44px;font-size:1.4rem;line-height:1;padding:2px 10px}.bi-tekst b{color:var(--ink,inherit)}.bi-kilde:empty{display:none}.bi-kilde a{color:inherit}
+.bi-kilde{font-size:.82rem;line-height:1.4;color:var(--muted);margin:6px 0 0;overflow-wrap:anywhere;font-weight:400}.bi-tekst{font-size:.92rem;margin-bottom:6px}.bi-tekst p{margin:0 0 6px}.bi-tekst .bi-fork{font-size:.8rem;color:var(--muted)}.bi-liste{list-style:none;margin:4px 0 6px;padding:0;columns:13em 3;column-gap:20px;font-size:.88rem}.bi-liste li{display:flex;gap:7px;break-inside:avoid;padding:1px 0}.bi-liste b{flex:0 0 1.4em;text-align:right;font-weight:700}.bi-mer{margin:6px 0 8px}.bi-mer summary{cursor:pointer;font-weight:600;color:#5b3fc4;padding:6px 0;display:inline-block;list-style:none}.bi-mer summary::-webkit-details-marker{display:none}.bi-mer summary::after{content:" ↓"}.bi-mer[open] summary::after{content:" ↑"}.bi-tekst>.bi-e{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}.bi-dlg .bi-mer summary{color:#d9cdff}.bi-dlv{flex:1;min-width:0;min-height:0;display:flex;position:relative}.bi-dlg .bi-pil{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;min-width:48px;border-radius:50%;border:0;padding:0 0 4px;font-size:1.8rem;line-height:1;background:rgb(255 255 255 / .92);color:#1f1d2b;box-shadow:0 1px 8px rgb(0 0 0 / .4);z-index:2}.bi-dlg .bi-pil:first-of-type{left:10px}.bi-dlg .bi-pil:last-of-type{right:10px}.bi-dlg .bi-pil:disabled{opacity:.3}.bi-nr{color:#e6e2f0;font-size:.88rem}.bi-tekst b{color:var(--ink,inherit)}.bi-kilde:empty{display:none}.bi-kilde a{color:inherit}
 .bb-dlg{width:min(860px,calc(100vw - 24px));height:min(760px,calc(100dvh - 24px));border:0;border-radius:16px;padding:18px 20px 12px;color:inherit;background:#fff;box-shadow:0 12px 40px rgba(0,0,0,.25);overflow:hidden}.bb-dlg[open]{display:flex;flex-direction:column}.bb-dlg::backdrop{background:rgba(30,25,50,.45)}
 .bb-felt{display:flex;gap:8px;margin:12px 0 0}.bb-felt input,.bb-felt select{font:inherit;font-size:16px;color:inherit;background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-height:44px;margin:0;box-sizing:border-box}.bb-felt .bb-sok{flex:1;min-width:0}.bb-felt select{flex:none;width:auto;max-width:42%}.bb-dlg>.hint{margin:10px 0 6px}
 .bb-liste{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:10px;align-content:start;grid-auto-rows:max-content;padding:3px}
@@ -7195,12 +7196,12 @@ function bunke(type,boks,L,lag){let v=Math.min(ANT[type]||FORST,L.length);boks.a
   const sett=()=>{flere.hidden=v>=L.length;flere.textContent=`Vis flere (${tall(L.length-v)} til)`;mindre.hidden=v<=FORST};sett();
   return [boks,el("div",{class:"op-fm"},flere,mindre)]}
 /* ett bilde i søket: lite, og stort på egen rad med teksten under når man trykker */
-function bildeRute(x){const fart=()=>x.ph?el("p",{class:"hint",text:x.ph+" mm/s"}):"",w=el("div",{class:"op-pb"});
+function bildeRute(x,L){const fart=()=>x.ph?el("p",{class:"hint",text:x.ph+" mm/s"}):"",w=el("div",{class:"op-pb"});
   const tegn=(stor,fokus)=>{w.classList.toggle("stor",stor);
     const hode=stor?el("button",{type:"button",class:"op-pbh","aria-expanded":"true",onclick:()=>tegn(false,true)},el("b",{text:x.n}),gjorMindre()):"";
     const b=el("button",{type:"button",class:stor?"op-btb":"bb-valg","aria-expanded":stor?null:"false","aria-label":stor?`Gjør «${x.n}» mindre`:`Vis «${x.n}» stort`,title:stor?"Trykk for å gjøre bildet mindre":"Trykk for å se bildet stort",onclick:()=>tegn(!stor,true)},
       stor?el("img",{src:x.f,alt:"",width:x.w,height:x.h,decoding:"async"}):[el("span",{class:"bb-ram"},el("img",{src:x.m,alt:"",decoding:"async"})),el("span",{class:"bb-navn",text:x.n})],stor?"":fart());
-    w.replaceChildren(...(stor?[hode]:[]),b,...(stor?[el("button",{type:"button",class:"link op-heltb",onclick:()=>BILDER.stort({dataset:{bilde:x.id},src:x.f,alt:x.n,closest:()=>null}),text:"Se bildet i full skjerm"}),fart()||"",BILDER.kilde(x.id,"kort")]:[]));
+    w.replaceChildren(...(stor?[hode]:[]),b,...(stor?[el("button",{type:"button",class:"link op-heltb",onclick:()=>BILDER.stort({dataset:{bilde:x.id},src:x.f,alt:x.n,closest:()=>null,serie:L,nr:L?L.indexOf(x):0}),text:"Se bildet i full skjerm"}),fart()||"",BILDER.kilde(x.id,"kort")]:[]));
     if(fokus){(hode||b).focus({preventScroll:true});w.scrollIntoView({block:"nearest"})}};
   tegn(false);return w}
 /* forelesninger som handler om det man søker på: treff i navnet først, så i notatet (eget eller KI-utkast), så der minst to og minst 5 % av oppgavene nevner det.
@@ -7292,7 +7293,7 @@ function ovBoks(o,P,ovUt,mrk,BB,oppg){const KI=ovKilder(o,oppg),T=["Hva det er",
     sett=()=>{d.classList.toggle("kort",!ovApen);alt.setAttribute("aria-expanded",ovApen?"true":"false");alt.textContent=ovApen?"Vis mindre":"Vis hele oversikten"},
     d=el("div",{class:"op-ovs"+(B.length?" medb":"")+(B.length>2?" tre":"")},el("div",{class:"op-ovh"},el("h2",{text:o.n}),el("span",{class:"op-om",text:"Kort oversikt"})),
       el("dl",{},o.l.flatMap((t,i)=>[el("div",{class:(i===mrk?"mrk":"")+(i>1&&i!==mrk?" mer":"")},el("dt",{text:T[i]}),tekst(t)),i===3&&o.x?el("div",{class:"mer"},el("dt",{text:o.x[0]}),tekst(o.x[1])):""])),alt,
-      B.length?el("div",{class:"op-ovbi"},B.map(x=>el("button",{type:"button",class:"bb-valg","aria-label":`Vis «${x.n}» stort`,title:"Trykk for å se bildet stort",onclick:()=>BILDER.stort({dataset:{bilde:x.id},src:x.f,alt:x.n,closest:()=>null})},el("span",{class:"bb-ram"},el("img",{src:x.m,alt:"",decoding:"async"})),el("span",{class:"bb-navn",text:x.n})))):"",
+      B.length?el("div",{class:"op-ovbi"},B.map((x,nr)=>el("button",{type:"button",class:"bb-valg","aria-label":`Vis «${x.n}» stort`,title:"Trykk for å se bildet stort",onclick:()=>BILDER.stort({dataset:{bilde:x.id},src:x.f,alt:x.n,closest:()=>null,serie:B,nr})},el("span",{class:"bb-ram"},el("img",{src:x.m,alt:"",decoding:"async"})),el("span",{class:"bb-navn",text:x.n})))):"",
       el("div",{class:"op-ovb"},P.length?ovKnapp(P,ovUt):"",KI.boks),forvLinjer(o,oppg));
   sett();return el("section",{"data-t":"oversikt"},d)}
 /* rekkefølgen er Ingeborgs valg (29. des) og er den samme som på filtrene. Tre av hver type, brukt av «Alle» og av vinduet. A = notatene, F = forelesningene, BB = bildene. fri = man kan gå herfra til en forelesning eller en kortstokk, oppg = oppgavene er med */
@@ -7307,7 +7308,7 @@ function treffListe(q,{A,F,BB,fri,oppg,les,kortUt,aapne,ovUt,vent,velg=iFeltet})
       OV?ovBoks(OV,P,ovUt,kj.a?kj.a.l:-1,BB,oppg):OL.length>(fp?0:1)&&OL.length<13?ovValg(OL,velg):"",
       del("ord","Ord",el("dl",{class:"op-ord"}),O,r=>el("div",{},el("dt",{},el("span",{text:r.o.slice(0,4).join(" / ")})),el("dd",{},forkl(r),lesMer(r),kildeOrd(r.f)))),
       del("forel","Forelesninger",d(),L,x=>fri?forelRad(x,w,aapne):forelLes(x,w)),
-      del("bilde",I.length===1?"1 bilde":`${tall(I.length)} bilder`,el("div",{class:"op-pbild"}),I,bildeRute),
+      del("bilde",I.length===1?"1 bilde":`${tall(I.length)} bilder`,el("div",{class:"op-pbild"}),I,x=>bildeRute(x,I)),
       del("oppg",n===1?"1 oppgave":`${tall(n)} oppgaver`,d(),P,oppgRad,el("div",{},ovKnapp(P,ovUt))),
       del("notat","Notatene dine",d(),N,x=>el("details",{class:"op-n"},el("summary",{},el("b",{text:x.tittel}),el("span",{class:"hint",text:snutt(x,w)}),gjorMindre()),el("div",{class:"op-not"},x.sum||"",x.stikk||"",fri&&x.apne?el("button",{class:"link",onclick:aapne(x.it),text:"Åpne forelesningen →"}):""))),
       del("kort","Flashkort",d(),K,k=>kortRad(k)),
