@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
-(function(){var V='d462d5d7d570',rort=false;function B(){return window.BANKV||''}
+(function(){var V='2b6711323819',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -6988,6 +6988,10 @@ function finnOrd0(q,L){const w=deler(q);if(!w.length)return L;const h=q.trim().t
   for(const r of L){if(har(r.s,w))(r.o.some(o=>o.toLowerCase().startsWith(h)||uten(h)&&uten(o.toLowerCase()).startsWith(uten(h)))?a:b).push(r);else if(har(r.s+" "+r.f.toLowerCase(),w))c.push(r)}
   return [...a,...b,...c]}
 
+/* Bryteren «Vis streker under ord» øverst i MED6-bibelen. Uten streker virker forklaringene som før, og på PC kommer streken fram når musen er over ordet. Gjelder siden og det lille søkevinduet, ikke oppgaver, flashkort og MED5. Husket i nettleseren (localStorage "bibStrek", "0" = av). */
+let strekV=null;const strekAv=()=>{if(strekV===null){strekV="1";try{strekV=localStorage.getItem("bibStrek")||"1"}catch(e){}}return NOTAT()&&strekV==="0"},strekKl=c=>c+(strekAv()?" uten-strek":"");
+function strekBryter(){return el("label",{class:"toggle op-strek op-nop"},el("input",{type:"checkbox",checked:!strekAv(),onchange:e=>{strekV=e.target.checked?"1":"0";try{localStorage.setItem("bibStrek",strekV)}catch(x){}document.querySelectorAll(".op,.op-panel").forEach(x=>x.classList.toggle("uten-strek",strekAv()))}}),el("span",{class:"pa-pc",text:"Vis streker under ord"}),el("span",{class:"pa-mob",text:"Streker under ord"}))}
+
 /* ---------- siden ---------- */
 let felt=null,feltF=null,S0=null; /* felt = søkefeltet som er felles for filtrene, feltF = det som tegner lista på nytt, S0 = stedet man kom fra */
 let kropp=null,nr=0,inne=null,blai=null,pil=null; /* inne = veien ut av ett bilde, blai = plassen til pilene ved siden av «Tilbake», pil(-1|1) = bla til forrige eller neste bilde */
@@ -7002,7 +7006,7 @@ function render(fane,q,til){if(fane)V.fane=fane;if(q!=null){V.q=q;V.bilde=""}if(
   const kant=()=>tabs.classList.toggle("mer",tabs.scrollLeft+tabs.clientWidth<tabs.scrollWidth-4),synlig=()=>{const b=tabs.querySelector("[aria-selected=true]");if(b)tabs.scrollLeft=b.offsetLeft-tabs.offsetLeft-(tabs.clientWidth-b.offsetWidth)/2;kant()};
   if(tabs)tabs.addEventListener("scroll",kant,{passive:true});felt=feltF=null;if(tabs){let t=0;felt=el("input",{type:"search",class:"op-sok op-felt op-nop",value:V.q,autocomplete:"off",enterkeyhint:"search",oninput:()=>{V.q=felt.value;ANT={};clearTimeout(t);const n=nr;t=setTimeout(()=>{if(n===nr&&feltF)feltF()},110)}})}
   blai=el("div",{class:"op-bbla"});const linje=el("div",{class:"op-linje op-nop"},el("button",{class:"link op-tilb",onclick:()=>{if(inne)return inne();hjem()},text:"← Tilbake"}),blai);linje.style.background=getComputedStyle(document.body).background; /* samme bakgrunn som siden, så teksten ikke skinner gjennom når man ruller */
-  app.replaceChildren(el("div",{class:"op"},linje,el("h1",{class:NOTAT()?"op-nop":"",text:NOTAT()?TITTEL():"Fagord"}),felt||"",tabs,kropp));
+  app.replaceChildren(el("div",{class:strekKl("op")},linje,NOTAT()?el("div",{class:"op-hode op-nop"},el("h1",{text:TITTEL()}),strekBryter()):el("h1",{text:"Fagord"}),felt||"",tabs,kropp));
   if(tabs)LEKW.alleNotater().then(A=>{harEgne(A);tabs.querySelectorAll("button").forEach(b=>b.hidden=skjult(b.dataset.k));kant()}).catch(()=>{});
   tegn();if(tabs)synlig();if(felt&&V.fane==="alle"&&!til&&!V.q&&!(introApen()&&!matchMedia("(pointer:fine)").matches))felt.focus({preventScroll:true});scrollTo(0,til?til.y:0)}
 /* «← Tilbake»: siden man kom fra, på samme sted. Har man vært innom en annen forelesning i mellomtiden, åpnes den man kom fra, igjen. */
@@ -7326,7 +7330,7 @@ function panel(q0,y0,a0){if(lukkPanel)return;const igjen=typeof q0==="string";AN
   const tast=e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();lukk();return}
     if(e.key==="Tab"){const F=[...boks.querySelectorAll("button,input,summary,a[href],[tabindex='0']")].filter(x=>x.offsetParent),i=F.indexOf(document.activeElement),n=e.shiftKey?(i<=0?F.length-1:-1):(i===F.length-1?0:-1);if(n>=0){e.preventDefault();F[n].focus()}}
     e.stopPropagation()}; /* tallene og mellomrom skal ikke svare på oppgaven under */
-  const boks=el("div",{class:"op-panel",role:"dialog","aria-modal":"true","aria-label":"Slå opp"},el("div",{class:"op-ptopp"},inn,el("button",{class:"ghost",onclick:()=>lukk(),text:"Lukk"})),ut);
+  const boks=el("div",{class:strekKl("op-panel"),role:"dialog","aria-modal":"true","aria-label":"Slå opp"},el("div",{class:"op-ptopp"},inn,el("button",{class:"ghost",onclick:()=>lukk(),text:"Lukk"})),ut);
   const bak=el("div",{class:"op-bak",onclick:e=>{if(e.target===bak)lukk()}},boks);
   const lukk=uten=>{clearTimeout(t);bak.remove();document.documentElement.classList.remove("op-apen");lukkPanel=null;if(uten||!fra||!fra.isConnected)return;fra.focus({preventScroll:true});if(plass){sel.removeAllRanges();sel.addRange(plass)}};
   lukkPanel=lukk;bak.addEventListener("keydown",tast);boks.addEventListener("scroll",()=>dispatchEvent(new Event("scroll")),{passive:true}); /* skjuler ordforklaringen */
@@ -7351,7 +7355,7 @@ document.addEventListener("keydown",e=>{const K=(e.key||"").toLowerCase()==="k"&
 let apnet=[];addEventListener("beforeprint",()=>{apnet=[...document.querySelectorAll(".op-dok details:not([open])")];apnet.forEach(d=>d.open=true)});addEventListener("afterprint",()=>{apnet.forEach(d=>d.open=false);apnet=[]});
 
 document.head.append(el("style",{text:`
-.op-tilb{padding:0}.op h1{margin-bottom:8px}.op [hidden]{display:none}
+.op-tilb{padding:0}.op h1{margin-bottom:8px}.op-hode{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 16px;margin-bottom:8px}.op-hode h1{margin-bottom:0}.op-strek{font-size:.9rem;color:var(--muted);min-height:44px}.uten-strek .gl{border-bottom-color:transparent}.op-strek .pa-mob{display:none}@media (max-width:560px){.op-hode{gap:0 10px}.op-strek{font-size:.84rem;gap:8px}.op-strek .pa-pc{display:none}.op-strek .pa-mob{display:inline}}@media (hover:hover){.uten-strek .gl:hover{border-bottom-color:#8b7fc7}}.op [hidden]{display:none}
 .op-sub{display:flex;gap:20px;margin:4px 0 16px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;position:relative}.op-sub::-webkit-scrollbar{display:none}.op-sub.mer{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent)}.op-sub button{flex:none;white-space:nowrap;background:none;border:none;border-radius:0;padding:8px 2px;min-height:40px;color:var(--muted);font-weight:600;border-bottom:2.5px solid transparent}.op-sub button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
 .op-kropp{min-height:70vh}.op-rad{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}.op-sok{flex:1 1 240px;min-width:0;min-height:44px;font:inherit;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:inherit}
 .op-velg{font:inherit;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:#fff;color:var(--ink);min-height:44px;max-width:100%;flex:0 1 260px;min-width:0}
@@ -9206,7 +9210,7 @@ async function startFresh(u){F.gone=true;try{
     el("button",{text:"Logg inn på nytt",onclick:()=>toGoogle()})])}}
 async function login(){if(DEMO)return dialog("Logg inn med Google",[el("p",{text:"I forhåndsvisningen er innloggingen slått av. Den kan prøves på testsiden."})]);
   try{await toGoogle()}catch(e){dialog("Innlogging",[el("p",{text:TIPS})])}}
-const LOCAL_GLOBAL_KEYS=["emne","noOpts","skipHi","skip7","skip8","disclHidden","loginInfoHidden","loginTips","oppSett","oppTall","rettelser","fbuid","fblogin","trivsel","trivselTimer","rekke","drift"];
+const LOCAL_GLOBAL_KEYS=["emne","noOpts","skipHi","skip7","skip8","disclHidden","loginInfoHidden","loginTips","oppSett","oppTall","rettelser","fbuid","fblogin","trivsel","trivselTimer","rekke","drift","bibStrek"];
 const isAppKey=k=>k&&(k.startsWith("med5quiz:")||k.startsWith("med6quiz:")||LOCAL_GLOBAL_KEYS.includes(k));
 function storageKeys(storage){const keys=[];for(let i=0;i<storage.length;i++){const k=storage.key(i);if(isAppKey(k))keys.push(k)}return keys}
 function clearAppStorage(storage){for(const k of storageKeys(storage))storage.removeItem(k);const left=storageKeys(storage);if(left.length)throw new Error("Lokale nøkler kunne ikke fjernes: "+left.join(", "))}
