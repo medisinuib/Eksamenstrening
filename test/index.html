@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
-(function(){var V='43f55da0a210',rort=false;function B(){return window.BANKV||''}
+(function(){var V='1030e2dfbad4',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -1685,7 +1685,7 @@ function moveUI(){
 </script>
 <div id="footbox" style="text-align:left;font-size:12px;color:#6b6b80;padding:24px 14px 8px;width:100%;box-sizing:border-box"><span id="disclfoot">Laget av en medstudent, ikke offisielt fra UiB. Oppgaver og forklaringer er laget med hjelp av KI og kan inneholde feil.</span><span id="sistoppd"></span></div><style>body{padding-bottom:0!important;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}#app{flex:1 0 auto}#footbox{margin-top:auto}#disclfoot:has(+#sistoppd:not(:empty))::after{content:" ·"}#sistoppd{position:static!important;display:inline!important;padding:0!important}#sistoppd:not(:empty){margin-left:4px}</style>
 <script>
-window.BILDEBANKV="a04b05f1d0";
+window.BILDEBANKV="52f8b906ea";
 /* Bilder på egne flashkort. Settes inn av build_split.py før prog6.js (MED5 og MED6).
    Bildene velges fra bildebanken. Man kan ikke laste opp egne. Banken ligger i bildebank.json (lages av bildebank/lag.py):
      [{id:"bb-…",f:bildefil,m:liten utgave,w,h,n:navn,g:type,o:ord det kan søkes på,b:beskrivelse,k:kilde,l:lenke,li:lisens,ll:lenke til lisensen,ph:papirhastighet i mm/s på EKG,ut:1 hvis bildet er tatt ut}]
@@ -4911,7 +4911,7 @@ k:[
  ["NHI.no: Hjerteinfarkt", "https://nhi.no/sykdommer/hjertekar/koronarsykdom/hjerteinfarkt-oversikt"],
  "m6-xsirk-b8d6034b31",
  "m6-xbiok-66a5bdfddb"]},
-{n:"Hjertesvikt",b:[["bb-hjertesvikt-typer", "Stivt hjerte (B) og svakt hjerte (C)"], ["bb-lungeodem", "Lungeødem ved hjertesvikt"]],ord:["hjertesvikt"],l:[
+{n:"Hjertesvikt",b:[["bb-forstorret-hjerte", "Forstørret hjerte"], ["bb-hjertesvikt-typer", "Stivt hjerte (B) og svakt hjerte (C)"], ["bb-lungeodem", "Lungeødem ved hjertesvikt"]],ord:["hjertesvikt"],l:[
 "Hjertet klarer ikke å pumpe nok blod rundt i kroppen.[1] Vanlige årsaker er koronarsykdom (f.eks. tidligere hjerteinfarkt), høyt blodtrykk og klaffefeil.[2]",
 "Tung pust (dyspné) ved anstrengelse,[1] og når man ligger flatt (ortopné).[3] Hovne bein (perifere ødemer), slapphet,[1] knatring over lungene (krepitasjoner) og fulle halsvener (halsvenestuvning).[4]",
 "NT-proBNP, EKG og ekkokardiografi.[1,2] Er NT-proBNP normal, er hjertesvikt lite sannsynlig,[5] men personer med overvekt kan ha for lav verdi.[6]",
@@ -4940,7 +4940,7 @@ k:[
  "m6-xgeri-4f11aa3168",
  ["Norske retningslinjer for tverrfaglig behandling av hoftebrudd, 2018", "https://www.nsf.no/sites/default/files/inline-images/norske-retningslinjer-for-tverrfaglig-behandling-av-hoftebrudd.pdf"],
  "m6-xgeri-e41c7421d1"]},
-{n:"KOLS",b:["bb-kols-alveoler"],ord:["kols", "kronisk obstruktiv lungesykdom"],l:[
+{n:"KOLS",b:[["bb-spirometri-kols", "Spirometri: normal og kols"], "bb-kols-alveoler"],ord:["kols", "kronisk obstruktiv lungesykdom"],l:[
 "Varig trange luftveier (obstruksjon) og ofte skadet lungevev (emfysem), nesten alltid etter mange års røyking.[1]",
 "Tung pust ved anstrengelse, hoste og slim,[1] og ofte pipelyder når man lytter på lungene. Blir gradvis verre.[2]",
 "Spirometri: FEV1/FVC er under 0,7 også etter bronkodilatator.[3] Ved astma blir pusten oftest bedre av bronkodilatator.[4]",
