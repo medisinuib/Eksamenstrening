@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
-(function(){var V='1bcd4a89120b',rort=false;function B(){return window.BANKV||''}
+(function(){var V='d900ee863946',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -207,7 +207,7 @@ a{color:var(--acc)}
 .fb{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:.85rem;text-decoration:none;background:var(--card)}.fb:hover{color:var(--acc);border-color:var(--acc)}.disclaimer{background:var(--acc-soft);border-radius:12px;padding:10px 12px;margin:0 0 14px}.fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:20;box-shadow:0 4px 14px rgba(0,0,0,.15);min-height:44px;font-weight:600}.fab.raised{bottom:calc(92px + env(safe-area-inset-bottom,0px))}main{padding-bottom:72px}
 .wstem{font-size:14px;line-height:1.45;margin:8px 0 6px;padding:8px 10px;background:#f7f5fc;border-radius:8px;color:#3b3550;white-space:pre-line}
 .gl{border-bottom:1.5px dotted #8b7fc7;cursor:help}.gl:focus{outline:2px solid #c9bff0;outline-offset:1px;border-radius:2px}
-.gltip{position:absolute;z-index:1000;display:none;background:#2a2540;color:#fff;font-size:13.5px;line-height:1.45;padding:9px 11px;border-radius:9px;box-shadow:0 6px 24px rgba(0,0,0,.25)}.gltip b{color:#d9d2ff}
+.gltip{position:absolute;z-index:1000;display:none;background:#2a2540;color:#fff;font-size:13.5px;line-height:1.45;padding:9px 11px;border-radius:9px;box-shadow:0 6px 24px rgba(0,0,0,.25)}.gltip b{color:#d9d2ff}.gl-mer{display:block;background:none;border:0;padding:8px 0 2px;min-height:36px;color:#d9d2ff;text-decoration:underline;font:inherit;text-align:left}
 .kildeb{font-size:.82rem;line-height:1.45;margin-top:8px}.kildeb summary{cursor:pointer;color:var(--muted);width:fit-content;padding:4px 8px 4px 0}.kildeb summary:hover{color:var(--acc)}.kildeb ul{margin:2px 0 4px;padding-left:18px}.kildeb li{margin:2px 0}.kildeb a{overflow-wrap:anywhere}.fasit .kildeb{margin-top:12px}.op-ord .kildeb,.op-ord .kildeb summary{margin-top:0}.fk-b .kildeb{text-align:left;white-space:normal;margin-top:14px}.gltip .kildeb{margin-top:4px}.gltip .kildeb summary{color:#cfc8f5}.gltip .kildeb summary:hover{color:#fff}.gltip .kildeb a{color:#d9d2ff}@media (pointer:coarse){.kildeb summary{padding:10px 14px 10px 0}}
 .card.resume{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border:2px solid #c9bff0;margin-bottom:14px}
 body.exam #fbfab{bottom:76px;z-index:60}@media (max-width:640px){body.exam #fbfab{bottom:76px}}body.exam{background:#f3f3f3}
@@ -950,19 +950,21 @@ function kildeOppg(q){
   const U=[...new Set(L)];return U.length?kildeBoks(U.map(n=>[n,(KILDELENKE.find(([r])=>r.test(n))||[])[1]]),q.offisiell?"Andre kilder":""):null;
 }
 (function(){
-  let tip=null,cur=null,ventH=0;
-  const hide=()=>{clearTimeout(ventH);if(tip)tip.style.display="none";cur=null},iTip=x=>!!(tip&&x&&x.nodeType&&tip.contains(x)),sen=()=>{clearTimeout(ventH);ventH=setTimeout(hide,350)}; /* litt ventetid, så musa rekker bort til «Kilde» */
+  let tip=null,cur=null,ventH=0,fast=false; /* fast = åpnet med klikk, og blir stående til man klikker et annet sted */
+  const hide=()=>{fast=false;clearTimeout(ventH);if(tip)tip.style.display="none";cur=null},iTip=x=>!!(tip&&x&&x.nodeType&&tip.contains(x)),sen=()=>{clearTimeout(ventH);if(!fast)ventH=setTimeout(hide,350)}; /* litt ventetid, så musa rekker bort til «Kilde» */
   const show=t=>{clearTimeout(ventH);const H=t.closest("dialog[open]")||document.body;if(!tip)tip=el("div",{class:"gltip",role:"tooltip"});if(tip.parentNode!==H)H.append(tip); /* et åpent vindu ligger over siden, så forklaringen må ligge i vinduet */
     const hr=H===document.body?{left:-window.scrollX,top:-window.scrollY}:{left:H.getBoundingClientRect().left-H.scrollLeft,top:H.getBoundingClientRect().top-H.scrollTop};
-    if(t.dataset.tip!=null)tip.replaceChildren(el("b",{text:t.dataset.tiph+": "}),t.dataset.tip);else{const k=t.dataset.k;tip.replaceChildren(el("b",{text:k+": "}),GLOS[k]||"",kildeOrd(GLOS[k])||"");const d=tip.querySelector(".kildeb");if(d)d.addEventListener("toggle",()=>{if(cur===t)plasser(t,hr)})}tip.style.display="block";cur=t;plasser(t,hr)};
+    if(t.dataset.tip!=null)tip.replaceChildren(el("b",{text:t.dataset.tiph+": "}),t.dataset.tip);else{const k=t.dataset.k;tip.replaceChildren(el("b",{text:k+": "}),GLOS[k]||"",kildeOrd(GLOS[k])||"");const d=tip.querySelector(".kildeb");if(d)d.addEventListener("toggle",()=>{if(cur===t)plasser(t,hr)});
+      /* fra fasiten kan man lese mer om ordet uten å forlate oppgaven */
+      if(window.OPPSLAG&&EMNE!=="med5"&&t.closest(".fasit")&&!t.closest(".op-panel,dialog"))tip.append(el("button",{class:"gl-mer",onclick:()=>{hide();OPPSLAG.panel(k)},text:"Se mer i MED6-bibelen"}))}tip.style.display="block";cur=t;plasser(t,hr)};
   const plasser=(t,hr)=>{
     const r=t.getBoundingClientRect(),w=Math.min(320,window.innerWidth-16);tip.style.width=w+"px";
     let x=r.left+r.width/2-w/2;x=Math.max(8,Math.min(x,window.innerWidth-w-8));
     tip.style.left=(x-hr.left)+"px";tip.style.top=(r.bottom-hr.top+6)+"px";
     const tr=tip.getBoundingClientRect();if(tr.bottom>window.innerHeight&&r.top>tr.height+10)tip.style.top=(r.top-hr.top-tr.height-6)+"px"};
-  document.addEventListener("pointerover",e=>{if(e.pointerType!=="mouse")return;const t=e.target.closest&&e.target.closest(".gl,.tipx");if(t&&t===cur||iTip(e.target))return clearTimeout(ventH);if(t)show(t)});
+  document.addEventListener("pointerover",e=>{if(e.pointerType!=="mouse")return;const t=e.target.closest&&e.target.closest(".gl,.tipx");if(t&&t===cur||iTip(e.target))return clearTimeout(ventH);if(t&&!fast)show(t)});
   document.addEventListener("pointerout",e=>{if(e.pointerType!=="mouse")return;const t=e.target.closest&&e.target.closest(".gl,.tipx");if(t&&!t.contains(e.relatedTarget)||iTip(e.target)&&!iTip(e.relatedTarget))sen()});
-  document.addEventListener("click",e=>{if(iTip(e.target))return;const t=e.target.closest&&e.target.closest(".gl,.tipx");if(t){e.preventDefault();e.stopPropagation();if(cur===t)hide();else show(t)}else hide()},true);
+  document.addEventListener("click",e=>{if(iTip(e.target))return;const t=e.target.closest&&e.target.closest(".gl,.tipx");if(t){e.preventDefault();e.stopPropagation();if(cur===t&&fast)hide();else{show(t);fast=true}}else hide()},true);
   let pdown=0,pTip=false;document.addEventListener("pointerdown",e=>{pdown=Date.now();pTip=iTip(e.target)},true);
   document.addEventListener("focusin",e=>{if(Date.now()-pdown<800)return;if(e.target.classList&&(e.target.classList.contains("gl")||e.target.classList.contains("tipx")))show(e.target)});
   document.addEventListener("focusout",e=>{if(e.target.classList&&(e.target.classList.contains("gl")||e.target.classList.contains("tipx"))&&!iTip(e.relatedTarget)&&!(pTip&&Date.now()-pdown<800))hide()});
@@ -3688,7 +3690,7 @@ body:has(.lk-note.lk-full) .toast{z-index:9300}
 .lk-apne{display:inline;padding:0;min-height:0;border:none;background:none;text-align:left;color:inherit;font:inherit;font-weight:600}.lk-apne:hover{text-decoration:underline}
 .fl-tilb{padding:0;min-height:36px;margin:-6px 0 4px}.fl-hode{display:flex;gap:12px 20px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}.fl-hode>div{flex:1 1 300px;min-width:0}.fl-hode h2{margin:0;font-size:1.35rem;line-height:1.25;overflow-wrap:anywhere}.fl-hode .hint{margin:4px 0 0}
 .fl-gjort{font-weight:600}.fl-gjort[aria-checked=true]{background:#e8f7ef;border-color:#bfe6d0;color:#0b7a4b}
-.lk-stille{margin:0 0 14px;padding:14px 16px;border-radius:12px;background:#fff7e6}.lk-stille p{margin:4px 0 10px;max-width:70ch}.fl-gr{display:grid;gap:14px;align-items:start}.fl-side{display:grid;gap:14px}.fl .fl-forb{margin-bottom:14px}.fl-forb .lk-utkast{margin:10px 0}.fl-boks{margin:0;padding:16px 18px}.fl-boks h3{margin:0;font-size:1rem}.fl-boks .hint{margin:4px 0 12px}.fl-boks .hint:last-child{margin-bottom:0}
+.lk-stille{margin:0 0 14px;padding:14px 16px;border-radius:12px;background:#fff7e6}.lk-stille p{margin:4px 0 10px;max-width:70ch}.fl-gr{display:grid;gap:14px;align-items:start}.fl-side{display:grid;gap:14px}.fl .fl-forb{margin-bottom:14px}.fl-forb .lk-utkast{margin:10px 0}.fl-tider{margin-bottom:14px!important}.fl-tider>div{display:flex;flex-wrap:wrap;gap:8px}.fl-tider .hint{margin:0 0 8px!important}.fl-tid{display:inline-flex;align-items:center;min-height:40px;padding:4px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:.9rem;font-weight:400}.fl-tid[aria-current]{background:#ece9f3;font-weight:600}.fl-boks{margin:0;padding:16px 18px}.fl-boks h3{margin:0;font-size:1rem}.fl-boks .hint{margin:4px 0 12px}.fl-boks .hint:last-child{margin-bottom:0}
 .op-rk .lk-note:not(.lk-full){border:none;padding:0;margin:0}.op-rk .lk-rich{min-height:80px}
 .fl .lk-note:not(.lk-full){border-top:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:0;min-width:0}.fl .lk-note:not(.lk-full) .lk-sec[data-sec=sum] .lk-rich{min-height:190px}
 @media (min-width:900px){.fl-gr{grid-template-columns:minmax(0,1fr) 222px}.fl .lk-note:not(.lk-full) .lk-ntool-top{gap:3px}.fl .lk-note:not(.lk-full) .lk-ntool .lk-tool{padding:0 6px}.fl .lk-note:not(.lk-full){padding:14px}.fl .lk-note:not(.lk-full) .lk-hsel{max-width:116px}}
@@ -3750,8 +3752,8 @@ const lagre=()=>{richHintHide();autoFlush();autoEd=null;tblBarHide();
 /* ---------- siden til én forelesning ---------- */
 /* Notat, oppgaver og ord samlet. Åpnes fra «I dag», «Timeplan» og «Mine notater», og «← Tilbake» går dit man kom fra (FL.fra, FL.y). */
 let FL=null;
-function apne(it,skriv,forb){lagre();if(it.k==="Eksamen"){LK.wk=weekKey(it.d);LK.allSem=false;LEKW.timeplan();return}
-  FL={it,fra:HOME==="fl"&&FL?FL.fra:HOME,y:HOME==="fl"&&FL?FL.y:scrollY,skriver:skriv||!hasNote(it),forb};
+function apne(it,skriv,forb,bib){lagre();if(it.k==="Eksamen"){LK.wk=weekKey(it.d);LK.allSem=false;LEKW.timeplan();return}
+  FL={it,fra:HOME==="fl"&&FL?FL.fra:HOME,y:HOME==="fl"&&FL?FL.y:scrollY,skriver:skriv||!hasNote(it),forb,bib};
   LK.full=null;visSide(!forb&&(skriv||matchMedia("(pointer:fine)").matches));}
 function visSide(fokus){if(!FL)return STRUKTUR.til("lek");LK.editing=FL.skriver?FL.it.key:null;tegnSide();
   const smal=innerWidth<=640,t=app.querySelector(".fl");scrollTo(0,smal?t.getBoundingClientRect().top+scrollY-8:0);if(fokus&&FL.skriver){markor();setTimeout(markor,60)}}
@@ -3763,18 +3765,23 @@ function tilbake(){const {fra,y,etter}=FL,H=y+innerHeight+"px";lagre();FL=null;H
 function forberedBoks(it,n){const b=baseNote(it),har=hasNote(it),les=har?"Les gjennom notatet ditt":b?"Les KI-utkastet":"",o=n?`${les?" og prøv":"Prøv"} ${Math.min(5,n)===1?"oppgaven":Math.min(5,n)+" oppgaver"} før timen`:"";
   return el("div",{class:"card fl-boks fl-forb"},el("h3",{text:"Forbered deg på 10 minutter"}),el("p",{class:"hint",text:`${les}${o}.${n?" Det gjør ikke noe om du bommer. Da vet du hva du skal høre etter.":" Se etter det du ikke forstår, så vet du hva du skal høre etter."}`}),
     n?el("button",{onclick:()=>{lagre();startOv({kind:"lek",label:`forelesningen «${it.ds.join("», «")}»`,make:()=>mixSet(pstats(it.q),5),all:()=>it.q})},text:Math.min(5,n)===1?"Prøv oppgaven":`Prøv ${Math.min(5,n)} oppgaver`}):"")}
+/* temaet står flere ganger i timeplanen: bytt mellom dem. «← Tilbake» går fortsatt til søket. */
+function andreTider(it){const A=FL.alle,bytt=x=>{const {etter}=FL;LEKW.open(x,etter,A)},rad=x=>x.id===it.id?el("span",{class:"fl-tid","aria-current":"true",text:tid(x)}):el("button",{class:"fl-tid",onclick:()=>bytt(x),text:tid(x)}),tid=x=>`${dayLab(x.d)} kl. ${hm(x.s)}`;
+  return el("div",{class:"card fl-boks fl-tider"},el("p",{class:"hint",text:`Dette temaet står ${A.length} ganger i timeplanen. Du ser på den som er markert.`}),el("div",{},A.map(rad)))}
 function tegnSide(){const it=FL.it=(LK.items||[]).find(x=>x.id===FL.it.id)||FL.it,y=scrollY;setFab(it.t,"Annet",false,"Gi tilbakemelding");
   const n=it.q.length,ps=n?pstats(it.q):null,ord=el("div",{class:"card fl-boks",hidden:true});
   const gjort=el("button",{class:"fl-gjort",role:"checkbox",onclick:()=>{kryss(it);mal()}}),mal=()=>{const c=checked(it);gjort.setAttribute("aria-checked",c?"true":"false");gjort.textContent=c?"✓ Krysset av":"Kryss av"};mal();
   app.style.minHeight=app.offsetHeight+"px";app.replaceChildren();pageTop(app,false,"fl");
   app.append(el("div",{class:"lk fl"},el("button",{class:"link fl-tilb",onclick:tilbake,text:"← Tilbake"}),
     el("div",{class:"fl-hode"},el("div",{},el("h2",{text:it.t}),el("p",{class:"hint",text:[`${dayLab(it.d,true)[0].toUpperCase()}${dayLab(it.d,true).slice(1)} kl. ${hm(it.s)}–${hm(it.e)}`,it.tema!=="Annet"?it.tema:"",it.st,it.rom].filter(Boolean).join(" · ")}),flag(it)||""),it.count?gjort:""),
-    FL.forb?forberedBoks(it,n):"",
+    FL.alle?andreTider(it):"",FL.forb?forberedBoks(it,n):"",
     el("div",{class:"fl-gr"},noteBox(it),el("div",{class:"fl-side"},
       el("div",{class:"card fl-boks"},el("h3",{text:"Oppgaver"}),n?[el("p",{class:"hint",text:(n===1?"1 oppgave":n+" oppgaver")+" fra denne forelesningen"+(ps.done?`. Du har gjort ${ps.done}, og fikk ${Math.round(100*ps.avg)} % riktig.`:".")}),el("button",{class:"primary",onclick:()=>{lagre();practise(it)},text:"Øv på dette"})]:el("p",{class:"hint",text:it.count?"Oppgavene kommer når lysbilder eller notater fra timen er klare.":"Det er ingen oppgaver til denne økta."})),
       ord))));
   /* når man forbereder seg, ligger utkastet åpent øverst */
   const uk=FL.forb&&app.querySelector(".lk-utkast");if(uk){uk.open=true;app.querySelector(".fl-forb .hint").after(uk)}
+  /* kommer man fra «MED6-bibelen» uten eget notat, står utkastet åpent over de tomme feltene. Lukker man det, blir det lukket. */
+  const ub=!FL.forb&&FL.bib!=null&&FL.bib!==false&&app.querySelector(".lk-utkast");if(ub){ub.open=FL.bib===true;ub.parentNode.prepend(ub);ub.addEventListener("toggle",()=>{if(FL&&ub.isConnected)FL.bib=ub.open?true:"lukket"})}
   app.style.minHeight="";scrollTo(0,y);
   if(n&&window.FLASH)FLASH.load().then(()=>{const l=FLASH.fraOppgaver(it.ds);if(!l.length||!ord.isConnected)return;ord.hidden=false;
     ord.append(el("h3",{text:"Flashkort"}),el("p",{class:"hint",text:l.length+" flashkort med ord fra oppgavene."}),el("button",{"aria-label":"Øv på dette, flashkort",onclick:()=>{lagre();FLASH.start("f:"+JSON.stringify(it.ds),it.t)},text:"Øv på dette"}))}).catch(()=>{})}
@@ -3796,7 +3803,7 @@ window.LEKW={get flId(){return FL?FL.it.id:null},flTil(id,fra){const it=(LK.item
   /* rediger notatet i elementet plass. ferdig() kalles etter «Lagre» og «Avbryt». kortSlutt() lagrer og lukker når siden under byttes. */
   kort(it,plass,ferdig){if(KORT)lagre();LK.full=null;editSnap=null;KORT={it,plass,ferdig};LK.editing=it.key;tegnKort();markor()},kortSlutt(){if(KORT)lagre()},
   /* «Skriv notat» åpner notatet med markøren i feltet, open viser forelesningen */
-  skriv(it){apne(it,true)},/* etter = kalles når man går «← Tilbake», f.eks. for å åpne søket igjen */open(it,etter){apne(it);if(FL&&typeof etter==="function")FL.etter=etter},kanForberede:it=>!!(it.q.length||baseNote(it)),
+  skriv(it){apne(it,true)},/* etter = kalles når man går «← Tilbake», f.eks. for å åpne søket igjen *//* alle = tidspunktene temaet står på i timeplanen, når man kommer fra søket */open(it,etter,alle){apne(it,false,false,typeof etter==="function");if(!FL)return;if(typeof etter==="function")FL.etter=etter;if(alle&&alle.length>1){FL.alle=alle;tegnSide()}},kanForberede:it=>!!(it.q.length||baseNote(it)),
   /* «Forbered deg»: siden til forelesningen med KI-utkastet åpent og et forslag til de ti minuttene */
   forbered(it){apne(it,false,true)},side(){visSide(matchMedia("(pointer:fine)").matches)}};
 })();
@@ -4722,6 +4729,82 @@ window.FLASH={paabegynt,fraOppgaver,harOrd:t=>kilde("t:"+t)().length>0,stokk,ord
 
 </script>
 <script>
+/* Korte oversikter øverst i «MED6-bibelen» for sykdommene det har vært flest MED6-eksamensoppgaver om. Fem linjer: hva, funn, utredning, behandling, husk.
+   ord = det man må søke på (små bokstaver). Andre skrivemåter kommer fra SYN i oppslag.js. k = kilder: [navn, lenke]. Sjekk mot kildene når noe endres. */
+(()=>{const sml=(n,u)=>["Store medisinske leksikon: "+n,"https://sml.snl.no/"+u];
+window.OVERSIKT=[
+{n:"Demens",ord:["demens","demenssykdom"],l:[
+"Sykdom i hjernen som gir varig svikt i hukommelse og andre evner, så mye at det går ut over hverdagen. Alzheimers sykdom er vanligst.",
+"Glemmer nye ting, finner ikke ord og roter seg bort. Lewylegemer gir svingende forløp og synshallusinasjoner. Frontotemporal demens gir endret personlighet.",
+"Samtale med pasienten og pårørende, kognitive tester, blodprøver og MR eller CT av hodet. Se også etter depresjon og delirium.",
+"Ingen medisin stopper sykdommen. Kolinesterasehemmer kan dempe symptomene ved Alzheimers sykdom og demens med lewylegemer. Tilrettelegging og støtte til pårørende er viktigst.",
+"Svikten må gjelde minst to kognitive evner og ha vart i minst 6 måneder, og pasienten skal være våken og klar. Kolinesterasehemmer virker ikke ved frontotemporal demens."],
+k:[["Eksamen MED6 H24"],["Hernes: TBL depresjon og demens hos eldre, MED6 2025"],sml("demens","demens"),sml("demens med lewylegemer","demens_med_lewylegemer")]},
+{n:"Inflammatorisk tarmsykdom (IBD)",ord:["ibd","inflammatorisk tarmsykdom","ulcerøs kolitt","crohns sykdom","crohn","crohns"],l:[
+"Kronisk betennelse i tarmen som kommer og går. Ulcerøs kolitt sitter i slimhinnen i endetarmen og oppover i tykktarmen. Crohns sykdom kan sitte hvor som helst og går gjennom hele tarmveggen.",
+"Ulcerøs kolitt: blodig diaré. Crohns sykdom: magesmerter, diaré og vekttap, og noen får trange partier og fistler.",
+"Kalprotektin i avføringen, avføringsprøve for å utelukke infeksjon, og koloskopi med vevsprøver.",
+"Mild ulcerøs kolitt: 5-ASA både som tabletter og lokalt i endetarmen. Akutt alvorlig: innleggelse og steroider intravenøst. Ved mer aktiv sykdom brukes immundempende og biologiske medisiner.",
+"Akutt alvorlig ulcerøs kolitt er minst 6 blodige tømminger i døgnet og minst ett av disse: puls over 90, temperatur over 37,8, Hb under 10,5 eller høy SR eller CRP. Metotreksat virker ved Crohns sykdom, ikke ved ulcerøs kolitt."],
+k:[["Eksamen MED6 V20 og H25"],["Nylund: Inflammatoriske tarmsykdommer, forelesning 2026"],sml("ulcerøs kolitt","ulcer%C3%B8s_kolitt"),sml("Crohns sykdom","Crohns_sykdom")]},
+{n:"Hjerteinfarkt",ord:["hjerteinfarkt","myokardinfarkt","stemi","nstemi"],l:[
+"En kransåre blir tett eller nesten tett, så en del av hjertemuskelen dør.",
+"Klemmende brystsmerter som varer, ofte ut i arm eller kjeve, og kvalme og kaldsvette. Eldre og personer med diabetes kan ha lite smerter.",
+"EKG med en gang, og troponin i flere prøver. Troponin må stige eller falle. ST-heving betyr STEMI, ellers NSTEMI.",
+"ASA og en platehemmer til. STEMI: åpne kransåren straks med PCI, eller trombolyse hvis PCI ikke rekkes. Etterpå: platehemming, statin og ofte betablokker, og røykeslutt.",
+"Trombolyse gis bare ved STEMI, aldri ved NSTEMI. Troponin kan også stige av andre grunner, f.eks. hard trening og nyresvikt."],
+k:[["Eksamen MED6 V23, H23, V24 og H24"],sml("hjerteinfarkt","hjerteinfarkt")]},
+{n:"Hjertesvikt",ord:["hjertesvikt"],l:[
+"Hjertet klarer ikke å pumpe nok blod rundt i kroppen. Vanlige årsaker er tidligere hjerteinfarkt, høyt blodtrykk og klaffefeil.",
+"Tung pust ved anstrengelse og når man ligger flatt, hovne bein, slapphet, knatring over lungene og fulle halsvener.",
+"NT-proBNP, EKG og ekkokardiografi. Er NT-proBNP normal, er hjertesvikt lite sannsynlig, men personer med overvekt kan ha for lav verdi.",
+"Ved nedsatt pumpeevne (lav EF) gis fire medisiner: ACE-hemmer eller ARNI, betablokker, aldosteronhemmer og SGLT2-hemmer. Vanndrivende gis mot væske.",
+"De fire medisinene gir lengre liv. Vanndrivende lindrer bare. NYHA-klassen sier hvor mye pasienten merker i hverdagen."],
+k:[["Keilegavlen: Hjertesvikt, forelesning 2026"],["Eksamen MED5 V19 (konte)"],sml("hjertesvikt","hjertesvikt")]},
+{n:"Hoftebrudd",ord:["hoftebrudd","lårhalsbrudd"],l:[
+"Brudd i lårhalsen eller i området rett under (trokantært). Rammer mest eldre med beinskjørhet, ofte etter et lite fall.",
+"Smerter i hoften eller lysken, og klarer ikke å stå på beinet. Ved feilstilling er beinet kortere og vridd utover.",
+"Røntgen av bekken og hofte. Er bildet normalt, men mistanken sterk, tas MR eller CT.",
+"Alle skal opereres. Lårhals uten feilstilling: skruer. Lårhals med feilstilling: protese over 60 år, skruer hos yngre. Trokantært: glideskrue hvis stabilt, margnagle hvis ustabilt.",
+"Operer innen 24–48 timer, gi nerveblokade mot smerter og få pasienten raskt opp. Geriater bør være med. Finn ut hvorfor pasienten falt, og behandle beinskjørhet."],
+k:[["Gjertsen: Hoftebrudd og osteoporotiske brudd, forelesning 2026"],["Eksamen MED6 H19, H22, H24 og V25"],sml("hoftebrudd","hoftebrudd")]},
+{n:"KOLS",ord:["kols","kronisk obstruktiv lungesykdom"],l:[
+"Varig trange luftveier og skadet lungevev, nesten alltid etter mange års røyking.",
+"Tung pust ved anstrengelse, hoste og slim, og svak pustelyd med forlenget utpust. Blir gradvis verre.",
+"Spirometri: FEV1/FVC er under 0,7 også etter bronkodilatator. Ved astma blir pusten oftest normal igjen.",
+"Røykeslutt er viktigst. Ellers langtidsvirkende bronkodilatator (f.eks. LAMA), lungerehabilitering og vaksiner. Forverring: hurtigvirkende bronkodilatator, steroidkur, og antibiotika hvis slimet er blitt grønt.",
+"Gi oksygen forsiktig, med mål 88–92 % metning. For mye kan gi CO₂-opphopning og sløvhet. Hjelper ikke medisinene, brukes maske (BiPAP)."],
+k:[["Eksamen MED6 V24 og H25, MED5 H19"],sml("kols","kols")]},
+{n:"Atrieflimmer",ord:["atrieflimmer","forkammerflimmer"],l:[
+"Forkamrene slår kaotisk, så pulsen blir uregelmessig og ofte rask. Blod kan samle seg og danne propper som gir hjerneslag.",
+"Hjertebank, tung pust og slapphet, men noen merker ingenting.",
+"EKG: uregelmessig rytme uten P-bølger. Se etter årsaker, f.eks. høyt stoffskifte, klaffefeil og infeksjon.",
+"Vurder slagrisiko med CHA₂DS₂-VA og gi blodfortynnende ved 2 poeng eller mer. Brems pulsen med betablokker, eller få tilbake normal rytme med elektrokonvertering, medisiner eller ablasjon.",
+"Har flimmeret vart lenge eller ukjent tid, må man utelukke propp i hjertet (TØE eller CT) før elektrokonvertering. Kjønn gir ikke lenger poeng. Mekanisk klaff eller mitralstenose: warfarin."],
+k:[["Eksamen MED6 V23, H25 og V26"],sml("atrieflimmer","atrieflimmer")]},
+{n:"Akutt pankreatitt",ord:["akutt pankreatitt","pankreatitt"],l:[
+"Plutselig betennelse i bukspyttkjertelen. Gallestein er vanligste årsak, så alkohol.",
+"Sterke, vedvarende smerter øverst i magen som stråler til ryggen, med kvalme og oppkast.",
+"Minst to av tre: typiske smerter, amylase eller lipase over 3 ganger øvre grense, og typiske funn på CT eller ultralyd. Ta ultralyd for å se etter gallestein.",
+"Væske intravenøst, smertelindring og tett overvåking. Ved mild sykdom kan pasienten spise tidlig. Ved alvorlig sykdom gis sondemat heller enn næring i blodet.",
+"Ikke gi antibiotika uten infeksjon, f.eks. infisert dødt vev eller kolangitt. Hvor høy amylasen er, sier ikke hvor alvorlig det er."],
+k:[["Engjom: Pankreassykdommer, forelesning 2026"],["Eksamen MED6 V19 og V22"],sml("pankreatitt","pankreatitt_-_bukspyttkjertelbetennelse")]},
+{n:"Delirium",ord:["delirium","delir"],l:[
+"Akutt forvirring som skyldes noe annet, f.eks. infeksjon, medisiner, smerter eller full urinblære. Vanligst hos eldre og hos dem med demens.",
+"Kommer på timer til dager og svinger. Pasienten klarer ikke å følge med, og kan være urolig eller sløv og stille.",
+"4AT: 4 poeng eller mer tyder på delirium. Spør pårørende hvordan pasienten er til vanlig, og let etter årsaken.",
+"Behandle årsaken, og sørg for nok oksygen, væske, mat, søvn og smertelindring. Briller, høreapparat, kjente personer og tidlig opp av sengen hjelper.",
+"Unngå benzodiazepiner, som kan gjøre det verre, unntatt ved alkoholabstinens. Test ikke for demens før deliriet er over."],
+k:[["Delirium, undervisning for studenter i MED6"],["Eksamen MED6 H18, H22 og H24"],sml("delirium","delirium")]},
+{n:"Appendisitt",ord:["appendisitt","blindtarmbetennelse","akutt appendisitt"],l:[
+"Betennelse i blindtarmsvedhenget (appendiks). Vanligst mellom 10 og 30 år.",
+"Smerter rundt navlen som flytter seg ned til høyre, dårlig matlyst, kvalme og lett feber. Øm nede til høyre, med slippømhet.",
+"Sykehistorie og undersøkelse er viktigst. Ultralyd hos barn og unge, CT hos eldre. Ta graviditetstest hos kvinner som kan være gravide.",
+"Operasjon med kikkhull (laparoskopi). Er det blitt en abscess, gis antibiotika og abscessen tappes, i stedet for operasjon med en gang.",
+"Bare rundt halvparten har smerter som flytter seg. Normal CRP utelukker ikke sykdommen, for den stiger ofte sent. Etter en abscess bør eldre få koloskopi innen 3 måneder, for å utelukke kreft."],
+k:[["Eksamen MED6 V19, V20, H22 og V23"],["Haldorsen: Gastroradiologi, forelesning MED6"],sml("blindtarmbetennelse","blindtarmbetennelse")]}
+];})();
+
 /* «MED6-bibelen» (tidligere «Oppslag»): ett søkefelt med filtrene Alle, Ordbok, Forelesninger, Bilder, Oppgaver, Notater, Flashkort og Stikkord på én side. Settes inn av build_split.py etter flash.js og før faner.js.
    Stikkord og notater vises ikke som valg før man har skrevet noe selv (harEgne).
    Ordbok = alle ord i GLOS (MED5 og MED6), med temaene fra FLASH. Stikkord og notater = egne notater fra prog6.js (LEKW.alleNotater), bare MED6.
@@ -4730,7 +4813,7 @@ window.FLASH={paabegynt,fraOppgaver,harOrd:t=>kilde("t:"+t)().length>0,stokk,ord
 "use strict";
 const NOTAT=()=>EMNE!=="med5"&&!!window.LEKW;
 const TITTEL=()=>EMNE.toUpperCase()+"-bibelen";
-const V={fane:"ord",q:"",bilde:"",btype:"",bvis:"",bsok:false,tema:"",bok:"",ktema:"",utkast:false,ordkort:false};
+const V={fane:"ord",q:"",bilde:"",btype:"",bvis:"",bsok:false,tema:"",bok:"",ktema:"",utkast:false,ordkort:false,gjem:false};
 const kol=new Intl.Collator("no",{numeric:true,sensitivity:"base"}),tall=n=>n.toLocaleString("no");
 let ORD=null;
 /* har man skrevet egne stikkord og notater? Huskes mellom visningene, så fanene ikke hopper fram. Kan ikke notatene leses, vises valgene, for siden bak dem sier fra. */
@@ -4810,6 +4893,7 @@ hypertyreose=høyt stoffskifte=hyperthyreose
 skjoldbruskkjertel>tyreoidea,thyreoidea
 hypofysesvikt=hypopituitarisme
 addisons sykdom=primær binyrebarksvikt
+parkinsons sykdom=parkinson=morbus parkinson
 cushings syndrom=hyperkortisolisme
 primær hyperaldosteronisme=conns syndrom
 hyperparatyreoidisme=hyperparathyroidisme=hyperparathyreoidisme=hyperparatyreodisme
@@ -4919,7 +5003,8 @@ smertestillende=analgetika
 kvalmestillende=antiemetika
 protonpumpehemmer=PPI=syrehemmer`.split("\n").map(l=>l.includes(">")?{fra:[l.split(">")[0].toLowerCase()],alle:[l.split(">")[0],...l.split(">")[1].split(",")]}:{fra:l.toLowerCase().split("="),alle:l.split("=")});
 /* Er et søkeord kort, må det stå først i et ord (høyst tre tegn: hele ordet). Ellers ville «rosen» truffet «prosent». Mellomrom og bindestrek er det samme. */
-const synRx=t=>{const k=t.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/[- ]/g,"[- ]?");return new RegExp((t.length<7?"(^|[^a-z0-9æøå])":"")+k+(t.length<4?"(?![a-z0-9æøå])":""))};
+/* «slag» er ikke «slagvolum», og «parkinson» er ikke Wolff-Parkinson-White */
+const synRx=t=>{if(t==="slag")return rx(t);if(t==="parkinson")return /parkinson(?!s?[- ]white)/;const k=t.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/[- ]/g,"[- ]?");return new RegExp((t.length<7?"(^|[^a-z0-9æøå])":"")+k+(t.length<4?"(?![a-z0-9æøå])":""))};
 /* Står et slikt ord i søket (eller det meste av det, mens man skriver)? Gir ord = alle måtene å si det på, resten = de andre ordene i søket, treff(tekst) = prøven som brukes overalt, og q = søket skrevet på hver av måtene. */
 const SYNH=new Map();
 function samme(q){q=q.toLowerCase().trim().replace(/\s+/g," ");if(q.length<2)return null;if(SYNH.has(q))return SYNH.get(q);let b=null,delvis=false;const pad=" "+q.replace(/-/g," ")+" ";
@@ -4930,6 +5015,20 @@ function samme(q){q=q.toLowerCase().trim().replace(/\s+/g," ");if(q.length<2)ret
       treff:t=>R.some(r=>r.test(t))&&rest.every((w,i)=>bare[i]?bare[i].test(t):t.includes(w)||uten(t).includes(w))||!!raa&&raa.every(w=>t.includes(w))}}
   if(SYNH.size>400)SYNH.clear();SYNH.set(q,ut);return ut}
 const deler=q=>{const w=q.toLowerCase().split(/\s+/).filter(Boolean);w.syn=samme(q);return w};
+/* ---------- «behandling av sepsis» ----------
+   Sykdommen må finnes. Småord («av», «ved») teller ikke, og «behandling» bestemmer bare rekkefølgen (Ingeborg, 30. des). q = det som må finnes, a = {navn, r: prøven, l: linja i oversikten}.
+   Er hele søket et ord i ordboka eller et synonym («medikamentell behandling», «vondt i brystet»), røres det ikke. */
+const SMAA=new Set("av ved og i på for med til hos om hva er hvordan hvilke hvilken hvorfor den det en et kan man skal jeg".split(" ")),
+  SPOR=[["behandling",/^(behandling(en|er)?|behandles?|terapi)$/,/behandl|medikasjon|terapi|tiltak/,3],["utredning",/^(utredning(en)?|utredes?|diagnostikk(en)?|diagnosen?|diagnostisere)$/,/utred|diagnos/,2],["symptomer",/^(symptom(er|ene)?|tegn|funn)$/,/symptom|tegn|funn/,1],["årsaker",/^(årsak(en|er|ene)?|etiologi)$/,/årsak|skyldes|etiologi/,0],["komplikasjoner",/^komplikasjon(en|er|ene)?$/,/komplikasjon/,-1],["prognose",/^prognosen?$/,/prognose|overlevelse/,-1],["forebygging",/^(forebygging|forebygges?|profylakse)$/,/forebygg|profyla/,-1]];
+const KJ=new Map();
+function kjerne(q){const t=q.trim().toLowerCase().replace(/\s+/g," ");if(KJ.has(t))return KJ.get(t);let ut={q,a:null};const W=t.split(" ");
+  if(W.length>1&&!erOrd(t)){const y=samme(t),fast=y&&!y.delvis?y.typet:"",L=fast?[fast,...y.rest]:y?null:W;
+    if(L){let a=null;const R=L.filter((x,i)=>{if(x===fast)return true;if(SMAA.has(x)&&!(x==="av"&&(i===0||/^(blokk|knute|node|block|nodal|fistel|dissos)/.test(L[i+1]||""))))return false;
+        const s=!a&&SPOR.find(z=>z[1].test(x)||i===L.length-1&&x.length>4&&z[0].startsWith(x));if(s){a={navn:s[0],r:s[2],l:s[3]};return false}return true});
+      if(R.length&&R.some(x=>x.length>1)&&(a||R.length<L.length)&&!(a&&R.length===1&&/(isk|ell|iv|ær|ende)$/.test(R[0])))ut={q:R.join(" "),a}}}
+  if(KJ.size>300)KJ.clear();KJ.set(t,ut);return ut}
+/* de som også handler om «behandling», først. Ellers samme rekkefølge. */
+const spor=(L,k,f)=>k.a?[...L.filter(x=>f(x)),...L.filter(x=>!f(x))]:L;
 /* bindestrek teller ikke: «B-12» finner «B12», og «T3tallet» finner «T3-tallet» */
 const uten=s=>s.replace(/[-\u2010\u2011]/g,""),har=(t,w)=>{if(w.syn)return w.syn.treff(t);if(w.every(x=>t.includes(x)))return true;const u=uten(t);return w.every(x=>t.includes(x)||uten(x)&&u.includes(uten(x)))};
 /* ---------- korte ord og skrivefeil ----------
@@ -5000,8 +5099,10 @@ function kortSett(q){q=q.trim().toLowerCase();const w=deler(q),s=utvid(q),kort=k
   if(w.syn){const S=new Set(BANK.filter(b=>har(sText(b),w)).map(b=>b.id));KORTE.set(q,S);return S}
   const P=prover(w),lange=w.filter(x=>x.length>3),ja=w.length<2&&(s||q.length<3)?P.hel||P.pre:P.pre,S=new Set(BANK.filter(b=>{const t=sText(b);return har(t,lange)&&ja(t)||s&&har(t,deler(s))}).map(b=>b.id)),v=S.size?S:null;KORTE.set(q,v);return v}
 
+/* forklaringen med prikker under vanskelige ord, som i fasitene. Ordet selv, og andre måter å skrive det på, understrekes ikke. */
+function forkl(r){const s=glossify(el("span",{},r.f)),E=new Set(r.o.map(x=>x.toLowerCase()));s.querySelectorAll(".gl").forEach(x=>{if(GLOS[x.dataset.k]===r.f||E.has(x.dataset.k.toLowerCase()))x.replaceWith(x.textContent)});return s}
 /* treff på selve ordet først, så treff i forklaringen */
-function finnOrd(q,L=ordliste()){const h=q.trim().toLowerCase();if(!h)return L;const R=rangert(q,x=>finnOrd0(x,L),r=>r.s+" "+r.f.toLowerCase());
+function finnOrd(q,L=ordliste()){q=kjerne(q).q;const h=q.trim().toLowerCase();if(!h)return L;const R=rangert(q,x=>finnOrd0(x,L),r=>r.s+" "+r.f.toLowerCase());
   const y=deler(q).syn;if(y){const N=[h,...y.q],p=r=>{const o=r.o.map(x=>x.toLowerCase()),i=N.findIndex(n=>o.includes(n));return i>=0?i:N.some(n=>n.length>3&&o.some(x=>x.startsWith(n)))?50:y.treff(r.s)?60:70};return R.map((r,i)=>[p(r),i,r]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(x=>x[2])}
   if(!korte(deler(q)).length)return R;const er=r=>r.o.some(o=>o.toLowerCase()===h)?0:1;return R.map((r,i)=>[er(r),i,r]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(x=>x[2])}
 function finnOrd0(q,L){const w=deler(q);if(!w.length)return L;const h=q.trim().toLowerCase(),a=[],b=[],c=[];
@@ -5048,14 +5149,16 @@ async function ordbok(){const n=nr,L=ordliste();let vis=100;
     const R=q?finnOrd(q,A):V.bok?A.filter(r=>r.b===V.bok):A;
     antall.replaceChildren(R.length?`${tall(R.length)} ${R.length===1?"ord":"ord og forkortelser"}`:"Ingen ord passer. Prøv et annet ord.");
     rettet1.replaceChildren(...rettLinje(q0,rt,iFeltet));if(q&&NOTAT())bilderAv(q).then(H=>{if(H.length&&V.fane==="ord"&&V.q.trim()===q0)antall.append(" · ",el("button",{class:"link",onclick:()=>render("bilde",q),text:H.length===1?"Se 1 bilde":`Se ${tall(H.length)} bilder`}))});
-    liste.replaceChildren(...R.slice(0,vis).map(r=>el("div",{},el("dt",{text:r.o.slice(0,4).join(" / ")}),el("dd",{},r.f,kildeOrd(r.f),window.RETT?RETT.ord(r.f,mal):""))));liste.hidden=!R.length;
+    liste.replaceChildren(...R.slice(0,vis).map(r=>el("div",{},el("dt",{text:r.o.slice(0,4).join(" / ")}),el("dd",{},forkl(r),kildeOrd(r.f),window.RETT?RETT.ord(r.f,mal):""))));liste.hidden=!R.length;
     mer.replaceChildren(R.length>vis?el("button",{onclick:()=>{vis+=300;mal()},text:`Vis flere (${tall(R.length-vis)} til)`}):"")};
   kropp.replaceChildren(el("p",{class:"hint op-nop",text:"Ord og forkortelser fra oppgavene og forklaringene, og forkortelser du kan møte ellers."}),el("div",{class:"op-rad op-nop"},sok("Søk i ordboka",()=>{vis=100;mal()}),velg),bok,rettet1,antall,liste,mer);mal();
   if(window.FLASH)try{await FLASH.load();if(n!==nr)return;T=FLASH._D.tema;velg.append(...T.map(t=>el("option",{value:t.navn,text:t.navn,selected:t.navn===V.tema})));if(V.tema)mal()}catch(e){}}
 
 /* ---------- bilder ---------- */
 const bilderAv=async q=>{const B=await BILDER.bank();return B?finnBilde(q,[...B.values()].filter(x=>!x.ut)):[]};
-const finnBilde=(q,L)=>{const y=q.trim()&&samme(q);return y?samle(x=>x.id,...y.q.map(v=>BILDER._finn(L,v).filter(x=>y.treff(bTekst(x)))),L.filter(x=>y.treff(bTekst(x)))):finnBilde0(q,L)},bTekst=x=>[x.n,x.o,x.g,x.b,x.e].join(" ").toLowerCase();
+/* det man oftest skal kjenne igjen, først: treff i navnet før treff i teksten, og EKG, røntgen og kliniske bilder før mikroskopi, anatomi og tegninger */
+const SENT=new Set(["Mikroskopi","Anatomi","Tegning"]),finnBilde=(q,L)=>{q=kjerne(q).q;const R=finnBilde1(q,L),w=deler(q);if(!q.trim())return R;const p=x=>(har((x.n+" "+x.o).toLowerCase(),w)?0:2)+(SENT.has(x.g)?1:0);return R.map((x,i)=>[p(x),i,x]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(x=>x[2])};
+const finnBilde1=(q,L)=>{const y=q.trim()&&samme(q);return y?samle(x=>x.id,...y.q.map(v=>BILDER._finn(L,v).filter(x=>y.treff(bTekst(x)))),L.filter(x=>y.treff(bTekst(x)))):finnBilde0(q,L)},bTekst=x=>[x.n,x.o,x.g,x.b,x.e].join(" ").toLowerCase();
 const finnBilde0=(q,L)=>q.trim()?rangert(q,x=>BILDER._finn(L,x),x=>[x.n,x.o,x.g,x.b,x.e].join(" ").toLowerCase()):L;
 /* alle bildene i bildebanken. Ett bilde åpnes med navnet, forklaringen og kilden, og man kan bla videre i lista man søkte fram. */
 async function bilder(){const n=nr;kropp.replaceChildren(el("p",{class:"hint",text:"Henter bildene …"}));const B=await BILDER.bank();if(n!==nr)return;
@@ -5064,20 +5167,20 @@ async function bilder(){const n=nr;kropp.replaceChildren(el("p",{class:"hint",te
   const alle=[...B.values()].filter(x=>!x.ut).sort((a,b)=>nrT(a)-nrT(b)),T=[...new Set(alle.map(x=>x.g))],bl=n=>n===1?"1 bilde":`${tall(n)} bilder`;let vis=60,L=alle,plass=0;
   /* Tre visninger: bare navn, bilde med kort tekst og «Les mer», eller store bilder med hele teksten. Valget huskes i nettleseren. Søk viser kort tekst til man velger noe annet. */
   if(!V.bvis){try{V.bvis=localStorage.getItem("oppslag:bilder")||""}catch(e){}if(!["navn","kort","full"].includes(V.bvis))V.bvis="navn"}
-  const vn=()=>V.q.trim()&&!V.bsok?"kort":V.bvis,side1=()=>({navn:60,kort:20,full:10})[vn()],smak=()=>({navn:10,kort:4,full:2})[vn()];
+  const vn=()=>V.gjem?"navn":V.q.trim()&&!V.bsok?"kort":V.bvis,side1=()=>({navn:60,kort:20,full:10})[vn()],smak=()=>({navn:10,kort:4,full:2})[vn()];
   const velgT=t=>{V.btype=type.value=t;vis=side1();mal()};
   const type=el("select",{class:"lk-sel op-velg","aria-label":"Type bilde",onchange:e=>velgT(e.target.value)},el("option",{value:"",text:"Alle typer"}),T.map(t=>el("option",{value:t,selected:t===V.btype,text:`${t} (${alle.filter(x=>x.g===t).length})`})));
   const antall=el("p",{class:"hint",role:"status"}),liste=el("div"),mer=el("div"),onske=el("p",{class:"hint"}),rettet1=el("div"),flereTyper=el("button",{class:"link",onclick:()=>velgT("")});
   const visning=el("div",{class:"op-bvis",role:"group","aria-label":"Visning"},[["navn","Navn","Mange bilder, bare med navn"],["kort","Kort","Større bilder med kort tekst"],["full","Full","Færrest bilder, med hele teksten"]].map(([k,t,title])=>el("button",{type:"button","data-v":k,title,onclick:()=>{if(vn()===k)return;V.bvis=k;V.bsok=!!V.q.trim();try{localStorage.setItem("oppslag:bilder",k)}catch(e){}vis=side1();mal()},text:t})));
   const apne=x=>()=>{plass=scrollY;ett(x.id)},hoy=x=>x.w<x.h*1.35?" hoy":"";
   const rute=x=>{const v=vn(),fart=x.ph?el("p",{class:"hint",text:x.ph+" mm/s"}):"";
-    if(v==="navn")return el("button",{type:"button",class:"bb-valg","data-id":x.id,onclick:apne(x)},el("span",{class:"bb-ram"},el("img",{src:x.m,alt:"",loading:"lazy",decoding:"async"})),el("span",{class:"bb-navn",text:x.n}),fart);
+    if(v==="navn")return el("button",{type:"button",class:"bb-valg","data-id":x.id,"aria-label":V.gjem?"Åpne bildet. Navnet er skjult":null,onclick:apne(x)},el("span",{class:"bb-ram"},el("img",{src:x.m,alt:"",loading:"lazy",decoding:"async"})),V.gjem?"":el("span",{class:"bb-navn",text:x.n}),fart);
     return el("article",{class:"op-btk"+(v==="full"?hoy(x):"")},el("div",{class:"op-bto"},el("button",{type:"button",class:"op-btb","data-id":x.id,"aria-label":`Åpne «${x.n}»`,onclick:apne(x)},el("img",{src:x.f,alt:"",width:x.w,height:x.h,loading:"lazy",decoding:"async"})),el("div",{},el("h4",{text:x.n}),fart,BILDER.kilde(x.id,v))))};
   /* overskrift hver gang typen skifter */
   const ruter=(A,f)=>A.flatMap(x=>{const o=f!==x.g?[el("h3",{class:"op-bgr",text:x.g})]:[];f=x.g;return [...o,rute(x)]});
   const mal=()=>{const q0=V.q.trim(),rt=rettet(q0,igjenF),q=rt.q;rettet1.replaceChildren(...rettLinje(q0,rt,iFeltet));if(!q)V.bsok=false;const H=finnBilde(q,alle);L=V.btype?H.filter(x=>x.g===V.btype):H;
     if(q)L=[...new Set(L.map(x=>x.g))].flatMap(g=>L.filter(x=>x.g===g)); /* gruppen med det beste treffet først */
-    liste.className="op-bilder "+vn();visning.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===vn()?"true":"false"));
+    liste.className="op-bilder "+vn();visning.hidden=V.gjem;visning.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===vn()?"true":"false"));
     antall.replaceChildren(L.length?bl(L.length):V.btype&&H.length?`Ingen bilder passer under «${V.btype}».`:"Ingen bilder passer. Prøv et annet ord.");
     if(q&&H.length>L.length){flereTyper.textContent=`Vis treff i alle typer (${tall(H.length)})`;antall.append(" ",flereTyper)}
     if(!q&&!V.btype){ /* uten søk: noen få fra hver type */
@@ -5085,13 +5188,14 @@ async function bilder(){const n=nr;kropp.replaceChildren(el("p",{class:"hint",te
     else{liste.replaceChildren(...ruter(L.slice(0,vis),""));
       const flere=()=>mer.replaceChildren(L.length>vis?el("button",{onclick:()=>{const N=ruter(L.slice(vis,vis+side1()),L[vis-1].g);vis+=side1();liste.append(...N);flere();const k=N.find(x=>x.tagName!=="H3");(k.querySelector(".op-btb")||k).focus({preventScroll:true})},text:`Vis flere (${tall(L.length-vis)} til)`}):"");flere()}
     const o=fbLink("Bildebanken. Ønske om bilde: "+(L.length?"":q),"Annet","Legg inn et ønske");onske.replaceChildren(...(o?["Savner du et bilde? ",o]:[]))};
-  const side=[el("p",{class:"hint op-nop",text:"Trykk på et bilde for å se det stort."}),sok("Søk etter bilder på norsk eller latin",()=>{vis=side1();mal()}),el("div",{class:"op-btopp op-nop"},type,visning),rettet1,antall,liste,mer,onske];
+  const side=[el("p",{class:"hint op-nop",text:"Trykk på et bilde for å se det stort."}),sok("Søk etter bilder på norsk eller latin",()=>{vis=side1();mal()}),el("div",{class:"op-btopp op-nop"},type,visning),el("label",{class:"toggle op-gjem op-nop"},el("input",{type:"checkbox",checked:V.gjem,onchange:e=>{V.gjem=e.target.checked;vis=side1();mal()}}),"Skjul navnene og test deg selv"),rettet1,antall,liste,mer,onske];
   const tilbake=id=>{V.bilde="";inne=pil=null;blai.replaceChildren();kropp.replaceChildren(...side);scrollTo(0,plass);const k=id&&liste.querySelector(`[data-id="${id}"]`);if(k)k.focus({preventScroll:true})};
   const ett=id=>{V.bilde=id;const x=B.get(id),i=L.findIndex(y=>y.id===id);
     pil=(r,bare)=>{const n=L[i+r];if(n&&!bare)ett(n.id);return !!n};
     const knapp=r=>el("button",{type:"button",class:"op-pil","aria-label":r<0?"Forrige bilde":"Neste bilde",title:r<0?"Forrige bilde (piltast)":"Neste bilde (piltast)",disabled:!L[i+r],onclick:e=>{const s=blai.contains(e.currentTarget)?blai:kropp;pil(r);const K=s.querySelectorAll(".op-pil"),k=K[r<0?0:1];(k.disabled?K[r<0?1:0]:k).focus({preventScroll:true})},text:r<0?"‹":"›"});
+    const navn=el("h2",{tabindex:"-1",text:V.gjem?"Hva er dette?":x.n}),bi=BILDER.lag(id,{class:"op-bstor",alt:V.gjem?"Bilde uten navn":x.n,tabindex:"0",role:"button",title:"Vis bildet større"}),tekst=el("div",{},V.gjem?el("button",{class:"op-vis",onclick:()=>{navn.textContent=x.n;bi.alt=x.n;tekst.replaceChildren(BILDER.kilde(id,V.bvis));navn.focus({preventScroll:true})},text:"Vis svaret"}):BILDER.kilde(id,V.bvis));
     kropp.replaceChildren(el("div",{class:"op-bett"+hoy(x)},
-      el("h2",{text:x.n}),el("p",{class:"hint",text:x.g}),el("div",{class:"op-bto"},el("div",{},BILDER.lag(id,{class:"op-bstor",alt:x.n,tabindex:"0",role:"button",title:"Vis bildet større"}),BILDER.fart(id)),BILDER.kilde(id,V.bvis))),L.length>1?el("div",{class:"op-piler op-nop"},knapp(-1),knapp(1)):"");
+      navn,el("p",{class:"hint",text:x.g}),el("div",{class:"op-bto"},el("div",{},bi,BILDER.fart(id)),tekst)),L.length>1?el("div",{class:"op-piler op-nop"},knapp(-1),knapp(1)):"");
     inne=()=>tilbake(id);blai.replaceChildren(...(L.length>1?[knapp(-1),el("span",{class:"hint",text:i<0?"":`${tall(i+1)} av ${tall(L.length)}`}),knapp(1)]:[]));scrollTo(0,0)};
   mal();if(V.bilde&&B.has(V.bilde))ett(V.bilde);else kropp.replaceChildren(...side)}
 document.addEventListener("keydown",e=>{const r=e.key==="ArrowLeft"?-1:e.key==="ArrowRight"?1:0;if(!r||!pil||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||!document.querySelector(".op-bett")||document.querySelector("dialog[open],.op-panel")||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)||e.target.isContentEditable)return;if(pil(r))e.preventDefault()});
@@ -5132,7 +5236,7 @@ async function notater(bareStikk){const n=nr;kropp.replaceChildren(el("p",{class
     aapen={x,id,s:ny};LEKW.kort(x.it,plass,async()=>{aapen=null;const k=await frisk(x,id,ny);if(!k)return;if(k.getBoundingClientRect().top<0)k.scrollIntoView();const b=k.querySelector(".op-red");if(b)b.focus({preventScroll:true})});
     /* et annet kort som sto åpent, er lagret og lukkes. Kortet man trykket på, blir stående der det er. */
     if(forrige){const y=ny.getBoundingClientRect().top;frisk(forrige.x,forrige.id,forrige.s).then(()=>scrollBy(0,ny.getBoundingClientRect().top-y))}};
-  const mal=()=>{const w=deler(V.q),R=A.filter(x=>x.egen||V.utkast).map(x=>({...x,...x.lag()})).filter(x=>(bareStikk?x.stikk:x.sum||x.stikk)).filter(x=>{const t=(x.tittel+" "+x.fag+" "+(bareStikk||!x.sum?"":x.sum.textContent)+" "+(x.stikk?x.stikk.textContent:"")).toLowerCase();return har(t,w)});
+  const mal=()=>{const w=deler(kjerne(V.q).q),R=A.filter(x=>x.egen||V.utkast).map(x=>({...x,...x.lag()})).filter(x=>(bareStikk?x.stikk:x.sum||x.stikk)).filter(x=>{const t=(x.tittel+" "+x.fag+" "+(bareStikk||!x.sum?"":x.sum.textContent)+" "+(x.stikk?x.stikk.textContent:"")).toLowerCase();return har(t,w)});
     const G=new Map();R.forEach(x=>G.set(x.fag,[...(G.get(x.fag)||[]),x]));const fag=[...G].sort((a,b)=>(a[0]==="Andre notater")-(b[0]==="Andre notater")||kol.compare(a[0],b[0]));let i=0;const lenker=[];
     ut.replaceChildren(el("h1",{class:"op-bareut",text:bareStikk?"Mine stikkord":"Mine notater"}),...fag.flatMap(([f,l])=>{const lk=[];lenker.push(el("li",{},el("b",{text:f}),el("ul",{},lk)));
       const S=l.map(x=>{const id="opn"+i++;
@@ -5152,17 +5256,22 @@ let OPPG=null;
 const ren=h=>{const d=document.createElement("div");d.innerHTML=String(h||"").replace(/<\/(p|li|div|tr|h\d)>|<br\s*\/?>/gi," $&");return d.textContent.replace(/\s+/g," ").trim()};
 const flat=h=>String(h||"").replace(/<[^>]+>/g," ").replace(/&[a-z]+;/g," ").replace(/\*\*/g,"").toLowerCase();
 /* alle oppgavene man kan øve på, uten dem man har valgt bort */
-function alleOppg(){if(!OPPG)OPPG=BANK.map(b=>({b,q:shared.get(b.id)})).filter(x=>x.q).map(x=>({...x,t:flat(x.q.title),s:flat(x.q.stem+" "+(x.q.options||[]).map(o=>o.t).join(" ")),a:flat(x.q.fasit)}));
+function alleOppg(){if(!OPPG)OPPG=BANK.map(b=>({b,q:shared.get(b.id)})).filter(x=>x.q).map(x=>({...x,t:flat(x.q.title),st:flat(x.q.stem),s:flat(x.q.stem+" "+(x.q.options||[]).map(o=>o.t).join(" ")),a:flat(x.q.fasit)}));
   const pool=new Set(window.FANER?FANER.pool().map(b=>b.id):BANK.map(b=>b.id));return OPPG.filter(x=>pool.has(x.b.id))}
-const finnOppg=q=>rangert(q,finnOppg0,x=>x.tekst,true);
-function finnOppg0(q){const w=deler(q),R=[[],[],[]];if(!w.length)return [];
-  for(const x of alleOppg()){const i=har(x.s,w)?(har(x.t,w)?0:1):har(x.t+" "+x.s+" "+x.a,w)?2:-1;if(i>=0)R[i].push({b:x.b,q:x.q,fasit:i===2,tekst:i===2?x.t+" "+x.s+" "+x.a:x.s})}
+const finnOppg=q=>{const k=kjerne(q),w=k.a&&deler(k.q),L=rangert(k.q,finnOppg0,x=>x.tekst,true);return k.a?spor(L,k,x=>{const t=flat(x.q.title)+" "+flat(x.q.stem);return k.a.r.test(t)&&har(t,w)}):L};
+/* ordet i overskriften først, så i spørsmålet, så i svaralternativene, og til slutt bare i fasiten. I hver gruppe kommer MED6-eksamener først, så andre eksamener. */
+function finnOppg0(q){const w=deler(q),R=Array.from({length:12},()=>[]);if(!w.length)return [];
+  for(const x of alleOppg()){const i=har(x.t+" "+x.st,w)?(har(x.t,w)?0:1):har(x.t+" "+x.s,w)?2:har(x.t+" "+x.s+" "+x.a,w)?3:-1;if(i>=0)R[3*i+(!x.q.offisiell?2:/MED6/.test(x.q.kilde)?0:1)].push({b:x.b,q:x.q,fasit:i===3,tekst:x.t+" "+x.s+(i===3?" "+x.a:"")})}
   return R.flat()}
+const eksamen=q=>{if(!q.offisiell||!q.kilde)return "";const L=String(q.kilde).replace(/^Eksamen /,"").split(/,\s*/);return "Eksamen "+L.slice(0,3).join(", ")+(L.length>3?" m.fl.":"")};
+/* «Du har svart på 12 av 96, og 4 var feil», med veien til feilene og til de nye */
+function status(P,f){const L=P.map(x=>x.b);if(L.length<3)return "";const s=pstats(L),nf=s.feil.length,nn=s.nye.length,start=(A,mode)=>()=>{const m=A.length>50?15:A.length;if(f)f();startSession(shuffle(A).slice(0,m),{scope:{ids:L.map(b=>b.id)},f:newFlt({mode,count:m===A.length?-1:m})})};
+  return el("p",{class:"op-stat"},`Du har svart på ${tall(s.done)} av ${tall(s.n)}${nf?`, og ${tall(nf)} var feil`:""}. `,nf?el("button",{class:"link",onclick:start(s.feil,"bommet"),text:nf===1?"Øv på den":`Øv på de ${tall(nf)}`}):"",s.done&&nn?el("button",{class:"link",onclick:start(s.nye,"nye"),text:`Bare nye (${tall(nn)})`}):"")}
 /* står til høyre på raden når noe er åpnet. Hele raden lukker. */
 const gjorMindre=()=>el("span",{class:"op-lukk",text:"Gjør mindre"});
 /* én oppgave: spørsmålet først, og fasiten når man ber om den */
-function oppgRad(x){const q=x.q,t=ren(typeof md==="function"?md(q.stem):q.stem),d=el("details",{class:"op-n op-oppg"},el("summary",{},el("b",{text:t.length>150?t.slice(0,t.lastIndexOf(" ",150))+" …":t}),
-    el("span",{class:"op-om",text:[String(q.tema).replace(/^Tema [\d–-]+: /,""),q.type==="Flervalg"?"Flervalg":"Kortsvar",x.fasit?"treff i fasiten":""].filter(Boolean).join(" · ")}),gjorMindre()));
+function oppgRad(x){const q=x.q,t=ren(q.title),d=el("details",{class:"op-n op-oppg"},el("summary",{},el("b",{text:t.length>150?t.slice(0,t.lastIndexOf(" ",150))+" …":t}),
+    el("span",{class:"op-om",text:[String(q.tema).replace(/^Tema [\d–-]+: /,""),q.type==="Flervalg"?"Flervalg":"Kortsvar",eksamen(q),x.fasit?"treff i fasiten":""].filter(Boolean).join(" · ")}),gjorMindre()));
   d.addEventListener("toggle",()=>{if(!d.open||d.children.length>1)return;
     const vis=el("button",{onclick:()=>{const s=document.querySelector(".qtitle"),f=s&&s.textContent,b=fasitBox(q);if(s)s.textContent=f; /* fasitBox skriver tittelen på oppgaven som står på siden under */
       if(q.type==="Flervalg")kropp.querySelectorAll(".opt").forEach(o=>o.classList.add(okAns(q,o.dataset.k)?"right":"dim"));vis.replaceWith(b)},text:"Vis fasit"});
@@ -5172,7 +5281,7 @@ function oppgRad(x){const q=x.q,t=ren(typeof md==="function"?md(q.stem):q.stem),
   return d}
 
 /* egne flashkort, også kort fra delte kortstokker man har lagt til. Treff på forsiden først. Kortene til siden er de samme som ordene, så de er ikke med her. */
-const finnKort=(q,L)=>q.trim()?rangert(q,x=>finnKort0(x,L),k=>((k.f||"")+" "+(k.b||"")).toLowerCase()):finnKort0(q,L);
+const finnKort=(q,L)=>(q=kjerne(q).q).trim()?rangert(q,x=>finnKort0(x,L),k=>((k.f||"")+" "+(k.b||"")).toLowerCase()):finnKort0(q,L);
 function finnKort0(q,L){const w=deler(q),a=[],b=[];if(!window.FLASH)return a;if(!w.length)return L||a;
   for(const k of L||FLASH._D.kort.values()){const f=(k.f||"").toLowerCase();if(har(f,w))a.push(k);else if(har(f+" "+(k.b||"").toLowerCase(),w))b.push(k)}
   return [...a,...b]}
@@ -5182,9 +5291,9 @@ function kortRad(k,ut){const bilde=(id,side)=>id?BILDER.lag(id,{class:"fk-img",a
     d=el("details",{class:"op-n op-fk"},el("summary",{},el("b",{text:k.f||"Kort med bare bilde på forsiden"}),el("span",{class:"op-om",text:k.niva?"Fra ordboka · "+[...new Set([k.fra,FLASH.stokk(k).navn])].join(" · "):(FLASH._D.stokker.get(k.s)||{}).navn||"Egne kort"}),gjorMindre()));
   d.addEventListener("toggle",()=>{if(d.open&&d.children.length<2)d.append(el("div",{class:"op-not"},bilde(k.fi,"forsiden"),k.b?el("div",{class:"op-fb",text:k.b}):"",bilde(k.bi,"baksiden"),...[...new Set([k.fi,k.bi])].filter(BILDER.fraBank).map(BILDER.kilde)))});
   const l=ut&&stokkLenke(k,k.f,ut);if(!l)return d;l.classList.add("op-tilh");return el("div",{class:"op-fkr"},d,l)}
-/* «55 flashkort»: starter kortstokken til temaet, med dette kortet først */
+/* «Øv på temaet (55)»: starter kortstokken til temaet, med dette kortet først */
 function stokkLenke(k,navn,ut){const s=FLASH.stokk(k);if(s.n<2)return "";
-  return el("button",{class:"link op-stokk","aria-label":`${tall(s.n)} flashkort, øv på «${s.navn}»`,title:`Øv på «${s.navn}»${navn?`, med «${navn}» først`:""}`,onclick:()=>{const tilbake=ut();FLASH.start(s.src,s.navn,{forst:s.id,ut:tilbake})},text:tall(s.n)+" flashkort"})}
+  return el("button",{class:"link op-stokk","aria-label":`${tall(s.n)} flashkort, øv på «${s.navn}»`,title:`Øv på «${s.navn}»${navn?`, med «${navn}» først`:""}`,onclick:()=>{const tilbake=ut();FLASH.start(s.src,s.navn,{forst:s.id,ut:tilbake})},text:`Øv på ${k.niva?"temaet":"kortstokken"} (${tall(s.n)})`})}
 /* notatet som én linje tekst, med prikk mellom punktene */
 const linjer=x=>[x.sum,x.stikk].filter(Boolean).flatMap(e=>{const L=[...e.querySelectorAll("li,p,h3,h4,td,th")].filter(y=>!y.querySelector("li,p,td"));return (L.length?L:[e]).map(y=>y.textContent.replace(/\s+/g," ").trim())}).filter(Boolean).join(" · ");
 /* treff av én type i «Slå opp»: de første FORST ligger i boks, og «Vis flere» legger FLERE til uten at man forlater søket. ANT husker hvor mange som vises, så lista er like lang når man kommer tilbake. */
@@ -5207,75 +5316,104 @@ function bildeRute(x){const fart=()=>x.ph?el("p",{class:"hint",text:x.ph+" mm/s"
   tegn(false);return w}
 /* forelesninger som handler om det man søker på: treff i navnet først, så i notatet (eget eller KI-utkast), så der minst to og minst 5 % av oppgavene nevner det.
    Korte ord (høyst tre tegn, som PE og EKG) må stå som eget ord, ellers treffer de nesten alt. */
-function forelesninger(items,A){const N=new Map(A.map(x=>[x.key,x])),M=new Map(),naa=LEKW.nowStr();
-  for(const it of items){if(it.k==="Eksamen")continue;(M.get(it.key)||M.set(it.key,[]).get(it.key)).push(it)}
-  return [...M.values()].map(I=>{const it=I.find(i=>i.e.replace("T"," ")>=naa)||I[I.length-1],x=N.get(it.key),d=x?x.lag():null;
-    return {it,x,t:it.t.toLowerCase(),n:d?linjer(d):""}})}
+/* Navnet uten klokkeslett, gruppe, dato og foreleser. Bare her: timeplanen og siden til forelesningen har det fulle navnet. */
+function kortNavn(t){let n=String(t).replace(/^\d{1,2}[./]\d{1,2}\s*-?\s*/,"").replace(/\|?\s*\bM(?:-?gruppe)?\s*\d{1,2}\s*(?:-|–|og|til)?\s*M?\s*\d{0,2}\b\s*\|?/gi," ").replace(/^FELLES:\s*/,"").replace(/\s*\|\s*Fellesforelesning.*$/i,"").replace(/\.?\s*Foreleser:.*$/i,"").replace(/\s+m\/kasuistikk.*$/i,"").replace(/\s*\(\d+\s*t\)/g,"").replace(/\s+\d+ timer?\b/i,"").replace(/\s+M$/,"").replace(/\s*\|\s*/g,": ").replace(/\s+/g," ").replace(/^[\s.:–-]+|[\s.:–-]+$/g,"");
+  if(/^Kurs [A-Z]$/.test(n))n="Geriatri, k"+n.slice(1);return n?n[0].toUpperCase()+n.slice(1):String(t)}
+/* «08.15-10.00: Biomarkører … | 10.15-11.00: Utredning …» er to temaer med hvert sitt klokkeslett */
+function delerAv(t){const R=[];for(const m of String(t).matchAll(/(\d{1,2})[.:](\d{2})\s*[-–]\s*(\d{1,2})[.:](\d{2})\s*[:–-]\s*([^|]+)/g))R.push({navn:kortNavn(m[5]),kl:`${m[1].padStart(2,"0")}.${m[2]}–${m[3].padStart(2,"0")}.${m[4]}`});return R}
+/* økter uten eget faglig innhold: påmelding, praktiske kurs og lesedager. De står bare i timeplanen. */
+const PRAKTISK=/ven[e]?flonkurs|praksisopplæring|smågruppeundervisning|spørretime|påmeldingsliste|superbruker|reservert til/i;
+/* samme tema flere ganger er ett treff. alle = tidspunktene, det første først. Har man skrevet notat til en av dem, åpnes den. */
+function forelesninger(items,A){const N=new Map(A.map(x=>[x.key,x])),M=new Map();
+  for(const it of items){if(it.k==="Eksamen")continue;const x=N.get(it.key);if((!it.count||PRAKTISK.test(it.t))&&!(x&&x.egen))continue;const d=delerAv(it.t),navn=d.length?d.map(y=>y.navn).join(" · "):kortNavn(it.t),k=navn.toLowerCase();
+    (M.get(k)||M.set(k,{navn,deler:d,alle:[]}).get(k)).alle.push(it)}
+  return [...M.values()].map(f=>{const it=f.alle.find(i=>N.has(i.key)&&N.get(i.key).egen)||f.alle.find(i=>N.has(i.key))||f.alle[0],x=N.get(it.key),d=x?x.lag():null;
+    return {...f,it,x,t:(it.t+" "+f.navn).toLowerCase(),n:d?linjer(d):""}})}
+/* «Tirsdag 6. april kl. 08.15–10.00». Treffer søket bare det ene temaet i en økt, vises tiden til det. */
+const naar=(it,kl)=>{const d=LEKW.dayLab(it.d,true);return `${d[0].toUpperCase()+d.slice(1)} kl. ${kl||LEKW.hm(it.s)+"–"+LEKW.hm(it.e)}`};
+const bareDel=(f,w)=>{const D=w&&w.length?f.deler.filter(d=>har(d.navn.toLowerCase(),w)):[];return D.length===1?D[0]:null};
 /* samme rekkefølge som i rangert: hele ordet, det forkortelsen står for, og så ord som begynner slik. Treff inne i andre ord er ikke med. */
-function finnForel(q,F){const w=deler(q),s=utvid(q);if(!w.length||q.trim().length<2)return [];const lange=w.filter(x=>x.length>3),P=prover(w),finn=f=>finnForel0(t=>har(t,lange)&&f(t),F);if(w.syn)return finnForel0(w.syn.treff,F);
+function finnForel(q,F){const k=kjerne(q);if(k.q!==q)return spor(finnForel(k.q,F),k,x=>k.a.r.test(x.f.t));const w=deler(q),s=utvid(q);if(!w.length||q.trim().length<2)return [];const lange=w.filter(x=>x.length>3),P=prover(w),finn=f=>finnForel0(t=>har(t,lange)&&f(t),F);if(w.syn)return finnForel0(w.syn.treff,F);
   if(!korte(w).length&&!s)return finn(P.pre);const H=P.hel?finn(P.hel):[],S=s?finnForel0(t=>har(t,deler(s)),F):[];
   return samle(x=>x.f.it.key,H,S,w.length<2&&q.trim().length<3&&(H.length||S.length)?[]:finn(P.pre))}
+/* Rekkefølgen: ordet i navnet teller mest. Så hvor stor del av oppgavene om ordet som hører til forelesningen, og hvor mye av forelesningen som handler om det. Bare i fasiten teller lite. */
 function finnForel0(i,F){
-  const T=new Set(alleOppg().filter(x=>i(x.t+" "+x.s+" "+x.a)).map(x=>x.b.id)),R=[];
-  for(const f of F){const n=f.it.q.filter(b=>T.has(b.id)).length,av=f.it.q.length,r=i(f.t)?0:f.n&&i(f.n.toLowerCase())?1:n>1&&n/av>=.05?2:3;if(r<3)R.push({f,r,n,av,v:n/(av+8)})}
-  return R.sort((a,b)=>a.r-b.r||b.v-a.v)}
-
+  const T=new Map();let sum=0;for(const x of alleOppg()){const v=i(x.t+" "+x.st)?1:i(x.t+" "+x.s+" "+x.a)?.2:0;if(v){T.set(x.b.id,v);sum+=v}}const R=[];
+  for(const f of F){const av=f.it.q.length,tit=i(f.t),not=!!f.n&&i(f.n.toLowerCase());let n=0,v=0;for(const b of f.it.q){const y=T.get(b.id);if(y){n++;v+=y}}
+    const r=tit?0:not?1:n>1&&n/av>=.05?2:3;if(r<3)R.push({f,r,n,av,v:(tit?1:0)+(sum?v/sum:0)+.4*v/(av+8)+(not?.1:0)})}
+  return R.sort((a,b)=>b.v-a.v)}
 
 /* «Øv på …» for en liste med oppgaver. før = lukker vinduet først */
 function ovKnapp(P,f){const n=P.length,m=n>50?15:n;return el("button",{class:"op-ov",onclick:()=>{if(f)f();startSession(shuffle(P.map(x=>x.b)).slice(0,m),{scope:{ids:P.map(x=>x.b.id)},f:newFlt({count:m===n?-1:m})})},text:n===1?"Øv på denne":m===n?`Øv på alle ${n}`:`Øv på ${m} av ${tall(n)}`})}
 /* fanen «Oppgaver»: alle oppgavene i én liste, med søk og tema */
 function oppgaver(){let vis=20;const tema=t=>String(t).replace(/^Tema [\d–-]+: /,""),alle=alleOppg(),T=[...new Set(alle.map(x=>x.q.tema))].sort((a,b)=>kol.compare(tema(a),tema(b)));if(!T.includes(V.otema))V.otema="";
   const velg=el("select",{class:"lk-sel op-velg","aria-label":"Tema",onchange:e=>{V.otema=e.target.value;vis=20;mal()}},el("option",{value:"",text:"Alle temaer"}),T.map(t=>el("option",{value:t,selected:t===V.otema,text:tema(t)})));
-  const antall=el("p",{class:"hint",role:"status"}),liste=el("div",{class:"op-liste"}),mer=el("div"),ov=el("div"),rettet1=el("div");
+  const antall=el("p",{class:"hint",role:"status"}),liste=el("div",{class:"op-liste"}),mer=el("div"),ov=el("div"),stat=el("div"),rettet1=el("div");
   const mal=()=>{const q0=V.q.trim(),rt=rettet(q0,igjenF),q=rt.q;rettet1.replaceChildren(...rettLinje(q0,rt,iFeltet));const R=(q?finnOppg(q):alle).filter(x=>!V.otema||x.q.tema===V.otema),n=R.length;
-    antall.textContent=n?n===1?"1 oppgave":`${tall(n)} oppgaver`:"Ingen oppgaver passer. Prøv et annet ord eller et annet tema.";ov.replaceChildren(n&&(q||V.otema)?ovKnapp(R):"");liste.replaceChildren(...R.slice(0,vis).map(oppgRad));
+    antall.textContent=n?n===1?"1 oppgave":`${tall(n)} oppgaver`:"Ingen oppgaver passer. Prøv et annet ord eller et annet tema.";ov.replaceChildren(n&&(q||V.otema)?ovKnapp(R):"");stat.replaceChildren(status(R));liste.replaceChildren(...R.slice(0,vis).map(oppgRad));
     const flere=()=>{if(n>vis)mer.replaceChildren(el("button",{onclick:()=>{const L=R.slice(vis,vis+30).map(oppgRad);vis+=30;liste.append(...L);flere();L[0].firstChild.focus({preventScroll:true})},text:`Vis flere (${tall(n-vis)} til)`}));else mer.replaceChildren()};flere()};
-  kropp.replaceChildren(el("p",{class:"hint op-nop",text:"Trykk på en oppgave for å lese den og se fasiten."}),el("div",{class:"op-rad op-nop"},sok("Søk i oppgaver og fasit",()=>{vis=20;mal()}),velg),rettet1,el("div",{class:"op-antov"},antall,ov),liste,mer);mal()}
+  kropp.replaceChildren(el("p",{class:"hint op-nop",text:"Trykk på en oppgave for å lese den og se fasiten."}),el("div",{class:"op-rad op-nop"},sok("Søk i oppgaver og fasit",()=>{vis=20;mal()}),velg),rettet1,el("div",{class:"op-antov"},antall,ov),stat,liste,mer);mal()}
 
 /* ---------- treffene på et ord ---------- */
-const snutt=(x,w)=>{const s=linjer(x),l=s.toLowerCase(),k=w.syn?Math.max(0,l.search(new RegExp(w.syn.ord.map(o=>synRx(o).source).join("|")))):l.indexOf(w[0]),i=k<50?0:s.indexOf(" ",k-40)+1;return (i?"… ":"")+s.slice(i,i+130)+(s.length>i+130?" …":"")};
-const forelRad=({f,r,n,av},w,aapne)=>el("button",{class:"op-n op-forel",onclick:aapne(f.it)},el("b",{text:f.it.t}),el("span",{class:"op-om",text:r===0?f.it.tema:r===1?(f.x.egen?"Notatet ditt: ":"KI-utkast: ")+snutt(f.x.lag(),w):`${n} av ${av} oppgaver nevner dette`}));
+const snutt=(x,w)=>{const s=linjer(x),l=s.toLowerCase(),k=w.syn?Math.max(0,l.search(new RegExp(w.syn.ord.map(o=>synRx(o).source).join("|")))):l.indexOf(w[0]),i=k<50?0:s.indexOf(" ",k-40)+1;if(s.length<=i+130)return (i?"… ":"")+s.slice(i);return (i?"… ":"")+s.slice(i,s.lastIndexOf(" ",i+130)).replace(/[\s,.;:(·–-]+$/,"")+" …"};
+const forelOm=({f,r,n,av},w)=>r===0?(f.x&&har(f.n.toLowerCase(),w)?(f.x.egen?"Notatet ditt: ":"KI-utkast: ")+snutt(f.x.lag(),w):""):r===1?(f.x.egen?"Notatet ditt: ":"KI-utkast: ")+snutt(f.x.lag(),w):`${n} av ${av} oppgaver nevner dette`;
+const forelTid=(f,w)=>{const d=bareDel(f,w);return naar(f.it,d&&d.kl)+(f.alle.length>1?`, og ${f.alle.length-1} ${f.alle.length===2?"annen gang":"andre ganger"}`:"")};
+const forelNavn=(f,w)=>(bareDel(f,w)||f).navn;
+const forelRad=(x,w,aapne)=>el("button",{class:"op-n op-forel",onclick:aapne(x.f.it,x.f.alle)},el("b",{text:forelNavn(x.f,w)}),el("span",{class:"op-om op-tid",text:forelTid(x.f,w)+(x.r===0&&x.f.it.tema!=="Annet"?" · "+x.f.it.tema:"")}),(t=>t?el("span",{class:"op-om",text:t}):"")(forelOm(x,w)));
+/* midt i et sett kan man ikke gå til forelesningen, så notatet åpnes i vinduet */
+const forelLes=(x,w)=>el("details",{class:"op-n"},el("summary",{},el("b",{text:forelNavn(x.f,w)}),el("span",{class:"op-om",text:forelTid(x.f,w)}),gjorMindre()),(l=>el("div",{class:"op-not"},x.f.x.egen?"":el("p",{class:"hint",text:"KI-utkast, ikke kontrollert"}),l.sum||"",l.stikk||""))(x.f.x.lag()));
+/* kort oversikt øverst for sykdommene det er spurt mest om (oversikt.js). Bare når søket er selve sykdommen. På PC står den åpen, på mobil åpnes den med et trykk. */
+let ovApen=null;
+function oversikt(q,w){const y=q.trim().toLowerCase().replace(/\s+/g," "),S=new Set([y,(utvid(q)||"").toLowerCase(),...(w.syn&&!w.syn.delvis&&!w.syn.rest.length?w.syn.ord.map(o=>o.toLowerCase()):[])]);return (window.OVERSIKT||[]).find(o=>o.ord.some(x=>S.has(x)))}
+function ovBoks(o,P,ovUt,mrk){const T=["Hva det er","Typiske funn","Utredning","Behandling","Husk til eksamen"],egne=new Set([o.n.toLowerCase(),o.ord[0]]),
+    tekst=t=>{const s=glossify(el("dd",{},t));s.querySelectorAll(".gl").forEach(x=>{if(egne.has(x.dataset.k.toLowerCase()))x.replaceWith(x.textContent)});return s},
+    d=el("details",{class:"op-ovs",open:mrk>=0||(ovApen===null?innerWidth>=900:ovApen)},el("summary",{},el("b",{text:o.n}),el("span",{class:"op-om",text:"Kort oversikt"}),el("span",{class:"op-apn",text:"Vis"}),gjorMindre()),el("dl",{},o.l.map((t,i)=>el("div",{class:i===mrk?"mrk":""},el("dt",{text:T[i]}),tekst(t)))),
+      el("div",{class:"op-ovb"},P.length?ovKnapp(P,ovUt):"",kildeBoks(o.k))) ;
+  d.firstChild.addEventListener("click",()=>{ovApen=!d.open});return el("section",{"data-t":"oversikt"},d)}
 /* rekkefølgen er Ingeborgs valg (29. des) og er den samme som på filtrene. Tre av hver type, brukt av «Alle» og av vinduet. A = notatene, F = forelesningene, BB = bildene. fri = man kan gå herfra til en forelesning eller en kortstokk, oppg = oppgavene er med */
-function treffListe(q,{A,F,BB,fri,oppg,kortUt,aapne,ovUt}){const w=deler(q);
-    const EG=A.filter(x=>x.egen).map(x=>({...x,...x.lag(),id:x.key})).map(x=>({...x,s:(x.tittel+" "+[x.sum,x.stikk].filter(Boolean).map(e=>e.textContent).join(" ")).toLowerCase()})),O=finnOrd(q),N=rangert(q,y=>{const w=deler(y);return EG.filter(x=>har(x.s,w)).sort((a,b)=>har(b.tittel.toLowerCase(),w)-har(a.tittel.toLowerCase(),w))},x=>x.s);
-    const P=oppg?finnOppg(q):[],n=P.length,K=finnKort(q),L=fri?finnForel(q,F):[],I=BB?finnBilde(q,BB):[];
-    const del=(type,navn,boks,X,lag,...etter)=>X.length?el("section",{class:type==="oppg"||type==="kort"?"op-opps":"","data-t":type},el("h3",{text:navn}),bunke(type,boks,X,lag),...etter):"",d=()=>el("div");
+function treffListe(q,{A,F,BB,fri,oppg,les,kortUt,aapne,ovUt}){const kj=kjerne(q);q=kj.q;const w=deler(q);
+    const EG=A.filter(x=>x.egen).map(x=>({...x,...x.lag(),id:x.key})).map(x=>({...x,s:(x.tittel+" "+[x.sum,x.stikk].filter(Boolean).map(e=>e.textContent).join(" ")).toLowerCase()})),O=finnOrd(q),N=(X=>spor(X,kj,x=>kj.a.r.test(x.s)))(rangert(q,y=>{const w=deler(y);return EG.filter(x=>har(x.s,w)).sort((a,b)=>har(b.tittel.toLowerCase(),w)-har(a.tittel.toLowerCase(),w))},x=>x.s));
+    const P=oppg?finnOppg(kj.a?kj.q+" "+kj.a.navn:q):[],n=P.length,K=finnKort(q),L=(X=>spor(fri?X:les?X.filter(x=>x.f.x):[],kj,x=>kj.a.r.test(x.f.t)))(fri||les?finnForel(q,F):[]),I=BB?finnBilde(q,BB):[];
+    const del=(type,navn,boks,X,lag,...etter)=>X.length?el("section",{class:type==="oppg"||type==="kort"?"op-opps":"","data-t":type},el("h3",{text:navn}),type==="oppg"?status(X,ovUt):"",bunke(type,boks,X,lag),...etter):"",d=()=>el("div");
+    const OV=NOTAT()&&(oppg||les||fri)&&oversikt(q,w);
     return [
-      del("ord","Ord",el("dl",{class:"op-ord"}),O,r=>{const k=fri&&window.FLASH&&FLASH.ordKort(r.f);return el("div",{},el("dt",{},el("span",{text:r.o.slice(0,4).join(" / ")}),k?stokkLenke(k,r.o[0],kortUt):""),el("dd",{},r.f,kildeOrd(r.f)))}),
-      del("forel","Forelesninger",d(),L,x=>forelRad(x,w,aapne)),
+      kj.a?el("p",{class:"hint op-ogsaa",text:`Viser treff på ${q}, og de om ${kj.a.navn} først.`}):"",
+      OV?ovBoks(OV,P,ovUt,kj.a?kj.a.l:-1):"",
+      del("ord","Ord",el("dl",{class:"op-ord"}),O,r=>el("div",{},el("dt",{},el("span",{text:r.o.slice(0,4).join(" / ")})),el("dd",{},forkl(r),kildeOrd(r.f)))),
+      del("forel","Forelesninger",d(),L,x=>fri?forelRad(x,w,aapne):forelLes(x,w)),
       del("bilde",I.length===1?"1 bilde":`${tall(I.length)} bilder`,el("div",{class:"op-pbild"}),I,bildeRute),
       del("oppg",n===1?"1 oppgave":`${tall(n)} oppgaver`,d(),P,oppgRad,el("div",{},ovKnapp(P,ovUt))),
       del("notat","Notatene dine",d(),N,x=>el("details",{class:"op-n"},el("summary",{},el("b",{text:x.tittel}),el("span",{class:"hint",text:snutt(x,w)}),gjorMindre()),el("div",{class:"op-not"},x.sum||"",x.stikk||"",fri&&x.apne?el("button",{class:"link",onclick:aapne(x.it),text:"Åpne forelesningen →"}):""))),
-      del("kort","Flashkort",d(),K,k=>kortRad(k,fri&&kortUt)),
+      del("kort","Flashkort",d(),K,k=>kortRad(k)),
       !L.length&&!O.length&&!N.length&&!K.length&&!I.length&&!n?el("p",{class:"hint",text:"Ingen treff. Prøv et annet ord eller en kortere del av ordet."}):""]}
 /* det «Alle» og «Forelesninger» søker i. Beholdes mellom visningene, så lista står klar når man kommer tilbake. */
 const D={A:[],F:null,BB:null};
 function hentD(f){BILDER.bank().then(B=>{D.BB=B&&[...B.values()].filter(x=>!x.ut);f()}).catch(()=>{});if(window.FLASH)FLASH.load().then(f).catch(()=>{});
   LEKW.alleNotater().then(async A=>{D.A=A;D.F=forelesninger(await LEKW.items()||[],A);f()}).catch(()=>{if(!D.F)D.F=[];f()})}
-const apneForel=it=>()=>LEKW.open(it,hit());
+const apneForel=(it,alle)=>()=>LEKW.open(it,hit(),alle);
 function alle(){const n=nr,ut=el("div",{class:"op-treff op-side"});
   const mal=()=>{const q0=V.q.trim(),r=rettet(q0,igjenF),q=r.q;ut.replaceChildren(...rettLinje(q0,r,iFeltet),...(q?treffListe(q,{A:D.A,F:D.F||[],BB:D.BB,fri:true,oppg:true,kortUt:hit,aapne:apneForel}):[el("p",{class:"hint",text:"Skriv et ord for å søke i alt på én gang, eller velg over hva du vil bla i."})]))};
   sok("Søk i alt",mal);kropp.replaceChildren(ut);mal();hentD(()=>{if(n===nr&&V.q.trim())mal()})}
 /* alle forelesningene etter fag, eller dem som handler om det man søker på */
 function forelesn(){const n=nr,antall=el("p",{class:"hint",role:"status"}),ut=el("div",{class:"op-treff op-side"});
-  const mal=()=>{if(!D.F){antall.textContent="Henter forelesningene …";return}const q0=V.q.trim(),r=rettet(q0,igjenF),q=r.q,w=deler(q),R=q.length>1?finnForel(q,D.F):null,L=R||D.F,k=L.length;
+  const mal=()=>{if(!D.F){antall.textContent="Henter forelesningene …";return}const q0=V.q.trim(),r=rettet(q0,igjenF),q=r.q,w=deler(kjerne(q).q),R=q.length>1?finnForel(q,D.F):null,L=R||D.F,k=L.length;
     antall.textContent=k?`${k} ${k===1?"forelesning":"forelesninger"}`:R?"Ingen forelesninger passer. Prøv et annet ord.":"Fikk ikke hentet forelesningene. Sjekk nettforbindelsen og prøv igjen.";
     if(R)return ut.replaceChildren(...rettLinje(q0,r,iFeltet),...R.map(x=>forelRad(x,w,apneForel)));
     const G=new Map();for(const f of L)(G.get(f.it.tema)||G.set(f.it.tema,[]).get(f.it.tema)).push(f);
-    ut.replaceChildren(...[...G].sort((a,b)=>kol.compare(a[0],b[0])).map(([t,l])=>el("section",{},el("h3",{text:t}),l.sort((a,b)=>kol.compare(a.it.t,b.it.t)).map(f=>el("button",{class:"op-n op-forel",onclick:apneForel(f.it)},el("b",{text:f.it.t}))))))};
+    ut.replaceChildren(...[...G].sort((a,b)=>kol.compare(a[0],b[0])).map(([t,l])=>el("section",{},el("h3",{text:t}),l.sort((a,b)=>kol.compare(a.navn,b.navn)).map(f=>el("button",{class:"op-n op-forel",onclick:apneForel(f.it,f.alle)},el("b",{text:f.navn}),el("span",{class:"op-om op-tid",text:forelTid(f)}))))))};
   sok("Søk etter en forelesning",mal);kropp.replaceChildren(antall,ut);mal();hentD(()=>{if(n===nr)mal()})}
 
 /* ---------- «Slå opp» over siden man er på ---------- */
 /* Et vindu med ett søk i ord, egne notater, egne flashkort og oppgaver. Midt i et sett eller en eksamen er oppgavene ikke med, for der kan svaret stå. Siden under blir stående, så et oppgavesett eller et notat man skriver på, forsvinner ikke. */
 let lukkPanel=null;
-function panel(q0,y0,a0){if(lukkPanel)return;const igjen=typeof q0==="string";ANT=igjen&&a0||{};const fra=document.activeElement,sel=getSelection(),plass=fra&&fra.isContentEditable&&sel.rangeCount?sel.getRangeAt(0).cloneRange():null,fri=!!app.querySelector(".navtabs"),oppg=!document.querySelector(".hud,.exbar,.extop,.fk-top");
+function panel(q0,y0,a0){if(lukkPanel)return;const igjen=typeof q0==="string";ANT=igjen&&a0||{};const fra=document.activeElement,sel=getSelection(),plass=fra&&fra.isContentEditable&&sel.rangeCount?sel.getRangeAt(0).cloneRange():null,fri=!!app.querySelector(".navtabs"),oppg=!document.querySelector(".hud,.exbar,.extop,.fk-top"),les=NOTAT()&&!oppg&&!fri&&!!app.querySelector(".fasit")&&!document.querySelector(".exbar,.extop"); /* les = oppgaven er besvart, så forelesninger og bilder kan ikke røpe noe */
   const ut=el("div",{class:"op-treff"}),inn=el("input",{type:"search",class:"op-sok","aria-label":"Slå opp",placeholder:oppg?(NOTAT()?"Søk i ord, notater og oppgaver":"Søk i ord og oppgaver"):NOTAT()?"Søk i ord og notater":"Søk etter et ord",autocomplete:"off",enterkeyhint:"search",oninput:()=>{clearTimeout(t);t=setTimeout(mal,100)}});
   if(igjen)inn.value=q0;let t=0,A=[],F=[],BB=null,y1=igjen?y0:0;
-  const hit=()=>{const q=inn.value,y=boks.scrollTop,a={...ANT};return ()=>panel(q,y,a)},kortUt=()=>{const p=hit();lukk(true);if(NOTAT())LEKW.lagre();return ()=>{goHome();p()}},aapne=it=>()=>{const p=hit();lukk(true);LEKW.open(it,p)};
+  const hit=()=>{const q=inn.value,y=boks.scrollTop,a={...ANT};return ()=>panel(q,y,a)},kortUt=()=>{const p=hit();lukk(true);if(NOTAT())LEKW.lagre();return ()=>{goHome();p()}},aapne=(it,alle)=>()=>{const p=hit();lukk(true);LEKW.open(it,p,alle)};
   const hele=(fane,tekst)=>el("button",{class:"link",onclick:()=>{const q=inn.value.trim();lukk(true);if(NOTAT())LEKW.lagre();render(fane,q)},text:tekst});
   const mal=()=>{const q0=inn.value.trim();D.A=A;if(F.length)D.F=F;if(BB)D.BB=BB;const r=rettet(q0,()=>{if(lukkPanel===lukk&&inn.value.trim())mal()}),q=r.q,w=deler(q);
     if(!w.length){ut.replaceChildren(el("p",{class:"hint",text:NOTAT()?"Skriv et ord, en forkortelse eller noe fra notatene eller flashkortene dine.":"Skriv et ord, en forkortelse eller noe fra flashkortene dine."}),fri?el("div",{class:"op-hele"},hele("ord","Hele ordboka →"),NOTAT()?[hele("bilde","Alle bildene →"),hele("oppg","Alle oppgavene →"),EGNE.notat?hele("notat","Alle notatene →"):"",hele("kort","Alle flashkortene →"),EGNE.stikk?hele("stikk","Alle stikkordene →"):""]:window.FLASH?el("button",{class:"link",onclick:()=>{lukk(true);FLASH.render();scrollTo(0,0)},text:"Alle flashkortene →"}):""):"");return}
-    ut.replaceChildren(...rettLinje(q0,r,o=>{inn.value=o;ANT={};mal()}),...treffListe(q,{A,F,BB,fri,oppg,kortUt,aapne,ovUt:()=>{lukk(true);if(NOTAT())LEKW.lagre()}}));if(y1)boks.scrollTop=y1};
+    ut.replaceChildren(...rettLinje(q0,r,o=>{inn.value=o;ANT={};mal()}),...treffListe(q,{A,F,BB,fri,oppg,les,kortUt,aapne,ovUt:()=>{lukk(true);if(NOTAT())LEKW.lagre()}}));if(y1)boks.scrollTop=y1};
   const tast=e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();lukk();return}
     if(e.key==="Tab"){const F=[...boks.querySelectorAll("button,input,summary,a[href],[tabindex='0']")].filter(x=>x.offsetParent),i=F.indexOf(document.activeElement),n=e.shiftKey?(i<=0?F.length-1:-1):(i===F.length-1?0:-1);if(n>=0){e.preventDefault();F[n].focus()}}
     e.stopPropagation()}; /* tallene og mellomrom skal ikke svare på oppgaven under */
@@ -5284,9 +5422,9 @@ function panel(q0,y0,a0){if(lukkPanel)return;const igjen=typeof q0==="string";AN
   const lukk=uten=>{clearTimeout(t);bak.remove();document.documentElement.classList.remove("op-apen");lukkPanel=null;if(uten||!fra||!fra.isConnected)return;fra.focus({preventScroll:true});if(plass){sel.removeAllRanges();sel.addRange(plass)}};
   lukkPanel=lukk;bak.addEventListener("keydown",tast);boks.addEventListener("scroll",()=>dispatchEvent(new Event("scroll")),{passive:true}); /* skjuler ordforklaringen */
   inn.addEventListener("input",()=>{ANT={};y1=0});document.body.append(bak);document.documentElement.classList.add("op-apen");if(igjen)boks.tabIndex=-1;mal();igjen&&!matchMedia("(pointer:fine)").matches?boks.focus():inn.focus();for(const h of ["wheel","touchstart"])boks.addEventListener(h,()=>{y1=0},{passive:true});
-  if(NOTAT()&&oppg)BILDER.bank().then(B=>{BB=B&&[...B.values()].filter(x=>!x.ut);if(BB&&lukkPanel===lukk&&inn.value.trim())mal()});
+  if(NOTAT()&&(oppg||les))BILDER.bank().then(B=>{BB=B&&[...B.values()].filter(x=>!x.ut);if(BB&&lukkPanel===lukk&&inn.value.trim())mal()});
   if(window.FLASH)FLASH.load().then(()=>{if(lukkPanel===lukk&&inn.value.trim())mal()}).catch(()=>{});
-  if(NOTAT())LEKW.alleNotater().then(async L=>{const f=JSON.stringify(EGNE);A=L;harEgne(L);if(fri)F=forelesninger(await LEKW.items()||[],L);if(lukkPanel===lukk&&(inn.value.trim()||f!==JSON.stringify(EGNE)))mal()}).catch(()=>{})}
+  if(NOTAT())LEKW.alleNotater().then(async L=>{const f=JSON.stringify(EGNE);A=L;harEgne(L);if(fri||les)F=forelesninger(await LEKW.items()||[],L);if(lukkPanel===lukk&&(inn.value.trim()||f!==JSON.stringify(EGNE)))mal()}).catch(()=>{})}
 /* knappen som åpner vinduet. liten = bare ikonet, brukt inne i oppgavesett og flashkort */
 function knapp(liten){const b=el("button",{class:liten?"ghost op-lup":"slaa","aria-label":"Slå opp",title:NOTAT()?"Slå opp ord, forelesninger, notater, flashkort og oppgaver":"Slå opp ord, flashkort og oppgaver",onclick:liten?()=>panel():apneSok});b.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>';if(!liten)b.append(el("span",{text:"Slå opp"}));return b}
 
@@ -5313,14 +5451,15 @@ document.head.append(el("style",{text:`
 .op-bareut{display:none}
 .op-bak{position:fixed;inset:0;z-index:9000;background:rgb(31 29 43 / .34);display:flex;justify-content:flex-end}.op-panel{background:var(--bg,#fff);width:min(440px,100%);height:100%;overflow:auto;overscroll-behavior:contain;padding:0 18px 24px;box-sizing:border-box;box-shadow:-8px 0 30px rgb(31 29 43 / .18)}
 .op-ptopp{position:sticky;top:0;z-index:2;display:flex;gap:8px;align-items:center;background:inherit;padding:16px 0 10px}.op-ptopp .op-sok{flex:1;font-size:16px}.op-ptopp .op-sok:focus{outline:2px solid var(--ink);outline-offset:-1px;box-shadow:none}.op-ptopp .op-sok::-webkit-search-cancel-button{display:none}.op-treff h3{font-size:.85rem;color:var(--muted);margin:14px 0 6px}.op-treff .op-ord>div{grid-template-columns:1fr}.op-hele{display:grid;justify-items:start}.op-hele .link{padding:0;min-height:40px}
-.op-n{background:var(--card,#fff);border:1px solid var(--line);border-radius:12px;margin-bottom:8px}.op-n summary{cursor:pointer;padding:10px 14px;list-style:none;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:baseline}.op-n summary>*{grid-column:1/-1}.op-n[open] summary .op-om,.op-n[open] summary b:has(+.hint){grid-column:1}.op-n summary .op-lukk{grid-column:2}.op-lukk{display:none;color:#5b3fc4;font-size:.9rem;font-weight:500;white-space:nowrap}.op-n[open] summary .op-lukk,.op-pbh .op-lukk{display:block}.op-n summary:hover .op-lukk,.op-pbh:hover .op-lukk{text-decoration:underline}.op-n summary::-webkit-details-marker{display:none}.op-n summary .hint{display:block;margin:2px 0 0}.op-n[open] summary .hint{display:none}.op-n .op-not{border:none;padding:0 14px 12px;margin:0}
+.op-n{background:var(--card,#fff);border:1px solid var(--line);border-radius:12px;margin-bottom:8px}.op-n summary{cursor:pointer;padding:10px 14px;list-style:none;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:baseline}.op-n summary>*{grid-column:1/-1}.op-n[open]:not(.op-oppg) summary .op-om,.op-oppg[open] summary b,.op-n[open] summary b:has(+.hint){grid-column:1}.op-n summary .op-lukk{grid-column:2}.op-lukk{display:none;color:#5b3fc4;font-size:.9rem;font-weight:500;white-space:nowrap}.op-n[open] summary .op-lukk,.op-pbh .op-lukk{display:block}.op-n summary:hover .op-lukk,.op-pbh:hover .op-lukk{text-decoration:underline}.op-n summary::-webkit-details-marker{display:none}.op-n summary .hint{display:block;margin:2px 0 0}.op-n[open] summary .hint{display:none}.op-n .op-not{border:none;padding:0 14px 12px;margin:0}
 .op-n summary b{overflow-wrap:anywhere}.op-fb{white-space:pre-line}.op-fk .fk-img{margin:6px 0!important}
-.op-om{display:block;margin-top:3px;font-size:.84rem;color:var(--muted)}.op-oppg summary b{font-weight:600;line-height:1.4}.op-oppg[open] summary b{display:none}.op-oppg[open] summary .op-om{margin:0}.op-ok .opt{cursor:default}.op-ok .fasit{margin-top:12px}.op-ok .opt{border-radius:12px}.op-kl{margin-top:8px}.op-ok>button{display:block}.op-ok>button,.op-ov{margin-top:10px;min-height:40px;padding:6px 14px}.op-opps .link{display:block}
+.op-om{display:block;margin-top:3px;font-size:.84rem;color:var(--muted)}.op-oppg summary b{font-weight:600;line-height:1.4}.op-ok .opt{cursor:default}.op-ok .fasit{margin-top:12px}.op-ok .opt{border-radius:12px}.op-kl{margin-top:8px}.op-ok>button{display:block}.op-ok>button,.op-ov{margin-top:10px;min-height:40px;padding:6px 14px}.op-opps .link{display:block}
 .op-antov{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:6px 0 10px;min-height:44px}.op-antov .hint,.op-antov .op-ov{margin:0}
 .op-fkr{position:relative}.op-tilh{position:absolute;top:0;right:0;padding:10px 14px;min-height:44px}.op-fkr summary b{padding-right:114px}.op-stokk{white-space:nowrap}.op-ord dt:has(.op-stokk){display:flex;justify-content:space-between;align-items:baseline;gap:12px}.op-ord dt span{min-width:0}.op-ord .op-stokk{flex:none;padding:6px 0;margin:-6px 0;min-height:0;font-size:.9rem;font-weight:500}
 .op-pb.stor .op-btb img{cursor:zoom-out;width:100%;max-height:min(70dvh,620px);object-fit:contain}.op-heltb{display:block;padding:0;min-height:40px;margin:4px 0 -4px}
 .op-fm{display:flex;flex-wrap:wrap;gap:0 18px}.op-fm [hidden]{display:none!important}.op-treff section{scroll-margin-top:76px}
-.op-ogsaa{margin:2px 0 8px}.op-rettet{margin:8px 0 12px;padding:10px 14px;border-radius:12px;background:#f3f1f8}.op-rettet .link{display:inline;padding:0;min-height:0}@media (pointer:coarse){.op-rettet .link{padding:8px 2px}}
+.op-ovs{background:var(--card,#fff);border:1px solid var(--line);border-radius:14px;padding:12px 16px}.op-ovs>summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:baseline}.op-ovs>summary::-webkit-details-marker{display:none}.op-ovs>summary b{font-size:1.15rem}.op-ovs>summary .op-om{grid-column:1}.op-ovs>summary .op-lukk{grid-column:2;grid-row:1}.op-ovs[open]>summary .op-lukk{display:block}.op-ovs>summary .op-apn{grid-column:2;grid-row:1;color:#5b3fc4;font-size:.9rem;font-weight:500;white-space:nowrap}.op-ovs[open]>summary .op-apn{display:none}.op-ovs dl{margin:8px 0 10px}.op-ovs dl>div{display:grid;grid-template-columns:9.5rem minmax(0,1fr);gap:2px 14px;padding:7px 0}.op-ovs dl>div+div{border-top:1px solid var(--line)}.op-ovs dl>.mrk{background:#fff6d6;border-radius:8px;margin:0 -8px;padding:7px 8px}.op-ovs dt{font-weight:700}.op-ovs dd{margin:0}.op-ovb{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center}@media (max-width:640px){.op-ovs dl>div{grid-template-columns:1fr}}
+.op-stat{margin:0 0 8px;font-size:.95rem}.op-stat .link{display:inline-block;padding:0;min-height:32px;margin-right:16px}.op-stat .link:first-of-type{margin-left:6px}@media (pointer:coarse){.op-stat .link{min-height:44px}}.op-gjem{margin:2px 0 6px}.op-forel .op-tid{color:var(--ink);opacity:.75}.op-vis{min-height:44px;margin-top:4px}.op-bett h2{outline:none}.op-ogsaa{margin:2px 0 8px}.op-rettet{margin:8px 0 12px;padding:10px 14px;border-radius:12px;background:#f3f1f8}.op-rettet .link{display:inline;padding:0;min-height:0}@media (pointer:coarse){.op-rettet .link{padding:8px 2px}}
 .op-felt{display:block;width:100%;box-sizing:border-box;font-size:1.05rem;min-height:50px;padding:10px 16px;margin:4px 0 6px}.op-felt:focus{outline:2px solid var(--ink);outline-offset:-1px;box-shadow:none}.op:has(.op-bett) .op-felt{display:none}
 .op-side h3{font-size:1rem;color:var(--ink);margin:20px 0 8px}.op-side section:first-child h3{margin-top:6px}@media (min-width:640px){.op-side .op-ord>div{grid-template-columns:minmax(0,1fr) minmax(0,2.2fr)}.op-side .op-pbild{gap:12px}.op-side .op-pb .bb-ram{height:190px}.op-side .op-pb .bb-ram img{max-height:190px}}
 .op-forel{display:block;width:100%;text-align:left;padding:10px 14px;font-weight:400}.op-forel b{overflow-wrap:anywhere}.op-forel .op-om{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
@@ -6866,7 +7005,7 @@ F.hold=readHold();if(F.hold)F.gone=true;
 const _set=store.set;
 store.set=function(k,v){if(F.gone)return;if(k==="lmg"&&!F.applying)_set("lmgt",Date.now());_set(k,v);if(KEYS[k]&&!F.applying)schedule()};
 /* notatene leses først, resten uten opphold etterpå, og alltid med det andre faner har lagret. Ellers kunne svar gitt i mellomtiden blitt skrevet over. */
-async function local(){const notes=window.LEKSYNC?await LEKSYNC.notes():null;if(!F.gone)hentLagret();const o={q:qhist,s:shist,r:CLOUD.resetAt||0},X=store.get("qx",null);if(X)o.qx=X; /* slettede eksamensforsøk, se mergeQ */
+async function local(){const notes=window.LEKSYNC?await LEKSYNC.notes():null;if(!F.gone)hentLagret();const o={q:qhist,s:shist,r:CLOUD.resetAt||0};
   if(notes){o.chk=store.get("lchk",{});o.mg=store.get("lmg",null);o.mgt=store.get("lmgt",0);o.notes=notes}
   if(window.OSKE&&OSKE.synk){const h=OSKE.synk.til();if(h.length)o.os=h}return o}
 function mergeChk(a,b){const o=Object.assign({},a||{});for(const[k,v]of Object.entries(b||{}))if(typeof v==="number"&&(!(k in o)||Math.abs(v)>Math.abs(o[k])))o[k]=v;return o}
@@ -6877,14 +7016,14 @@ const huskLike=N=>{const n={};for(const[k,x]of Object.entries(N||{}))if(x)n[k]=x
 function mergeNotes(a,b){const o=Object.assign({},a||{}),B=sistLike();for(const[k,n]of Object.entries(b||{})){if(!n||typeof n!=="object")continue;const r=o[k];if(!r){o[k]=n;continue}
     const rt=r.t||0,nt=n.t||0;if(rt===nt)continue;const ny=nt>rt?n:r;o[k]=B&&rt!==B[k]&&nt!==B[k]?LEKSYNC.slaa(ny,ny===n?r:n):ny}
   return o}
-function merge(R,L){if(!R)return L;const r=Math.max(+R.r||0,L.r||0),X={...R.qx,...L.qx},o={r,q:mergeQ(R.q,L.q,r,X),s:mergeS(R.s,L.s,r)};if(R.qx||L.qx)o.qx=X;
+function merge(R,L){if(!R)return L;const r=Math.max(+R.r||0,L.r||0),o={r,q:mergeQ(R.q,L.q,r),s:mergeS(R.s,L.s,r)};
   if(L.chk||R.chk){o.chk=mergeChk(R.chk,L.chk);const ny=(+R.mgt||0)>(L.mgt||0)||(L.mg==null&&R.mg!=null);o.mg=ny?R.mg:L.mg;o.mgt=ny?(+R.mgt||0):(L.mgt||0);o.notes=mergeNotes(R.notes,L.notes)}
   if(L.os||R.os)o.os=window.OSKE&&OSKE.synk?OSKE.synk.slaa(R.os,L.os):R.os||L.os; /* OSKE-forsøkene, bare MED6 */
   return o}
 const sort=x=>x&&typeof x==="object"&&!Array.isArray(x)?Object.keys(x).sort().reduce((a,k)=>(a[k]=sort(x[k]),a),{}):x;
 const same=(a,b)=>JSON.stringify(sort(a))===JSON.stringify(sort(b));
 async function apply(M,L){if(same(M,L))return false;F.applying=true;
-  try{if(M.qx)_set("qx",M.qx);CLOUD.resetAt=M.r;_set("resetAt",M.r);qhist=M.q;shist=M.s;store.set("q",qhist);store.set("sessions",shist);
+  try{CLOUD.resetAt=M.r;_set("resetAt",M.r);qhist=M.q;shist=M.s;store.set("q",qhist);store.set("sessions",shist);
     if(M.chk&&window.LEKSYNC){_set("lchk",M.chk);if(M.mg!=null)_set("lmg",M.mg);_set("lmgt",M.mgt||0);await LEKSYNC.setNotes(M.notes||{})}
     if(M.os&&window.OSKE&&OSKE.synk)OSKE.synk.fra(M.os)}
   finally{F.applying=false}
