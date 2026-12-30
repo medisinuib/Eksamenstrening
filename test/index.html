@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
-(function(){var V='97d2013c9236',rort=false;function B(){return window.BANKV||''}
+(function(){var V='f7505ce3998b',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -4931,7 +4931,7 @@ k:[
  "m6-xsirk-ede361f1f9",
  "m6-xsirk-041ed4e369",
  "m6-xsirk-75e67d2e6b"]},
-{n:"Hoftebrudd",b:["bb-laarhals", "bb-larbeinsbrudd"],ord:["hoftebrudd", "lårhalsbrudd"],l:[
+{n:"Hoftebrudd",b:["bb-laarhals", "bb-trokantaert-brudd", "bb-larbeinsbrudd"],ord:["hoftebrudd", "lårhalsbrudd"],l:[
 "Brudd i lårhalsen (collum femoris) eller i området rett under (trokantært).[1] Rammer mest eldre med beinskjørhet (osteoporose), ofte etter et lite fall.[2]",
 "Smerter i hoften eller lysken, og klarer ikke å stå på beinet.[3] Ved feilstilling er beinet kortere og vridd utover (utadrotert).[4]",
 "Røntgen av bekken og hofte. Er bildet normalt, men mistanken sterk, tas MR eller CT.[1]",
@@ -4944,7 +4944,7 @@ k:[
  "m6-xgeri-4f11aa3168",
  ["Norske retningslinjer for tverrfaglig behandling av hoftebrudd, 2018", "https://www.nsf.no/sites/default/files/inline-images/norske-retningslinjer-for-tverrfaglig-behandling-av-hoftebrudd.pdf"],
  "m6-xgeri-e41c7421d1"]},
-{n:"KOLS",b:[["bb-spirometri-kols", "Spirometri: normal og kols"], "bb-kols-alveoler"],ord:["kols", "kronisk obstruktiv lungesykdom"],l:[
+{n:"KOLS",b:[["bb-spirometri-kols", "Spirometri: normal og kols"], "bb-kols-rtg", "bb-kols-alveoler"],ord:["kols", "kronisk obstruktiv lungesykdom"],l:[
 "Varig trange luftveier (obstruksjon) og ofte skadet lungevev (emfysem), nesten alltid etter mange års røyking.[1]",
 "Tung pust ved anstrengelse, hoste og slim,[1] og ofte pipelyder når man lytter på lungene. Blir gradvis verre.[2]",
 "Spirometri: FEV1/FVC er under 0,7 også etter bronkodilatator.[3] Ved astma blir pusten oftest bedre av bronkodilatator.[4]",
@@ -5023,7 +5023,7 @@ k:[
  "m6-xfordo-8c7dd84ff8",
  "m6-xfordo-2cd0ab0aec"]},
 /* == NYE 30. DES == */
-{n:"Høyt blodtrykk (hypertensjon)",b:[["bb-hypertrofi-50", "Venstre ventrikkelhypertrofi på EKG"]],ord:["høyt blodtrykk", "hypertensjon"],l:[
+{n:"Høyt blodtrykk (hypertensjon)",b:[["bb-hypertrofi-50", "Venstre ventrikkelhypertrofi på EKG"], "bb-hypertensiv-retinopati"],ord:["høyt blodtrykk", "hypertensjon"],l:[
 "Trykket i arteriene er for høyt over tid, vanligvis 140/90 mmHg eller mer.[1] Oftest uten sikker årsak (primær hypertensjon). Ellers er årsaken en annen sykdom eller en medisin (sekundær hypertensjon).[2]",
 "Gir vanligvis ingen symptomer, men øker risikoen for hjerneslag, hjerteinfarkt og nyresykdom.[1]",
 "Mål flere ganger, og bekreft med måling hjemme eller 24-timers måling.[3,4] Ta urinprøve, blodprøver (f.eks. kreatinin og kalium) og EKG for å finne årsak og organskade.[3] Lavt kalium eller blodtrykk som ikke lar seg senke, kan skyldes for mye aldosteron: ta aldosteron/renin-ratio.[5]",
@@ -5071,7 +5071,7 @@ k:[
  "m6-xsmpl-5f66016bc0",
  "m6-xsmpl-1f9ecf90e1",
  "m6-xsmpl-a36ae5b689"]},
-{n:"Alvorlig skade og traumemottak",b:[["bb-fast", "FAST: fri væske i buken"], ["bb-trykkpneumothorax", "Trykkpneumothorax"]],ord:["alvorlig skade", "traume", "traumepasient", "multitraume", "traumemottak"],l:[
+{n:"Alvorlig skade og traumemottak",b:[["bb-fast", "FAST: fri væske i buken"], ["bb-trykkpneumothorax", "Trykkpneumothorax"], "bb-bekkenbrudd"],ord:["alvorlig skade", "traume", "traumepasient", "multitraume", "traumemottak"],l:[
 "Skade som kan true livet, f.eks. etter fall fra høyde eller trafikkulykke. Man leter etter det farligste først, i fast rekkefølge (ABCDE).[1]",
 "Blek og kald med rask puls og lavt blodtrykk er sjokk, og skyldes blødning til det motsatte er bevist.[1] Trykkpneumothorax: lite oksygen, blodtrykksfall, svekket pustelyd og hul bankelyd (hypersonor perkusjonslyd) på én side.[1]",
 "Primærundersøkelse: A luftvei og nakke, B pust, C sirkulasjon og blødning, D bevissthet (GCS), E avkledning og varme.[1] Røntgen av thorax og bekken starter samtidig. Undersøkelse fra topp til tå (sekundærundersøkelse) kommer først når ABCDE er under kontroll.[1]",
@@ -5084,7 +5084,7 @@ k:[
  "m6-xakut-d823360172",
  "m6-xakut-2942c0814b",
  "m6-xakut-667e797382"]},
-{n:"Diabetes type 2",b:[["bb-diabetisk-retinopati", "Øyeskade (diabetisk retinopati)"], ["bb-diabetisk-fotsaar", "Diabetisk fotsår"]],ord:["diabetes type 2", "type 2-diabetes", "type 2 diabetes"],l:[
+{n:"Diabetes type 2",b:[["bb-diabetisk-retinopati", "Øyeskade (diabetisk retinopati)"], ["bb-diabetisk-fotsaar", "Diabetisk fotsår"], "bb-acanthosis"],ord:["diabetes type 2", "type 2-diabetes", "type 2 diabetes"],l:[
 "Blodsukkeret er for høyt fordi insulinet virker dårlig (insulinresistens), og kroppen etter hvert lager for lite. Overvekt og arv er viktige årsaker.[1]",
 "Få eller ingen symptomer i starten. Senere tørste, mye vannlating og vekttap.[1] Skader på øyne, nyrer og nerver kan finnes allerede når diagnosen stilles.[2,3]",
 "HbA1c på 48 mmol/mol (6,5 %) eller mer.[1] C-peptid er normalt eller høyt, men lavt ved type 1.[4] Undersøk øynene med en gang.[2] Hvert år: HbA1c, blodtrykk, LDL, kreatinin, albumin i urinen og føttene.[5]",
@@ -5119,7 +5119,7 @@ k:[
  "m6-xorto-d32b8a0bd3",
  "m6-xorto-ae6dc005fc",
  "m6-xorto-394d8c777e"]},
-{n:"Nyrebetennelse (glomerulonefritt) og nefrotisk syndrom",b:[["bb-nefron", "Nefronet"]],ord:["glomerulonefritt", "nyrebetennelse", "nefrotisk syndrom", "nefrittisk syndrom"],l:[
+{n:"Nyrebetennelse (glomerulonefritt) og nefrotisk syndrom",b:["bb-glomerulus", ["bb-nefron", "Nefronet"]],ord:["glomerulonefritt", "nyrebetennelse", "nefrotisk syndrom", "nefrittisk syndrom"],l:[
 "Immunforsvaret skader filtrene i nyrene (glomeruli).[1] IgA-nefropati er vanligst.[2] Blir filtrene så lekke at mye protein går tapt, heter det nefrotisk syndrom.[3]",
 ["Nefrittisk syndrom: blod og protein i urinen, høyt blodtrykk og dårligere nyrefunksjon.[4]", "Nefrotisk syndrom: hovne bein og øyelokk (ødemer), skummende urin og lavt albumin.[2,5]"],
 "Urinstiks, albumin/kreatinin-ratio, kreatinin og urinmikroskopi. Bulkete blodceller (dysmorfe erytrocytter) og erytrocyttsylindre viser at blodet kommer fra nyrene.[6,7] Antistoffer, f.eks. ANCA og anti-PLA2R, og ofte nyrebiopsi viser årsaken.[5]",
@@ -5158,7 +5158,7 @@ k:[
  "m6-xbiok-c843304d10",
  "m6-xbiok-c69225197e",
  "m6-xbiok-c9f393b7c7"]},
-{n:"Lungebetennelse (pneumoni)",b:[["bb-pneumoni", "Pneumoni på røntgen"], ["bb-pleuravaeske", "Pleuravæske, en komplikasjon"]],ord:["pneumoni", "lungebetennelse"],l:[
+{n:"Lungebetennelse (pneumoni)",b:[["bb-pneumoni", "Pneumoni på røntgen"], "bb-gram-pneumokokker", ["bb-pleuravaeske", "Pleuravæske, en komplikasjon"]],ord:["pneumoni", "lungebetennelse"],l:[
 "Infeksjon i lungevevet, oftest på grunn av bakterier eller virus.[1] Pneumokokker er vanligste bakterie.[2]",
 "Feber, hoste, tung pust og smerter ved pusting (pleurittsmerter).[3] Knatrelyder og dempet bankelyd (perkusjonsdempning) over det syke området.[4] Eldre kan mangle feber og bare falle, bli forvirret eller klare seg dårligere enn før.[1,5]",
 "Røntgen thorax viser fortetning.[4] CRP og leukocytter er ofte høye. CRB-65 sier hvor alvorlig det er,[6] men brukes sammen med din egen vurdering.[7] Mistanke om legionella: antigentest i urinen.[8]",
@@ -5209,7 +5209,7 @@ k:[
  "m6-xinfe-96d3e94af8",
  "m6-xnyur-bc6adc3773",
  "m6-xinfe-aa2586ecf2"]},
-{n:"Leukemi (blodkreft)",ord:["leukemi", "blodkreft", "akutt leukemi", "akutt lymfatisk leukemi", "akutt myelogen leukemi", "kll", "kml", "aml"],l:[
+{n:"Leukemi (blodkreft)",b:[["bb-all", "Akutt lymfatisk leukemi (ALL)"], "bb-kll", "bb-auer-staver"],ord:["leukemi", "blodkreft", "akutt leukemi", "akutt lymfatisk leukemi", "akutt myelogen leukemi", "kll", "kml", "aml"],l:[
 "Kreft i de hvite blodcellene, som starter i beinmargen. Akutt leukemi gir umodne celler (blaster) som deler seg raskt.[1] Kronisk leukemi utvikler seg langsommere.[2] Barn får oftest ALL, eldre får oftere AML og KLL.[3,4]",
 "De friske blodcellene fortrenges. Det gir blekhet (anemi), blødninger i huden (lave blodplater) og infeksjoner.[5] KML gir ofte stor milt.[6] KLL gir ofte ingen symptomer.[4]",
 "Blodprøver med blodutstryk. Akutt leukemi bekreftes med beinmargsprøve.[5] KLL: immunfenotyping av blodet.[7] KML: genfeilen BCR-ABL1.[8]",
@@ -5226,7 +5226,7 @@ k:[
  "m6-xbiok-519a15e6f2",
  "m6-xbiok-f610c0d9fc",
  "m6-xbiok-f4a3066e0c"]},
-{n:"Lungekreft",b:[["bb-lungekreft-utseende", "Lungekreft på CT"], ["bb-pleuravaeske", "Pleuravæske kan skyldes kreft"]],ord:["lungekreft", "lungecancer", "småcellet lungekreft"],l:[
+{n:"Lungekreft",b:[["bb-lungekreft-utseende", "Lungekreft på CT"], ["bb-petct", "Lungekreft på PET-CT"], ["bb-pleuravaeske", "Pleuravæske kan skyldes kreft"]],ord:["lungekreft", "lungecancer", "småcellet lungekreft"],l:[
 "Kreft i lungene eller bronkiene. Røyking er årsaken i opptil 90 %.[1] Ca. 85 % er ikke-småcellet og 15 % småcellet.[1]",
 "Ofte sent: hoste som varer eller endrer seg, blodig oppspytt (hemoptyse), tung pust og vekttap.[1] Heshet kan bety at svulsten trykker på stemmebåndsnerven (nervus laryngeus recurrens).[2]",
 "CT av thorax og øvre del av buken,[3] og vevsprøve med bronkoskopi eller nål.[4] Stadium settes med TNM.[5] Mye væske i lungesekken: tapp og undersøk om det er kreftceller i den.[6]",
@@ -5269,7 +5269,7 @@ k:[
  ["NHI.no: Tidlig behandling av hjerneslag", "https://nhi.no/sykdommer/hjernenervesystem/hjerneslag-og-blodninger/hjerneslag-tidlig-behandling"],
  ["NHI.no: TIA", "https://nhi.no/sykdommer/hjernenervesystem/hjerneslag-og-blodninger/tia-drypp"],
  "m6-xfordo-b4a711c494"]},
-{n:"Sepsis (blodforgiftning)",ord:["sepsis", "blodforgiftning", "septisk sjokk", "urosepsis"],l:[
+{n:"Sepsis (blodforgiftning)",b:[["bb-meningokokk", "Blødninger i huden ved meningokokksykdom"]],ord:["sepsis", "blodforgiftning", "septisk sjokk", "urosepsis"],l:[
 "Kroppens reaksjon på en infeksjon skader organene.[1] Vanlige utgangspunkt er lunger, urinveier, buk og hud.[2]",
 "Feber, frysninger, rask puls og pust, lavt blodtrykk og endret bevissthet.[1] Eldre kan bare bli slappe eller forvirret, uten feber.[1]",
 "Klinisk vurdering med NEWS2 eller qSOFA (pust minst 22, systolisk trykk høyst 100, endret bevissthet).[2] Ta blodkultur og laktat.[2] SOFA-økning på minst 2 betyr organsvikt.[2]",
@@ -5312,7 +5312,7 @@ k:[
  ["Store medisinske leksikon: depresjon", "https://sml.snl.no/depresjon"],
  ["NHI.no: Behandling av depresjon", "https://nhi.no/sykdommer/psykisk-helse/depresjon/depresjon-behandling"],
  "m6-xsamf-238c898181"]},
-{n:"Nakkesmerter og nakkeprolaps",b:["bb-plexus-brachialis-2", ["bb-dermatomer", "Hvor nervene gir følelse"]],ord:["nakkesmerter", "vondt i nakken", "nakkeprolaps", "cervikal radikulopati", "myelopati"],l:[
+{n:"Nakkesmerter og nakkeprolaps",b:["bb-nakkeprolaps", ["bb-dermatomer", "Hvor nervene gir følelse"], "bb-plexus-brachialis-2"],ord:["nakkesmerter", "vondt i nakken", "nakkeprolaps", "cervikal radikulopati", "myelopati"],l:[
 "De fleste nakkesmerter er ufarlige og uten sikker årsak (uspesifikke).[1] Et prolaps kan trykke på en nerverot (radikulopati) eller på ryggmargen (myelopati).[2]",
 "Uspesifikke: stiv og vond nakke, noen ganger ut i skulderbladet.[1] Nerverot: smerter, nummenhet eller svakhet i én arm. C6 gir plager i tommelen, C7 i langfingeren og C8 i lillefingeren.[3]",
 "Se, test bevegelse, kraft, følelse og reflekser.[4] Spurlings test er positiv når den gir smerter ut i armen.[5] Undersøk også beina, for å utelukke myelopati.[5] MR ved røde flagg eller tegn på nerverot, ellers ikke.[6,7]",
@@ -5326,7 +5326,7 @@ k:[
  ["Mal for undersøkelse av nakke og rygg, MED6"],
  ["Juel: Nakkelidelser, forelesning MED6"],
  "m6-xorto-4fb4344281"]},
-{n:"Byll, betent aterom og negleplager",ord:["abscess", "byll", "aterom", "talgcyste", "neglebetennelse", "paronyki", "inngrodd tånegl"],l:[
+{n:"Byll, betent aterom og negleplager",b:["bb-byll", "bb-aterom", "bb-paronyki"],ord:["abscess", "byll", "aterom", "talgcyste", "neglebetennelse", "paronyki", "inngrodd tånegl"],l:[
 "Abscess er puss samlet i et hulrom.[1] Aterom er en ufarlig kul under huden, fylt med talg og hudceller.[2] Neglebetennelse (paronyki) og inngrodd tånegl sitter ved neglekanten.[3,4]",
 "Abscess og betent aterom: rød, varm og vond hevelse som gir etter når du trykker (fluktuerer).[5] Inngrodd tånegl: vond og hoven neglekant, ofte på stortåen.[4]",
 "Man ser og kjenner etter. MR og blodprøver trengs sjelden.[1]",
@@ -5341,7 +5341,7 @@ k:[
  "m6-xsmpl-7cb58894e3",
  "m6-xsmpl-722e809b39",
  "m6-xsmpl-0cedcdac2c"]},
-{n:"Svulst i hypofysen og akromegali",b:["bb-hypofysen", ["bb-synsbanen", "Synskrysset ligger rett over hypofysen"]],ord:["hypofysesvulst", "hypofyseadenom", "hypofysetumor", "akromegali", "prolaktinom"],l:[
+{n:"Svulst i hypofysen og akromegali",b:["bb-hypofyse-mr-2", "bb-akromegali-hender", ["bb-synsbanen", "Synskrysset ligger rett over hypofysen"]],ord:["hypofysesvulst", "hypofyseadenom", "hypofysetumor", "akromegali", "prolaktinom"],l:[
 "Nesten alltid en godartet svulst (adenom) i hypofysen.[1] Den kan lage for mye hormon, f.eks. prolaktin (prolaktinom) eller veksthormon (akromegali), eller trykke på det som ligger rundt.[2]",
 ["Trykk: hodepine og tap av synet ut mot sidene (bitemporal hemianopsi).[3,4]", "Prolaktinom: menstruasjonen blir borte (amenoré) eller lite testosteron.[5,6,7]", "Akromegali: større hender og føtter, grovere ansikt og svetting.[8]"],
 "MR av hypofysen.[1,5] Synsundersøkelse. Blodprøver om morgenen for alle hormonaksene: kortisol og ACTH, TSH og FT4, prolaktin, IGF-1 og kjønnshormoner.[9,10] Akromegali: høy IGF-1, bekreftes med glukosebelastning der veksthormon ikke faller.[11]",
@@ -5364,7 +5364,7 @@ k:[
  ["Sundhed.dk: Sekundær amenoré (2026)", "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/gynaekologi/symptomer-og-tegn/sekundaer-amenor/"],
  "m6-xendo-3679ae2d6b",
  ["Tidsskriftet: Pasienter med akromegali operert ved Haukeland (2026)", "https://tidsskriftet.no/2026/11/kort-rapport/pasienter-med-akromegali-operert-ved-haukeland-universitetssjukehus-2015-24"]]},
-{n:"Jernmangelanemi",ord:["jernmangelanemi", "jernmangel", "blodmangel på grunn av jernmangel"],l:[
+{n:"Jernmangelanemi",b:["bb-koilonyki", "bb-jernmangel"],ord:["jernmangelanemi", "jernmangel", "blodmangel på grunn av jernmangel"],l:[
 "Lav hemoglobin (anemi) fordi kroppen mangler jern.[1] Årsaken er oftest blødning fra mage og tarm, store menstruasjoner eller dårlig opptak, f.eks. cøliaki.[1,2]",
 "Slapphet, blekhet, tung pust ved anstrengelse og hjertebank.[3] Mange har få plager når det utvikler seg langsomt.[3]",
 "Små røde blodceller (lav MCV, mikrocytær) og lav ferritin.[4] Ferritin stiger ved betennelse og kan se normal ut. Ta da løselig transferrinreseptor i tillegg, som er høy ved jernmangel.[5] Finn årsaken: test for blod i avføringen og antistoff mot transglutaminase.[2]",
@@ -5378,7 +5378,7 @@ k:[
  "m6-xbiok-2918972ab1",
  ["Reikvam: Introduksjon til hematologi, forelesning MED5 2026"],
  "m6-xfordo-062a217a48"]},
-{n:"Lyskebrokk og andre brokk",ord:["brokk", "lyskebrokk", "lårbrokk", "femoralbrokk", "arrbrokk", "navlebrokk", "hernie"],l:[
+{n:"Lyskebrokk og andre brokk",b:["bb-lyskebrokk-ct"],ord:["brokk", "lyskebrokk", "lårbrokk", "femoralbrokk", "arrbrokk", "navlebrokk", "hernie"],l:[
 "Tarm eller fett presser seg ut gjennom en svak del av bukveggen.[1] Lyskebrokk er vanligst, særlig hos menn.[1] Lårbrokk kommer ut øverst på låret og er vanligst hos eldre kvinner.[1] Arrbrokk kommer i et operasjonsarr.[1,2]",
 "Kul i lysken når pasienten står, som ofte går tilbake når hen legger seg.[3] Ubehag eller tyngde ved aktivitet.[4] Hard, vond kul som ikke kan trykkes inn, er inneklemt (inkarserert).[5]",
 "Undersøk pasienten stående.[3] Ultralyd eller MR når det er usikkert.[1] Kvinner henvises, for lyskebrokk og lårbrokk er vanskelige å skille.[1]",
@@ -5432,7 +5432,7 @@ k:[
  ["NHI.no: Svangerskap utenfor livmoren", "https://nhi.no/familie/graviditet/svangerskap-og-fodsel/sykdommer/komplikasjoner-i-svangerskapet/svangerskap-utenfor-livmoren"],
  "m6-xakut-e051c1e691",
  ["Introduksjon til ortopedisk traumatologi, forelesning MED5 2026"]]},
-{n:"Nyrestein",b:[["bb-ureterstein", "Stein i urinlederen på CT"], ["bb-korallstein-2", "Korallstein i nyren"]],ord:["nyrestein", "nyresteinsanfall", "ureterstein", "urolithiasis"],l:[
+{n:"Nyrestein",b:[["bb-ureterstein", "Stein i urinlederen på CT"], ["bb-korallstein-2", "Korallstein i nyren"], "bb-hydronefrose-ul"],ord:["nyrestein", "nyresteinsanfall", "ureterstein", "urolithiasis"],l:[
 "Stein av salter fra urinen. Anfallet kommer når steinen setter seg fast i urinlederen (ureter).[1]",
 "Plutselige, svært sterke smerter i siden, som kommer og går og stråler mot lysken. Ofte kvalme og blod i urinen.[1]",
 "Mål temperatur, og ta urinprøve og blodprøver.[1] CT uten kontrast er beste bilde.[2] Er anfallet typisk og uten feber, kan CT vente til poliklinikk.[3]",
@@ -5447,7 +5447,7 @@ k:[
  "m6-xnyur-93bf4261b3",
  "m6-xnyur-278531d40d",
  "m6-xnyur-cd31d3817d"]},
-{n:"Høyt kalsium (hyperkalsemi)",b:[["bb-biskjoldbrusk", "Biskjoldbruskkjertlene"]],ord:["hyperkalsemi", "høyt kalsium", "hyperparatyreoidisme", "primær hyperparatyreoidisme"],l:[
+{n:"Høyt kalsium (hyperkalsemi)",b:["bb-hyperpara-hand", ["bb-biskjoldbrusk", "Biskjoldbruskkjertlene"]],ord:["hyperkalsemi", "høyt kalsium", "hyperparatyreoidisme", "primær hyperparatyreoidisme"],l:[
 "For mye kalsium i blodet. Oftest er årsaken for mye PTH fra en biskjoldbruskkjertel (primær hyperparatyreoidisme) eller kreft.[1,2]",
 "Mild: ofte ingenting. Ellers trøtthet, depresjon, forstoppelse, kvalme, tørste, mye vannlating og nyrestein.[1] Alvorlig: forvirring, uttørring og rytmeforstyrrelser.[1]",
 ["Mål fritt kalsium, eller se kalsium sammen med albumin. Mål så PTH.[3]", "PTH høy eller normal: primær hyperparatyreoidisme. Fosfat er lavt.[4]", "PTH lav: tenk kreft, f.eks. myelomatose eller skjelettmetastaser.[1,5]"],
@@ -5479,7 +5479,7 @@ k:[
  "m6-xfordo-efe98327a5",
  "m6-xfordo-617f206da2",
  "m6-xfordo-e4a762629e"]},
-{n:"Influensa og covid-19",b:["bb-influensavirus", ["bb-sars-cov-2", "Koronaviruset"]],ord:["influensa", "covid-19", "covid", "korona", "sars-cov-2"],l:[
+{n:"Influensa og covid-19",b:["bb-covid-ct", "bb-influensavirus", ["bb-sars-cov-2", "Koronaviruset"]],ord:["influensa", "covid-19", "covid", "korona", "sars-cov-2"],l:[
 "Virusinfeksjoner i luftveiene som smitter lett. De fleste blir friske av seg selv.[1,2]",
 "Influensa: brått syk med høy feber, muskelsmerter, hodepine og tørrhoste.[1] Covid-19 ligner ofte en forkjølelse eller influensa.[2] Eldre kan bli forvirret (delirium) uten andre tydelige tegn.[3]",
 "Virusprøve fra nesen når diagnosen er usikker.[1] Mål pustefrekvens og oksygenmetning.[4]",
@@ -5491,7 +5491,7 @@ k:[
  "m6-xgeri-7fe0243d6e",
  "m6-xinfe-9baae041db",
  "m6-xinfe-9ab7ad3b74"]},
-{n:"Kreft i tykktarm og endetarm",b:[["bb-tykktarmskreft", "Kreft i tykktarmen på CT"], ["bb-tarmkreft-utvikling", "Fra polypp til kreft"]],ord:["kreft i tykktarm", "tykktarmskreft", "endetarmskreft", "kolorektal kreft", "tarmkreft", "koloncancer", "rektumcancer"],l:[
+{n:"Kreft i tykktarm og endetarm",b:[["bb-kolonkreft-koloskopi", "Kreft i tykktarmen ved koloskopi"], ["bb-tykktarmskreft", "Kreft i tykktarmen på CT"], ["bb-tarmkreft-utvikling", "Fra polypp til kreft"]],ord:["kreft i tykktarm", "tykktarmskreft", "endetarmskreft", "kolorektal kreft", "tarmkreft", "koloncancer", "rektumcancer"],l:[
 "Starter oftest som en godartet polypp (adenom) som langsomt blir kreft.[1] Risiko: alder, arv, røyking, overvekt og langvarig kolitt.[2,3]",
 "Blod i avføringen, endret avføring, magesmerter, slapphet og vekttap.[2] Kreft på høyre side gir ofte bare slapphet og anemi.[2] Svulster til venstre gir oftere blod i avføringen og endret avføring.[2]",
 "Koloskopi med vevsprøve stiller diagnosen.[4] CT av bryst og mage viser spredning,[2] og MR av bekkenet brukes ved endetarmskreft.[4]",
@@ -5505,7 +5505,7 @@ k:[
  "m6-xfordo-efe98327a5",
  "m6-xfordo-25011e9feb",
  "m6-xfordo-6050e4783f"]},
-{n:"Kronisk nyresykdom",b:["bb-hemodialyse", ["bb-nefron", "Nefronet, nyrens filter"]],ord:["kronisk nyresykdom", "kronisk nyresvikt", "ckd", "nyresvikt"],l:[
+{n:"Kronisk nyresykdom",b:["bb-diabetisk-nefropati", "bb-hemodialyse", ["bb-nefron", "Nefronet, nyrens filter"]],ord:["kronisk nyresykdom", "kronisk nyresvikt", "ckd", "nyresvikt"],l:[
 "Skade på nyrene eller nedsatt funksjon i mer enn 3 måneder.[1] Diabetes, høyt blodtrykk og hjerte- og karsykdom er vanlige årsaker.[2]",
 "Oftest ingen symptomer før funksjonen er svært lav.[2] Senere slapphet, kløe, kvalme og hovne bein (ødem).[3]",
 "Ta både eGFR og albumin/kreatinin-ratio (AKR) i urinen, og gjenta etter 3 måneder.[1] eGFR blir for høy hos dem med lite muskler.[4] Ultralyd viser små nyrer eller avløp som er tett.[1]",
@@ -5522,7 +5522,7 @@ k:[
  "m6-xnyur-ca92e8d8cf",
  "m6-xnyur-9c62b02b7c",
  ["NHI.no: Kronisk nyresykdom", "https://nhi.no/sykdommer/nyrerurinveier/kronisk-nyresykdom/kronisk-nyresykdom-oversikt"]]},
-{n:"Myelomatose (beinmargskreft)",b:[["bb-myelomatose", "Hull i bekkenet ved myelomatose"]],ord:["myelomatose", "beinmargskreft", "benmargskreft", "multippelt myelom"],l:[
+{n:"Myelomatose (beinmargskreft)",b:[["bb-myelomatose", "Hull i bekkenet ved myelomatose"], "bb-skalle-myelom", "bb-m-komponent"],ord:["myelomatose", "beinmargskreft", "benmargskreft", "multippelt myelom"],l:[
 "Kreft i plasmacellene i beinmargen.[1] De lager store mengder av ett antistoff (M-komponent).[2]",
 "Ryggsmerter, slapphet og mange infeksjoner.[1,3] Brudd kan komme uten kraftig skade.[1] Typisk er høyt kalsium, nyresvikt, anemi og skade i skjelettet (CRAB).[4]",
 "Hb, kreatinin, kalsium, elektroforese av serum og frie lette kjeder.[5] Senkning er ofte over 100.[6] Beinmargsprøve og bilder av skjelettet.[1]",
@@ -5539,7 +5539,7 @@ k:[
  ["Store medisinske leksikon: myelomatose", "https://sml.snl.no/myelomatose"],
  "m6-xbiok-a01361df92",
  ["Store medisinske leksikon: hyperkalsemi", "https://sml.snl.no/hyperkalsemi"]]},
-{n:"Tuberkulose",b:[["bb-tuberkulose-kaverner", "Hulrom (kaverner) i lungetoppene"], "bb-miliartuberkulose"],ord:["tuberkulose", "tb", "tbc", "lungetuberkulose", "latent tuberkulose"],l:[
+{n:"Tuberkulose",b:[["bb-tuberkulose-kaverner", "Hulrom (kaverner) i lungetoppene"], "bb-miliartuberkulose", "bb-ildfast-tb-2"],ord:["tuberkulose", "tb", "tbc", "lungetuberkulose", "latent tuberkulose"],l:[
 "Infeksjon med Mycobacterium tuberculosis, oftest i lungene.[1] Latent tuberkulose betyr at bakterien er i kroppen, uten sykdom og uten at man smitter.[2,3]",
 "Hoste i mange uker, vekttap, slapphet og nattesvette.[4,5] Tenk på det hos personer fra land med mye tuberkulose og når vanlig antibiotika ikke virker.[6]",
 "Røntgen thorax viser ofte forandringer i lungetoppene.[7] Prøver av oppspytt til mikroskopi, PCR og dyrkning.[3,8] Latent tuberkulose påvises med blodprøven IGRA.[3]",
@@ -5575,7 +5575,7 @@ k:[
  ["NHI.no: Behandling av angina pectoris", "https://nhi.no/sykdommer/hjertekar/koronarsykdom/angina-pectoris-behandling"],
  "m6-xsirk-6f65a4e19e",
  ["Lønnebakken: Koronarsykdom hos kvinner, CBL MED6 2026"]]},
-{n:"Blod i urinen og blærekreft",b:["bb-urinveiene"],ord:["blod i urinen", "hematuri", "makroskopisk hematuri", "blærekreft", "blærecancer"],l:[
+{n:"Blod i urinen og blærekreft",b:["bb-blaerekreft-cystoskopi", "bb-urinveiene"],ord:["blod i urinen", "hematuri", "makroskopisk hematuri", "blærekreft", "blærecancer"],l:[
 "Blodet kan være synlig (makroskopisk) eller bare vises på prøver (mikroskopisk hematuri).[1] Årsaken kan være infeksjon, stein, nyresykdom eller kreft.[2,3,4] Røyking er viktigste årsak til blærekreft.[1]",
 "Synlig blod uten smerter er ofte første tegn på blærekreft.[1] Svie og hyppig vannlating tyder på infeksjon.[2] Protein i urinen, hovne bein eller høyt blodtrykk tyder på nyresykdom.[4]",
 "Synlig blod hos voksne uten sikker årsak: CT urografi og cystoskopi i pakkeforløp.[3,5] Ta også urinprøve, dyrkning og kreatinin.[3]",
@@ -5604,7 +5604,7 @@ k:[
  "m6-xfordo-74d2e4c677",
  "m6-xfordo-9ae9656da9",
  "m6-ax-h24-23"]},
-{n:"Aortastenose",b:[["bb-hjerteklaffer", "Hjerteklaffene"]],ord:["aortastenose", "trang aortaklaff"],l:[
+{n:"Aortastenose",b:["bb-aortastenose-doppler", ["bb-hjerteklaffer", "Hjerteklaffene"]],ord:["aortastenose", "trang aortaklaff"],l:[
 "Aortaklaffen er trang, så hjertet må pumpe hardere. Hos eldre skyldes det oftest forkalkning.[1]",
 "Tung pust, brystsmerter og svimmelhet eller besvimelse (synkope) ved anstrengelse.[1] Ved undersøkelsen høres en sterk bilyd, ofte før pasienten har merket noe.[1]",
 "Ekkokardiografi. Alvorlig: fart over 4 m/s, middelgradient over 40 mmHg og klaffeareal under 1,0 cm².[2] Svak pumpe (lav EF) kan gi lav gradient selv om stenosen er alvorlig.[3]",
@@ -5618,7 +5618,7 @@ k:[
  ["Skrøpelighet og behandlingsvalg, CBL MED6"],
  "m6-xgeri-1f9f8b651a",
  "m6-xgeri-2019d36953"]},
-{n:"Mangel på vitamin B12",ord:["b12-mangel", "vitamin b12-mangel", "mangel på b12", "pernisiøs anemi", "perniciøs anemi", "megaloblastanemi", "folatmangel"],l:[
+{n:"Mangel på vitamin B12",b:["bb-megaloblastanemi-2"],ord:["b12-mangel", "vitamin b12-mangel", "mangel på b12", "pernisiøs anemi", "perniciøs anemi", "megaloblastanemi", "folatmangel"],l:[
 "Uten nok B12 eller folat klarer ikke cellene å dele seg, og de røde blodcellene blir store og få (megaloblastanemi).[1] Vanlige årsaker er pernisiøs anemi, vegansk kost, fjernet del av magesekk eller tarm og metformin.[2,3]",
 "Slapphet, svimmelhet og tung pust av anemi.[4] Nerveskade gir prikking, nummenhet, dårlig balanse og dårlig hukommelse.[2,4] Tungen kan bli glatt og sår.[4]",
 "Lav B12 og høy MCV.[2] Usikkert svar: metylmalonsyre (MMA) stiger ved B12-mangel, og homocystein ved både B12- og folatmangel.[5,6]",
@@ -5681,7 +5681,7 @@ k:[
  ["ESGE: Retningslinje for blødning fra øvre mage-tarm (2021)", "https://thieme-connect.de/products/ejournals/html/10.1055/a-1369-5274"],
  "m6-xfordo-cdc2fcc925",
  "m6-xfordo-314da3df9d"]},
-{n:"Prostatakreft",ord:["prostatakreft", "prostatacancer", "kreft i prostata"],l:[
+{n:"Prostatakreft",b:[["bb-beinmetastaser", "Spredning til skjelettet"]],ord:["prostatakreft", "prostatacancer", "kreft i prostata"],l:[
 "Kreft i prostata, vanligst hos eldre menn.[1] Vokser ofte langsomt.[1]",
 "Ofte ingen plager. Noen har problemer med å tisse eller blod i urinen.[1] Ryggsmerter og vekttap kan bety spredning til skjelettet.[1]",
 "Mål PSA to ganger, og kjenn på prostata gjennom endetarmen (DRE). Er det mistenkelig, henvis til pakkeforløp.[2] MR og vevsprøve stiller diagnosen.[3] Gleason sier hvor aggressiv kreften er.[4]",
@@ -5697,7 +5697,7 @@ k:[
  "m6-xnyur-3fd3d75a4b",
  "m6-xnyur-8425e29782",
  "m6-xsirk-4dc6652dc4"]},
-{n:"Magesår (ulcus)",b:[["bb-magesar-tegning", "Sår i magesekken"], ["bb-friluft", "Fri luft under mellomgulvet ved hull på magen"]],ord:["magesår", "ulcus", "ulcus pepticum", "ulcus duodeni", "helicobacter pylori"],l:[
+{n:"Magesår (ulcus)",b:[["bb-magesar-tegning", "Sår i magesekken"], "bb-forrest", ["bb-friluft", "Fri luft under mellomgulvet ved hull på magen"]],ord:["magesår", "ulcus", "ulcus pepticum", "ulcus duodeni", "helicobacter pylori"],l:[
 "Sår i magesekken eller tolvfingertarmen.[1] Årsaken er oftest bakterien Helicobacter pylori eller NSAID og acetylsalisylsyre.[1,2]",
 "Smerter øverst i magen, som kan bli bedre av mat og kan vekke pasienten om natten.[1] Eldre som bruker NSAID, merker ofte ingenting før det blør.[1]",
 "Gastroskopi.[1] Test for Helicobacter med pusteprøve, avføringsprøve eller vevsprøve.[3]",
@@ -5742,7 +5742,7 @@ k:[
  ["NHI.no: Subklinisk hypotyreose", "https://nhi.no/sykdommer/hormoner-og-naring/skjoldkjertelsykdommer/subklinisk-hypotyreose"],
  ["NHI.no: Lavt stoffskifte ved graviditet", "https://nhi.no/familie/graviditet/svangerskap-og-fodsel/sykdommer/svangerskap-og-sykdom/lavt-stoffskifte-ved-graviditet"],
  "m6-xbiok-b75458e7c6"]},
-{n:"Divertikulitt",b:[["bb-divertikulitt", "Divertikulitt på CT"]],ord:["divertikulitt", "divertikler", "divertikkelsykdom", "divertikulose"],l:[
+{n:"Divertikulitt",b:[["bb-divertikulitt", "Divertikulitt på CT"], "bb-divertikler"],ord:["divertikulitt", "divertikler", "divertikkelsykdom", "divertikulose"],l:[
 "Små utposninger på tykktarmen (divertikler) er vanlige og oftest uten plager.[1,2] Blir de betente, heter det divertikulitt.[1]",
 "Smerter nederst til venstre i magen, feber og endret avføring.[1]",
 "CRP og CT av magen.[3] CT viser også abscess og hull på tarmen (perforasjon).[3]",
@@ -5773,7 +5773,7 @@ k:[
  "m6-xgeri-76d90d3512",
  ["Ortopedisk undersøkelsesteknikk, MED6"],
  ["NHI.no: Båtbeinsbrudd", "https://nhi.no/sykdommer/muskelskjelett/beinbrudd/batbeinsbrudd-skafoideum"]]},
-{n:"Høyt kolesterol",b:[["bb-aterosklerose", "Åreforkalkning"]],ord:["høyt kolesterol", "hyperkolesterolemi", "familiær hyperkolesterolemi", "hyperlipidemi"],l:[
+{n:"Høyt kolesterol",b:["bb-xantelasme", ["bb-aterosklerose", "Åreforkalkning"]],ord:["høyt kolesterol", "hyperkolesterolemi", "familiær hyperkolesterolemi", "hyperlipidemi"],l:[
 "For mye LDL-kolesterol i blodet øker faren for hjerteinfarkt og hjerneslag.[1,2] Skyldes kosthold og arv, sjeldnere lavt stoffskifte eller nefrotisk syndrom.[1,3]",
 "Vanligvis ingen.[1] Ved den arvelige formen kan det være gule fettknuter i senene (xantomer) eller på øyelokkene (xantelasmer).[1]",
 "Total-, LDL- og HDL-kolesterol og triglyserider. Regn ut risikoen med NORRISK 2.[4,5]",
@@ -5804,7 +5804,7 @@ k:[
  "m6-xbiok-f0153d1163",
  "m6-xbiok-ceb255ccb8",
  "m6-xbiok-6b2323f26d"]},
-{n:"Reflukssykdom",b:[["bb-refluks", "Magesyre kommer opp i spiserøret"], ["bb-hiatushernie", "Mellomgulvsbrokk (hiatushernie)"]],ord:["refluks", "gastroøsofageal reflukssykdom", "gøs", "gord", "gerd", "barretts øsofagus", "barrett", "hiatushernie", "halsbrann"],l:[
+{n:"Reflukssykdom",b:[["bb-refluks", "Magesyre kommer opp i spiserøret"], "bb-refluksosofagitt", ["bb-hiatushernie", "Mellomgulvsbrokk (hiatushernie)"]],ord:["refluks", "gastroøsofageal reflukssykdom", "gøs", "gord", "gerd", "barretts øsofagus", "barrett", "hiatushernie", "halsbrann"],l:[
 "Magesyre kommer opp i spiserøret.[1] Mange har også mellomgulvsbrokk (hiatushernie), der øvre del av magesekken ligger over mellomgulvet.[2]",
 "Brystbrann og sure oppstøt, ofte etter store måltider eller i liggende stilling.[1,3]",
 "De fleste trenger ingen undersøkelse først.[4] Gastroskopi ved alarmsymptomer, over 50 år eller plager i mer enn 5 år.[4]",
@@ -5820,7 +5820,7 @@ k:[
  "m6-xfordo-74552588ba",
  ["NHI.no: Barretts øsofagus", "https://nhi.no/sykdommer/magetarm/spiseror/barretts-osofagus"],
  "m6-xfordo-2b0088be46"]},
-{n:"Cøliaki",b:[["bb-tarmtotter", "Tarmtottene, som blir borte ved cøliaki"]],ord:["cøliaki", "glutenintoleranse", "coeliaki"],l:[
+{n:"Cøliaki",b:["bb-coliaki-skopi", "bb-coliaki-histologi", ["bb-tarmtotter", "Tarmtottene, som blir borte ved cøliaki"]],ord:["cøliaki", "glutenintoleranse", "coeliaki"],l:[
 "Tynntarmen tåler ikke gluten fra hvete, rug og bygg.[1] Immunforsvaret skader tarmtottene, så næring tas dårlig opp.[2]",
 "Diaré og magesmerter er vanligst, men mange har lite plager.[3,4] Kan også vise seg som jernmangel, eller som kløende utslett.[5]",
 "Blodprøve: antistoff mot transglutaminase (anti-TG2 IgA) og total IgA.[4,6] Hos voksne trengs også vevsprøve fra tolvfingertarmen, som viser at tottene er borte (totteatrofi).[2,6]",
@@ -5836,7 +5836,7 @@ k:[
  "m6-xfordo-865bb07aa4",
  "m6-xfordo-1909339148",
  "m6-xfordo-763c7561c6"]},
-{n:"Cushings syndrom",b:[["bb-nyre-binyre", "Binyrene lager kortisol"]],ord:["cushing", "cushings syndrom", "cushings sykdom", "hyperkortisolisme"],l:[
+{n:"Cushings syndrom",b:["bb-cushing-striae", ["bb-nyre-binyre", "Binyrene lager kortisol"]],ord:["cushing", "cushings syndrom", "cushings sykdom", "hyperkortisolisme"],l:[
 "For mye kortisol over lang tid.[1] Vanligste årsak er behandling med kortison.[1] Lager kroppen for mye selv, er det oftest en svulst i hypofysen (Cushings sykdom).[2]",
 "Mest typisk: blåmerker, rødt og rundt ansikt, svake muskler i lår og overarmer, og brede lilla striper i huden (striae).[1,3] Overvekt og høyt blodtrykk er vanlig, men lite spesifikt.[3]",
 "Spyttprøve av kortisol sent på kvelden, to ganger.[4] Eller kortisol om morgenen etter en tablett deksametason (deksametasonhemningstest).[5] Når diagnosen er sikker, viser ACTH hvor feilen sitter.[4]",
@@ -5851,7 +5851,7 @@ k:[
  "m6-xendo-c531f1d77a",
  "m6-xendo-2db3b6190a",
  "m6-xfarm-9af3547dda"]},
-{n:"Lave blodplater (trombocytopeni)",b:[["bb-purpura-fot", "Småblødninger i huden (her ved IgA-vaskulitt)"]],ord:["trombocytopeni", "lave blodplater", "itp", "immunologisk trombocytopeni", "immun trombocytopeni", "ttp"],l:[
+{n:"Lave blodplater (trombocytopeni)",b:["bb-petekkier"],ord:["trombocytopeni", "lave blodplater", "itp", "immunologisk trombocytopeni", "immun trombocytopeni", "ttp"],l:[
 "For få blodplater, under 150.[1] De brytes ned for fort eller lages for sakte.[2] Vanligst når alt annet er normalt: immunologisk trombocytopeni (ITP).[3]",
 "Små røde prikker i huden (petekkier), blåmerker, neseblødning og blødning fra tannkjøttet.[1,4]",
 "Ta prøven på nytt: blodplatene kan ha klumpet seg i røret (pseudotrombocytopeni).[2,5] Se på Hb og hvite blodceller. Er de også lave, kan feilen være i beinmargen.[3]",
@@ -5867,7 +5867,7 @@ k:[
  "m6-xbiok-f610c0d9fc",
  ["NHI.no: Trombotisk trombocytopenisk purpura", "https://nhi.no/sykdommer/blod/blodningssykdommer/trombotisk-trombocytopenisk-purpura"],
  ["Monitorering av antikoagulantia, forelesning MED6 2026"]]},
-{n:"Akutt nyreskade",b:[["bb-nyre", "Nyren"]],ord:["akutt nyreskade", "akutt nyresvikt", "aki", "prerenal nyresvikt", "postrenal nyresvikt", "akutt tubulær nekrose", "atn"],l:[
+{n:"Akutt nyreskade",b:["bb-hydronefrose-ul", ["bb-nyre", "Nyren"]],ord:["akutt nyreskade", "akutt nyresvikt", "aki", "prerenal nyresvikt", "postrenal nyresvikt", "akutt tubulær nekrose", "atn"],l:[
 "Nyrene svikter i løpet av timer til dager.[1] Årsaken er før nyren (prerenal, vanligst: for lite blod), i nyren (renal) eller etter (postrenal: stopp i avløpet).[1]",
 "Lite urin, og stigende kreatinin og kalium.[1,2]",
 "Spør om væsketap og medisiner.[1] Urinstiks, kreatinin, kalium og blodgass.[1] Mål urin i blæren (blærescan), og ta ultralyd av nyrene for å se etter stopp.[1]",
@@ -5878,7 +5878,7 @@ k:[
  ["NHI.no: Diagnostikk ved akutt nyresvikt", "https://nhi.no/sykdommer/nyrerurinveier/akutt-nyresvikt/akutt-nyresvikt-diagnosen"],
  ["NHI.no: Behandling av akutt nyresvikt", "https://nhi.no/sykdommer/nyrerurinveier/akutt-nyresvikt/akutt-nyresvikt-behandling"],
  "m6-xnyur-96498fd54e"]},
-{n:"Høyt kalium (hyperkalemi)",ord:["hyperkalemi", "høyt kalium"],l:[
+{n:"Høyt kalium (hyperkalemi)",b:[["bb-gj-05", "Høyt kalium på EKG"]],ord:["hyperkalemi", "høyt kalium"],l:[
 "Kalium over 5,0 i blodet.[1] Vanligst ved nyresvikt og av medisiner som ACE-hemmer, AII-blokker og spironolakton.[1,2]",
 "Ofte ingen plager. Det farlige er at hjertet kan stanse.[2,3] EKG kan vise brede QRS-komplekser.[4]",
 "Ta EKG med en gang.[3] Ta også blodgass og kreatinin.[2] Passer ikke verdien med pasienten, kan blodcellene ha sprukket i prøven (hemolyse). Ta ny prøve.[5]",
@@ -5891,7 +5891,7 @@ k:[
  "m6-xnyur-4c3c72bd31",
  "m6-xbiok-7f99851ce5",
  "m6-xbiok-b0b281065d"]},
-{n:"Høyt stoffskifte (hypertyreose)",b:[["bb-graves-oyne", "Utstående øyne ved Graves’ sykdom"], ["bb-struma", "Forstørret skjoldbruskkjertel"]],ord:["hypertyreose", "høyt stoffskifte", "graves", "graves sykdom", "tyreotoksikose", "subakutt tyreoiditt", "endokrin oftalmopati"],l:[
+{n:"Høyt stoffskifte (hypertyreose)",b:[["bb-graves-oyne", "Utstående øyne ved Graves’ sykdom"], "bb-graves-scinti", ["bb-struma", "Forstørret skjoldbruskkjertel"]],ord:["hypertyreose", "høyt stoffskifte", "graves", "graves sykdom", "tyreotoksikose", "subakutt tyreoiditt", "endokrin oftalmopati"],l:[
 "For mye hormon fra skjoldbruskkjertelen.[1] Yngre har oftest Graves’ sykdom, der antistoffer (TRAS) driver kjertelen. Eldre har oftere knuter som lager hormon selv.[1,2]",
 "Hjertebank, vekttap tross god matlyst, svetting, skjelving og uro.[1] Utstående øyne tyder på Graves.[2]",
 "Lav TSH og høy FT4.[2] TRAS bekrefter Graves. Er TRAS negativ, tas scintigrafi.[1,3]",
@@ -5904,7 +5904,7 @@ k:[
  ["Propedeutikk: thyreoidea, forelesning MED5 2026"],
  "m6-xbiok-77d754a6e7",
  ["NHI.no: Øyeforandringer ved høyt stoffskifte", "https://nhi.no/sykdommer/oye/oyesykdom-som-komplikasjon/oyeforandringer-ved-hypertyreose"]]},
-{n:"Forstørret prostata og urinretensjon",b:["bb-urinveiene"],ord:["bph", "benign prostatahyperplasi", "forstørret prostata", "prostatahyperplasi", "urinretensjon", "luts", "nedre urinveissymptomer"],l:[
+{n:"Forstørret prostata og urinretensjon",b:["bb-urinretensjon", "bb-urinveiene"],ord:["bph", "benign prostatahyperplasi", "forstørret prostata", "prostatahyperplasi", "urinretensjon", "luts", "nedre urinveissymptomer"],l:[
 "Prostata vokser med alderen og klemmer på urinrøret (benign prostatahyperplasi, BPH).[1] Urinretensjon er at pasienten ikke får tømt blæren.[2]",
 "Svak stråle, hyppig vannlating, også om natten, og følelsen av å ikke bli tom.[3] Plagene kalles LUTS.[4]",
 "Liste over drikke og vannlating, kjenn på prostata (DRE), urinstiks og PSA.[4] Ultralyd av blæren viser urin som blir igjen (resturin).[2,3]",
@@ -5935,7 +5935,7 @@ k:[
  ["Vesterhus: Leversvikt og komplikasjoner, forelesning MED6 2026"],
  "m6-xfordo-9d52adf40e",
  "m6-xfordo-1a5d85fdc9"]},
-{n:"Lymfom og hovne lymfeknuter",b:["bb-lymfesystemet", ["bb-petct", "PET-CT (her ved lungekreft)"]],ord:["lymfom", "lymfekreft", "hodgkin", "hodgkins lymfom", "non-hodgkin", "hovne lymfeknuter", "forstørrede lymfeknuter", "lymfadenopati"],l:[
+{n:"Lymfom og hovne lymfeknuter",b:["bb-reed-sternberg", "bb-lymfesystemet"],ord:["lymfom", "lymfekreft", "hodgkin", "hodgkins lymfom", "non-hodgkin", "hovne lymfeknuter", "forstørrede lymfeknuter", "lymfadenopati"],l:[
 "Hovne lymfeknuter skyldes oftest infeksjon.[1] Lymfom er kreft i lymfesystemet, delt i Hodgkins og non-Hodgkins lymfom.[1,2]",
 ["Infeksjon: ømme, ofte røde og varme.[1]", "Lymfom: forstørret knute som ikke gjør vondt.[3,4] Feber, nattesvette og vekttap kalles B-symptomer.[4]"],
 "Hele lymfeknuten eller en vevsprøve må undersøkes for å få diagnosen.[2] CT eller PET-CT viser hvor sykdommen er.[5] Høy LD tyder på mye eller aggressiv sykdom.[6]",
@@ -6017,7 +6017,7 @@ k:[
  ["Store medisinske leksikon: nalokson", "https://sml.snl.no/nalokson"],
  "m6-xakut-ab14e37fa5",
  ["Onarheim og Guttormsen: Alvorlige brannskader, forelesning MED6"]]},
-{n:"Pleuravæske og empyem",b:[["bb-pleuravaeske", "Væske i pleura på røntgen"], ["bb-pleuravaeske-ul", "Væske i pleura på ultralyd"]],ord:["pleuravæske", "pleuraeffusjon", "empyem", "pleuraempyem", "væske i lungesekken"],l:[
+{n:"Pleuravæske og empyem",b:[["bb-pleuravaeske", "Væske i pleura på røntgen"], ["bb-pleuravaeske-ul", "Væske i pleura på ultralyd"], ["bb-empyem", "Puss i lungesekken (empyem)"]],ord:["pleuravæske", "pleuraeffusjon", "empyem", "pleuraempyem", "væske i lungesekken"],l:[
 "Væske mellom lungen og brystveggen.[1] Lite protein (transudat): hjertesvikt, levercirrhose eller nefrotisk syndrom. Mye protein (eksudat): infeksjon eller kreft.[2,3]",
 "Tung pust.[1] Dump lyd ved banking og svak pustelyd nederst på samme side.[4,5]",
 "Røntgen eller ultralyd viser væsken.[1] Tapp en prøve: protein og LD er lave ved transudat (Lights kriterier).[6,7] Mål også pH, og se etter bakterier og kreftceller.[8,9]",
@@ -6051,7 +6051,7 @@ k:[
  ["Sørlandet sykehus: Prosedyre ved KOLS-forverring", "https://kvalitet.sshf.no/docs/pub/dok43283.htm"],
  "m6-xsirk-583a4d8b16",
  ["Store medisinske leksikon: CPAP", "https://sml.snl.no/CPAP"]]},
-{n:"Hemolytisk anemi",ord:["hemolytisk anemi", "hemolyse", "autoimmun hemolytisk anemi", "aiha"],l:[
+{n:"Hemolytisk anemi",b:[["bb-sfaerocytose", "Arvelig sfærocytose"], "bb-schistocytter", "bb-sigdcelle"],ord:["hemolytisk anemi", "hemolyse", "autoimmun hemolytisk anemi", "aiha"],l:[
 "Røde blodceller ødelegges raskere enn beinmargen lager nye.[1] Årsaken kan være arvelig, antistoffer (autoimmun), medisiner eller feil blod ved transfusjon.[1,2]",
 "Slapphet, blekhet, gulsott og stor milt. Mørk urin i alvorlige tilfeller.[1]",
 "Høy LD, lav haptoglobin, høy bilirubin og høye retikulocytter.[3,4] Direkte antiglobulintest (DAT) viser om det er antistoffer.[5,6]",
@@ -6140,7 +6140,7 @@ k:[
  "m6-xsmpl-90804dce86",
  ["Bruun: Kildekontroll og infeksjoner i hud og bløtdeler, forelesning MED6 2026"],
  "m6-xbiok-facaaf0f1f"]},
-{n:"Knute i skjoldbruskkjertelen",b:[["bb-struma", "Forstørret skjoldbruskkjertel (struma)"]],ord:["knute i skjoldbruskkjertelen", "tyreoideaknute", "thyreoideaknute", "struma", "knutestruma", "skjoldbruskkjertelkreft", "tyreoideakreft", "thyreoideacancer"],l:[
+{n:"Knute i skjoldbruskkjertelen",b:[["bb-struma", "Forstørret skjoldbruskkjertel (struma)"], ["bb-papillaert-thyroidea", "Kreft i skjoldbruskkjertelen (papillært karsinom)"]],ord:["knute i skjoldbruskkjertelen", "tyreoideaknute", "thyreoideaknute", "struma", "knutestruma", "skjoldbruskkjertelkreft", "tyreoideakreft", "thyreoideacancer"],l:[
 "Kul i skjoldbruskkjertelen. Omtrent 9 av 10 er godartede.[1] Den vanligste krefttypen er papillær, og de fleste blir friske.[2]",
 "Ofte bare en kul som ikke gjør vondt.[1] Stor kjertel kan gi trykk på halsen.[3]",
 "TSH og ultralyd først. Ser knuten mistenkelig ut, tas celleprøve med tynn nål (finnålscytologi).[4,5]",
@@ -6155,7 +6155,7 @@ k:[
  ["Propedeutikk: thyreoidea, forelesning MED5 2026"],
  "m6-xbiok-30c9cf3f8c",
  ["NHI.no: Høyt stoffskifte", "https://nhi.no/sykdommer/hormoner-og-naring/skjoldkjertelsykdommer/hoyt-stoffskifte-hypertyreose"]]},
-{n:"Brannskade",b:[["bb-brannskade", "Dybden på en brannskade"]],ord:["brannskade", "forbrenning", "skålding", "brannsår"],l:[
+{n:"Brannskade",b:[["bb-brannskade", "Dybden på en brannskade"], "bb-brannskade-lar"],ord:["brannskade", "forbrenning", "skålding", "brannsår"],l:[
 "Skade på huden av varme, kjemikalier eller strøm.[1] Skålding er vanligst hos små barn.[2]",
 ["Overflatisk delhudsskade: rød, fuktig, smertefull, med blemmer. Gror på ca. to uker.[1,3]", "Fullhudsskade: tørr, læraktig og hvit, brun eller svart.[1]"],
 "Vurder dybde og hvor stor del av huden som er skadet. Håndflaten med fingre er ca. 1 %.[4,5] Regn bare med delhuds- og fullhudsskade, ikke bare rødme.[6,7]",
@@ -6174,7 +6174,7 @@ k:[
  ["NHI.no: Behandling av små brannskader", "https://nhi.no/sykdommer/kirurgi/skader/brannskade-liten-behandling"],
  ["Onarheim og Guttormsen: Alvorlige brannskader, forelesning MED6"],
  "m6-xsmpl-e792b29cc3"]},
-{n:"Binyrebarksvikt (Addisons sykdom)",b:[["bb-nyre-binyre", "Binyrene"], ["bb-binyrebark-soner", "Lagene i binyrebarken"]],ord:["binyrebarksvikt", "addison", "addisons sykdom", "addisonkrise", "binyrekrise"],l:[
+{n:"Binyrebarksvikt (Addisons sykdom)",b:["bb-addison", ["bb-nyre-binyre", "Binyrene"], ["bb-binyrebark-soner", "Lagene i binyrebarken"]],ord:["binyrebarksvikt", "addison", "addisons sykdom", "addisonkrise", "binyrekrise"],l:[
 "Binyrene lager for lite kortisol, og ofte også for lite aldosteron.[1] Primær svikt skyldes oftest at immunforsvaret angriper binyrene (Addisons sykdom).[2] Vanlig årsak er også at pasienten har brukt kortison lenge og stopper brått.[3]",
 "Slapphet, vekttap, kvalme, magesmerter og lavt blodtrykk.[4] Ved Addison: mørkere hud og lyst på salt.[5,6,7]",
 "Lavt natrium og ofte høyt kalium.[3,4] Kortisol og ACTH om morgenen, og Synacthen-test.[5,8] Antistoff mot 21-hydroksylase viser autoimmun årsak.[2,7]",
@@ -6194,7 +6194,7 @@ k:[
  ["NHI.no: Addisonkrise", "https://nhi.no/sykdommer/hormoner-og-naring/binyresykdommer/addison-krise"],
  "m6-xendo-e264f3caf6",
  "m6-xfarm-9af3547dda"]},
-{n:"Brystkreft",b:[["bb-mikroforkalkninger", "Mikroforkalkninger på mammografi"], "bb-brystkreft-tegning"],ord:["brystkreft", "cancer mammae", "kul i brystet", "brca"],l:[
+{n:"Brystkreft",b:["bb-brystkreft-mammografi", ["bb-mikroforkalkninger", "Mikroforkalkninger på mammografi"], "bb-brystkreft-tegning"],ord:["brystkreft", "cancer mammae", "kul i brystet", "brca"],l:[
 "Den vanligste kreften hos kvinner.[1] Faren øker med alderen og ved arvelig feil i BRCA1 eller BRCA2, som også gir eggstokkreft.[1,2]",
 "Hard kul som ikke gjør vondt.[1] Også kul i armhulen, inntrukket brystvorte eller endret hud.[3]",
 "Trippeldiagnostikk: undersøk brystet, ta mammografi eller ultralyd, og ta vevsprøve.[4,5]",
@@ -6209,7 +6209,7 @@ k:[
  ["NHI.no: Behandling av brystkreft", "https://nhi.no/sykdommer/kreft/brystkreft/brystkreft-behandling"],
  "m6-xendo-02bae5822b",
  "m6-xendo-d169162dee"]},
-{n:"Skuldersmerter",ord:["skuldersmerter", "vond skulder", "subakromialt smertesyndrom", "impingement", "frozen shoulder", "frossen skulder", "kapsulitt", "rotatorcuffruptur", "cuffruptur", "skulderluksasjon"],l:[
+{n:"Skuldersmerter",b:[["bb-supraspinatusruptur", "Røket sene i skulderen"], ["bb-skulderluks", "Skulder ute av ledd"]],ord:["skuldersmerter", "vond skulder", "subakromialt smertesyndrom", "impingement", "frozen shoulder", "frossen skulder", "kapsulitt", "rotatorcuffruptur", "cuffruptur", "skulderluksasjon"],l:[
 "Skulderen kan gjøre vondt av sener (vanligst), stiv leddkapsel eller skade.[1,2]",
 ["Subakromiale smerter: vondt med armen over skulderhøyde og i en smertebue ut til siden. Andre kan bevege armen fritt.[1,3]", "Frossen skulder (kapsulitt): stiv også når andre beveger den, mest i utadrotasjon.[2]", "Røket sene (rotatorcuffruptur): pasienten klarer ikke løfte armen selv, men andre kan.[4]"],
 "Se, kjenn og test bevegelse, både aktivt og passivt.[1] Røntgen etter skade. Ultralyd eller MR ved mistanke om røket sene.[5,6]",
@@ -6227,7 +6227,7 @@ k:[
  ["NHI.no: Frossen skulder", "https://nhi.no/sykdommer/muskelskjelett/skulder-og-overarm/kapsulitt-frossen-skulder"],
  "m6-xorto-3bf2e51e85",
  ["Juel: Nakkelidelser, forelesning MED6"]]},
-{n:"Diaré og Clostridioides difficile",ord:["gastroenteritt", "omgangssyke", "diaré", "norovirus", "clostridioides difficile", "clostridium difficile", "c. difficile", "pseudomembranøs kolitt"],l:[
+{n:"Diaré og Clostridioides difficile",b:[["bb-pseudomembranos", "Belegg i tarmen (pseudomembranøs kolitt)"]],ord:["gastroenteritt", "omgangssyke", "diaré", "norovirus", "clostridioides difficile", "clostridium difficile", "c. difficile", "pseudomembranøs kolitt"],l:[
 "Infeksjon i tarmen, oftest med virus som norovirus. Bakterier og parasitter er vanlig etter reise.[1,2] C. difficile blomstrer opp når antibiotika har drept normale tarmbakterier.[3]",
 "Oppkast, løs avføring, feber og magesmerter.[1] Se etter uttørking.[1]",
 "Prøver trengs ikke når pasienten er i god form.[4] Ta avføringsprøve etter reise, ved langvarig diaré eller når pasienten er innlagt.[2] C. difficile påvises med toksin i avføringen.[3]",
@@ -6274,7 +6274,7 @@ k:[
  "m6-xbiok-61c1df6b10",
  "m6-xbiok-bc63559cca",
  "m6-xbiok-cc48c35b95"]},
-{n:"Anafylaksi",ord:["anafylaksi", "anafylaktisk sjokk", "allergisk sjokk", "allergisk reaksjon"],l:[
+{n:"Anafylaksi",b:[["bb-elveblest", "Elveblest (urtikaria)"]],ord:["anafylaksi", "anafylaktisk sjokk", "allergisk sjokk", "allergisk reaksjon"],l:[
 "Alvorlig allergisk reaksjon som rammer flere organer samtidig.[1] Vanlige årsaker er mat, medisiner og insektstikk.[2]",
 "Kommer i løpet av minutter: elveblest og kløe, heshet, tung pust, kvalme og blodtrykksfall.[2,3]",
 "Diagnosen stilles på det du ser. Ikke vent på prøver.[1,2] Tryptase tas 1–4 timer etter start, og en ny prøve etter minst 12 timer.[4]",
@@ -6287,7 +6287,7 @@ k:[
  "m6-xakut-617f0c365e",
  "m6-xakut-22accc2829",
  ["Helse Bergen: Håndtering av anafylaksi", "https://kvalitet.helse-bergen.no/docs/pub/dok62710.htm"]]},
-{n:"Hemoroider, analfissur og abscess",b:[["bb-hemoroider", "Indre og ytre hemoroider"]],ord:["hemoroider", "hemorroider", "analfissur", "perianal abscess", "analabscess", "analfistel", "perianal fistel"],l:[
+{n:"Hemoroider, analfissur og abscess",b:[["bb-hemoroider", "Indre og ytre hemoroider"], "bb-analfissur"],ord:["hemoroider", "hemorroider", "analfissur", "perianal abscess", "analabscess", "analfistel", "perianal fistel"],l:[
 "Plager rundt endetarmsåpningen. Hemoroider er forstørrede puter av blodårer, og fissur er en sprekk i slimhinnen.[1,2]",
 ["Hemoroider: friskt blod, kløe og noe som kommer ut.[1,3]", "Fissur: rivende smerte når pasienten er på do, og litt blod på papiret.[2]", "Abscess: økende smerter og feber.[4]"],
 "Se, kjenn med finger og se inn med anoskop.[3] Ved blødning må kreft i tarmen utelukkes, særlig hos eldre.[3]",
@@ -6329,7 +6329,7 @@ k:[
  "m6-xsirk-704056953d",
  "m6-xsirk-885738b659",
  "m6-ax-h23-89"]},
-{n:"Dårlig sirkulasjon i beina (claudicatio og iskemi)",b:[["bb-beinarterier", "Trange pulsårer i beina"], ["bb-aterosklerose", "Åreforkalkning"]],ord:["perifer arteriell sykdom", "perifer karsykdom", "claudicatio", "claudicatio intermittens", "røykebein", "kritisk iskemi", "akutt iskemi", "akutt ekstremitetsiskemi", "ankel-arm-indeks"],l:[
+{n:"Dårlig sirkulasjon i beina (claudicatio og iskemi)",b:[["bb-beinarterier", "Trange pulsårer i beina"], "bb-gangren-taa", ["bb-aterosklerose", "Åreforkalkning"]],ord:["perifer arteriell sykdom", "perifer karsykdom", "claudicatio", "claudicatio intermittens", "røykebein", "kritisk iskemi", "akutt iskemi", "akutt ekstremitetsiskemi", "ankel-arm-indeks"],l:[
 "Trange pulsårer til beina, oftest av åreforkalkning. Røyking og diabetes øker faren mest.[1]",
 ["Claudicatio: vondt i leggen når pasienten går, og borte i ro.[1]", "Kritisk: vondt også i ro og om natten, eller sår som ikke gror.[1,2]", "Akutt: seks P-er: smerte, blek, uten puls, kald, prikking og lammelse.[3]"],
 "Kjenn etter puls. Mål ankel-arm-indeks: høyeste trykk ved ankelen delt på høyeste trykk i armen. Under 0,9 er unormalt.[4,5]",
@@ -6344,7 +6344,7 @@ k:[
  ["NHI.no: Akutt tett pulsåre i beinet", "https://nhi.no/sykdommer/hjertekar/blodaresykdom/sirkulasjonsstans-i-beinarm-akutt"],
  "m6-xsirk-2836acfc7a",
  "m6-xorto-69e565c83d"]},
-{n:"Testikkelkreft",b:[["bb-testikkel", "Testikkelen"]],ord:["testikkelkreft", "testiskreft", "testikkelcancer", "kreft i testikkelen", "seminom"],l:[
+{n:"Testikkelkreft",b:[["bb-testikkelkreft-ul", "Svulst i testikkelen på ultralyd"], ["bb-seminom", "Seminom i mikroskop"], ["bb-testikkel", "Testikkelen"]],ord:["testikkelkreft", "testiskreft", "testikkelcancer", "kreft i testikkelen", "seminom"],l:[
 "Den vanligste kreftformen hos menn på 20–40 år. Over 95 % blir friske.[1] Faren er større hvis testikkelen ikke kom ned i pungen (testisretensjon).[2]",
 ["Kul i testikkelen, som oftest ikke gjør vondt. Noen kjenner tyngde eller stikk.[2]", "Vondt i ryggen kan være spredning til lymfeknuter langs aorta.[2]", "Noen får ømme, hovne bryster av hormonet hCG.[2]"],
 "Ultralyd av testiklene, og blodprøvene AFP og hCG.[2]",
@@ -6401,7 +6401,7 @@ k:[
  ["NHI.no: Urinlekkasje hos eldre", "https://nhi.no/sykdommer/eldre/ulike-sykdommer/urinlekkasje-hos-eldre"],
  "m6-xgeri-7363644aa3",
  "m6-xorto-b6919fc80c"]},
-{n:"Feokromocytom",b:[["bb-nyre-binyre", "Binyrene sitter på toppen av nyrene"], ["bb-binyrebark-soner", "Margen ligger innerst"]],ord:["feokromocytom", "phaeochromocytom", "katekolaminproduserende svulst"],l:[
+{n:"Feokromocytom",b:["bb-feokromocytom", ["bb-nyre-binyre", "Binyrene sitter på toppen av nyrene"], ["bb-binyrebark-soner", "Margen ligger innerst"]],ord:["feokromocytom", "phaeochromocytom", "katekolaminproduserende svulst"],l:[
 "Svulst i binyremargen som lager for mye adrenalin og noradrenalin (katekolaminer).[1,2] Sjelden, men farlig å overse.[2,3]",
 ["Anfall med hodepine, svette og hjertebank.[4]", "Høyt blodtrykk, enten i anfall eller hele tiden. Omtrent 20 % har normalt blodtrykk.[3]"],
 "Metanefriner i blodet først.[5] Er de høye, tas CT eller MR for å finne svulsten.[3]",
@@ -6439,7 +6439,7 @@ k:[
  ["Hatlebakk: Sykdomsrelatert underernæring, forelesning MED6 2025"],
  ["Hatlebakk: Ernæringsbehandling, forelesning MED6 2026"],
  "m6-xnyur-33da1672e7"]},
-{n:"Kreft i magesekk og spiserør",b:[["bb-magesekken", "Magesekken"]],ord:["magekreft", "ventrikkelkreft", "ventrikkelcancer", "magesekkreft", "kreft i magesekken", "spiserørskreft", "øsofaguskreft", "øsofaguscancer", "kreft i spiserøret", "dysfagi", "svelgvansker"],l:[
+{n:"Kreft i magesekk og spiserør",b:["bb-magekreft", "bb-osofaguskreft", ["bb-magesekken", "Magesekken"]],ord:["magekreft", "ventrikkelkreft", "ventrikkelcancer", "magesekkreft", "kreft i magesekken", "spiserørskreft", "øsofaguskreft", "øsofaguscancer", "kreft i spiserøret", "dysfagi", "svelgvansker"],l:[
 "Magesekk: Helicobacter pylori, røyking og alkohol øker faren.[1] Spiserør: røyking, alkohol og langvarig refluks med Barretts øsofagus.[2]",
 ["Magesekk: fort mett, vondt øverst i magen, vekttap og lav blodprosent.[3,4]", "Spiserør: stadig vanskeligere å svelge mat (dysfagi).[2]"],
 "Gastroskopi med vevsprøve (biopsi).[3] CT for å se etter spredning.[2]",
@@ -6455,7 +6455,7 @@ k:[
  "m6-xfordo-e5b9dde7f1",
  ["Hatlebakk: Sykdommer i spiserøret, forelesning MED6 2025"],
  "m6-xfordo-1d1aba8439"]},
-{n:"Perikarditt og hjertetamponade",b:[["bb-perikarditt-tegning", "Betennelse i hjerteposen"], ["bb-perikard", "EKG ved perikarditt"]],ord:["perikarditt", "hjerteposebetennelse", "betennelse i hjerteposen", "perikardvæske", "hjertetamponade", "tamponade"],l:[
+{n:"Perikarditt og hjertetamponade",b:[["bb-perikard", "EKG ved perikarditt"], ["bb-ekko", "Hjertetamponade på ultralyd"], ["bb-perikarditt-tegning", "Betennelse i hjerteposen"]],ord:["perikarditt", "hjerteposebetennelse", "betennelse i hjerteposen", "perikardvæske", "hjertetamponade", "tamponade"],l:[
 "Betennelse i hjerteposen (perikard), oftest av virus.[1] Hjertetamponade er væske eller blod som klemmer hjertet, så det ikke fylles.[2,3]",
 ["Perikarditt: skarp brystsmerte, verre når pasienten puster dypt eller ligger, bedre når hen sitter framoverbøyd.[1] Stetoskopet kan gi en gnidningslyd.[1]", "Tamponade: lavt blodtrykk, fulle halsvener og svake hjertelyder (Becks triade).[3]"],
 "EKG, og ultralyd av hjertet (ekko) for å se etter væske.[1,4]",
@@ -6478,7 +6478,7 @@ k:[
  "m6-xsirk-8049fd8c7d",
  ["NHI.no: Lungefibrose", "https://nhi.no/sykdommer/lunger/diverse/lungefibrose"],
  ["Skaar og Aanerud: Tungpust hos eldre, forelesning MED6 2026"]]},
-{n:"Endokarditt",b:[["bb-endokarditt", "Bakterier på en hjerteklaff"]],ord:["endokarditt", "infeksiøs endokarditt", "bakteriell endokarditt", "klaffeinfeksjon"],l:[
+{n:"Endokarditt",b:["bb-endokarditt-ekko", "bb-endokarditt-fingre", ["bb-endokarditt", "Bakterier på en hjerteklaff"]],ord:["endokarditt", "infeksiøs endokarditt", "bakteriell endokarditt", "klaffeinfeksjon"],l:[
 "Infeksjon på innsiden av hjertet, oftest på klaffene.[1] Vanligst ved skadet eller kunstig klaff og ved sprøytebruk.[1]",
 ["Feber som ikke går over, nattesvette, sliten og vekttap.[1]", "Ny eller endret bilyd.[1,2]", "Små blødninger under neglene (splintblødninger).[3]"],
 "Flere blodkulturer, og ultralyd av hjertet (ekko).[2,3]",
@@ -6506,7 +6506,7 @@ k:[
  "m6-xgeri-5ccbbe8c67",
  ["Bystad mfl.: Depresjon eller demens? Tidsskriftet 2014", "https://tidsskriftet.no/2014/03/oversiktsartikkel/depresjon-eller-demens-av-alzheimers-type"],
  ["Delirium, forelesning MED6 2024"]]},
-{n:"Fettlever (MASLD)",b:[["bb-lever-galle", "Leveren og galleveiene"]],ord:["fettlever", "fettleversykdom", "masld", "nafld", "nash", "mash", "leversteatose", "steatose"],l:[
+{n:"Fettlever (MASLD)",b:["bb-fettlever", ["bb-lever-galle", "Leveren og galleveiene"]],ord:["fettlever", "fettleversykdom", "masld", "nafld", "nash", "mash", "leversteatose", "steatose"],l:[
 "Over 5 % fett i leveren, sammen med minst én risiko som overvekt, diabetes type 2 eller høyt blodtrykk.[1] Mye alkohol gir også fettlever, men heter noe annet.[1]",
 "Oftest ingen plager.[2] Lett forhøyet ALAT og ASAT, oftest mest ALAT.[3]",
 ["Spør om alkohol, og ta PEth.[1,4]", "Utelukk virushepatitt og autoimmun sykdom med blodprøver.[5]", "FIB-4 og elastografi viser om leveren har fått arrvev.[1,4]"],
@@ -6531,7 +6531,7 @@ k:[
  "m6-xorto-66db7ca225",
  ["NHI.no: Ankelbrudd", "https://nhi.no/sykdommer/muskelskjelett/beinbrudd/ankelbrudd"],
  ["Matre: Brudd i beina, klinikk MED6"]]},
-{n:"Ribbeinsbrudd",b:[["bb-brystkassen", "Brystkassen"]],ord:["ribbeinsbrudd", "ribbensbrudd", "costafraktur", "brukket ribbein", "thoraxskade"],l:[
+{n:"Ribbeinsbrudd",b:["bb-ribbeinsbrudd", ["bb-brystkassen", "Brystkassen"]],ord:["ribbeinsbrudd", "ribbensbrudd", "costafraktur", "brukket ribbein", "thoraxskade"],l:[
 "Brudd etter slag eller fall. Hos eldre kan et lite fall være nok, ofte på grunn av beinskjørhet.[1]",
 ["Vondt å puste dypt og hoste. Ofte verst den første uken.[1]", "Vondt når du trykker på ribbeinet eller klemmer på brystkassen.[1]"],
 "Lytt på lungene. Tenk alltid på luft eller blod i lungesekken (pneumothorax, hemothorax).[1] Stor skade: CT.[2]",
@@ -6540,7 +6540,7 @@ k:[
 k:[
  ["NHI.no: Ribbeinsbrudd", "https://nhi.no/sykdommer/muskelskjelett/beinbrudd/ribbeinsbrudd"],
  "m6-xakut-bf0708c58a"]},
-{n:"Halsbetennelse og kyssesyke",b:[["bb-svelget", "Svelget"]],ord:["tonsillitt", "halsbetennelse", "akutt tonsillitt", "streptokokkhals", "mandelbetennelse", "mononukleose", "kyssesyke", "halsbyll", "peritonsillær abscess", "ebv"],l:[
+{n:"Halsbetennelse og kyssesyke",b:["bb-tonsillitt", "bb-kyssesyke", "bb-peritonsillaer"],ord:["tonsillitt", "halsbetennelse", "akutt tonsillitt", "streptokokkhals", "mandelbetennelse", "mononukleose", "kyssesyke", "halsbyll", "peritonsillær abscess", "ebv"],l:[
 "Betennelse i mandlene. Omtrent 70 % skyldes virus, resten oftest streptokokker (gruppe A).[1] Kyssesyke (mononukleose) skyldes Epstein-Barr-virus.[1]",
 ["Sår hals, feber, hovne mandler og ømme lymfeknuter på halsen.[1]", "Kyssesyke: varer lenge, lymfeknuter flere steder og ofte stor milt.[2,3]"],
 "Centor-kriteriene: feber over 38,5, belegg på mandlene, hovne lymfeknuter og ingen hoste. Ved to eller tre av dem tas hurtigtest for streptokokker.[4] Kyssesyke: hurtigtest og leverprøver.[2,3]",
@@ -6553,7 +6553,7 @@ k:[
  ["NHI.no: Streptokokkhalsinfeksjon", "https://nhi.no/sykdommer/infeksjoner/bakteriesykdommer/streptokokkhalsinfeksjon"],
  ["Helsedirektoratet: Streptokokkhalsinfeksjon (2026)", "https://www.helsedirektoratet.no/retningslinjer/antibiotika-i-primaerhelsetjenesten/infeksjoner-i-ovre-luftveier/streptokokkhalsinfeksjon-og-skarlagensfeber"],
  ["NHI.no: Halsbyll", "https://nhi.no/sykdommer/orenesehals/svelget-midtre-del/halsbyll-peritonsillar-abscess"]]},
-{n:"Akutt leddbetennelse",b:[["bb-podagra", "Urinsyregikt i stortåa"], ["bb-urinsyregikt-hand", "Urinsyregikt i hånden"], ["bb-pyrofosfat", "Pyrofosfat i hånden"]],ord:["septisk artritt", "bakteriell leddbetennelse", "leddinfeksjon", "artritt", "akutt artritt", "monoartritt", "urinsyregikt", "podagra", "pyrofosfatartritt", "pseudogikt", "krystallartritt"],l:[
+{n:"Akutt leddbetennelse",b:["bb-podagra-fot", "bb-krystaller", ["bb-pyrofosfat", "Pyrofosfat i hånden"]],ord:["septisk artritt", "bakteriell leddbetennelse", "leddinfeksjon", "artritt", "akutt artritt", "monoartritt", "urinsyregikt", "podagra", "pyrofosfatartritt", "pseudogikt", "krystallartritt"],l:[
 "Ett ledd blir brått varmt, hovent og vondt. Bakterier i leddet (septisk artritt) er farligst.[1]",
 ["Bakterier: feber, frostanfall og høy CRP. Ofte kne eller hofte.[1,2]", "Urinsyregikt: rødt og veldig vondt, ofte stortåa. Noen får feber.[3]", "Pyrofosfat: oftest kneet hos eldre.[4]"],
 "Stikk i leddet og undersøk væsken for bakterier og krystaller.[3,5] Ta også blodkultur.[5]",
@@ -6567,7 +6567,7 @@ k:[
  ["Introduksjon til infeksjonsuken, forelesning MED6 2026"],
  ["Sørlandet sykehus: Septisk artritt (2023)", "https://kvalitet.sshf.no/docs/pub/dok19208.htm"],
  ["Sundhed.dk: Kortisonsprøyte i ledd (2024)", "https://www.sundhed.dk/sundhedsfaglig/laegehaandbogen/reumatologi/tilstande-og-sygdomme/oevrige-tilstande/glukokortikoid-injektioner-slimsaekke-seneskeder-muskler-led/"]]},
-{n:"Leddgikt (revmatoid artritt)",b:[["bb-hand-artrose-ra", "Hånd med artrose og hånd med leddgikt"]],ord:["leddgikt", "revmatoid artritt", "reumatoid artritt", "rheumatoid artritt", "anti-ccp", "metotreksat"],l:[
+{n:"Leddgikt (revmatoid artritt)",b:["bb-ra-hand-tidlig", "bb-ra-hand", ["bb-hand-artrose-ra", "Hånd med artrose og hånd med leddgikt"]],ord:["leddgikt", "revmatoid artritt", "reumatoid artritt", "rheumatoid artritt", "anti-ccp", "metotreksat"],l:[
 "Immunforsvaret angriper leddene, så de blir betente.[1] Røyking øker faren.[1]",
 ["Vonde, hovne små ledd i hender og føtter, likt på begge sider.[1]", "Stiv om morgenen i mer enn en time.[1]"],
 "CRP og anti-CCP i blodet, og røntgen av hender og føtter.[1] Røntgen kan være normalt i starten.[1]",
@@ -6615,7 +6615,7 @@ k:[
  "m6-xsirk-e8d162cca8",
  ["NHI.no: Aortadisseksjon", "https://nhi.no/sykdommer/hjertekar/blodaresykdom/hovedpulsaren-sprekkdannelse"],
  ["Store medisinske leksikon: aortadisseksjon", "https://sml.snl.no/aortadisseksjon"]]},
-{n:"Aortaaneurisme",b:[["bb-aortaaneurisme-tegning", "Utposning på hovedpulsåren"]],ord:["aortaaneurisme", "abdominalt aortaaneurisme", "aaa", "utposning på hovedpulsåren", "rumpert aortaaneurisme", "ruptur av aorta"],l:[
+{n:"Aortaaneurisme",b:[["bb-aorta", "Utposning (aneurisme) på CT"], ["bb-aortaaneurisme-tegning", "Utposning på hovedpulsåren"]],ord:["aortaaneurisme", "abdominalt aortaaneurisme", "aaa", "utposning på hovedpulsåren", "rumpert aortaaneurisme", "ruptur av aorta"],l:[
 "Utposning på hovedpulsåren. I magen er den over 3 cm vid.[1,2] Vanligst hos menn over 65 år som røyker eller har røykt.[1,2]",
 ["Oftest ingen plager. Noen ganger kjennes en kul som banker i magen.[1]", "Sprekker den: brå smerter i mage eller rygg, og lavt blodtrykk.[3,4]"],
 "Ultralyd til å finne og følge med.[1,2] CT før operasjon og når den kan ha sprukket.[2]",
@@ -6628,7 +6628,7 @@ k:[
  ["Innføring i intervensjonsradiologi, forelesning MED5"],
  "m6-xsirk-1534631595",
  "m6-xsirk-2836acfc7a"]},
-{n:"Nekrotiserende bløtdelsinfeksjon",ord:["nekrotiserende fasciitt", "nekrotiserende bløtdelsinfeksjon", "nekrotiserende bløtvevsinfeksjon", "kjøttetende bakterier"],l:[
+{n:"Nekrotiserende bløtdelsinfeksjon",b:["bb-nekrotiserende-tidlig", "bb-nekrotiserende"],ord:["nekrotiserende fasciitt", "nekrotiserende bløtdelsinfeksjon", "nekrotiserende bløtvevsinfeksjon", "kjøttetende bakterier"],l:[
 "Bakterier ødelegger vevet dypt under huden. Det kan bli livsfarlig på timer.[1,2] Ofte streptokokker gruppe A.[3,4]",
 ["Smerter som er mye verre enn huden ser ut til. Huden kan være nesten normal i starten.[1,2]", "Høy feber og tydelig syk, og det sprer seg fort.[3]"],
 "Ring kirurg med en gang. Operasjonen er også den beste måten å få diagnosen på.[1,2] Ta blodkultur og vevsprøve.[3]",
@@ -6649,7 +6649,7 @@ k:[
 k:[
  "m6-xorto-dd11ccff79",
  ["NHI.no: Akutt muskellosjesyndrom", "https://nhi.no/sykdommer/muskelskjelett/ulike-muskelsykdommer/muskellosjesyndrom-akutt"]]},
-{n:"Meningitt",b:[["bb-meningitt-tegning", "Betente hjernehinner"]],ord:["meningitt", "hjernehinnebetennelse", "meningokokksykdom", "meningokokker", "smittsom hjernehinnebetennelse"],l:[
+{n:"Meningitt",b:[["bb-meningokokk", "Blødninger i huden ved meningokokksykdom"], ["bb-meningitt-tegning", "Betente hjernehinner"]],ord:["meningitt", "hjernehinnebetennelse", "meningokokksykdom", "meningokokker", "smittsom hjernehinnebetennelse"],l:[
 "Betennelse i hinnene rundt hjernen og ryggmargen.[1] Pneumokokker, meningokokker og Listeria er vanligst blant bakteriene hos voksne.[2,3]",
 ["Feber, hodepine, stiv nakke og lyset plager.[3,4]", "Mindre våken.[3]", "Små blødninger i huden som ikke forsvinner når du trykker et glass mot dem (petekkier).[1,4]"],
 "Blodkultur og spinalpunksjon.[3] CT av hodet først bare ved mistanke om høyt trykk.[3]",
@@ -6661,7 +6661,7 @@ k:[
  ["Introduksjon til infeksjonsuken, forelesning MED6 2026"],
  "m6-xinfe-ecb07aed70",
  "m6-xinfe-c52440bda7"]},
-{n:"Nyrekreft",b:[["bb-nyren", "Nyren"]],ord:["nyrekreft", "nyrecellekarsinom", "nyrecancer", "nyresvulst", "nyrebekkenkreft", "grawitz"],l:[
+{n:"Nyrekreft",b:["bb-nyrekreft", ["bb-nyren", "Nyren"]],ord:["nyrekreft", "nyrecellekarsinom", "nyrecancer", "nyresvulst", "nyrebekkenkreft", "grawitz"],l:[
 "Kreft i selve nyrevevet. Klarcellet type er vanligst.[1] Rammer menn omtrent dobbelt så ofte. Røyking, overvekt og høyt blodtrykk øker faren.[1,2]",
 ["De fleste har ingen plager, og svulsten oppdages tilfeldig.[2]", "Senere: blod i urinen, vondt i siden, lav blodprosent og vekttap.[2]"],
 "CT. En vevsprøve kan bekrefte diagnosen.[3]",
