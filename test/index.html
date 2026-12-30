@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
-(function(){var V='358631660928',rort=false;function B(){return window.BANKV||''}
+(function(){var V='068371429157',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -7291,7 +7291,7 @@ function intro(mal){const sett=v=>{store.set("bibLukket",v);mal();const f=kropp.
   const p=(navn,t)=>el("div",{},el("dt",{text:navn}),el("dd",{text:t}));
   return el("section",{class:"op-intro","aria-labelledby":"opih"},el("div",{class:"op-ih"},el("h2",{id:"opih",tabindex:"-1",text:"Laget for MED6 og OSKE"}),el("button",{class:"ghost op-ix","aria-label":"Lukk introduksjonen",title:"Lukk. Du kan åpne den igjen med «Om "+TITTEL()+"».",onclick:()=>sett(1),text:"✕"})),
     el("dl",{},p("Hva du kan søke i","Fagord, forelesninger, bilder, oppgaver med fasit, flashkort og dine egne notater."),
-      p("Hva det bygger på","Timeplanen og tidligere eksamener i MED6. Ordboka og bildene dekker også temaer til OSKE."),
+      p("Hva det bygger på","Forelesninger i MED5 og MED6 (de fleste fra 2026), eksamener fra MED5 til MED8, oppslagsverk som NHI og Store medisinske leksikon, og retningslinjer. Timeplanen og eksamenene avgjør hvilke temaer som er med. Ordboka og bildene dekker også temaer til OSKE."),
       p("Slik er det sortert","De vanligste eksamenstemaene har en kort oversikt øverst. Så kommer ord, forelesninger, bilder og oppgaver, med det som passer best først."),
       p("Bilder og forklaringer","Bildene har åpen lisens, og kilden står ved hvert bilde. Mange forklaringer er laget med KI og kan inneholde feil.")),
     el("div",{class:"op-prov"},el("span",{class:"hint",text:"Prøv et søk:"}),["hjertesvikt","behandling av sepsis","vondt i brystet"].map(q=>el("button",{onclick:()=>{iFeltet(q)},text:q}))))}
