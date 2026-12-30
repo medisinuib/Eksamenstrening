@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
-(function(){var V='d900ee863946',rort=false;function B(){return window.BANKV||''}
+(function(){var V='167092600f5d',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -4163,7 +4163,8 @@ const GEAR='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="
 function gear(){const row=app.querySelector(".toprow");if(!row||row.querySelector(".tv-gear"))return;
   const b=mk("button",{class:"tv-gear","aria-label":"Innstillinger",title:"Innstillinger: emne, pausetimer, farge og dyr",onclick:settings});b.innerHTML=GEAR;
   row.insertBefore(b,row.querySelector(".logg"))}
-new MutationObserver(()=>{gear();later()}).observe(app,{childList:true,subtree:true,attributes:true,attributeFilter:["open","hidden"]});
+/* Ny side uten faner (oppgaver, flashkort): fjern dyret med en gang, før siden tegnes. Ellers glimter det et annet sted. */
+new MutationObserver(()=>{if(pet&&(inExam()||!app.querySelector(".navtabs")))hidePet();gear();later()}).observe(app,{childList:true,subtree:true,attributes:true,attributeFilter:["open","hidden"]});
 new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1&&n.classList.contains("fbbg")){const d=n.querySelector('.fbdlg[aria-label="Konto"]');if(d)d.querySelector(".fbh").after(mk("button",{class:"link",text:"Innstillinger: emne, pausetimer, farge og dyr",onclick:()=>{d.querySelector(".fbh button").click();settings()}}))}}).observe(document.body,{childList:true});
 new MutationObserver(()=>{tick();later()}).observe(document.body,{attributes:true,attributeFilter:["class"]});
 addEventListener("resize",later);addEventListener("load",later);
