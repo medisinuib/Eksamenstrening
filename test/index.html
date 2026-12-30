@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
-(function(){var V='0b4fcc107524',rort=false;function B(){return window.BANKV||''}
+(function(){var V='d4a4c016ec9a',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -3361,7 +3361,7 @@ function fullRow(box,it){
 /* Esc går ut av fullskjerm, men lukker først menyer, fargevalg og pausetimerens vinduer. */
 document.addEventListener("keydown",e=>{
   if(e.key!=="Escape"||!LK.full)return;
-  if(slash||tblMenu||palPopCtls.some(c=>c.pop.isConnected&&c.pop.style.display!=="none")||document.querySelector(".tv-break,.tv-bg"))return;
+  if(slash||tblMenu||palPopCtls.some(c=>c.pop.isConnected&&c.pop.style.display!=="none")||document.querySelector(".tv-break,.tv-bg,.op-bak"))return;
   const box=document.querySelector(".lk-note.lk-full");
   if(box&&box._full){e.preventDefault();box._full(false)}
 },true);
@@ -7315,7 +7315,7 @@ function forelesn(){const n=nr,antall=el("p",{class:"hint",role:"status"}),ut=el
 /* ---------- «Slå opp» over siden man er på ---------- */
 /* Et vindu med ett søk i ord, egne notater, egne flashkort og oppgaver. Midt i et sett eller en eksamen er oppgavene ikke med, for der kan svaret stå. Siden under blir stående, så et oppgavesett eller et notat man skriver på, forsvinner ikke. */
 let lukkPanel=null;
-function panel(q0,y0,a0){if(lukkPanel)return;const igjen=typeof q0==="string";ANT=igjen&&a0||{};const fra=document.activeElement,sel=getSelection(),plass=fra&&fra.isContentEditable&&sel.rangeCount?sel.getRangeAt(0).cloneRange():null,fri=!!app.querySelector(".navtabs"),oppg=!document.querySelector(".hud,.exbar,.extop,.fk-top"),les=NOTAT()&&!oppg&&!fri&&!!app.querySelector(".fasit")&&!document.querySelector(".exbar,.extop"); /* les = oppgaven er besvart, så forelesninger og bilder kan ikke røpe noe */
+function panel(q0,y0,a0){if(lukkPanel)return;const igjen=typeof q0==="string";ANT=igjen&&a0||{};const fra=document.activeElement,sel=getSelection(),plass=fra&&fra.isContentEditable&&sel.rangeCount?sel.getRangeAt(0).cloneRange():null,fri=!!app.querySelector(".navtabs"),oppg=!document.querySelector(".hud,.exbar,.extop,.fk-top")&&(fri||!app.querySelector(".fk-form,textarea")),les=NOTAT()&&!oppg&&!fri&&!!app.querySelector(".fasit")&&!document.querySelector(".exbar,.extop"); /* les = oppgaven er besvart, så forelesninger og bilder kan ikke røpe noe */
   const ut=el("div",{class:"op-treff"}),inn=el("input",{type:"search",class:"op-sok","aria-label":"Slå opp",placeholder:oppg?(NOTAT()?"Søk i ord, notater og oppgaver":"Søk i ord og oppgaver"):NOTAT()?"Søk i ord og notater":"Søk etter et ord",autocomplete:"off",enterkeyhint:"search",oninput:()=>{clearTimeout(t);t=setTimeout(mal,100)}});
   if(igjen)inn.value=q0;let t=0,klar=!NOTAT(),A=[],F=[],BB=null,y1=igjen?y0:0;
   const hit=()=>{const q=inn.value,y=boks.scrollTop,a={...ANT};return ()=>panel(q,y,a)},kortUt=()=>{const p=hit();lukk(true);if(NOTAT())LEKW.lagre();return ()=>{goHome();p()}},aapne=(it,alle)=>()=>{const p=hit();lukk(true);LEKW.open(it,p,alle)};
@@ -7335,13 +7335,17 @@ function panel(q0,y0,a0){if(lukkPanel)return;const igjen=typeof q0==="string";AN
   if(window.FLASH)FLASH.load().then(()=>{if(lukkPanel===lukk&&inn.value.trim())mal()}).catch(()=>{});
   if(NOTAT())LEKW.alleNotater().then(async L=>{const f=JSON.stringify(EGNE);A=L;harEgne(L);if(fri||les)F=forelesninger(await LEKW.items()||[],L);klar=true;if(lukkPanel===lukk&&(inn.value.trim()||f!==JSON.stringify(EGNE)))mal()}).catch(()=>{klar=true;if(lukkPanel===lukk&&inn.value.trim())mal()})}
 /* knappen som åpner vinduet. liten = bare ikonet, brukt inne i oppgavesett og flashkort */
-function knapp(liten){const b=el("button",{class:liten?"ghost op-lup":"slaa","aria-label":"Slå opp","aria-keyshortcuts":"/",title:(NOTAT()?"Slå opp ord, forelesninger, notater, flashkort og oppgaver":"Slå opp ord, flashkort og oppgaver")+(matchMedia("(pointer:fine)").matches?". Hurtigtast: /":""),onclick:liten?()=>panel():apneSok});b.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>';if(!liten)b.append(el("span",{text:"Slå opp"}));return b}
+function knapp(liten){const b=el("button",{class:liten?"ghost op-lup":"slaa","aria-label":"Slå opp","aria-keyshortcuts":TASTMAC?"Meta+K":"Control+K",title:(NOTAT()?"Slå opp ord, forelesninger, notater, flashkort og oppgaver":"Slå opp ord, flashkort og oppgaver")+(matchMedia("(pointer:fine)").matches?". Hurtigtast: "+TAST:""),onclick:liten?()=>panel():apneSok});b.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>';if(!liten)b.append(el("span",{text:"Slå opp"}));return b}
 
-/* «/» (Shift + 7) gjør det samme som forstørrelsesglasset på siden man er på. Uten et synlig forstørrelsesglass, for eksempel i en OSKE-stasjon, skjer det ingenting. Aldri under eksamen eller mens man skriver. */
-document.addEventListener("keydown",e=>{if(e.key!=="/"||e.ctrlKey||e.metaKey||e.altKey||e.repeat||e.isComposing||e.defaultPrevented)return;
-  const t=e.target;if(t.isContentEditable||t.closest&&t.closest("textarea,select,input:not([type=checkbox]):not([type=radio])")||document.body.classList.contains("exam")||document.querySelector("[aria-modal=true],dialog[open]"))return;
-  const inne=[...app.querySelectorAll(".op-felt")].find(x=>x.offsetParent),b=[...app.querySelectorAll(".slaa,.op-lup")].find(x=>x.offsetParent);if(!inne&&!b)return;
-  e.preventDefault();if(inne){inne.focus();inne.select()}else b.click()});
+/* Cmd/Ctrl + K åpner søket hvor som helst, også mens man skriver. Skriver man, eller mangler siden forstørrelsesglass, brukes vinduet, så teksten og markøren står der når det lukkes. Aldri under eksamen eller i en prøve-OSKE. «/» (Shift + 7) virker også, men bare når man ikke skriver og glasset er synlig. Den nevnes ikke på siden. */
+const TASTMAC=/Mac|iPhone|iPad|iPod/.test((navigator.platform||"")+" "+navigator.userAgent),TAST=(TASTMAC?"Cmd":"Ctrl")+" + K",iFelt=t=>!!t&&(t.isContentEditable||!!t.closest&&!!t.closest("textarea,select,input:not([type=checkbox]):not([type=radio])"));
+document.addEventListener("keydown",e=>{const K=(e.key||"").toLowerCase()==="k"&&!e.altKey&&!e.shiftKey&&(TASTMAC?e.metaKey&&!e.ctrlKey:e.ctrlKey&&!e.metaKey),S=e.key==="/"&&!e.ctrlKey&&!e.metaKey&&!e.altKey;if(!K&&!S)return;
+  if(K){e.preventDefault();e.stopPropagation()} /* ellers går nettleseren til adressefeltet */
+  if(e.repeat||e.isComposing||e.defaultPrevented&&!K)return;const t=e.target,skriver=iFelt(t);if(S&&skriver)return;
+  if(K&&lukkPanel){const f=document.querySelector(".op-panel .op-sok");f.focus();f.select();return}
+  if(document.body.classList.contains("exam")||document.querySelector("[aria-modal=true],dialog[open]")||app.querySelector(".os-nr"))return;
+  const inne=[...app.querySelectorAll(".op-felt")].find(x=>x.offsetParent),b=[...app.querySelectorAll(".slaa,.op-lup")].find(x=>x.offsetParent);if(S&&!inne&&!b)return;
+  e.preventDefault();if(inne&&(!skriver||t===inne)){inne.focus();inne.select()}else if(skriver||!b||app.querySelector(".lk-note.lk-full"))panel();else b.click()},true);
 
 /* sammenleggbare deler må være åpne på papir */
 let apnet=[];addEventListener("beforeprint",()=>{apnet=[...document.querySelectorAll(".op-dok details:not([open])")];apnet.forEach(d=>d.open=true)});addEventListener("afterprint",()=>{apnet.forEach(d=>d.open=false);apnet=[]});
@@ -7386,7 +7390,7 @@ document.head.append(el("style",{text:`
 @media (max-width:560px){.op-btopp .op-velg{flex:1 1 120px}.op-bvis button{padding:6px 11px}.op-bilder.navn{grid-template-columns:1fr 1fr}.op-bilder.kort{grid-template-columns:minmax(0,1fr)}.op-sub{gap:18px}.op-ord>div{grid-template-columns:1fr}.op-velg{flex:1 1 100%}}
 @media print{body:has(.op)>*:not(#app),.op-nop{display:none!important}body:has(.op),html:has(.op){background:none!important}body:has(.op) main{max-width:none;padding:0}.op-bareut{display:block}.op-not{border:none;padding:0;margin:0 0 14px}.op-not h3,.op-not h4,.op-dok h2{break-after:avoid}}
 `}));
-window.OPPSLAG={bla:(r,bare)=>!!pil&&pil(r,bare),panel,knapp,render,notater:notatside,ordliste,finnOrd,rettet,kortSett,staarFor,samme};
+window.OPPSLAG={bla:(r,bare)=>!!pil&&pil(r,bare),panel,knapp,render,notater:notatside,ordliste,finnOrd,TAST,rettet,kortSett,staarFor,samme};
 })();
 
 </script>
@@ -7602,7 +7606,7 @@ const erNy=()=>!store.get("vlk")&&!(P6&&L.mg!=null)&&!Object.keys(qhist).length&
 function verktoy(){let valgt=null;try{valgt=localStorage.getItem("emne")}catch(e){}if(!P6||!valgt||store.get("nyttLukket"))return "";
   const gaa=k=>()=>{STRUKTUR.til(k);scrollTo(0,0)},rute=(navn,f)=>el("button",{class:"vkt-r",onclick:f,text:navn}),pc=matchMedia("(pointer:fine)").matches;
   const bib=el("button",{class:"vkt-b",onclick:()=>document.querySelector(".slaa").click()});bib.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.75" cy="10.75" r="6.75"/><path d="m15.6 15.6 4.6 4.6"/></svg>';
-  bib.append(el("span",{},el("b",{text:"MED6-bibelen"}),el("span",{class:"vkt-om"},"Slå opp sykdommer, fagord, bilder, forelesninger og eksamensoppgaver på ett sted.")),pc?el("span",{class:"vkt-tast"},"Hurtigtast ",el("kbd",{text:"/"})):"");
+  bib.append(el("span",{},el("b",{text:"MED6-bibelen"}),el("span",{class:"vkt-om"},"Slå opp sykdommer, fagord, bilder, forelesninger og eksamensoppgaver på ett sted.")),pc?el("span",{class:"vkt-tast"},"Hurtigtast ",el("kbd",{text:OPPSLAG.TAST})):"");
   const s=el("section",{class:"vkt","aria-labelledby":"vkth"},el("div",{class:"vkt-topp"},el("h2",{id:"vkth",text:"Nytt i MED6"}),el("button",{class:"link vkt-alt",onclick:()=>renderUpdates(),text:"Se alle nyheter"}),
       el("button",{class:"ghost vkt-x","aria-label":"Lukk «Nytt i MED6»",title:"Lukk. Du finner den igjen nederst på «Oversikt».",onclick:()=>{store.set("nyttLukket",1);s.remove();document.querySelectorAll(".vkt-igjen").forEach(b=>b.hidden=false)},text:"✕"})),bib,
     el("div",{class:"vkt-l"},rute("Timeplan og notater",gaa("lek")),rute("Flashkort",gaa("flash")),window.OSKE?rute("OSKE-øving",gaa("oske")):"",window.GJETT?rute("Spill",gaa("gjett")):""));return s}
