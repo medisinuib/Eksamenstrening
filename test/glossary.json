@@ -1380,6 +1380,7 @@
 "småcellet": "Småcellet lungekreft: vokser raskt og har ofte spredd seg når den oppdages. Henger sterkt sammen med røyking. Behandles med cellegift, sjelden operasjon.",
 "ikke-småcellet": "Den vanligste gruppen av lungekreft, bl.a. adenokarsinom og plateepitelkarsinom. Vokser saktere enn småcellet lungekreft og kan opereres hvis den oppdages tidlig.",
 "komparent": "Pårørende eller andre som gir opplysninger om pasienten.",
+"morfin": "Sterkt opioid mot sterke smerter, ofte gitt som sprøyte. Kan gi kvalme, forstoppelse og sløvhet. For mye gir svak pust, og motgiften er nalokson.",
 "kodein": "Svakt opioid mot smerter. Virker først når leveren har gjort det om til morfin (enzymet CYP2D6).",
 "gullstandard": "Den beste tilgjengelige testen som andre tester sammenlignes med.",
 "voltaren": "Diklofenak: smertestillende som også demper betennelse (NSAID).",
@@ -1785,7 +1786,7 @@
 "apprehension-test": "Test for ustabil skulder: pasienten blir redd når armen føres i stilling der skulderen kan gå ut av ledd.",
 "punksjon": "Stikk med nål for å ta ut væske eller prøve.",
 "papilleretraksjon": "Inntrukket brystvorte; kan være tegn på brystkreft.",
-"CHA2DS2-VA": "Skår som anslår slagrisiko ved atrieflimmer og avgjør om man skal ha blodfortynnende.",
+"CHA2DS2-VA": "Regner ut risikoen for hjerneslag ved atrieflimmer. 2 poeng for alder 75 år eller mer, og 2 for tidligere hjerneslag, TIA eller blodpropp i en pulsåre. 1 poeng for hver av disse: hjertesvikt, høyt blodtrykk, diabetes, karsykdom og alder 65–74 år. Ved 2 poeng eller mer anbefales blodfortynnende, og ved 1 poeng vurderes det.",
 "MCH": "Hvor mye hemoglobin hver røde blodcelle har i snitt. Lav ved jernmangel, høy ved mangel på B12 eller folat.",
 "MCHC": "Hvor tett hemoglobinet er pakket i de røde blodcellene. Lav ved jernmangel.",
 "ACR": "Albumin/kreatinin-ratio: urinprøve som viser om nyrene lekker proteinet albumin. Tidlig tegn på nyreskade, f.eks. ved diabetes.",
@@ -8351,5 +8352,7 @@
 "Hodgkins lymfom": "Hodgkins lymfom: kreft i lymfeknutene. Rammer ofte unge voksne og kan som regel kureres. Reed-Sternberg-celler ses i mikroskopet.",
 "hodgkinlymfom": "Hodgkins lymfom: kreft i lymfeknutene. Rammer ofte unge voksne og kan som regel kureres. Reed-Sternberg-celler ses i mikroskopet.",
 "Parkinsons sykdom": "Parkinsons sykdom: nerveceller i hjernen som lager signalstoffet dopamin, dør. Gir skjelving i hvile, stivhet og langsomme bevegelser.",
-"benign prostatahyperplasi": "Godartet forstørrelse av prostata hos eldre menn. Gir nedre urinveisplager som svak stråle, nattlig vannlating og tømmingsproblemer."
+"benign prostatahyperplasi": "Godartet forstørrelse av prostata hos eldre menn. Gir nedre urinveisplager som svak stråle, nattlig vannlating og tømmingsproblemer.",
+"kognitive evner": "Evnene hjernen bruker til å tenke: huske, planlegge, vurdere, tenke logisk, bruke språk og vite hvor man er og hvilken dag det er.",
+"kognitiv evne": "Evnene hjernen bruker til å tenke: huske, planlegge, vurdere, tenke logisk, bruke språk og vite hvor man er og hvilken dag det er."
 }

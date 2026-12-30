@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
-(function(){var V='167092600f5d',rort=false;function B(){return window.BANKV||''}
+(function(){var V='78d9de3a2e7f',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -916,14 +916,16 @@ function glInit(){
 }
 function glKey(m){if(GL_MAP.has(m))return GL_MAP.get(m);const l=m.toLowerCase();for(let i=0;i<=5;i++){const k=l.slice(0,l.length-i);if(GL_MAP.has(k))return GL_MAP.get(k)}return null}
 const GL_STOP=new Set(["eksempel","eksempler","eksempelet","eksemplet","eksemplene","eksempelvis"]);
+/* senkede tall og hevede fortegn leses som vanlige, så «CHA₂DS₂-VA» finner «CHA2DS2-VA» i ordlista. Like langt før og etter. */
+const flateTall=s=>s.replace(/[₀-₉⁺⁻]/g,c=>c==="⁺"?"+":c==="⁻"?"-":String(c.charCodeAt(0)-0x2080));
 function glossify(root){
   if(!window.GLOS)return root;
   glInit();const seen=new Set();
   const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement&&n.parentElement.closest("a,h3,.gl,.hint,button,summary")?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
   const nodes=[];while(tw.nextNode())nodes.push(tw.currentNode);
   for(const n of nodes){
-    const s=n.nodeValue;const hits=[];
-    for(const re of [GL_RE.ab,GL_RE.wd]){if(!re)continue;re.lastIndex=0;let m;while((m=re.exec(s))){const k=glKey(m[1]);if(k&&!GL_STOP.has(m[1].toLowerCase()))hits.push({i:m.index,t:m[1],k})}}
+    const s=n.nodeValue,sn=flateTall(s);const hits=[];
+    for(const re of [GL_RE.ab,GL_RE.wd]){if(!re)continue;re.lastIndex=0;let m;while((m=re.exec(sn))){const k=glKey(m[1]);if(k&&!GL_STOP.has(m[1].toLowerCase()))hits.push({i:m.index,t:s.substr(m.index,m[1].length),k})}}
     hits.sort((a,b)=>a.i-b.i);
     let pos=0;const frag=document.createDocumentFragment();let used=false;
     for(const x of hits){if(x.i<pos||seen.has(x.k))continue;seen.add(x.k);used=true;
@@ -4730,81 +4732,294 @@ window.FLASH={paabegynt,fraOppgaver,harOrd:t=>kilde("t:"+t)().length>0,stokk,ord
 
 </script>
 <script>
-/* Korte oversikter øverst i «MED6-bibelen» for sykdommene det har vært flest MED6-eksamensoppgaver om. Fem linjer: hva, funn, utredning, behandling, husk.
-   ord = det man må søke på (små bokstaver). Andre skrivemåter kommer fra SYN i oppslag.js. k = kilder: [navn, lenke]. Sjekk mot kildene når noe endres. */
-(()=>{const sml=(n,u)=>["Store medisinske leksikon: "+n,"https://sml.snl.no/"+u];
+/* Lenker til Norsk legemiddelhåndbok og Felleskatalogen på legemidler i ordboka og søket. Én linje per legemiddel: ord i ordboka (små bokstaver, komma mellom)|adressen i håndboka|adressen i Felleskatalogen.
+   Står det ikke noe, finnes det ingen egen side. Håndboka har noen legemidler bare på siden til gruppen (f.eks. statiner). Sjekk at siden finnes før noe legges til. */
+window.LEGEMIDLER=new Map(`warfarin,marevan|warfarin|warfarin
+heparin|ufraksjonert-heparin|heparin
+paracetamol|paracetamol|paracetamol
+prednisolon|prednisolon-prednison|prednisolon
+furosemid,furix|furosemid|furosemid
+lidokain,lidocain,xylocain|lokalanestetika|lidokain
+dikloksacillin,dicloxacillin,dikloxacillin|kloksacillin-dikloksacillin-flukloksacillin|dikloksacillin
+gentamicin|gentamicin|gentamicin
+glyseroltrinitrat,nitroglyserin,nitroglycerin,glyseryltrinitrat|glyseryltrinitrat|glyseryltrinitrat
+adrenalin|adrenalin|adrenalin
+finasterid|dutasterid-finasterid|finasterid
+rituksimab,rituximab||rituksimab
+vankomycin|vankomycin|vankomycin
+adalimumab|adalimumab|adalimumab
+infliksimab,infliximab|anti-tnf-gastro|infliksimab
+idarucizumab,idarusizumab|idarusizumab|idarusizumab
+denosumab||denosumab
+metotreksat|metotreksat|metotreksat
+amiodaron,cordarone|amiodaron|amiodaron
+ramipril|ramipril|ramipril
+kodein|kodein|kodein
+diklofenak,voltaren,diklofenakkalium|diklofenak|diklofenak
+ciprofloksacin,ciprofloxacin|ciprofloksacin|ciprofloksacin
+diazepam,valium|diazepam|diazepam
+metronidazol,flagyl|metronidazol|metronidazol
+acetylsalisylsyre,acetylsalicylsyre,asa,albyl-e|acetylsalisylsyre|acetylsalisylsyre
+nalokson,naloxon|nalokson|nalokson
+tamsulosin|tamsulosin|tamsulosin
+klindamycin|klindamycin|klindamycin
+apiksaban|apiksaban|apiksaban
+acetylcystein|acetylcystein|acetylcystein
+kolkisin|kolkisin|kolkisin
+spironolakton|spironolakton|spironolakton
+metoprolol|metoprolol|metoprolol
+rifampicin||rifampicin
+allopurinol|allopurinol|allopurinol
+amoksicillin,amoxicillin|amoksicillin|amoksicillin
+dabigatran|dabigatran|dabigatraneteksilat
+budesonid||budesonid
+terlipressin|desmopressin-terlipressin|terlipressin
+karbamazepin|karboksamidderivater|karbamazepin
+buprenorfin|partielle-opioidagonister-antagonister|buprenorfin
+rivastigmin|acetylkolinesterasehemmere|rivastigmin
+galantamin|acetylkolinesterasehemmere|galantamin
+donepezil|donepezil|donepezil
+memantin||memantin
+noradrenalin|noradrenalin|noradrenalin
+nitrofurantoin|nitrofurantoin|nitrofurantoin
+pivmecillinam,selexid|bredspektrede-penicilliner|pivmecillinam
+pregabalin|pregabalin|pregabalin
+azatioprin,azathioprin||azatioprin
+dobutamin|dobutamin|dobutamin
+hydrokortison|glukokortikoider-for-systemisk-effekt-og-lokal-injeksjon|hydrokortison
+metadon||metadon
+zopiklon||zopiklon
+oksykodon,oxycodon,oxycontin|sterke-opioidagonister|oksykodon
+mesalazin|5-aminosalisylsyreforbindelser|mesalazin
+ibuprofen|ibuprofen|ibuprofen
+haloperidol,haldol|haloperidol|haloperidol
+metformin|metformin|metformin
+morfin|morfin|morfin
+tramadol,nobligan|svake-opioidagonister|tramadol
+midazolam|midazolam|midazolam
+propofol|propofol|propofol
+ketamin|ketamin-anestesi|
+fentanyl|sterke-opioidagonister|fentanyl
+suksameton,suksametonium|suksameton|suksametonium
+rokuronium,rocuronium||rokuroniumbromid
+atropin||atropin
+omeprazol|omeprazol|omeprazol
+pantoprazol|protonpumpehemmere|pantoprazol
+esomeprazol|protonpumpehemmere|esomeprazol
+levotyroksin,levaxin|levotyroksin|levotyroksinnatrium
+karbimazol|karbimazol|
+empagliflozin|sglt-2-hemmere-glifloziner|empagliflozin
+dapagliflozin|sglt-2-hemmere-glifloziner|dapagliflozin
+semaglutid|semaglutid|semaglutid
+liraglutid|inkretinmimetika-glp-1-agonister|liraglutid
+sitagliptin|sitagliptin|sitagliptin
+atorvastatin|statiner|atorvastatin
+simvastatin|simvastatin|simvastatin
+enalapril|enalapril|enalapril
+losartan|losartan|losartan
+valsartan|valsartan|valsartan
+verapamil||verapamil
+digoksin|digoksin|digoksin
+klopidogrel|klopidogrel|klopidogrel
+tikagrelor|adp-reseptorantagonister|tikagrelor
+rivaroksaban,rivaroxaban|direkte-faktor-xa-hemmere|rivaroksaban
+edoksaban|direkte-faktor-xa-hemmere|edoksaban
+dalteparin|dalteparin|dalteparin
+enoksaparin|enoksaparin|enoksaparin
+hydroklortiazid||hydroklortiazid
+bumetanid||bumetanid
+eplerenon||eplerenon
+salbutamol||salbutamol
+tiotropium,tiotropiumbromid||tiotropiumbromid
+ipratropium,ipratropriumbromid|ipratropium|ipratropiumbromid
+montelukast||montelukast
+salmeterol||salmeterol
+formoterol||formoterol
+meropenem|meropenem|meropenem
+cefotaksim|cefalosporiner|cefotaksim
+ceftriakson|cefalosporiner|ceftriakson
+doksysyklin,doxycyklin,doxylin||doksysyklin
+azitromycin,azithromycin|azitromycin|azitromycin
+erytromycin|makrolider|erytromycin
+aciklovir||aciklovir
+oseltamivir||oseltamivir
+metoklopramid,afipran|metoklopramid|metoklopramid
+ondansetron||ondansetron
+sertralin||sertralin
+mirtazapin|mirtazapin|mirtazapin
+kvetiapin,quetiapin||kvetiapin
+gabapentin|gabapentin|gabapentin
+lamotrigin||lamotrigin
+desmopressin|desmopressin-terlipressin|desmopressin
+zoledronsyre||zoledronsyre
+alendronat|bisfosfonater-ved-osteoporose|alendronsyre
+tranexamsyre,txa,traneksamsyre,cyklokapron|traneksamsyre|traneksamsyre
+vedolizumab||
+ustekinumab||ustekinumab
+deksametason,dexametason|deksametason-p-o-og-inj|deksametason
+metylprednisolon,solu-medrol|metylprednisolon|metylprednisolon
+naproksen,naproxen|ikke-steroide-antiinflammatoriske-midler-nsaid|naproksen
+loperamid,imodium||loperamid`.split("\n").flatMap(l=>{const [o,h,f]=l.split("|"),L=[h&&["Norsk legemiddelhåndbok","https://www.legemiddelhandboka.no/virkestoff/"+h],f&&["Felleskatalogen","https://www.felleskatalogen.no/medisin/substansregister/"+f]].filter(Boolean);return o.split(",").map(x=>[x,L])}));
+
+/* Korte oversikter øverst i «MED6-bibelen» for sykdommene det har vært flest MED6-eksamensoppgaver om. Fem linjer: hva, funn, utredning, behandling, husk. En linje kan også være en liste med punkter.
+   ord = det man må søke på (små bokstaver). Andre skrivemåter kommer fra SYN i oppslag.js. b = bilder fra bildebanken som vises i oversikten (høyst tre), eller [id, navnet som skal stå under]. x = ekstra linje etter «Behandling»: [navn, punkter]. k = kilder: [navn, lenke] eller id-en til en eksamensoppgave. [1] i teksten viser til den første kilden i k, [1,3] til to. Hver påstand skal ha et tall, og kilden skal faktisk si det. En anbefaling skal aldri bygge bare på en eksamen fra før 2023: ta med en nyere kilde (Ingeborg 30. des). */
 window.OVERSIKT=[
-{n:"Demens",ord:["demens","demenssykdom"],l:[
-"Sykdom i hjernen som gir varig svikt i hukommelse og andre evner, så mye at det går ut over hverdagen. Alzheimers sykdom er vanligst.",
-"Glemmer nye ting, finner ikke ord og roter seg bort. Lewylegemer gir svingende forløp og synshallusinasjoner. Frontotemporal demens gir endret personlighet.",
-"Samtale med pasienten og pårørende, kognitive tester, blodprøver og MR eller CT av hodet. Se også etter depresjon og delirium.",
-"Ingen medisin stopper sykdommen. Kolinesterasehemmer kan dempe symptomene ved Alzheimers sykdom og demens med lewylegemer. Tilrettelegging og støtte til pårørende er viktigst.",
-"Svikten må gjelde minst to kognitive evner og ha vart i minst 6 måneder, og pasienten skal være våken og klar. Kolinesterasehemmer virker ikke ved frontotemporal demens."],
-k:[["Eksamen MED6 H24"],["Hernes: TBL depresjon og demens hos eldre, MED6 2025"],sml("demens","demens"),sml("demens med lewylegemer","demens_med_lewylegemer")]},
-{n:"Inflammatorisk tarmsykdom (IBD)",ord:["ibd","inflammatorisk tarmsykdom","ulcerøs kolitt","crohns sykdom","crohn","crohns"],l:[
-"Kronisk betennelse i tarmen som kommer og går. Ulcerøs kolitt sitter i slimhinnen i endetarmen og oppover i tykktarmen. Crohns sykdom kan sitte hvor som helst og går gjennom hele tarmveggen.",
-"Ulcerøs kolitt: blodig diaré. Crohns sykdom: magesmerter, diaré og vekttap, og noen får trange partier og fistler.",
-"Kalprotektin i avføringen, avføringsprøve for å utelukke infeksjon, og koloskopi med vevsprøver.",
-"Mild ulcerøs kolitt: 5-ASA både som tabletter og lokalt i endetarmen. Akutt alvorlig: innleggelse og steroider intravenøst. Ved mer aktiv sykdom brukes immundempende og biologiske medisiner.",
-"Akutt alvorlig ulcerøs kolitt er minst 6 blodige tømminger i døgnet og minst ett av disse: puls over 90, temperatur over 37,8, Hb under 10,5 eller høy SR eller CRP. Metotreksat virker ved Crohns sykdom, ikke ved ulcerøs kolitt."],
-k:[["Eksamen MED6 V20 og H25"],["Nylund: Inflammatoriske tarmsykdommer, forelesning 2026"],sml("ulcerøs kolitt","ulcer%C3%B8s_kolitt"),sml("Crohns sykdom","Crohns_sykdom")]},
-{n:"Hjerteinfarkt",ord:["hjerteinfarkt","myokardinfarkt","stemi","nstemi"],l:[
-"En kransåre blir tett eller nesten tett, så en del av hjertemuskelen dør.",
-"Klemmende brystsmerter som varer, ofte ut i arm eller kjeve, og kvalme og kaldsvette. Eldre og personer med diabetes kan ha lite smerter.",
-"EKG med en gang, og troponin i flere prøver. Troponin må stige eller falle. ST-heving betyr STEMI, ellers NSTEMI.",
-"ASA og en platehemmer til. STEMI: åpne kransåren straks med PCI, eller trombolyse hvis PCI ikke rekkes. Etterpå: platehemming, statin og ofte betablokker, og røykeslutt.",
-"Trombolyse gis bare ved STEMI, aldri ved NSTEMI. Troponin kan også stige av andre grunner, f.eks. hard trening og nyresvikt."],
-k:[["Eksamen MED6 V23, H23, V24 og H24"],sml("hjerteinfarkt","hjerteinfarkt")]},
-{n:"Hjertesvikt",ord:["hjertesvikt"],l:[
-"Hjertet klarer ikke å pumpe nok blod rundt i kroppen. Vanlige årsaker er tidligere hjerteinfarkt, høyt blodtrykk og klaffefeil.",
-"Tung pust ved anstrengelse og når man ligger flatt, hovne bein, slapphet, knatring over lungene og fulle halsvener.",
-"NT-proBNP, EKG og ekkokardiografi. Er NT-proBNP normal, er hjertesvikt lite sannsynlig, men personer med overvekt kan ha for lav verdi.",
-"Ved nedsatt pumpeevne (lav EF) gis fire medisiner: ACE-hemmer eller ARNI, betablokker, aldosteronhemmer og SGLT2-hemmer. Vanndrivende gis mot væske.",
-"De fire medisinene gir lengre liv. Vanndrivende lindrer bare. NYHA-klassen sier hvor mye pasienten merker i hverdagen."],
-k:[["Keilegavlen: Hjertesvikt, forelesning 2026"],["Eksamen MED5 V19 (konte)"],sml("hjertesvikt","hjertesvikt")]},
-{n:"Hoftebrudd",ord:["hoftebrudd","lårhalsbrudd"],l:[
-"Brudd i lårhalsen eller i området rett under (trokantært). Rammer mest eldre med beinskjørhet, ofte etter et lite fall.",
-"Smerter i hoften eller lysken, og klarer ikke å stå på beinet. Ved feilstilling er beinet kortere og vridd utover.",
-"Røntgen av bekken og hofte. Er bildet normalt, men mistanken sterk, tas MR eller CT.",
-"Alle skal opereres. Lårhals uten feilstilling: skruer. Lårhals med feilstilling: protese over 60 år, skruer hos yngre. Trokantært: glideskrue hvis stabilt, margnagle hvis ustabilt.",
-"Operer innen 24–48 timer, gi nerveblokade mot smerter og få pasienten raskt opp. Geriater bør være med. Finn ut hvorfor pasienten falt, og behandle beinskjørhet."],
-k:[["Gjertsen: Hoftebrudd og osteoporotiske brudd, forelesning 2026"],["Eksamen MED6 H19, H22, H24 og V25"],sml("hoftebrudd","hoftebrudd")]},
-{n:"KOLS",ord:["kols","kronisk obstruktiv lungesykdom"],l:[
-"Varig trange luftveier og skadet lungevev, nesten alltid etter mange års røyking.",
-"Tung pust ved anstrengelse, hoste og slim, og svak pustelyd med forlenget utpust. Blir gradvis verre.",
-"Spirometri: FEV1/FVC er under 0,7 også etter bronkodilatator. Ved astma blir pusten oftest normal igjen.",
-"Røykeslutt er viktigst. Ellers langtidsvirkende bronkodilatator (f.eks. LAMA), lungerehabilitering og vaksiner. Forverring: hurtigvirkende bronkodilatator, steroidkur, og antibiotika hvis slimet er blitt grønt.",
-"Gi oksygen forsiktig, med mål 88–92 % metning. For mye kan gi CO₂-opphopning og sløvhet. Hjelper ikke medisinene, brukes maske (BiPAP)."],
-k:[["Eksamen MED6 V24 og H25, MED5 H19"],sml("kols","kols")]},
-{n:"Atrieflimmer",ord:["atrieflimmer","forkammerflimmer"],l:[
-"Forkamrene slår kaotisk, så pulsen blir uregelmessig og ofte rask. Blod kan samle seg og danne propper som gir hjerneslag.",
-"Hjertebank, tung pust og slapphet, men noen merker ingenting.",
-"EKG: uregelmessig rytme uten P-bølger. Se etter årsaker, f.eks. høyt stoffskifte, klaffefeil og infeksjon.",
-"Vurder slagrisiko med CHA₂DS₂-VA og gi blodfortynnende ved 2 poeng eller mer. Brems pulsen med betablokker, eller få tilbake normal rytme med elektrokonvertering, medisiner eller ablasjon.",
-"Har flimmeret vart lenge eller ukjent tid, må man utelukke propp i hjertet (TØE eller CT) før elektrokonvertering. Kjønn gir ikke lenger poeng. Mekanisk klaff eller mitralstenose: warfarin."],
-k:[["Eksamen MED6 V23, H25 og V26"],sml("atrieflimmer","atrieflimmer")]},
-{n:"Akutt pankreatitt",ord:["akutt pankreatitt","pankreatitt"],l:[
-"Plutselig betennelse i bukspyttkjertelen. Gallestein er vanligste årsak, så alkohol.",
-"Sterke, vedvarende smerter øverst i magen som stråler til ryggen, med kvalme og oppkast.",
-"Minst to av tre: typiske smerter, amylase eller lipase over 3 ganger øvre grense, og typiske funn på CT eller ultralyd. Ta ultralyd for å se etter gallestein.",
-"Væske intravenøst, smertelindring og tett overvåking. Ved mild sykdom kan pasienten spise tidlig. Ved alvorlig sykdom gis sondemat heller enn næring i blodet.",
-"Ikke gi antibiotika uten infeksjon, f.eks. infisert dødt vev eller kolangitt. Hvor høy amylasen er, sier ikke hvor alvorlig det er."],
-k:[["Engjom: Pankreassykdommer, forelesning 2026"],["Eksamen MED6 V19 og V22"],sml("pankreatitt","pankreatitt_-_bukspyttkjertelbetennelse")]},
-{n:"Delirium",ord:["delirium","delir"],l:[
-"Akutt forvirring som skyldes noe annet, f.eks. infeksjon, medisiner, smerter eller full urinblære. Vanligst hos eldre og hos dem med demens.",
-"Kommer på timer til dager og svinger. Pasienten klarer ikke å følge med, og kan være urolig eller sløv og stille.",
-"4AT: 4 poeng eller mer tyder på delirium. Spør pårørende hvordan pasienten er til vanlig, og let etter årsaken.",
-"Behandle årsaken, og sørg for nok oksygen, væske, mat, søvn og smertelindring. Briller, høreapparat, kjente personer og tidlig opp av sengen hjelper.",
-"Unngå benzodiazepiner, som kan gjøre det verre, unntatt ved alkoholabstinens. Test ikke for demens før deliriet er over."],
-k:[["Delirium, undervisning for studenter i MED6"],["Eksamen MED6 H18, H22 og H24"],sml("delirium","delirium")]},
-{n:"Appendisitt",ord:["appendisitt","blindtarmbetennelse","akutt appendisitt"],l:[
-"Betennelse i blindtarmsvedhenget (appendiks). Vanligst mellom 10 og 30 år.",
-"Smerter rundt navlen som flytter seg ned til høyre, dårlig matlyst, kvalme og lett feber. Øm nede til høyre, med slippømhet.",
-"Sykehistorie og undersøkelse er viktigst. Ultralyd hos barn og unge, CT hos eldre. Ta graviditetstest hos kvinner som kan være gravide.",
-"Operasjon med kikkhull (laparoskopi). Er det blitt en abscess, gis antibiotika og abscessen tappes, i stedet for operasjon med en gang.",
-"Bare rundt halvparten har smerter som flytter seg. Normal CRP utelukker ikke sykdommen, for den stiger ofte sent. Etter en abscess bør eldre få koloskopi innen 3 måneder, for å utelukke kreft."],
-k:[["Eksamen MED6 V19, V20, H22 og V23"],["Haldorsen: Gastroradiologi, forelesning MED6"],sml("blindtarmbetennelse","blindtarmbetennelse")]}
-];})();
+{n:"Demens",b:["bb-alzheimer"],ord:["demens", "demenssykdom"],l:[
+"Sykdom i hjernen som gir varig svikt i hukommelse og andre evner, så mye at det går ut over hverdagen.[1,2] Alzheimers sykdom er vanligst.[3]",
+"Glemmer nye ting, finner ikke ord og roter seg bort.[2] Lewylegemer gir svingende forløp og synshallusinasjoner.[4] Frontotemporal demens gir endret personlighet.[5]",
+"Samtale med pasienten og pårørende og kognitive tester.[6] Blodprøver og MR eller CT av hodet for å finne årsaken. Se også etter depresjon og delirium.[2]",
+"Ingen medisin stopper sykdommen.[7] Kolinesterasehemmer kan dempe symptomene ved Alzheimers sykdom og demens med lewylegemer.[8] Trygghet, tilrettelegging og støtte til pårørende er en viktig del av behandlingen.[2]",
+"Svikten må gjelde hukommelsen og minst én annen kognitiv evne. Den må ha vart i minst 6 måneder, og pasienten skal være våken og klar.[1] Kolinesterasehemmer virker ikke ved frontotemporal demens.[8]"],
+x:["Kognitive evner som teller", ["Hukommelse, særlig for nye ting. Den må være med.[1,2]", "Planlegging og vurderingsevne", "Logisk tenkning", "Orientering i tid og sted", "Språk[2]"]],
+k:[
+ "m6-xgeri-bb1d4909d3",
+ ["NHI.no: Demens", "https://nhi.no/sykdommer/hjernenervesystem/ulike-sykdommer/demens-oversikt"],
+ "m6-xgeri-954f8add21",
+ "m6-xgeri-0da2ede5f7",
+ "m6-xgeri-7a5369b58b",
+ "m6-xgeri-52977da262",
+ "m6-xgeri-1b3b3517de",
+ "m6-xgeri-a72fb732fc"]},
+{n:"Inflammatorisk tarmsykdom (IBD)",b:["bb-ulceros-kolitt", "bb-crohn"],ord:["ibd", "inflammatorisk tarmsykdom", "ulcerøs kolitt", "crohns sykdom", "crohn", "crohns"],l:[
+"Kronisk betennelse i tarmen som kommer og går. Ulcerøs kolitt sitter i slimhinnen i endetarmen og oppover i tykktarmen. Crohns sykdom kan sitte hvor som helst og går gjennom hele tarmveggen.[1]",
+"Ulcerøs kolitt: blodig diaré.[2] Crohns sykdom: magesmerter, diaré og vekttap,[1,3] og noen får trange partier og fistler.[4]",
+"Kalprotektin i avføringen, avføringsprøve for å utelukke infeksjon, og koloskopi med vevsprøver.[1]",
+["Ulcerøs kolitt, mild: 5-ASA, ofte både som tabletter og lokalt i endetarmen. Akutt alvorlig: innleggelse og steroider intravenøst.[5]", "Crohns sykdom: steroider, f.eks. budesonid, når sykdommen er aktiv.[5] 5-ASA er dårlig dokumentert her.[5,6] Trange partier og fistler må noen ganger opereres.[7]", "Begge: immundempende eller biologiske medisiner hvis sykdommen er alvorlig eller stadig kommer tilbake.[5]"],
+"Akutt alvorlig ulcerøs kolitt er minst 6 blodige tømminger i døgnet og minst ett av disse: puls over 90, temperatur over 37,8, Hb under 10,5 eller høy SR eller CRP.[8] Metotreksat virker ved Crohns sykdom, ikke ved ulcerøs kolitt.[5]"],
+k:[
+ ["Nylund: Inflammatoriske tarmsykdommer – klinikk, forelesning MED6 2026"],
+ "m6-xfordo-844da525fa",
+ "m6-xfordo-7f2f3f9c95",
+ "m6-xfordo-2986236cd2",
+ ["Nylund: Medikamentell behandling ved IBD, forelesning MED6 2026"],
+ "m6-xfordo-5ed191a1e8",
+ ["Store medisinske leksikon: Crohns sykdom", "https://sml.snl.no/Crohns_sykdom"],
+ "m6-xfordo-6094d2dd16"]},
+{n:"Hjerteinfarkt",b:["bb-stemi-fremre-50", ["bb-st-depresjon", "ST-depresjon, vanlig ved NSTEMI"], "bb-koronar"],ord:["hjerteinfarkt", "myokardinfarkt", "stemi", "nstemi"],l:[
+"En kransåre blir tett eller nesten tett, så en del av hjertemuskelen dør.[1]",
+"Klemmende brystsmerter som varer, ofte ut i arm eller kjeve, og kvalme og kaldsvette.[2] Brystsmerter er vanligst hos kvinner også, men kvinner har oftere andre symptomer, f.eks. tung pust, kvalme, smerter i ryggen eller uvanlig slapphet.[3] Eldre og personer med diabetes kan ha lite smerter.[2]",
+"EKG med en gang, og troponin i flere prøver.[4] Troponin må stige eller falle. ST-heving betyr STEMI, ellers NSTEMI.[5]",
+"ASA og en platehemmer til.[6] STEMI: åpne kransåren straks med PCI, eller trombolyse hvis PCI ikke rekkes. Etterpå: platehemming, statin og ofte betablokker, og røykeslutt.[7]",
+"Trombolyse gis bare ved STEMI, aldri ved NSTEMI.[8] Troponin kan også stige av andre grunner, f.eks. hard trening.[9]"],
+k:[
+ ["Store medisinske leksikon: hjerteinfarkt", "https://sml.snl.no/hjerteinfarkt"],
+ ["NHI.no: Symptomer og tegn på hjerteinfarkt", "https://nhi.no/sykdommer/hjertekar/koronarsykdom/hjerteinfarkt-symptomer"],
+ ["NHI.no: Hjerteinfarkt hos kvinner", "https://nhi.no/livsstil/egenomsorg/hjerteinfarkt-hos-kvinner"],
+ "m6-xbiok-f1380cb892",
+ "m6-xsirk-a66132fe9c",
+ "m6-xsirk-1968b15b77",
+ ["NHI.no: Hjerteinfarkt", "https://nhi.no/sykdommer/hjertekar/koronarsykdom/hjerteinfarkt-oversikt"],
+ "m6-xsirk-b8d6034b31",
+ "m6-xbiok-66a5bdfddb"]},
+{n:"Hjertesvikt",b:["bb-lungeodem"],ord:["hjertesvikt"],l:[
+"Hjertet klarer ikke å pumpe nok blod rundt i kroppen.[1] Vanlige årsaker er koronarsykdom (f.eks. tidligere hjerteinfarkt), høyt blodtrykk og klaffefeil.[2]",
+"Tung pust ved anstrengelse,[1] og når man ligger flatt.[3] Hovne bein, slapphet,[1] knatring over lungene og fulle halsvener.[4]",
+"NT-proBNP, EKG og ekkokardiografi.[1,2] Er NT-proBNP normal, er hjertesvikt lite sannsynlig,[5] men personer med overvekt kan ha for lav verdi.[6]",
+"Ved nedsatt pumpeevne (lav EF) gis fire medisiner: ACE-hemmer eller ARNI, betablokker, aldosteronhemmer og SGLT2-hemmer. Vanndrivende gis mot væske.[2]",
+"De fire medisinene gir lengre liv.[2,7] Vanndrivende lindrer bare.[8] NYHA-klassen sier hvor mye pasienten merker i hverdagen.[9]"],
+k:[
+ ["Store medisinske leksikon: hjertesvikt", "https://sml.snl.no/hjertesvikt"],
+ ["Keilegavlen: Hjertesvikt, forelesning MED6 2026"],
+ "m6-xsirk-ec13eb5b61",
+ ["Tidsskriftet 2019: Hjertesvikt med normal ejeksjonsfraksjon", "https://tidsskriftet.no/2019/03/oversiktsartikkel/hjertesvikt-med-normal-ejeksjonsfraksjon"],
+ "m6-xbiok-50278787a0",
+ "m6-xbiok-b8dbf31db4",
+ "m6-xsirk-ede361f1f9",
+ "m6-xsirk-041ed4e369",
+ "m6-xsirk-75e67d2e6b"]},
+{n:"Hoftebrudd",b:["bb-laarhals", "bb-larbeinsbrudd"],ord:["hoftebrudd", "lårhalsbrudd"],l:[
+"Brudd i lårhalsen eller i området rett under (trokantært).[1] Rammer mest eldre med beinskjørhet, ofte etter et lite fall.[2]",
+"Smerter i hoften eller lysken, og klarer ikke å stå på beinet.[3] Ved feilstilling er beinet kortere og vridd utover.[4]",
+"Røntgen av bekken og hofte. Er bildet normalt, men mistanken sterk, tas MR eller CT.[1]",
+"Alle skal opereres. Lårhals uten feilstilling: skruer.[1] Lårhals med feilstilling: protese over 60 år, skruer hos yngre.[5] Trokantært: glideskrue hvis stabilt, margnagle hvis ustabilt.[1]",
+"Operer innen 24–48 timer, gi nerveblokade mot smerter og få pasienten raskt opp. Geriater bør være med, og beinskjørhet skal behandles.[3] Finn også ut hvorfor pasienten falt."],
+k:[
+ ["Gjertsen: Hoftebrudd, forelesning MED6 2026"],
+ ["Store medisinske leksikon: hoftebrudd", "https://sml.snl.no/hoftebrudd"],
+ "m6-xgeri-f4ae354a13",
+ "m6-xgeri-4f11aa3168",
+ "m6-xgeri-e41c7421d1"]},
+{n:"KOLS",b:["bb-kols-alveoler"],ord:["kols", "kronisk obstruktiv lungesykdom"],l:[
+"Varig trange luftveier og skadet lungevev, nesten alltid etter mange års røyking.[1]",
+"Tung pust ved anstrengelse, hoste og slim,[1] og ofte pipelyder når man lytter på lungene. Blir gradvis verre.[2]",
+"Spirometri: FEV1/FVC er under 0,7 også etter bronkodilatator.[3] Ved astma blir pusten oftest bedre av bronkodilatator.[4]",
+"Røykeslutt er viktigst. Ellers langtidsvirkende bronkodilatator (f.eks. LAMA),[4] lungerehabilitering[5] og vaksiner.[6] Forverring: bronkodilatator, steroidkur, og antibiotika hvis slimet er blitt gult eller grønt.[6,7]",
+"Gi oksygen forsiktig, med mål 88–92 % metning. For mye kan gi CO₂-opphopning.[8] Er pH under 7,35 og CO₂ høy, brukes maske (BiPAP) i tillegg til medisinene.[1,9]"],
+k:[
+ ["Store medisinske leksikon: kols", "https://sml.snl.no/kols"],
+ ["NHI.no: Kols", "https://nhi.no/sykdommer/lunger/kols/kols"],
+ "m6-xsirk-66dc209082",
+ "m6-xsirk-1336d8ffa6",
+ "m6-xsirk-9ae06b0ca0",
+ ["NHI.no: Behandling av kols", "https://nhi.no/sykdommer/lunger/kols/kols-behandling"],
+ "m6-xsirk-583a4d8b16",
+ "m6-xsirk-4a2323f76a",
+ "m6-xakut-40f53ce9f6"]},
+{n:"Atrieflimmer",b:["bb-atrieflimmer-50"],ord:["atrieflimmer", "forkammerflimmer"],l:[
+"Forkamrene slår kaotisk, så pulsen blir uregelmessig og ofte rask. Blod kan samle seg og danne propper som gir hjerneslag.[1]",
+"Hjertebank,[1] tung pust og slapphet, men noen merker ingenting.[2]",
+"EKG: uregelmessig rytme uten P-bølger.[3] Se etter årsaker, f.eks. høyt blodtrykk, høyt stoffskifte og klaffefeil.[1]",
+"Vurder slagrisiko med CHA₂DS₂-VA og gi blodfortynnende ved 2 poeng eller mer.[4] Brems pulsen med betablokker, eller få tilbake normal rytme med elektrokonvertering, medisiner eller ablasjon.[2]",
+"Har flimmeret vart lenge eller ukjent tid, må man utelukke propp i hjertet (TØE eller CT) før elektrokonvertering.[6] I den gamle skåren (CHA₂DS₂-VASc) fikk kvinner ett poeng ekstra. Det gjør de ikke i den nye.[5] Mitralstenose[7] eller mekanisk klaff:[8] warfarin."],
+x:["Slik regner du ut CHA₂DS₂-VA", ["2 poeng: alder 75 år eller mer", "2 poeng: tidligere hjerneslag, TIA eller blodpropp i en pulsåre", "1 poeng for hver: hjertesvikt, høyt blodtrykk, diabetes, karsykdom (f.eks. hjerteinfarkt) og alder 65–74 år", "Legg sammen. 2 eller mer: blodfortynnende anbefales. 1: vurder det.[5]"]],
+k:[
+ ["Store medisinske leksikon: atrieflimmer", "https://sml.snl.no/atrieflimmer"],
+ ["NHI.no: Atrieflimmer", "https://nhi.no/sykdommer/hjertekar/hjertearytmier/atrieflimmer-og-flutter"],
+ "m6-xsirk-28d636dd19",
+ "m6-xsirk-06107488fc",
+ ["Europace 2024: om de europeiske retningslinjene for atrieflimmer", "https://doi.org/10.1093/europace/euae298"],
+ "m6-xsirk-d2aea1ca08",
+ "m6-xsirk-e704676cc0",
+ "m6-xbiok-c3edbe68db"]},
+{n:"Akutt pankreatitt",b:["bb-pankreatitt-odematos"],ord:["akutt pankreatitt", "pankreatitt"],l:[
+"Plutselig betennelse i bukspyttkjertelen. Gallestein er vanligste årsak, så alkohol.[1,2]",
+"Sterke, vedvarende smerter øverst i magen som stråler til ryggen,[3] med kvalme og oppkast.[4]",
+"Minst to av tre: typiske smerter, amylase eller lipase over 3 ganger øvre grense, og typiske funn på CT eller ultralyd. Ta ultralyd for å se etter gallestein.[1,5]",
+"Væske intravenøst, smertelindring og tett overvåking.[4,6] Ved mild sykdom kan pasienten spise tidlig.[2] Ved alvorlig sykdom gis sondemat heller enn næring i blodet.[1]",
+"Ikke gi antibiotika uten infeksjon, f.eks. infisert dødt vev[2] eller kolangitt.[1] Hvor høy amylasen er, sier ikke hvor alvorlig det er.[7]"],
+k:[
+ ["Engjom: Pankreassykdommer, forelesning MED6 2026"],
+ "m6-xfordo-2b71d7a87a",
+ "m6-xfordo-80bb7a75c0",
+ ["Store medisinske leksikon: pankreatitt", "https://sml.snl.no/pankreatitt_-_bukspyttkjertelbetennelse"],
+ "m6-xfordo-47345c6f61",
+ "m6-xfordo-0fa1e4a8c5",
+ ["RCEMLearning: undersøkelser ved pankreatitt", "https://www.rcemlearning.co.uk/modules/pancreatitis/lessons/investigations-49/"]]},
+{n:"Delirium",ord:["delirium", "delir"],l:[
+"Akutt forvirring som skyldes noe annet, f.eks. infeksjon, medisiner, smerter eller full urinblære.[1] Vanligst hos eldre[2] og hos dem med demens.[3]",
+"Kommer på timer til dager og svinger.[1] Pasienten klarer ikke å følge med,[4] og kan være urolig eller sløv og stille.[2]",
+"4AT: 4 poeng eller mer tyder på delirium.[1,5] Spør pårørende hvordan pasienten er til vanlig, og let etter årsaken.[6]",
+"Behandle årsaken, og sørg for nok oksygen, væske, mat og smertelindring.[1,7] God søvn, briller og høreapparat hjelper.[2] Det gjør også trygghet og kjente personer.[1]",
+"Unngå benzodiazepiner, som kan gjøre det verre,[7] unntatt ved alkoholabstinens.[8] Still ikke diagnosen demens før deliriet er over.[9]"],
+k:[
+ ["Naik: Delirium, undervisning for studenter i MED6 2024"],
+ ["Store medisinske leksikon: delirium", "https://sml.snl.no/delirium"],
+ "m6-xgeri-90759d5b98",
+ "m6-xgeri-b00fd0be12",
+ "m6-xgeri-2beb60a702",
+ "m6-xgeri-f23689bf6e",
+ "m6-xgeri-142ad6a861",
+ ["Helsedirektoratet: Delirium tremens, forebygging og behandling", "https://www.helsedirektoratet.no/retningslinjer/avrusning-fra-rusmidler-og-vanedannende-legemidler/avrusning-fra-alkohol/delirium-tremens-forebygging-og-behandling"],
+ ["Haraldsplass: Prosedyre for delirium, 2021", "https://www.legeforeningen.no/contentassets/a96298dad70a4e4599da2d1d9e75f1d5/deliriumprosedyre-oppdatert-11_11_2021_haraldsplass.pdf"]]},
+{n:"Appendisitt",b:["bb-appendisitt"],ord:["appendisitt", "blindtarmbetennelse", "akutt appendisitt"],l:[
+"Betennelse i blindtarmsvedhenget (appendiks).[1] Vanligst mellom 10 og 30 år.[2]",
+"Smerter rundt navlen som flytter seg ned til høyre, dårlig matlyst, kvalme og lett feber.[1] Øm nede til høyre, med slippømhet.[3]",
+"Sykehistorie og undersøkelse er viktigst.[4] Ultralyd hos barn og unge,[5,6] CT hos eldre.[4] Ta graviditetstest hos kvinner som kan være gravide.[7]",
+"Operasjon med kikkhull (laparoskopi).[8] Er det blitt en abscess, gis oftest antibiotika og abscessen tappes, i stedet for operasjon med en gang.[5,9]",
+"Bare rundt halvparten har smerter som flytter seg.[2] Lav CRP utelukker ikke sykdommen, særlig tidlig.[10] Er en abscess behandlet uten operasjon, bør de som er 40 år eller eldre få koloskopi,[5] helst innen 3 måneder, for å utelukke kreft.[11]"],
+k:[
+ ["Store medisinske leksikon: blindtarmbetennelse", "https://sml.snl.no/blindtarmbetennelse"],
+ "m6-xfordo-198949e385",
+ "m6-xfordo-3c25a09492",
+ "m6-xfordo-9325c769ef",
+ ["WSES 2020: internasjonale retningslinjer for appendisitt", "https://doi.org/10.1186/s13017-020-00306-3"],
+ "m6-xfordo-7814c65e04",
+ ["NHI.no: Underlivssmerter hos kvinner", "https://nhi.no/symptomer/kvinne/underlivssmerter-hva-kan-arsaken-vare"],
+ ["NHI.no: Blindtarmbetennelse", "https://nhi.no/sykdommer/barn/magetarm/blindtarmbetennelse"],
+ "m6-xfordo-8c7dd84ff8",
+ "m6-xfordo-2cd0ab0aec",
+ "m6-xfordo-b234019ad7"]}
+];
 
 /* «MED6-bibelen» (tidligere «Oppslag»): ett søkefelt med filtrene Alle, Ordbok, Forelesninger, Bilder, Oppgaver, Notater, Flashkort og Stikkord på én side. Settes inn av build_split.py etter flash.js og før faner.js.
    Stikkord og notater vises ikke som valg før man har skrevet noe selv (harEgne).
@@ -5031,7 +5246,7 @@ function kjerne(q){const t=q.trim().toLowerCase().replace(/\s+/g," ");if(KJ.has(
 /* de som også handler om «behandling», først. Ellers samme rekkefølge. */
 const spor=(L,k,f)=>k.a?[...L.filter(x=>f(x)),...L.filter(x=>!f(x))]:L;
 /* bindestrek teller ikke: «B-12» finner «B12», og «T3tallet» finner «T3-tallet» */
-const uten=s=>s.replace(/[-\u2010\u2011]/g,""),har=(t,w)=>{if(w.syn)return w.syn.treff(t);if(w.every(x=>t.includes(x)))return true;const u=uten(t);return w.every(x=>t.includes(x)||uten(x)&&u.includes(uten(x)))};
+const uten=s=>flateTall(s).replace(/[-\u2010\u2011]/g,""),har=(t,w)=>{if(w.syn)return w.syn.treff(t);if(w.every(x=>t.includes(x)))return true;const u=uten(t);return w.every(x=>t.includes(x)||uten(x)&&u.includes(uten(x)))};
 /* ---------- korte ord og skrivefeil ----------
    Korte ord (høyst tre tegn, som AF og LE) finnes inne i nesten alt. Treff på hele ordet kommer derfor først. */
 const rx=x=>new RegExp("(^|[^a-z0-9æøå])"+x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?![a-z0-9æøå])");
@@ -5101,6 +5316,8 @@ function kortSett(q){q=q.trim().toLowerCase();const w=deler(q),s=utvid(q),kort=k
   const P=prover(w),lange=w.filter(x=>x.length>3),ja=w.length<2&&(s||q.length<3)?P.hel||P.pre:P.pre,S=new Set(BANK.filter(b=>{const t=sText(b);return har(t,lange)&&ja(t)||s&&har(t,deler(s))}).map(b=>b.id)),v=S.size?S:null;KORTE.set(q,v);return v}
 
 /* forklaringen med prikker under vanskelige ord, som i fasitene. Ordet selv, og andre måter å skrive det på, understrekes ikke. */
+/* legemidler: lenker til håndboka og Felleskatalogen (legemidler.js) */
+function lesMer(r){const L=r.o.map(o=>LEGEMIDLER.get(o.toLowerCase())).find(x=>x&&x.length);return L?el("p",{class:"op-les"},"Les mer: ",L.flatMap(([n,u],i)=>[i?" · ":"",el("a",{href:u,target:"_blank",rel:"noopener",text:n})])):null}
 function forkl(r){const s=glossify(el("span",{},r.f)),E=new Set(r.o.map(x=>x.toLowerCase()));s.querySelectorAll(".gl").forEach(x=>{if(GLOS[x.dataset.k]===r.f||E.has(x.dataset.k.toLowerCase()))x.replaceWith(x.textContent)});return s}
 /* treff på selve ordet først, så treff i forklaringen */
 function finnOrd(q,L=ordliste()){q=kjerne(q).q;const h=q.trim().toLowerCase();if(!h)return L;const R=rangert(q,x=>finnOrd0(x,L),r=>r.s+" "+r.f.toLowerCase());
@@ -5150,7 +5367,7 @@ async function ordbok(){const n=nr,L=ordliste();let vis=100;
     const R=q?finnOrd(q,A):V.bok?A.filter(r=>r.b===V.bok):A;
     antall.replaceChildren(R.length?`${tall(R.length)} ${R.length===1?"ord":"ord og forkortelser"}`:"Ingen ord passer. Prøv et annet ord.");
     rettet1.replaceChildren(...rettLinje(q0,rt,iFeltet));if(q&&NOTAT())bilderAv(q).then(H=>{if(H.length&&V.fane==="ord"&&V.q.trim()===q0)antall.append(" · ",el("button",{class:"link",onclick:()=>render("bilde",q),text:H.length===1?"Se 1 bilde":`Se ${tall(H.length)} bilder`}))});
-    liste.replaceChildren(...R.slice(0,vis).map(r=>el("div",{},el("dt",{text:r.o.slice(0,4).join(" / ")}),el("dd",{},forkl(r),kildeOrd(r.f),window.RETT?RETT.ord(r.f,mal):""))));liste.hidden=!R.length;
+    liste.replaceChildren(...R.slice(0,vis).map(r=>el("div",{},el("dt",{text:r.o.slice(0,4).join(" / ")}),el("dd",{},forkl(r),lesMer(r),kildeOrd(r.f),window.RETT?RETT.ord(r.f,mal):""))));liste.hidden=!R.length;
     mer.replaceChildren(R.length>vis?el("button",{onclick:()=>{vis+=300;mal()},text:`Vis flere (${tall(R.length-vis)} til)`}):"")};
   kropp.replaceChildren(el("p",{class:"hint op-nop",text:"Ord og forkortelser fra oppgavene og forklaringene, og forkortelser du kan møte ellers."}),el("div",{class:"op-rad op-nop"},sok("Søk i ordboka",()=>{vis=100;mal()}),velg),bok,rettet1,antall,liste,mer);mal();
   if(window.FLASH)try{await FLASH.load();if(n!==nr)return;T=FLASH._D.tema;velg.append(...T.map(t=>el("option",{value:t.navn,text:t.navn,selected:t.navn===V.tema})));if(V.tema)mal()}catch(e){}}
@@ -5271,14 +5488,14 @@ function status(P,f){const L=P.map(x=>x.b);if(L.length<3)return "";const s=pstat
 /* står til høyre på raden når noe er åpnet. Hele raden lukker. */
 const gjorMindre=()=>el("span",{class:"op-lukk",text:"Gjør mindre"});
 /* én oppgave: spørsmålet først, og fasiten når man ber om den */
-function oppgRad(x){const q=x.q,t=ren(q.title),d=el("details",{class:"op-n op-oppg"},el("summary",{},el("b",{text:t.length>150?t.slice(0,t.lastIndexOf(" ",150))+" …":t}),
+function oppgRad(x,fasit){const q=x.q,t=ren(q.title),d=el("details",{class:"op-n op-oppg"},el("summary",{},el("b",{text:t.length>150?t.slice(0,t.lastIndexOf(" ",150))+" …":t}),
     el("span",{class:"op-om",text:[String(q.tema).replace(/^Tema [\d–-]+: /,""),q.type==="Flervalg"?"Flervalg":"Kortsvar",eksamen(q),x.fasit?"treff i fasiten":""].filter(Boolean).join(" · ")}),gjorMindre()));
   d.addEventListener("toggle",()=>{if(!d.open||d.children.length>1)return;
     const vis=el("button",{onclick:()=>{const s=document.querySelector(".qtitle"),f=s&&s.textContent,b=fasitBox(q);if(s)s.textContent=f; /* fasitBox skriver tittelen på oppgaven som står på siden under */
       if(q.type==="Flervalg")kropp.querySelectorAll(".opt").forEach(o=>o.classList.add(okAns(q,o.dataset.k)?"right":"dim"));vis.replaceWith(b)},text:"Vis fasit"});
     const kropp=el("div",{class:"op-not op-ok"},paras(q.stem),q.img&&q.img.length?qimgs(q):"",
       q.type==="Flervalg"&&q.options?el("div",{class:"opts"},q.options.map(o=>el("div",{class:"opt","data-k":o.k},el("span",{class:"k",text:o.k}),Object.assign(el("span"),{innerHTML:md(o.t)})))):"",el("div",{class:"op-kl"},kildeTag(q)||""),vis);
-    d.append(kropp)});
+    d.append(kropp);if(fasit)vis.click()});
   return d}
 
 /* egne flashkort, også kort fra delte kortstokker man har lagt til. Treff på forsiden først. Kortene til siden er de samme som ordene, så de er ikke med her. */
@@ -5363,14 +5580,25 @@ const forelNavn=(f,w)=>(bareDel(f,w)||f).navn;
 const forelRad=(x,w,aapne)=>el("button",{class:"op-n op-forel",onclick:aapne(x.f.it,x.f.alle)},el("b",{text:forelNavn(x.f,w)}),el("span",{class:"op-om op-tid",text:forelTid(x.f,w)+(x.r===0&&x.f.it.tema!=="Annet"?" · "+x.f.it.tema:"")}),(t=>t?el("span",{class:"op-om",text:t}):"")(forelOm(x,w)));
 /* midt i et sett kan man ikke gå til forelesningen, så notatet åpnes i vinduet */
 const forelLes=(x,w)=>el("details",{class:"op-n"},el("summary",{},el("b",{text:forelNavn(x.f,w)}),el("span",{class:"op-om",text:forelTid(x.f,w)}),gjorMindre()),(l=>el("div",{class:"op-not"},x.f.x.egen?"":el("p",{class:"hint",text:"KI-utkast, ikke kontrollert"}),l.sum||"",l.stikk||""))(x.f.x.lag()));
-/* kort oversikt øverst for sykdommene det er spurt mest om (oversikt.js). Bare når søket er selve sykdommen. På PC står den åpen, på mobil åpnes den med et trykk. */
-let ovApen=null;
+/* kort oversikt øverst for sykdommene det er spurt mest om (oversikt.js). Bare når søket er selve sykdommen. På PC vises alt. På mobil vises de to første linjene, linja man spurte om og bildene, og resten åpnes med et trykk. */
+let ovApen=false;
 function oversikt(q,w){const y=q.trim().toLowerCase().replace(/\s+/g," "),S=new Set([y,(utvid(q)||"").toLowerCase(),...(w.syn&&!w.syn.delvis&&!w.syn.rest.length?w.syn.ord.map(o=>o.toLowerCase()):[])]);return (window.OVERSIKT||[]).find(o=>o.ord.some(x=>S.has(x)))}
-function ovBoks(o,P,ovUt,mrk){const T=["Hva det er","Typiske funn","Utredning","Behandling","Husk til eksamen"],egne=new Set([o.n.toLowerCase(),o.ord[0]]),
-    tekst=t=>{const s=glossify(el("dd",{},t));s.querySelectorAll(".gl").forEach(x=>{if(egne.has(x.dataset.k.toLowerCase()))x.replaceWith(x.textContent)});return s},
-    d=el("details",{class:"op-ovs",open:mrk>=0||(ovApen===null?innerWidth>=900:ovApen)},el("summary",{},el("b",{text:o.n}),el("span",{class:"op-om",text:"Kort oversikt"}),el("span",{class:"op-apn",text:"Vis"}),gjorMindre()),el("dl",{},o.l.map((t,i)=>el("div",{class:i===mrk?"mrk":""},el("dt",{text:T[i]}),tekst(t)))),
-      el("div",{class:"op-ovb"},P.length?ovKnapp(P,ovUt):"",kildeBoks(o.k))) ;
-  d.firstChild.addEventListener("click",()=>{ovApen=!d.open});return el("section",{"data-t":"oversikt"},d)}
+/* kildene er nummerert, og tallene i teksten viser til dem. En eksamensoppgave åpnes med oppgave og fasit når man trykker. I vinduet midt i et sett (oppg = false) står bare navnet, så ingen svar røpes. */
+function ovKilder(o,oppg){let fra=null;const punkt=k=>{if(Array.isArray(k))return kildeBoks([k]).querySelector("li");const q=shared.get(k);return q?el("li",{},oppg?oppgRad({q},true):`${eksamen(q)}: ${ren(q.title)}`):el("li",{text:"Eksamen MED6"})},
+    li=o.k.map(punkt),boks=el("details",{class:"kildeb op-kild"},el("summary",{text:"Kilder"}),el("ol",{},li)),
+    tilb=el("button",{type:"button",class:"link op-kopp",onclick:()=>{const f=fra;tilb.remove();li.forEach(x=>x.classList.remove("her"));f.scrollIntoView({block:"center"});f.focus({preventScroll:true})},text:"Tilbake til teksten"}),
+    aapne=(n,b)=>{fra=b;boks.open=true;li.forEach((x,i)=>x.classList.toggle("her",i===n-1));const x=li[n-1],d=x.querySelector("details");if(d)d.open=true;d?x.prepend(tilb):x.append(tilb);requestAnimationFrame(()=>{x.scrollIntoView({block:d?"start":"center"});(d?d.firstChild:x.querySelector("a")||tilb).focus({preventScroll:true})})};
+  return{boks,tekst:t=>t.split(/(\[[\d,]+\])/).flatMap(s=>/^\[[\d,]+\]$/.test(s)?s.slice(1,-1).split(",").map(n=>el("button",{type:"button",class:"op-sup","aria-label":"Kilde "+n,title:"Se kilde "+n,onclick:e=>aapne(+n,e.currentTarget),text:n})):s?[s]:[])}}
+function ovBoks(o,P,ovUt,mrk,BB,oppg){const KI=ovKilder(o,oppg),T=["Hva det er","Typiske funn","Utredning","Behandling","Husk til eksamen"],egne=new Set([o.n.toLowerCase(),o.ord[0]]),
+    tekst=t=>{const s=glossify(el("dd",{},Array.isArray(t)?el("ul",{},t.map(u=>el("li",{},KI.tekst(u)))):KI.tekst(t)));s.querySelectorAll(".gl").forEach(x=>{if(egne.has(x.dataset.k.toLowerCase()))x.replaceWith(x.textContent)});return s},
+    B=(o.b||[]).map(i=>{const [id,n]=[].concat(i),x=(BB||[]).find(x=>x.id===id);return x&&n?{...x,n}:x}).filter(Boolean),
+    alt=el("button",{type:"button",class:"op-ovalt",onclick:()=>{ovApen=!ovApen;sett()}}),
+    sett=()=>{d.classList.toggle("kort",!ovApen);alt.setAttribute("aria-expanded",ovApen?"true":"false");alt.textContent=ovApen?"Vis mindre":"Vis hele oversikten"},
+    d=el("div",{class:"op-ovs"+(B.length?" medb":"")},el("h2",{text:o.n}),el("span",{class:"op-om",text:"Kort oversikt"}),
+      el("dl",{},o.l.flatMap((t,i)=>[el("div",{class:(i===mrk?"mrk":"")+(i>1&&i!==mrk?" mer":"")},el("dt",{text:T[i]}),tekst(t)),i===3&&o.x?el("div",{class:"mer"},el("dt",{text:o.x[0]}),tekst(o.x[1])):""])),alt,
+      B.length?el("div",{class:"op-ovbi"},B.map(x=>el("button",{type:"button",class:"bb-valg","aria-label":`Vis «${x.n}» stort`,title:"Trykk for å se bildet stort",onclick:()=>BILDER.stort({dataset:{bilde:x.id},src:x.f,alt:x.n,closest:()=>null})},el("span",{class:"bb-ram"},el("img",{src:x.m,alt:"",decoding:"async"})),el("span",{class:"bb-navn",text:x.n})))):"",
+      el("div",{class:"op-ovb"},P.length?ovKnapp(P,ovUt):"",KI.boks));
+  sett();return el("section",{"data-t":"oversikt"},d)}
 /* rekkefølgen er Ingeborgs valg (29. des) og er den samme som på filtrene. Tre av hver type, brukt av «Alle» og av vinduet. A = notatene, F = forelesningene, BB = bildene. fri = man kan gå herfra til en forelesning eller en kortstokk, oppg = oppgavene er med */
 function treffListe(q,{A,F,BB,fri,oppg,les,kortUt,aapne,ovUt}){const kj=kjerne(q);q=kj.q;const w=deler(q);
     const EG=A.filter(x=>x.egen).map(x=>({...x,...x.lag(),id:x.key})).map(x=>({...x,s:(x.tittel+" "+[x.sum,x.stikk].filter(Boolean).map(e=>e.textContent).join(" ")).toLowerCase()})),O=finnOrd(q),N=(X=>spor(X,kj,x=>kj.a.r.test(x.s)))(rangert(q,y=>{const w=deler(y);return EG.filter(x=>har(x.s,w)).sort((a,b)=>har(b.tittel.toLowerCase(),w)-har(a.tittel.toLowerCase(),w))},x=>x.s));
@@ -5379,8 +5607,8 @@ function treffListe(q,{A,F,BB,fri,oppg,les,kortUt,aapne,ovUt}){const kj=kjerne(q
     const OV=NOTAT()&&(oppg||les||fri)&&oversikt(q,w);
     return [
       kj.a?el("p",{class:"hint op-ogsaa",text:`Viser treff på ${q}, og de om ${kj.a.navn} først.`}):"",
-      OV?ovBoks(OV,P,ovUt,kj.a?kj.a.l:-1):"",
-      del("ord","Ord",el("dl",{class:"op-ord"}),O,r=>el("div",{},el("dt",{},el("span",{text:r.o.slice(0,4).join(" / ")})),el("dd",{},forkl(r),kildeOrd(r.f)))),
+      OV?ovBoks(OV,P,ovUt,kj.a?kj.a.l:-1,BB,oppg):"",
+      del("ord","Ord",el("dl",{class:"op-ord"}),O,r=>el("div",{},el("dt",{},el("span",{text:r.o.slice(0,4).join(" / ")})),el("dd",{},forkl(r),lesMer(r),kildeOrd(r.f)))),
       del("forel","Forelesninger",d(),L,x=>fri?forelRad(x,w,aapne):forelLes(x,w)),
       del("bilde",I.length===1?"1 bilde":`${tall(I.length)} bilder`,el("div",{class:"op-pbild"}),I,bildeRute),
       del("oppg",n===1?"1 oppgave":`${tall(n)} oppgaver`,d(),P,oppgRad,el("div",{},ovKnapp(P,ovUt))),
@@ -5459,7 +5687,7 @@ document.head.append(el("style",{text:`
 .op-fkr{position:relative}.op-tilh{position:absolute;top:0;right:0;padding:10px 14px;min-height:44px}.op-fkr summary b{padding-right:114px}.op-stokk{white-space:nowrap}.op-ord dt:has(.op-stokk){display:flex;justify-content:space-between;align-items:baseline;gap:12px}.op-ord dt span{min-width:0}.op-ord .op-stokk{flex:none;padding:6px 0;margin:-6px 0;min-height:0;font-size:.9rem;font-weight:500}
 .op-pb.stor .op-btb img{cursor:zoom-out;width:100%;max-height:min(70dvh,620px);object-fit:contain}.op-heltb{display:block;padding:0;min-height:40px;margin:4px 0 -4px}
 .op-fm{display:flex;flex-wrap:wrap;gap:0 18px}.op-fm [hidden]{display:none!important}.op-treff section{scroll-margin-top:76px}
-.op-ovs{background:var(--card,#fff);border:1px solid var(--line);border-radius:14px;padding:12px 16px}.op-ovs>summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:baseline}.op-ovs>summary::-webkit-details-marker{display:none}.op-ovs>summary b{font-size:1.15rem}.op-ovs>summary .op-om{grid-column:1}.op-ovs>summary .op-lukk{grid-column:2;grid-row:1}.op-ovs[open]>summary .op-lukk{display:block}.op-ovs>summary .op-apn{grid-column:2;grid-row:1;color:#5b3fc4;font-size:.9rem;font-weight:500;white-space:nowrap}.op-ovs[open]>summary .op-apn{display:none}.op-ovs dl{margin:8px 0 10px}.op-ovs dl>div{display:grid;grid-template-columns:9.5rem minmax(0,1fr);gap:2px 14px;padding:7px 0}.op-ovs dl>div+div{border-top:1px solid var(--line)}.op-ovs dl>.mrk{background:#fff6d6;border-radius:8px;margin:0 -8px;padding:7px 8px}.op-ovs dt{font-weight:700}.op-ovs dd{margin:0}.op-ovb{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center}@media (max-width:640px){.op-ovs dl>div{grid-template-columns:1fr}}
+.op-ovs{background:var(--card,#fff);border:1px solid var(--line);border-radius:14px;padding:12px 16px}.op-sup{border:0;background:none;color:var(--acc);font:inherit;font-size:.72em;font-weight:600;line-height:1;vertical-align:super;min-height:0;min-width:0;padding:7px 4px 7px 1px;margin:-7px 0;cursor:pointer}.op-sup:hover{text-decoration:underline}.op-ovb>.op-kild{flex:1 1 100%}.op-kild ol{margin:4px 0;padding-left:26px}.op-kild li{margin:0;padding:5px 6px;scroll-margin-top:90px;border-radius:8px}.op-kild li.her{background:#fff6d6}.op-kild li::marker{font-weight:600}.op-kild .op-n{margin:0}.op-kild .op-kopp{display:block;margin:0 0 4px;font-size:inherit}.op-ovs h2{font-size:1.15rem;margin:0}.op-ovs .op-om{margin-top:0}.op-ovalt{display:none}.op-ovs ul{margin:0;padding-left:18px}.op-ovbi{display:flex;gap:10px;margin:0 0 10px}.op-ovbi .bb-valg{flex:0 1 230px;min-width:0}.op-ovbi .bb-navn{font-size:.85rem}@media (min-width:1000px){.op-ovs.medb{display:grid;grid-template-columns:minmax(0,1fr) 230px;column-gap:24px}.op-ovs.medb>*{grid-column:1}.op-ovs.medb>.op-ovbi{grid-column:2;grid-row:1/span 6;flex-direction:column;margin:4px 0 0}.op-ovs.medb .op-ovbi .bb-valg{flex:none;width:100%}}.op-ovs dl{margin:8px 0 10px}.op-ovs dl>div{display:grid;grid-template-columns:9.5rem minmax(0,1fr);gap:2px 14px;padding:7px 0}.op-ovs dl>div+div{border-top:1px solid var(--line)}.op-ovs dl>.mrk{background:#fff6d6;border-radius:8px;margin:0 -8px;padding:7px 8px}.op-ovs dt{font-weight:700}.op-ovs dd{margin:0}.op-ovb{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center}@media (max-width:640px){.op-ovs dl>div{grid-template-columns:1fr}.op-ovs.kort dl>.mer{display:none}.op-ovalt{display:block;width:100%;min-height:44px;margin:0 0 12px}}.op-les{margin:4px 0 0;font-size:.88rem}
 .op-stat{margin:0 0 8px;font-size:.95rem}.op-stat .link{display:inline-block;padding:0;min-height:32px;margin-right:16px}.op-stat .link:first-of-type{margin-left:6px}@media (pointer:coarse){.op-stat .link{min-height:44px}}.op-gjem{margin:2px 0 6px}.op-forel .op-tid{color:var(--ink);opacity:.75}.op-vis{min-height:44px;margin-top:4px}.op-bett h2{outline:none}.op-ogsaa{margin:2px 0 8px}.op-rettet{margin:8px 0 12px;padding:10px 14px;border-radius:12px;background:#f3f1f8}.op-rettet .link{display:inline;padding:0;min-height:0}@media (pointer:coarse){.op-rettet .link{padding:8px 2px}}
 .op-felt{display:block;width:100%;box-sizing:border-box;font-size:1.05rem;min-height:50px;padding:10px 16px;margin:4px 0 6px}.op-felt:focus{outline:2px solid var(--ink);outline-offset:-1px;box-shadow:none}.op:has(.op-bett) .op-felt{display:none}
 .op-side h3{font-size:1rem;color:var(--ink);margin:20px 0 8px}.op-side section:first-child h3{margin-top:6px}@media (min-width:640px){.op-side .op-ord>div{grid-template-columns:minmax(0,1fr) minmax(0,2.2fr)}.op-side .op-pbild{gap:12px}.op-side .op-pb .bb-ram{height:190px}.op-side .op-pb .bb-ram img{max-height:190px}}
