@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
-(function(){var V='b511d6fddaf5',rort=false;function B(){return window.BANKV||''}
+(function(){var V='97d2013c9236',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -6964,7 +6964,7 @@ function ligner(x,alltid){if(x.length<4||/\d/.test(x))return [];const V=vokabula
 /* {q: det det søkes på, feil: true når noe er rettet, andre: andre forslag for hele søket} */
 /* før forelesningene og bildene er hentet, rettes ingenting, for ordet kan stå der. igjen() tegner på nytt når de er her. */
 let klarP=null;const klart=()=>!NOTAT()||!!(D.F&&D.BB),igjenF=()=>{if(feltF&&V.q.trim()&&app.querySelector(".op"))feltF()};
-function rettet(q,igjen){const w=deler(q);if(!w.length)return {q,feil:false,andre:[]};if(!klart()){klarP=klarP||new Promise(r=>hentD(()=>{if(D.F&&D.BB)r()}));if(igjen)klarP.then(igjen);return {q,feil:false,andre:[]}}
+function rettet(q,igjen){const w=deler(q);if(!w.length||ovKjent(q))return {q,feil:false,andre:[]};if(!klart()){klarP=klarP||new Promise(r=>hentD(()=>{if(D.F&&D.BB)r()}));if(igjen)klarP.then(igjen);return {q,feil:false,andre:[]}}
   const hopp=x=>w.syn&&(w.syn.delvis||!w.syn.rest.includes(x)),F=w.map(x=>hopp(x)?[]:ligner(x));if(!F.some(f=>f.length)){const T=w.map(x=>hopp(x)?[]:tips(x));return {q,feil:false,andre:T.some(t=>t.length)?[w.map((x,i)=>T[i][0]||x).join(" ")]:[]}}const sett=k=>w.map((x,i)=>F[i].length?F[i][Math.min(k,F[i].length-1)]:x).join(" "),b=sett(0);
   return {q:b,feil:true,andre:[...new Set([sett(1),sett(2)])].filter(x=>x!==b)}}
 /* linja over treffene når søket er rettet. bruk(ord) setter ordet inn i søkefeltet. */
@@ -7251,9 +7251,13 @@ const forelRad=(x,w,aapne)=>el("button",{class:"op-n op-forel",onclick:aapne(x.f
 const forelLes=(x,w)=>el("details",{class:"op-n"},el("summary",{},el("b",{text:forelNavn(x.f,w)}),el("span",{class:"op-om",text:forelTid(x.f,w)}),gjorMindre()),(l=>el("div",{class:"op-not"},x.f.x.egen?"":el("p",{class:"hint",text:"KI-utkast, ikke kontrollert"}),l.sum||"",l.stikk||""))(x.f.x.lag()));
 /* kort oversikt øverst for sykdommene det er spurt mest om (oversikt.js). Kommer når søket er sykdommen eller begynnelsen på den. På PC vises alt. På mobil vises de to første linjene, linja man spurte om og bildene, og resten åpnes med et trykk. */
 let ovApen=false;
-function oversikt(q,w){const y=q.trim().toLowerCase().replace(/\s+/g," "),S=new Set([y,(utvid(q)||"").toLowerCase(),...(w.syn&&!w.syn.delvis&&!w.syn.rest.length?w.syn.ord.map(o=>o.toLowerCase()):[])]),alle=window.OVERSIKT||[],hel=alle.find(o=>o.ord.some(x=>S.has(x)));if(hel)return [hel];
+function oversikt(q,w){const y=q.trim().toLowerCase().replace(/\s+/g," "),S=new Set([y,(utvid(q)||"").toLowerCase(),...(w.syn&&!w.syn.delvis&&!w.syn.rest.length?w.syn.ord.map(o=>o.toLowerCase()):[])]),alle=window.OVERSIKT||[],hel=ovHel(y)||alle.find(o=>o.ord.some(x=>S.has(x)));if(hel)return [hel];
   /* halvskrevet: alle oversikter der navnet, et søkeord eller et synonym begynner med det som er skrevet. Er det én, vises den. Er det flere, velger man (ovValg). */
   return y.length<3?[]:alle.filter(o=>ovNavn(o).some(x=>x.startsWith(y)))}
+/* nøyaktig navnet eller et av søkeordene, slik det er skrevet */
+function ovHel(q){const y=q.trim().toLowerCase().replace(/\s+/g," "),A=window.OVERSIKT||[];return A.find(o=>o.n.toLowerCase()===y)||A.find(o=>o.ord.includes(y))}
+/* er teksten navnet på en oversikt, eller starten på et? Da er det ikke en skrivefeil */
+const ovKjent=q=>NOTAT()&&(!!ovHel(q)||(y=>y.length>4&&(window.OVERSIKT||[]).some(o=>ovNavn(o).some(x=>x.startsWith(y))))(q.trim().toLowerCase().replace(/\s+/g," ")));
 function ovNavn(o){if(!o.alt){const O=new Set(o.ord);o.alt=[...new Set([o.n.toLowerCase(),...o.ord,...SYN.filter(g=>g.fra.some(f=>O.has(f))).flatMap(g=>g.fra)])]}return o.alt}
 const ovValg=(L,velg)=>el("section",{"data-t":"ovvalg"},el("h3",{text:"Korte oversikter"}),el("div",{class:"op-ovv"},L.map(o=>el("button",{type:"button",onclick:()=>velg(o.ord[0]),text:o.n}))));
 /* kildene er nummerert, og tallene i teksten viser til dem. En eksamensoppgave åpnes med oppgave og fasit når man trykker. I vinduet midt i et sett (oppg = false) står bare navnet, så ingen svar røpes. */
@@ -7279,7 +7283,7 @@ function treffListe(q,{A,F,BB,fri,oppg,les,kortUt,aapne,ovUt,vent,velg=iFeltet})
     const EG=A.filter(x=>x.egen).map(x=>({...x,...x.lag(),id:x.key})).map(x=>({...x,s:(x.tittel+" "+[x.sum,x.stikk].filter(Boolean).map(e=>e.textContent).join(" ")).toLowerCase()})),O=finnOrd(q),N=(X=>spor(X,kj,x=>kj.a.r.test(x.s)))(rangert(q,y=>{const w=deler(y);return EG.filter(x=>har(x.s,w)).sort((a,b)=>har(b.tittel.toLowerCase(),w)-har(a.tittel.toLowerCase(),w))},x=>x.s));
     const P=oppg?finnOppg(kj.a?kj.q+" "+kj.a.navn:q):[],n=P.length,K=finnKort(q),L=(X=>spor(fri?X:les?X.filter(x=>x.f.x):[],kj,x=>kj.a.r.test(x.f.t)))(fri||les?finnForel(q,F):[]),I=BB?finnBilde(q,BB):[];
     const del=(type,navn,boks,X,lag,...etter)=>X.length?el("section",{class:type==="oppg"||type==="kort"?"op-opps":"","data-t":type},el("h3",{text:navn}),type==="oppg"?status(X,ovUt):"",bunke(type,boks,X,lag),...etter):"",d=()=>el("div");
-    const OL=NOTAT()&&(oppg||les||fri)?oversikt(q,w):[],OV=OL.length===1&&OL[0];
+    const OL=NOTAT()&&(oppg||les||fri)?(L=>L.length?L:oversikt(q,w))(q0===q?[]:oversikt(q0,deler(q0))):[],OV=OL.length===1&&OL[0];
     return [
       kj.a?el("p",{class:"hint op-ogsaa",text:`Viser treff på ${q}, og de om ${kj.a.navn} først.`}):"",
       OV?ovBoks(OV,P,ovUt,kj.a?kj.a.l:-1,BB,oppg):OL.length>1&&OL.length<13?ovValg(OL,velg):"",
