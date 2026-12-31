@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
-(function(){var V='8c0dbaa96a69',rort=false;function B(){return window.BANKV||''}
+(function(){var V='38dfcb5ca74b',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -1774,7 +1774,8 @@ function stort(i){if(i._st)return toast(tekst[i._st],6000);const id=i.dataset.bi
   const S=i.serie&&i.serie.length>1?i.serie:null,bla=S?(r,bare)=>{const n=S[i.nr+r];if(n&&!bare)stort({dataset:{bilde:n.id},src:n.f,alt:n.n,closest:()=>null,serie:S,nr:i.nr+r});return !!n}:i.closest(".op-bett")&&window.OPPSLAG?OPPSLAG.bla:null,
     til=r=>{d.close();bla(r);if(!S)setTimeout(()=>{const n=document.querySelector("img.op-bstor");if(n)stort(n)})};
   const pil=bla?[-1,1].map(r=>el("button",{class:"bi-pil","aria-label":r<0?"Forrige bilde":"Neste bilde",disabled:!bla(r,true),onclick:()=>til(r),text:r<0?"‹":"›"})):[];
-  const d=el("dialog",{class:"bi-dlg","aria-label":"Bildet i stor visning"},el("div",{class:"bi-dlt"},fart(id),S?el("span",{class:"bi-nr",text:`${i.nr+1} av ${S.length}`}):"",el("button",{onclick:()=>d.close(),text:"Lukk"})),el("div",{class:"bi-dlk"},el("div",{class:"bi-dlv"},el("div",{class:"bi-dlb"},im),...pil),i.closest(".fk-card:not(.open),.op-bett.skjult")?"":kilde(id))); /* kilden kan røpe svaret, så den vises først når kortet er snudd */
+  /* «Vis streker under ord» av i MED6-bibelen gjelder også her (Ingeborg 31. des) */
+  const d=el("dialog",{class:"bi-dlg"+(document.querySelector(".op.uten-strek,.op-panel.uten-strek")?" uten-strek":""),"aria-label":"Bildet i stor visning"},el("div",{class:"bi-dlt"},fart(id),S?el("span",{class:"bi-nr",text:`${i.nr+1} av ${S.length}`}):"",el("button",{onclick:()=>d.close(),text:"Lukk"})),el("div",{class:"bi-dlk"},el("div",{class:"bi-dlv"},el("div",{class:"bi-dlb"},im),...pil),i.closest(".fk-card:not(.open),.op-bett.skjult")?"":kilde(id))); /* kilden kan røpe svaret, så den vises først når kortet er snudd */
   d.addEventListener("click",e=>{if(e.target===im){d.classList.toggle("hel");maalt()}else if(e.target===d||e.target.className==="bi-dlb")d.close()});
   if(bla)d.addEventListener("keydown",e=>{const r=e.key==="ArrowLeft"?-1:e.key==="ArrowRight"?1:0;if(r&&bla(r,true)){e.preventDefault();til(r)}});
   /* bildet fyller plassen, også når filen er liten (høyst 2,5 ganger så stor som filen). Et trykk viser det dobbelt så stort. */
