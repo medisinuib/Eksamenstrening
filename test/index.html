@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
-(function(){var V='6b7442764953',rort=false;function B(){return window.BANKV||''}
+(function(){var V='2865e58db534',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -1689,7 +1689,7 @@ function moveUI(){
 </script>
 <div id="footbox" style="text-align:left;font-size:12px;color:#6b6b80;padding:24px 14px 8px;width:100%;box-sizing:border-box"><span id="disclfoot">Laget av en medstudent, ikke offisielt fra UiB. Oppgaver og forklaringer er laget med hjelp av KI og kan inneholde feil.</span><span id="sistoppd"></span></div><style>body{padding-bottom:0!important;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}#app{flex:1 0 auto}#footbox{margin-top:auto}#disclfoot:has(+#sistoppd:not(:empty))::after{content:" ·"}#sistoppd{position:static!important;display:inline!important;padding:0!important}#sistoppd:not(:empty){margin-left:4px}</style>
 <script>
-window.BILDEBANKV="5458003c77";
+window.BILDEBANKV="34ebac3281";
 /* Bilder på egne flashkort. Settes inn av build_split.py før prog6.js (MED5 og MED6).
    Bildene velges fra bildebanken. Man kan ikke laste opp egne. Banken ligger i bildebank.json (lages av bildebank/lag.py):
      [{id:"bb-…",f:bildefil,m:liten utgave,w,h,n:navn,g:type,o:ord det kan søkes på,b:beskrivelse,k:kilde,l:lenke,li:lisens,ll:lenke til lisensen,ph:papirhastighet i mm/s på EKG,ut:1 hvis bildet er tatt ut}]
@@ -1770,11 +1770,11 @@ function fyll(rot){for(const i of rot.querySelectorAll("img[data-bilde]")){const
 const lag=(id,a)=>{const s=el("span",{class:"bi"},el("img",{"data-bilde":id,alt:"Bilde",...a}));fyll(s);return s.firstChild};
 /* stor visning. Trykk på bildet for full størrelse og tilbake. */
 function stort(i){if(i._st)return toast(tekst[i._st],6000);const id=i.dataset.bilde,im=el("img",{src:i.src,alt:i.alt});
-  /* piler midt på hver side blar videre uten at man må lukke vinduet (Ingeborg 31. des): fra et åpnet bilde i Oppslag (OPPSLAG.bla), eller i en serie (i.serie: bildene i en oversikt eller i søketreffene) */
+  /* piler midt på hver side blar videre uten at man må lukke vinduet (avtalt 31. des): fra et åpnet bilde i Oppslag (OPPSLAG.bla), eller i en serie (i.serie: bildene i en oversikt eller i søketreffene) */
   const S=i.serie&&i.serie.length>1?i.serie:null,bla=S?(r,bare)=>{const n=S[i.nr+r];if(n&&!bare)stort({dataset:{bilde:n.id},src:n.f,alt:n.n,closest:()=>null,serie:S,nr:i.nr+r});return !!n}:i.closest(".op-bett")&&window.OPPSLAG?OPPSLAG.bla:null,
     til=r=>{d.close();bla(r);if(!S)setTimeout(()=>{const n=document.querySelector("img.op-bstor");if(n)stort(n)})};
   const pil=bla?[-1,1].map(r=>el("button",{class:"bi-pil","aria-label":r<0?"Forrige bilde":"Neste bilde",disabled:!bla(r,true),onclick:()=>til(r),text:r<0?"‹":"›"})):[];
-  /* «Vis streker under ord» av i MED6-bibelen gjelder også her (Ingeborg 31. des) */
+  /* «Vis streker under ord» av i MED6-bibelen gjelder også her (avtalt 31. des) */
   const d=el("dialog",{class:"bi-dlg"+(document.querySelector(".op.uten-strek,.op-panel.uten-strek")?" uten-strek":""),"aria-label":"Bildet i stor visning"},el("div",{class:"bi-dlt"},fart(id),S?el("span",{class:"bi-nr",text:`${i.nr+1} av ${S.length}`}):"",el("button",{onclick:()=>d.close(),text:"Lukk"})),el("div",{class:"bi-dlk"},el("div",{class:"bi-dlv"},el("div",{class:"bi-dlb"},im),...pil),i.closest(".fk-card:not(.open),.op-bett.skjult")?"":kilde(id))); /* kilden kan røpe svaret, så den vises først når kortet er snudd */
   d.addEventListener("click",e=>{if(e.target===im){d.classList.toggle("hel");maalt()}else if(e.target===d||e.target.className==="bi-dlb")d.close()});
   if(bla)d.addEventListener("keydown",e=>{const r=e.key==="ArrowLeft"?-1:e.key==="ArrowRight"?1:0;if(r&&bla(r,true)){e.preventDefault();til(r)}});
@@ -2070,7 +2070,7 @@ function mgSelect(big){
 /* én linje over timeplanen. Fremgangen per tema står under «Alle forelesninger». */
 function ukelinje(){
   const v=visible().filter(it=>it.count),T=todayStr();if(!v.length)return "";
-  if(T<v[0].d&&!LK.wk&&!LK.allSem)return ""; /* før semesteret: ingen linje (Ingeborg 31. des) */
+  if(T<v[0].d&&!LK.wk&&!LK.allSem)return ""; /* før semesteret: ingen linje (avtalt 31. des) */
   const w=curWeekStart(),l=LK.allSem?v:v.filter(it=>weekKey(it.d)===w);
   return l.length?el("p",{class:"hint lk-uke",text:`${LK.allSem?"Hele semesteret":w===weekKey(T)?"Denne uka":"Uke "+isoWeek(D(w))}: ${l.filter(checked).length} av ${l.length} krysset av`}):""}
 function bar(a,b,cls){return el("div",{class:"lk-bar "+(cls||"")},el("i",{style:`width:${b?100*a/b:0}%`}))}
@@ -4868,7 +4868,7 @@ naproksen,naproxen|ikke-steroide-antiinflammatoriske-midler-nsaid|naproksen
 loperamid,imodium||loperamid`.split("\n").flatMap(l=>{const [o,h,f]=l.split("|"),L=[h&&["Norsk legemiddelhåndbok","https://www.legemiddelhandboka.no/virkestoff/"+h],f&&["Felleskatalogen","https://www.felleskatalogen.no/medisin/substansregister/"+f]].filter(Boolean);return o.split(",").map(x=>[x,L])}));
 
 /* Korte oversikter øverst i «MED6-bibelen» for sykdommene det har vært flest MED6-eksamensoppgaver om. Fem linjer: hva, symptomer og funn, utredning, behandling, husk. En linje kan også være en liste med punkter.
-   ord = det man må søke på (små bokstaver). Andre skrivemåter kommer fra SYN i oppslag.js. b = bilder fra bildebanken som vises i oversikten (høyst tre), eller [id, navnet som skal stå under]. x = ekstra linje etter «Behandling»: [navn, tekst eller punkter], og skal være kort. Hvordan man gjør en test eller regner ut en skår, står i forklaringen under ordet (glossary.json), ikke her. k = kilder: [navn, lenke] eller id-en til en eksamensoppgave. [1] i teksten viser til den første kilden i k, [1,3] til to. Hver påstand skal ha et tall, og kilden skal faktisk si det. En anbefaling skal aldri bygge bare på en eksamen fra før 2023: ta med en nyere kilde (Ingeborg 30. des). */
+   ord = det man må søke på (små bokstaver). Andre skrivemåter kommer fra SYN i oppslag.js. b = bilder fra bildebanken som vises i oversikten (høyst tre), eller [id, navnet som skal stå under]. x = ekstra linje etter «Behandling»: [navn, tekst eller punkter], og skal være kort. Hvordan man gjør en test eller regner ut en skår, står i forklaringen under ordet (glossary.json), ikke her. k = kilder: [navn, lenke] eller id-en til en eksamensoppgave. [1] i teksten viser til den første kilden i k, [1,3] til to. Hver påstand skal ha et tall, og kilden skal faktisk si det. En anbefaling skal aldri bygge bare på en eksamen fra før 2023: ta med en nyere kilde (avtalt 30. des). */
 window.OVERSIKT=[
 {n:"Demens",b:["bb-alzheimer"],ord:["demens", "demenssykdom"],l:[
 "Sykdom i hjernen som gir varig svikt i hukommelse og andre evner (kognitiv svikt), så mye at det går ut over hverdagen.[1,2] Alzheimers sykdom er vanligst.[3]",
@@ -6901,7 +6901,7 @@ function samme(q){q=q.toLowerCase().trim().replace(/\s+/g," ");if(q.length<2)ret
   if(SYNH.size>400)SYNH.clear();SYNH.set(q,ut);return ut}
 const deler=q=>{const w=q.toLowerCase().split(/\s+/).filter(Boolean);w.syn=samme(q);return w};
 /* ---------- «behandling av sepsis» ----------
-   Sykdommen må finnes. Småord («av», «ved») teller ikke, og «behandling» bestemmer bare rekkefølgen (Ingeborg, 30. des). q = det som må finnes, a = {navn, r: prøven, l: linja i oversikten}.
+   Sykdommen må finnes. Småord («av», «ved») teller ikke, og «behandling» bestemmer bare rekkefølgen (avtalt, 30. des). q = det som må finnes, a = {navn, r: prøven, l: linja i oversikten}.
    Er hele søket et ord i ordboka eller et synonym («medikamentell behandling», «vondt i brystet»), røres det ikke. */
 const SMAA=new Set("av ved og i på for med til hos om hva er hvordan hvilke hvilken hvorfor den det en et kan man skal jeg".split(" ")),
   SPOR=[["behandling",/^(behandling(en|er)?|behandles?|terapi)$/,/behandl|medikasjon|terapi|tiltak/,3],["utredning",/^(utredning(en)?|utredes?|diagnostikk(en)?|diagnosen?|diagnostisere)$/,/utred|diagnos/,2],["symptomer",/^(symptom(er|ene)?|tegn|funn)$/,/symptom|tegn|funn/,1],["årsaker",/^(årsak(en|er|ene)?|etiologi)$/,/årsak|skyldes|etiologi/,0],["komplikasjoner",/^komplikasjon(en|er|ene)?$/,/komplikasjon/,-1],["prognose",/^prognosen?$/,/prognose|overlevelse/,-1],["forebygging",/^(forebygging|forebygges?|profylakse)$/,/forebygg|profyla/,-1]];
@@ -7001,7 +7001,7 @@ let strekV=null;const strekAv=()=>{if(strekV===null){strekV="1";try{strekV=local
 function strekBryter(){return el("label",{class:"toggle op-strek op-nop"},el("input",{type:"checkbox",checked:!strekAv(),onchange:e=>{strekV=e.target.checked?"1":"0";try{localStorage.setItem("bibStrek",strekV)}catch(x){}document.querySelectorAll(".op,.op-panel").forEach(x=>x.classList.toggle("uten-strek",strekAv()))}}),el("span",{text:"Vis streker under ord"}))}
 
 /* ---------- siden ---------- */
-let felt=null,feltF=null,S0=null,bryter=""; /* bryter = «Vis streker under ord», som hver fane legger under sine egne valg, rett over lista (Ingeborg 31. des) */ /* felt = søkefeltet som er felles for filtrene, feltF = det som tegner lista på nytt, S0 = stedet man kom fra */
+let felt=null,feltF=null,S0=null,bryter=""; /* bryter = «Vis streker under ord», som hver fane legger under sine egne valg, rett over lista (avtalt 31. des) */ /* felt = søkefeltet som er felles for filtrene, feltF = det som tegner lista på nytt, S0 = stedet man kom fra */
 let kropp=null,nr=0,inne=null,blai=null,pil=null; /* inne = veien ut av ett bilde, blai = plassen til pilene ved siden av «Tilbake», pil(-1|1) = bla til forrige eller neste bilde */
 /* til = {y,ant} når man kommer tilbake fra en forelesning eller en kortstokk: samme plass og like lange lister */
 function render(fane,q,til){if(fane)V.fane=fane;if(q!=null){V.q=q;V.bilde=""}if(!NOTAT())V.fane="ord";setFab(NOTAT()?TITTEL():"Fagord","Annet",false,"Gi tilbakemelding");ANT=til&&til.ant||{};
@@ -7056,7 +7056,7 @@ async function bilder(){const n=nr;kropp.replaceChildren(el("p",{class:"hint",te
   if(!B){kropp.replaceChildren(el("p",{class:"hint",text:"Fikk ikke hentet bildene. Sjekk nettforbindelsen og prøv igjen."}));return}
   const R=["Anatomi","EKG","Røntgen","CT og MR","Angiografi","Ultralyd","Klinisk bilde","Øye og øre","Endoskopi","Mikroskopi","Blod og prøver","Tegning"],nrT=x=>(R.indexOf(x.g)+1)||99;
   const alle=[...B.values()].filter(x=>!x.ut).sort((a,b)=>nrT(a)-nrT(b)),T=[...new Set(alle.map(x=>x.g))],bl=n=>n===1?"1 bilde":`${tall(n)} bilder`;let vis=60,L=alle,plass=0;
-  /* Tre visninger, «Mange», «Færre» og «Ett og ett» (Ingeborg 31. des; lagres fortsatt som navn, kort og full). De virker også når navnene er skjult, og da vises svaret for ett bilde om gangen. Bare navn, bilde med kort tekst og «Les mer», eller store bilder med hele teksten. Valget huskes i nettleseren. Søk viser kort tekst til man velger noe annet. */
+  /* Tre visninger, «Mange», «Færre» og «Ett og ett» (avtalt 31. des; lagres fortsatt som navn, kort og full). De virker også når navnene er skjult, og da vises svaret for ett bilde om gangen. Bare navn, bilde med kort tekst og «Les mer», eller store bilder med hele teksten. Valget huskes i nettleseren. Søk viser kort tekst til man velger noe annet. */
   if(!V.bvis){try{V.bvis=localStorage.getItem("oppslag:bilder")||""}catch(e){}if(!["navn","kort","full"].includes(V.bvis))V.bvis="navn"}
   const vn=()=>V.q.trim()&&!V.bsok?"kort":V.bvis,side1=()=>({navn:60,kort:20,full:10})[vn()],smak=()=>({navn:10,kort:4,full:2})[vn()];
   const velgT=t=>{V.btype=type.value=t;vis=side1();mal()};
@@ -7259,7 +7259,7 @@ let ovApen=false;
 function oversikt(q,w){const y=q.trim().toLowerCase().replace(/\s+/g," "),S=new Set([y,(utvid(q)||"").toLowerCase(),...(w.syn&&!w.syn.delvis&&!w.syn.rest.length?w.syn.ord.map(o=>o.toLowerCase()):[])]),alle=window.OVERSIKT||[],hel=ovHel(y)||alle.find(o=>o.ord.some(x=>S.has(x)));if(hel)return [hel];
   /* halvskrevet: alle oversikter der navnet, et søkeord eller et synonym begynner med det som er skrevet. Er det én, vises den. Er det flere, velger man (ovValg). */
   return y.length<3?[]:alle.filter(o=>ovNavn(o).some(x=>x.startsWith(y)))}
-/* bildene i oversikten søket gir, er alltid med under «Bilder», også når ordet ikke står i bildeteksten («sars»: CT av covid-19) (Ingeborg 31. des) */
+/* bildene i oversikten søket gir, er alltid med under «Bilder», også når ordet ikke står i bildeteksten («sars»: CT av covid-19) (avtalt 31. des) */
 function ovBilder(q,w){if(!NOTAT()||!window.OVERSIKT)return new Set;const fp=forvPar(q),L=fp?[fp.p.a,fp.p.b].map(x=>x.o&&ovHel(x.o)).filter(Boolean):oversikt(q,w);return new Set(fp||L.length===1?L.flatMap(o=>(o.b||[]).map(i=>[].concat(i)[0])):[])}
 /* nøyaktig navnet eller et av søkeordene, slik det er skrevet */
 function ovHel(q){const y=q.trim().toLowerCase().replace(/\s+/g," "),A=window.OVERSIKT||[];return A.find(o=>o.n.toLowerCase()===y)||A.find(o=>o.ord.includes(y))}
@@ -7275,7 +7275,7 @@ function ovKilder(o,oppg){let fra=null;const punkt=k=>{if(Array.isArray(k))retur
   return{boks,tekst:t=>t.split(/(\[[\d,]+\])/).flatMap(s=>/^\[[\d,]+\]$/.test(s)?s.slice(1,-1).split(",").map(n=>el("button",{type:"button",class:"op-sup","aria-label":"Kilde "+n,title:"Se kilde "+n,onclick:e=>aapne(+n,e.currentTarget),text:n})):s?[s]:[])}}
 /* kildetallene skal aldri stå alene på en ny linje: det siste ordet og tallene legges i samme span */
 function holdSammen(b){if(b.closest(".op-hs"))return;const f=b.previousSibling,h=el("span",{class:"op-hs"});let n=b;if(f&&f.nodeType===3){const i=f.data.search(/\S+$/);if(i>=0)h.append(f.splitText(i))}n.before(h);while(n&&n.classList&&n.classList.contains("op-sup")){const m=n.nextSibling;h.append(n);n=m}}
-/* «Lett å forveksle med» (Ingeborg 30. des): tabeller med forskjellene på to tilstander, window.FORVEKSLE nederst i oversikt.js. Lukket nederst i oversikten når man søker på den ene, åpen øverst når man søker på begge.
+/* «Lett å forveksle med» (avtalt 30. des): tabeller med forskjellene på to tilstander, window.FORVEKSLE nederst i oversikt.js. Lukket nederst i oversikten når man søker på den ene, åpen øverst når man søker på begge.
    forvPar finner paret når begge navnene er skrevet, i valgfri rekkefølge og med eller uten «og», «eller», «vs» og lignende. Det siste ordet kan være halvskrevet. */
 const FORV=()=>NOTAT()&&window.FORVEKSLE||[],forvN=x=>{if(!x.alt)x.alt=[...new Set([x.n.toLowerCase().replace(/ \(.*/,""),...x.ord,...SYN.filter(g=>g.fra.some(f=>x.ord.includes(f))).flatMap(g=>g.fra)])].map(o=>o.replace(/[\s,/]+/g," "));return x.alt},FPM=new Map();
 function forvPar(q){if(!FORV().length)return null;const y=q.toLowerCase().replace(/[?!«»"]/g,"").replace(/[\s,/&+]+/g," ").trim().replace(/^(hva er )?forskjell(en|er|ene)? (på |mellom )?/,"").replace(/^lett å forveksle /,"");if(FPM.has(y))return FPM.get(y);let ut=null;
@@ -7298,7 +7298,7 @@ function ovBoks(o,P,ovUt,mrk,BB,oppg){const KI=ovKilder(o,oppg),T=["Hva det er",
       B.length?el("div",{class:"op-ovbi"},B.map((x,nr)=>el("button",{type:"button",class:"bb-valg","aria-label":`Vis «${x.n}» stort`,title:"Trykk for å se bildet stort",onclick:()=>BILDER.stort({dataset:{bilde:x.id},src:x.f,alt:x.n,closest:()=>null,serie:B,nr})},el("span",{class:"bb-ram"},el("img",{src:x.m,alt:"",decoding:"async"})),el("span",{class:"bb-navn",text:x.n})))):"",
       el("div",{class:"op-ovb"},P.length?ovKnapp(P,ovUt):"",KI.boks),forvLinjer(o,oppg));
   sett();return el("section",{"data-t":"oversikt"},d)}
-/* rekkefølgen er Ingeborgs valg (29. des) og er den samme som på filtrene. Tre av hver type, brukt av «Alle» og av vinduet. A = notatene, F = forelesningene, BB = bildene. fri = man kan gå herfra til en forelesning eller en kortstokk, oppg = oppgavene er med */
+/* rekkefølgen er valgt (29. des) og er den samme som på filtrene. Tre av hver type, brukt av «Alle» og av vinduet. A = notatene, F = forelesningene, BB = bildene. fri = man kan gå herfra til en forelesning eller en kortstokk, oppg = oppgavene er med */
 function treffListe(q,{A,F,BB,fri,oppg,les,kortUt,aapne,ovUt,vent,velg=iFeltet}){const fp=forvPar(q);if(fp)q=fp.q;const q0=q,kj=fp?{q,a:null}:kjerne(q);q=kj.q;const w=deler(q);
     const EG=A.filter(x=>x.egen).map(x=>({...x,...x.lag(),id:x.key})).map(x=>({...x,s:(x.tittel+" "+[x.sum,x.stikk].filter(Boolean).map(e=>e.textContent).join(" ")).toLowerCase()})),O=finnOrd(q),N=(X=>spor(X,kj,x=>kj.a.r.test(x.s)))(rangert(q,y=>{const w=deler(y);return EG.filter(x=>har(x.s,w)).sort((a,b)=>har(b.tittel.toLowerCase(),w)-har(a.tittel.toLowerCase(),w))},x=>x.s));
     const P=oppg?finnOppg(kj.a?kj.q+" "+kj.a.navn:q):[],n=P.length,K=finnKort(q),L=(X=>spor(fri?X:les?X.filter(x=>x.f.x):[],kj,x=>kj.a.r.test(x.f.t)))(fri||les?finnForel(q,F):[]),I=BB?finnBilde(q,BB,q0):[];
@@ -7336,12 +7336,12 @@ const apneForel=(it,alle)=>()=>LEKW.open(it,hit(),alle);
 function alle(){const n=nr,ut=el("div",{class:"op-treff op-side"});
   const mal=()=>{const q0=V.q.trim(),r=rettet(q0,igjenF),q=r.q;ut.replaceChildren(...rettLinje(q0,r,iFeltet),...(q?treffListe(q,{A:D.A,F:D.F||[],BB:D.BB,fri:true,oppg:true,kortUt:hit,aapne:apneForel,vent:!D.F||!D.BB}):[intro(mal)]))};
   sok("Søk i alt",mal);kropp.replaceChildren(bryter,ut);mal();hentD(()=>{if(n===nr&&V.q.trim())mal()})}
-/* «Forrige» nede til venstre og «Neste» nede til høyre, bare når oversikten er åpnet fra lista i «Oversikter» (Ingeborg 31. des). Rekkefølgen er lista: fag for fag, alfabetisk, eller bare faget som er valgt der. */
+/* «Forrige» nede til venstre og «Neste» nede til høyre, bare når oversikten er åpnet fra lista i «Oversikter» (avtalt 31. des). Rekkefølgen er lista: fag for fag, alfabetisk, eller bare faget som er valgt der. */
 const ovRekke=fag=>(window.OVFAG||[]).filter(([f])=>!fag||f===fag).flatMap(([,l])=>l.map(k=>window.OVERSIKT.find(o=>o.ord[0]===k)).filter(Boolean).sort((a,b)=>kol.compare(a.n,b.n)));
 function ovBla(o,velg,fag){let L=ovRekke(fag);if(!L.includes(o))L=ovRekke("");const i=L.indexOf(o),
     knapp=(x,r)=>x?el("button",{type:"button",class:r<0?"op-forr":"op-neste",onclick:()=>{velg(x.ord[0]);requestAnimationFrame(()=>{const d=document.querySelector(".op-ovs"),h=d&&d.querySelector("h2");if(d){d.scrollIntoView({block:"start"});h.tabIndex=-1;h.focus({preventScroll:true})}})},text:r<0?"‹ Forrige":"Neste ›"}):"";
   return i<0?"":el("nav",{class:"op-ovn op-nop","aria-label":"Bla mellom oversiktene"},knapp(L[i-1],-1),knapp(L[i+1],1))}
-/* «Oversikter» (Ingeborg 31. des): navnene på alle de korte oversiktene etter fag (window.OVFAG, nederst i oversikt.js), eller dem som passer med søket. Passer én, eller er navnet skrevet helt, vises den åpen. */
+/* «Oversikter» (avtalt 31. des): navnene på alle de korte oversiktene etter fag (window.OVFAG, nederst i oversikt.js), eller dem som passer med søket. Passer én, eller er navnet skrevet helt, vises den åpen. */
 function ovSok(q){const y=q.trim().toLowerCase().replace(/\s+/g," "),w=y.split(" "),fp=forvPar(q);if(fp)return {fp,hel:null,L:[...new Set([fp.p.a,fp.p.b].map(x=>x.o&&ovHel(x.o)).filter(Boolean))]};
   const O=oversikt(q,deler(q)),N=window.OVERSIKT.filter(o=>{const t=" "+ovNavn(o).join(" | ").replace(/[()]/g,"");return w.every(x=>x.length<4?t.includes(" "+x):t.includes(x))}),L=[...new Set([...O,...N])],hel=O.length===1&&(L.length===1||ovNavn(O[0]).includes(y))?O[0]:L.length===1?L[0]:null;
   return {fp:null,hel,L:L.filter(o=>o!==hel).sort((a,b)=>kol.compare(a.n,b.n))}}
@@ -8601,7 +8601,7 @@ function start(nu){const g=les();g.nu={i:0,kr:{},t0:Date.now(),...nu};fase(g.nu,
 const startAlene=s=>spor(()=>start({ids:[s.id],etter:1}));
 /* en runde som pågår, erstattes ikke uten at brukeren velger det */
 function spor(f){const g=les();if(!g.nu||g.nu.fase==="slutt")return f();
-  app.replaceChildren(el("div",{class:"gj os"},el("div",{class:"card"},el("b",{text:"Du har en runde som ikke er ferdig."}),el("p",{class:"hint",text:"Hvis du starter en ny, blir den gamle borte."}),el("div",{class:"gj-knapper"},el("button",{class:"primary",onclick:()=>{lydPa();vis()},text:"Fortsett den gamle"}),el("button",{onclick:()=>{const x=les();x.nu=null;skriv(x);f()},text:"Start en ny"})))));scrollTo(0,0)}
+  app.replaceChildren(el("div",{class:"gj os"},tilb(),el("div",{class:"card"},el("b",{text:"Du har en runde som ikke er ferdig."}),el("p",{class:"hint",text:"Hvis du starter en ny, blir den gamle borte."}),el("div",{class:"gj-knapper"},el("button",{class:"primary",onclick:()=>{lydPa();vis()},text:"Fortsett den gamle"}),el("button",{onclick:()=>{const x=les();x.nu=null;skriv(x);f()},text:"Start en ny"})))));scrollTo(0,0)}
 function fase(nu,f,fra){nu.fase=f;delete nu.rest;if(TID[f])nu.slutt=fra+TID[f];else delete nu.slutt}
 /* neste fase. Når telefonen har vært låst, kan flere faser være over, så fra = tidspunktet forrige fase sluttet. */
 function videre(nu,fra){const siste=nu.i>=nu.ids.length-1,nesteSt=()=>{nu.i++;fase(nu,"les",fra)};
@@ -8680,7 +8680,7 @@ function noter(id,kr,hv,runde){const g=les(),s=st(id),D=dagNr(),o=g.r[id];g.r[id
   deler(s).forEach((x,i)=>{const k=[id,x.i,x.j].join("|");if(!kr[i])g.gl[k]={s:0,d:D+TRINN[0]}});skriv(g);tilSky();return g.h[g.h.length-1].d}
 function slutt(nu){const S=nu.ids.map(id=>({s:st(id),kr:kryss(nu,st(id))})),p=S.reduce((a,x)=>a+sum(x.kr),0),m=S.reduce((a,x)=>a+x.kr.length,0),glemt=m-p,en=S.length===1;setFab("OSKE","Annet",false,"Gi tilbakemelding");
   const g=les();if(g.nu&&g.nu.fase==="slutt"){g.nu=null;skriv(g)}
-  app.replaceChildren(el("div",{class:"gj os"},el("div",{class:"card gj-pas"},el("p",{class:"gj-res",text:nu.sm&&en?"Stasjonen er ferdig":en?S[0].s.t:"Prøve-OSKE er ferdig"}),el("h2",{class:"gj-dx",tabindex:"-1",text:poeng(p,m)}),
+  app.replaceChildren(el("div",{class:"gj os"},tilb(),el("div",{class:"card gj-pas"},el("p",{class:"gj-res",text:nu.sm&&en?"Stasjonen er ferdig":en?S[0].s.t:"Prøve-OSKE er ferdig"}),el("h2",{class:"gj-dx",tabindex:"-1",text:poeng(p,m)}),
     en?"":el("ul",{class:"os-res"},S.map(x=>el("li",{},el("span",{text:x.s.t}),el("b",{text:poeng(sum(x.kr),x.kr.length)})))),
     nu.sm?el("p",{text:"Resultatet er ikke lagret på denne enheten. La studenten skanne koden eller åpne lenken for å ta det med seg."}):el("p",{class:"hint",text:glemt?`${ant(glemt,"sjekkpunkt","sjekkpunkter")} du ikke krysset av, kommer tilbake under «Repeter», første gang i morgen.`:"Du fikk med deg alt."}),en?punkter(S[0].s,S[0].kr):""),
     nu.sm?delBoks(en?"Resultatet til studenten":"Resultatet for hele runden","#oskeres="+S.map(x=>x.s.id+"."+kode(x.kr)).join(".")):en?refleksjon(nu.hd,"n"):refleksjon((g.h.find(x=>x.r&&x.r===nu.t0)||{}).d,"rn"),
@@ -8782,7 +8782,7 @@ async function lenke(h=location.hash){const m=h.match(/^#oske(res|runde)?=([a-z0
   if(m[1]!=="res"){const rk=D.length>1&&!st(D[D.length-1])&&ROLLE[D[D.length-1]]?D.pop():"";if(!D.every(st)||(!m[1]&&D.length>1)||m[1]&&rk&&rk!=="ps"&&rk!=="se")return ut();m[1]?rundeRolle(D,rk):rk?spill(st(D[0]),rk):rolle(st(D[0]),true);return true}
   const R=[];if(D.length%2)return ut();for(let i=0;i<D.length;i+=2){const s=st(D[i]),kr=s&&lesKode(s,D[i+1]);if(!kr)return ut();R.push({s,kr})}
   const en=R.length===1,alle=R.flatMap(x=>x.kr);setFab(en?"OSKE: "+R[0].s.t:"OSKE","Annet",false,"Gi tilbakemelding om denne stasjonen");
-  boks.replaceChildren(el("div",{class:"card gj-pas"},el("p",{class:"gj-res",text:en?R[0].s.t:"Prøve-OSKE"}),el("h2",{class:"gj-dx",text:poeng(sum(alle),alle.length)}),
+  boks.replaceChildren(tilb(),el("div",{class:"card gj-pas"},el("p",{class:"gj-res",text:en?R[0].s.t:"Prøve-OSKE"}),el("h2",{class:"gj-dx",text:poeng(sum(alle),alle.length)}),
     en?punkter(R[0].s,R[0].kr):"",
     el("p",{class:"hint",text:"Vil du lagre resultatet på denne enheten? Da kommer det som manglet, tilbake under «Repeter»."}),el("div",{class:"gj-knapper"},el("button",{class:"primary",onclick:()=>{const T=Date.now();let d;R.forEach(x=>{d=noter(x.s.id,x.kr,en?"to":"prove",!en&&T)});const g=les();g.med=null;g.sist=null;skriv(g);en?gjennom(d):rundeside(T);toast("Lagret")},text:"Lagre"}),el("button",{onclick:()=>render(),text:"Ikke lagre"}))),
     ...(en?[forklaring(R[0].s)]:R.map(x=>el("details",{class:"card os-mini"},el("summary",{text:`${x.s.t}: ${poeng(sum(x.kr),x.kr.length)}`}),punkter(x.s,x.kr),forklaring(x.s)))));return true}
