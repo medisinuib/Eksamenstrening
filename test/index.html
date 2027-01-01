@@ -11,7 +11,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
-(function(){var V='c5adc2442279',rort=false;function B(){return window.BANKV||''}
+(function(){var V='e208fdeaf182',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -3747,6 +3747,8 @@ body:has(.lk-note.lk-full) .toast{z-index:9300}
 .lk-stille{margin:0 0 14px;padding:14px 16px;border-radius:12px;background:#fff7e6}.lk-stille p{margin:4px 0 10px;max-width:70ch}.fl-gr{display:grid;gap:14px;align-items:start}.fl-side{display:grid;gap:14px}.fl .fl-forb{margin-bottom:14px}.fl-forb .lk-utkast{margin:10px 0}.fl-tider{margin-bottom:14px!important}.fl-tider>div{display:flex;flex-wrap:wrap;gap:8px}.fl-tider .hint{margin:0 0 8px!important}.fl-tid{display:inline-flex;align-items:center;min-height:40px;padding:4px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:.9rem;font-weight:400}.fl-tid[aria-current]{background:#ece9f3;font-weight:600}.fl-boks{margin:0;padding:16px 18px}.fl-boks h3{margin:0;font-size:1rem}.fl-boks .hint{margin:4px 0 12px}.fl-boks .hint:last-child{margin-bottom:0}
 .op-rk .lk-note:not(.lk-full){border:none;padding:0;margin:0}.op-rk .lk-rich{min-height:80px}
 .fl .lk-note:not(.lk-full){border-top:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:0;min-width:0}.fl .lk-note:not(.lk-full) .lk-sec[data-sec=sum] .lk-rich{min-height:190px}
+/* like høye kolonner: er boksene til høyre høyere enn notatet, vokser feltet for oppsummering */
+@media (min-width:900px){.fl-gr{align-items:stretch}.fl-side{align-content:start}.fl .lk-note:not(.lk-full){display:flex;flex-direction:column}.fl .lk-note:not(.lk-full)>.lk-cols{flex:1 0 auto;display:flex;flex-direction:column}.fl .lk-note:not(.lk-full) .lk-sec[data-sec=sum]{flex:1 0 auto;display:flex;flex-direction:column}.fl .lk-note:not(.lk-full) .lk-sec[data-sec=sum] .lk-secbody{flex:1 0 auto;display:flex;flex-direction:column}.fl .lk-note:not(.lk-full) .lk-sec[data-sec=sum] .lk-rich{flex:1 0 auto}}
 @media (min-width:900px){.fl-gr{grid-template-columns:minmax(0,1fr) 222px}.fl .lk-note:not(.lk-full) .lk-ntool-top{gap:3px}.fl .lk-note:not(.lk-full) .lk-ntool .lk-tool{padding:0 6px}.fl .lk-note:not(.lk-full){padding:14px}.fl .lk-note:not(.lk-full) .lk-hsel{max-width:116px}}
 #app:has(>.fl)>:is(.fbinfo,.movedtip,.discl){display:none}
 .lk-utkast{margin:4px 0 12px;padding:8px 14px;border:1px solid var(--line);border-radius:12px}.lk-utkast summary{cursor:pointer;font-weight:600;font-size:.9rem;min-height:32px;display:flex;align-items:center}.lk-utkast summary::before{content:"›";margin-right:8px;transition:transform .12s}.lk-utkast[open] summary::before{transform:rotate(90deg)}.lk-utkast summary::-webkit-details-marker{display:none}.lk-note.lk-full .lk-utkast{flex:none;max-height:40vh;overflow:auto}
@@ -6857,6 +6859,7 @@ vondt i ryggen>ryggsmerter
 vondt i nakken>nakkesmerter
 vondt i kneet>knesmerter
 vondt i skulderen>skuldersmerter
+skulderplager>skuldersmerter
 vondt i brystet>brystsmerter
 vondt i hodet>hodepine
 magesmerter=abdominalsmerter
@@ -7333,7 +7336,11 @@ function oversikt(q,w){const y=q.trim().toLowerCase().replace(/\s+/g," "),S=new 
   /* halvskrevet: alle oversikter der navnet, et søkeord eller et synonym begynner med det som er skrevet. Er det én, vises den. Er det flere, velger man (ovValg). */
   return y.length<3?[]:alle.filter(o=>ovNavn(o).some(x=>x.startsWith(y)))}
 /* bildene i oversikten søket gir, er alltid med under «Bilder», også når ordet ikke står i bildeteksten («sars»: CT av covid-19) (avtalt 31. des) */
-function ovBilder(q,w){if(!NOTAT()||!window.OVERSIKT)return new Set;const fp=forvPar(q),L=fp?[fp.p.a,fp.p.b].map(x=>x.o&&ovHel(x.o)).filter(Boolean):oversikt(q,w);return new Set(fp||L.length===1?L.flatMap(o=>(o.b||[]).map(i=>[].concat(i)[0])):[])}
+function ovBilder(q,w){if(!NOTAT()||!window.OVERSIKT)return new Set;const fp=forvPar(q),L=fp?[fp.p.a,fp.p.b].map(x=>x.o&&ovHel(x.o)).filter(Boolean):oversikt(q,w);const S=new Set(fp||L.length===1?L.flatMap(o=>(o.b||[]).map(i=>[].concat(i)[0])):[]);
+  /* bildene på siden til en forelesning er også med: når søket er navnet på forelesningen, og når forelesningen bare handler om den ene oversikten */
+  const y=q.trim().toLowerCase().replace(/\s+/g," "),o1=!fp&&L.length===1?L[0].ord[0]:"",F=Object.entries((window.KOBLING||{}).f||{}),N=y.length>4?F.filter(([d])=>{const t=forelNv(d);return t===y||t.startsWith(y)||t.endsWith(" "+y)}):[];
+  for(const [d,x] of F)if(o1&&x[0].length===1&&x[0][0]===o1||N.length<3&&N.some(n=>n[0]===d))x[1].forEach(i=>S.add(i));return S}
+const forelNv=d=>d.replace(/^-/,"").toLowerCase().replace(/^(lungemedisin - |fagdag |forelesning: |foredrag om |tbl -? ?)/,"").replace(/\s+/g," ");
 /* nøyaktig navnet eller et av søkeordene, slik det er skrevet */
 function ovHel(q){const y=q.trim().toLowerCase().replace(/\s+/g," "),A=window.OVERSIKT||[];return A.find(o=>o.n.toLowerCase()===y)||A.find(o=>o.ord.includes(y))}
 /* er teksten navnet på en oversikt, eller starten på et? Da er det ikke en skrivefeil */
@@ -7503,8 +7510,9 @@ function forelBokser(it){const F=(window.KOBLING||{}).f||{},L=(it.ds.length?it.d
     ut.ov=el("div",{class:"card fl-boks","data-b":"Oversikt"},el("h3",{text:O.length===1?"Kort oversikt":"Korte oversikter"}),l)}
   if(I.length){const G=el("div",{class:"fl-bi"});ut.bi=el("div",{class:"card fl-boks","data-b":"Bilder"},el("h3",{text:"Bilder"}),G);BILDER.bank().then(B=>{const X=I.map(i=>B&&B.get(i)).filter(x=>x&&!x.ut);if(!X.length)return ut.bi.remove();
     const stor=nr=>BILDER.stort({dataset:{bilde:X[nr].id},src:X[nr].f,alt:X[nr].n,closest:()=>null,serie:X,nr});
-    G.append(...X.slice(0,4).map((x,nr)=>el("button",{type:"button",class:"bb-valg","aria-label":`Vis «${x.n}» stort`,title:x.n,onclick:()=>stor(nr)},el("span",{class:"bb-ram"},el("img",{src:x.m,alt:"",decoding:"async"})),el("span",{class:"bb-navn",text:x.n}))));
-    if(X.length>4)ut.bi.append(el("button",{type:"button",class:"link fl-mer",onclick:()=>stor(4),text:`Se ${X.length-4} til`}))})}
+    const rut=(x,nr)=>el("button",{type:"button",class:"bb-valg","aria-label":`Vis «${x.n}» stort`,title:x.n,onclick:()=>stor(nr)},el("span",{class:"bb-ram"},el("img",{src:x.m,alt:"",decoding:"async"})),el("span",{class:"bb-navn",text:x.n}));
+    G.append(...X.slice(0,2).map(rut));
+    if(X.length>2){const kn=el("button",{type:"button",class:"link fl-mer","aria-expanded":"false",onclick:()=>{const apen=G.children.length>2;if(apen)[...G.children].slice(2).forEach(x=>x.remove());else G.append(...X.slice(2).map((x,i)=>rut(x,i+2)));kn.setAttribute("aria-expanded",String(!apen));kn.textContent=apen?"Vis mer":"Vis mindre";if(apen&&kn.getBoundingClientRect().top<70)kn.scrollIntoView({block:"center"})},text:"Vis mer"});ut.bi.append(kn)}})}
   return ut}
 /* knappen som åpner vinduet. liten = bare ikonet, brukt inne i oppgavesett og flashkort */
 function knapp(liten){const b=el("button",{class:liten?"ghost op-lup":"slaa","aria-label":"Slå opp","aria-keyshortcuts":TASTMAC?"Meta+K":"Control+K",title:(NOTAT()?"Slå opp ord, forelesninger, notater, flashkort og oppgaver":"Slå opp ord, flashkort og oppgaver")+(matchMedia("(pointer:fine)").matches?". Hurtigtast: "+TAST:""),onclick:liten?()=>panel():apneSok});b.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>';if(!liten)b.append(el("span",{text:"Slå opp"}));return b}
