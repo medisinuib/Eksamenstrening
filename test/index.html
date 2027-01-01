@@ -11,7 +11,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
-(function(){var V='e208fdeaf182',rort=false;function B(){return window.BANKV||''}
+(function(){var V='e4babf7d875d',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -7338,7 +7338,7 @@ function oversikt(q,w){const y=q.trim().toLowerCase().replace(/\s+/g," "),S=new 
 /* bildene i oversikten søket gir, er alltid med under «Bilder», også når ordet ikke står i bildeteksten («sars»: CT av covid-19) (avtalt 31. des) */
 function ovBilder(q,w){if(!NOTAT()||!window.OVERSIKT)return new Set;const fp=forvPar(q),L=fp?[fp.p.a,fp.p.b].map(x=>x.o&&ovHel(x.o)).filter(Boolean):oversikt(q,w);const S=new Set(fp||L.length===1?L.flatMap(o=>(o.b||[]).map(i=>[].concat(i)[0])):[]);
   /* bildene på siden til en forelesning er også med: når søket er navnet på forelesningen, og når forelesningen bare handler om den ene oversikten */
-  const y=q.trim().toLowerCase().replace(/\s+/g," "),o1=!fp&&L.length===1?L[0].ord[0]:"",F=Object.entries((window.KOBLING||{}).f||{}),N=y.length>4?F.filter(([d])=>{const t=forelNv(d);return t===y||t.startsWith(y)||t.endsWith(" "+y)}):[];
+  const y=q.trim().toLowerCase().replace(/\s+/g," "),o1=!fp&&L.length===1?L[0].ord[0]:"",F=Object.entries((window.KOBLING||{}).f||{}),N=y.length>4?F.filter(([d])=>{const t=forelNv(d);return t===y||t.startsWith(y)}):[];
   for(const [d,x] of F)if(o1&&x[0].length===1&&x[0][0]===o1||N.length<3&&N.some(n=>n[0]===d))x[1].forEach(i=>S.add(i));return S}
 const forelNv=d=>d.replace(/^-/,"").toLowerCase().replace(/^(lungemedisin - |fagdag |forelesning: |foredrag om |tbl -? ?)/,"").replace(/\s+/g," ");
 /* nøyaktig navnet eller et av søkeordene, slik det er skrevet */
