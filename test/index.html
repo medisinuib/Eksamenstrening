@@ -11,7 +11,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
-(function(){var V='e4babf7d875d',rort=false;function B(){return window.BANKV||''}
+(function(){var V='5820f2fc9a70',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -1011,7 +1011,8 @@ const somKI=s=>String(s).replace(/er Claudes\b/g,"er laget av KI").replace(/\(Cl
 function delFeil(f,valgt){const D=f.split(/(?:<br\s*\/?>\s*)*<b>Hvorfor de andre er feil:?<\/b>/);if(EMNE==="med5"||D.length!==2)return {tekst:f};
   const L=D[1].split(/(?:<br\s*\/?>\s*)+(?=<b>[A-Z]:<\/b>)/).map(x=>x.replace(/^(?:<br\s*\/?>|\s)+|(?:<br\s*\/?>|\s)+$/g,"")).filter(Boolean);if(!L.length||!L.every(x=>/^<b>[A-Z]:<\/b>/.test(x)))return {tekst:f};
   const min=valgt&&L.find(x=>x[3]===valgt),R=L.filter(x=>x!==min);
-  return {tekst:D[0]+(min?`<br /><br /><b>Hvorfor ${valgt} er feil:</b> ${min.replace(/^<b>.:<\/b>\s*/,"")}`:""),resten:R.join("<br />"),navn:min?"Hvorfor de andre også er feil":"Hvorfor de andre er feil"}}
+  const sann=L.some(x=>/^<b>.:<\/b>\s*Riktig[.,]/.test(x)); /* spørsmålet er «hva er feil?», så de andre påstandene er riktige */
+  return {tekst:D[0]+(min?`<br /><br /><b>${sann?`Om svar ${valgt}`:`Hvorfor ${valgt} er feil`}:</b> ${min.replace(/^<b>.:<\/b>\s*/,"").replace(/^Riktig\.\s*/,"Påstanden er riktig. ")}`:""),resten:R.join("<br />"),navn:sann?"Om de andre svarene":min?"Hvorfor de andre også er feil":"Hvorfor de andre er feil"}}
 /* rad som åpner noe: mørk tekst og pil til høyre. Lilla er bare for fanene og «Øv på dette». */
 const ovRad=(foran,navn,f)=>el("button",{type:"button",class:"ov-rad",onclick:f},el("span",{},foran,navn?el("b",{text:navn}):""),el("span",{class:"ov-pil","aria-hidden":"true",text:"›"}));
 /* Liten boks etter svaret: oversikten og bildet oppgaven er koblet til for hånd (kov og kbi i banken). bb = oppgaven er laget til et bilde fra bildebanken, og da vises kilden her. */
@@ -1028,17 +1029,21 @@ function koblBoks(q){if(EMNE==="med5"||!window.OPPSLAG||!window.BILDER||document
 /* under resultatet: oversiktene til det man bommet på, høyst tre. De man bommet mest på, først. */
 function bomOversikt(missed){if(EMNE==="med5"||!window.OPPSLAG)return null;const N=new Map();for(const m of missed){const k=(shared.get(m.id)||{}).kov;if(k&&OPPSLAG.ovNavnet(k))N.set(k,(N.get(k)||0)+1)}
   const L=[...N].sort((a,b)=>b[1]-a[1]).slice(0,3);return L.length?el("div",{class:"card kobl-les"},el("h2",{text:"Les om det du bommet på"}),L.map(([k])=>ovRad("",OPPSLAG.ovNavnet(k),()=>OPPSLAG.visOversikt(k,"Tilbake til resultatet")))):null}
+/* kildetall i forklaringen (q.kt fra kildetall_inn.py): merker (to private tegn rundt tallene) settes inn i teksten og blir til knapper når ruten er tegnet. Er fasiten endret siden byggingen, vises ingen tall. */
+const ktFra=q=>{if(!q.kt||!window.OPPSLAG)return -1;const f=String(q.fasit||""),h=String((shared.get(q.id)||q).fasit||"");return q.kt.l===h.length&&h.endsWith(f)?h.length-f.length:-1},harTall=q=>ktFra(q)>=0; /* «Riktig svar: A» øverst kan være tatt bort, så plassene flyttes like mye */
+function medTall(q){let f=String(q.fasit||""),ut="",p=0;const d=ktFra(q);if(d>=0){for(const [i,n] of q.kt.t){if(i<d)continue;ut+=f.slice(p,i-d)+"\uE000"+n+"\uE001";p=i-d}f=ut+f.slice(p)}return f.replace(KILDE_RE,"")}
+function tallBoks(q,b){const KI=OPPSLAG.ovKilder({k:q.kt.k.map(([n,u])=>[n,u||""])},false);const W=document.createTreeWalker(b,4),N=[];while(W.nextNode())if(W.currentNode.data.includes("\uE000"))N.push(W.currentNode);for(const n of N)n.replaceWith(...n.data.split(/(\uE000[\d,]+\uE001)/).flatMap(s=>s[0]==="\uE000"?KI.tekst("["+s.slice(1,-1)+"]"):s?[s]:[]));b.querySelectorAll(".op-sup").forEach(OPPSLAG.holdSammen);return KI.boks}
 function fasitBox(q,o={}){
   {const t=document.querySelector(".qtitle");if(t)t.textContent=q.title}
   const b=el("div",{class:"fasit"},el("h3",{text:q.offisiell?"Fasit":"Fasit (laget av KI)"}));
   if(q.fasitKilde)b.append(el("p",{class:"hint",style:"margin:0 0 8px"},q.offisiell?el("b",{text:somKI(q.fasitKilde)}):el("span",{text:somKI(q.fasitKilde)})));
-  const F=delFeil(markQ({...q,fasit:String(q.fasit||"").replace(KILDE_RE,"")}),o.valgt);
+  const F=delFeil(markQ({...q,fasit:medTall(q)}),o.valgt);
   b.append(glossify(paras(somKI(F.tekst)||"Fant ingen fasit på denne oppgaven.")));
   if(F.resten)b.append(el("details",{class:"figtog hvorfor"},el("summary",{text:F.navn}),glossify(paras(somKI(F.resten)))));
   const ut=slikTest(q);if(ut)b.append(ut);
   const figs=(q.fimg||[]).map(f=>el("figure",{class:"fimg"},el("a",{href:f.src,target:"_blank",rel:"noopener"},el("img",{src:f.src,loading:"lazy",alt:"Figur av hormonaksen"})),f.cap?(()=>{const c=el("figcaption");c.innerHTML=f.cap;return glossify(c)})():null));
   if(figs.length){const ds=b.querySelectorAll("details:not(.sliktest):not(.hvorfor)");const d=ds.length?ds[ds.length-1]:null;if(d)d.append(...figs);else{const t=el("details",{class:"figtog"},el("summary",{text:"Figur: hormonaksen"}));t.append(...figs);b.append(t)}}
-  const ki=kildeOppg(q);if(ki)b.append(ki);
+  const ki=harTall(q)?tallBoks(q,b):kildeOppg(q);if(ki)b.append(ki);
   const kl=kompLinks(q.tema);if(kl)b.append(kl);
   const ko=o.bare?null:koblBoks(q);if(ko){const f=document.createDocumentFragment();f.append(b,ko);return f} /* under fasiten, ikke inne i den */
   return b;
@@ -7576,7 +7581,7 @@ document.head.append(el("style",{text:`
 /* i vinduet er det smalt også på PC: bildene under teksten, og overskriften over svaret */
 .op-panel:focus{outline:none}.op-panel:not(.stor) .op-ovs.medb{display:block}.op-panel:not(.stor) .op-ovs dl>div{display:block}.op-panel:not(.stor) .op-ovs.medb>.op-ovbi,.op-panel:not(.stor) .op-ovs.medb>.op-ovbi:last-child{flex-direction:row;margin:4px 0 10px}.op-panel:not(.stor) .op-ovs.medb .op-ovbi .bb-valg{flex:1 1 0;width:auto}
 `}));
-window.OPPSLAG={visForskjell,forvNavn,visOversikt,forelTil,forelBokser,ovLenke,ovNavnet,ovOppg,ovHel,bla:(r,bare)=>!!pil&&pil(r,bare),panel,knapp,render,notater:notatside,ordliste,finnOrd,TAST,rettet,kortSett,staarFor,samme,forvPar,ovSok,bilderFor:q=>finnBilde(q,D.BB||[]).map(x=>x.id)};
+window.OPPSLAG={ovKilder,holdSammen,visForskjell,forvNavn,visOversikt,forelTil,forelBokser,ovLenke,ovNavnet,ovOppg,ovHel,bla:(r,bare)=>!!pil&&pil(r,bare),panel,knapp,render,notater:notatside,ordliste,finnOrd,TAST,rettet,kortSett,staarFor,samme,forvPar,ovSok,bilderFor:q=>finnBilde(q,D.BB||[]).map(x=>x.id)};
 })();
 
 </script>
