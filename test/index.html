@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
-(function(){var V='38dfcb5ca74b',rort=false;function B(){return window.BANKV||''}
+(function(){var V='6b7442764953',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -2070,7 +2070,7 @@ function mgSelect(big){
 /* én linje over timeplanen. Fremgangen per tema står under «Alle forelesninger». */
 function ukelinje(){
   const v=visible().filter(it=>it.count),T=todayStr();if(!v.length)return "";
-  if(T<v[0].d&&!LK.wk&&!LK.allSem){const d=D(v[0].d);return el("p",{class:"hint lk-uke",text:`Forelesningene starter ${DN[d.getDay()]} ${d.getDate()}. ${MN[d.getMonth()]}.`})}
+  if(T<v[0].d&&!LK.wk&&!LK.allSem)return ""; /* før semesteret: ingen linje (Ingeborg 31. des) */
   const w=curWeekStart(),l=LK.allSem?v:v.filter(it=>weekKey(it.d)===w);
   return l.length?el("p",{class:"hint lk-uke",text:`${LK.allSem?"Hele semesteret":w===weekKey(T)?"Denne uka":"Uke "+isoWeek(D(w))}: ${l.filter(checked).length} av ${l.length} krysset av`}):""}
 function bar(a,b,cls){return el("div",{class:"lk-bar "+(cls||"")},el("i",{style:`width:${b?100*a/b:0}%`}))}
