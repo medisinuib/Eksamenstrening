@@ -11,7 +11,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
-(function(){var V='031f5ce98847',rort=false;function B(){return window.BANKV||''}
+(function(){var V='980c087417cd',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -3848,7 +3848,7 @@ function tegnSide(){const it=FL.it=(LK.items||[]).find(x=>x.id===FL.it.id)||FL.i
   app.style.minHeight="";scrollTo(0,y);
   if(n&&window.FLASH)FLASH.load().then(()=>{const l=FLASH.fraOppgaver(it.ds);if(!l.length||!ord.isConnected)return;ord.hidden=false;setTimeout(snarv);
     ord.append(el("h3",{text:"Flashkort"}),el("p",{class:"hint",text:l.length+" flashkort med ord fra oppgavene."}),el("button",{"aria-label":"Øv på dette, flashkort",onclick:()=>{lagre();FLASH.start("f:"+JSON.stringify(it.ds),it.t)},text:"Øv på dette"}))}).catch(()=>{})}
-window.LEKW={get flId(){return FL?FL.it.id:null},flTil(id,fra){const it=(LK.items||[]).find(x=>x.id===id);if(!it)return STRUKTUR.til("lek");lagre();FL=null;HOME=fra||"lek";apne(it)},get fra(){return FL&&FL.fra!=="fl"?FL.fra:"lek"},hasNote,practise,lagre,timeplan(){lagre();renderLek()},alle(){lagre();renderLek(false,"alle")},sub(k){LK.sub=k},bar:subTabs,checked,ck,mgSelect,dayLab,hm,isoWeek,D,weekKey,todayStr,nowStr,uncertain,get mg(){return ST.mg},notes:()=>LK.notes,
+window.LEKW={angre:angreLinje,get flId(){return FL?FL.it.id:null},flTil(id,fra){const it=(LK.items||[]).find(x=>x.id===id);if(!it)return STRUKTUR.til("lek");lagre();FL=null;HOME=fra||"lek";apne(it)},get fra(){return FL&&FL.fra!=="fl"?FL.fra:"lek"},hasNote,practise,lagre,timeplan(){lagre();renderLek()},alle(){lagre();renderLek(false,"alle")},sub(k){LK.sub=k},bar:subTabs,checked,ck,mgSelect,dayLab,hm,isoWeek,D,weekKey,todayStr,nowStr,uncertain,get mg(){return ST.mg},notes:()=>LK.notes,
   get stille(){return LK.dbok?null:notesStille()},
   async items(){await Promise.all([loadData(!LK.items),notesKlar()]);if(!LK.items)return null;if(LK.builtN!==BANK.length)build();return visible()},
   /* oppgavene fra forelesninger som er ferdige, eller som er krysset av */
@@ -7935,6 +7935,22 @@ async function dagens(){await FLASH.load();const K=[...new Map(FLASH._D.tema.fla
 function svakest(){const R=temaer().filter(r=>r.p!=null).sort((a,b)=>a.p-b.p).slice(0,3);
   return kort("Svakeste temaer",R.length?R.map(r=>el("div",{class:"wg-sv"},el("span",{},el("b",{text:utenNr(r.t)}),el("span",{class:"wg-rom",text:`${proc(r.p)} riktig på siste forsøk`})),P6?el("button",{class:"link id-ov","aria-label":"Øv på dette: "+utenNr(r.t),onclick:()=>ov(r),text:"Øv på dette"}):el("button",{"aria-label":"Øv på "+utenNr(r.t),onclick:()=>ov(r),text:"Øv"}))):hint("Temaene kommer hit når du har gjort minst fem oppgaver i et tema."))}
 
+/* «Min sjekkliste»: store «sjekk» = [{i:id,x:tekst,k:krysset 0/1,t:sist endret}]. Ingenting skjer av seg selv neste dag.
+   Et slettet punkt blir stående som {i,t,d:1} i 90 dager, så det ikke kommer tilbake fra en annen enhet. Leses på nytt før hver endring, for en annen fane kan ha skrevet. */
+const sjAlt=()=>{const v=store.get("sjekk",[]);return Array.isArray(v)?v.filter(x=>x&&x.i):[]},sjVis=()=>sjAlt().filter(x=>!x.d);
+function sjEndre(f){const g=Date.now()-90*864e5;store.set("sjekk",f(sjAlt(),Date.now()).filter(x=>!x.d||x.t>g))}
+let sjTekst="",sjSkriver=false; /* det som er skrevet, og om man står i feltet, overlever at siden tegnes på nytt */
+function sjekk(navn){const ul=el("ul",{class:"sj-l"}),tom=hint("Lista er tom."),
+    slett=(I,t)=>{const A=sjVis().filter(x=>I.includes(x.i));if(!A.length)return;sjEndre((V,n)=>V.map(x=>I.includes(x.i)?{i:x.i,t:n,d:1}:x));tegn();inn.focus({preventScroll:true});
+      L.angre(t,()=>{const M=new Map(A.map(x=>[x.i,x]));sjEndre((V,n)=>[...V.filter(x=>!M.has(x.i)),...A.map(x=>({...x,t:n}))].sort((a,b)=>a.i<b.i?-1:1));redraw()})},
+    inn=el("input",{class:"sj-inn",type:"text",maxlength:"200",autocomplete:"off",enterkeyhint:"done","aria-label":"Nytt punkt på sjekklista",placeholder:"Skriv et punkt",oninput:()=>{sjTekst=inn.value},onfocus:()=>{sjSkriver=true},onblur:()=>setTimeout(()=>{if(inn.isConnected)sjSkriver=false})}),
+    skjema=el("form",{class:"sj-ny",onsubmit:e=>{e.preventDefault();const x=inn.value.trim();if(x){sjEndre((V,n)=>[...V,{i:n.toString(36)+Math.random().toString(36).slice(2,6),x,k:0,t:n}]);sjTekst=inn.value="";tegn()}inn.focus({preventScroll:true})}},inn,el("button",{type:"submit",text:"Legg til"})),
+    bunn=el("button",{class:"link wg-l wg-bl",onclick:()=>slett(sjVis().map(x=>x.i),"Sjekklista er tømt."),text:"Tøm lista"}),
+    tegn=()=>{const V=sjVis();tom.hidden=!!V.length;bunn.hidden=!V.length;ul.replaceChildren(...V.map(x=>{const b=el("input",{type:"checkbox",onchange:()=>{li.classList.toggle("pa",b.checked);sjEndre((A,n)=>A.map(y=>y.i===x.i?{...y,k:b.checked?1:0,t:n}:y))}}),
+      li=el("li",{class:x.k?"pa":""},el("label",{},b,el("span",{text:x.x})),el("button",{class:"sj-x","aria-label":"Ta bort: "+x.x,title:"Ta bort",onclick:()=>slett([x.i],"Punktet er tatt bort."),text:"✕"}));b.checked=!!x.k;return li}))};
+  inn.value=sjTekst;tegn();if(sjSkriver)setTimeout(()=>{if(inn.isConnected&&!inn.closest("[inert]")&&(!document.activeElement||document.activeElement===document.body))inn.focus({preventScroll:true})});
+  return kort(navn,ul,tom,skjema,bunn)}
+
 const W=[ /* type, navn, bred fra start, lag, finnes, gruppe */
   ["idag","Forelesninger i dag",0,L&&tp(idag,true),P6,"Timeplan og forelesninger"],["timeplan","Neste undervisningsdag",0,L&&tp(neste,true),P6],["uke","Timeplan hele uka",1,L&&tp(uka,true),P6],["eksamen","Dager til eksamen",0,L&&tp(eksamen),P6],
   ["kryss","Forelesninger krysset av",0,L&&tp(kryss,true),P6],["igjen","Ikke krysset av ennå",0,L&&tp(igjen,true),P6],["notater","Siste notater",0,L&&tp(notater),P6],
@@ -7942,6 +7958,7 @@ const W=[ /* type, navn, bred fra start, lag, finnes, gruppe */
   ["total","Totalprosent",0,()=>{const p=pool();return totCard(p,totSets(p))},true],["anbefalt","Anbefalt nå",0,()=>!P6?recCard(pool()):halvveis()?anbefalt(pool()):kort("Anbefalt nå",hint("Kommer fra midten av semesteret, når dere har hatt mer undervisning.")),true,0,()=>P6&&!halvveis()],
   ["graf","Graf over nye oppgaver",1,()=>firstChart()||kort("Andel riktig på nye oppgaver",hint("Grafen kommer når du har øvd på nye oppgaver i tre ulike dager.")),true],
   ["sirkel","Sirkeldiagram over temaer",0,sirkel,true],["alle","Alle temaer",1,alle,true],["forsok","Mine eksamensforsøk",0,forsok,true],
+  ["sjekk","Min sjekkliste",0,sjekk,P6,"Sjekkliste"],
   ["rekke","Streak (dager på rad)",0,rekke,true,"Streak"],
   ["flash","Flashkort",0,flash,!!window.FLASH,P6?"Flashkort og spill":"Flashkort"],["flashhist","Flashkort per dag",1,flashhist,!!window.FLASH],
   ["runde","Dagens spill",0,()=>SPILL.widget(),P6] /* spill.js lastes etter denne filen */,["gjett","Dagens pasient",0,()=>GJETT.widget(kort),P6],
@@ -8110,6 +8127,9 @@ document.head.append(el("style",{text:`
 @media (min-width:900px){body:has(.wg) main{max-width:1080px}.wg-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.wg-w.bred{grid-column:span 2}}
 .wg-grid.rader{grid-template-columns:repeat(6,minmax(0,1fr))}.rader>.wg-w{grid-column:span var(--m)}.rader>.wg-w>.card{height:100%;box-sizing:border-box}@media (min-width:900px){.rader>.wg-w{grid-column:span var(--s)}}@media (max-width:640px){.wg-grid.rader{grid-template-columns:minmax(0,1fr)}.rader>.wg-w{grid-column:auto}}
 @media (max-width:640px){.wg-w.bred{grid-column:auto}.wg-grid{grid-template-columns:minmax(0,1fr)}.wg-br{display:none}.wg-steg .id-kn{flex-basis:auto;margin-left:auto}.wg-steg .wg-ot{flex-basis:150px}.wg-maate .seg{width:100%}.wg-maate .seg button{flex:1 1 auto;padding:6px 8px;font-size:.88rem}.wg-visl span{display:none}.wg-act{align-items:center;gap:12px}.wg-topp{flex-wrap:wrap}.wg-topp label{width:100%}.lk-sub{column-gap:16px}}
+.wg-c>.wg-l[hidden],.wg-bunn>[hidden]{display:none}.sj-l{list-style:none;align-self:stretch;margin:0;padding:0}.sj-l li{display:flex;align-items:flex-start;gap:4px;border-top:1px solid var(--line)}.sj-l li:first-child{border-top:none}.sj-l label{flex:1;min-width:0;display:flex;gap:10px;align-items:flex-start;padding:8px 0;cursor:pointer;line-height:1.4}.sj-l label span{min-width:0;overflow-wrap:anywhere}.sj-l input{flex:none;width:20px;height:20px;margin:1px 0 0;accent-color:#137a4b;cursor:pointer}.sj-l .pa span{text-decoration:line-through;color:var(--muted)}
+.wg-c .sj-x{flex:none;width:36px;min-width:0;min-height:38px;margin:0 -10px 0 0;padding:0;border:0;background:none;box-shadow:none;color:var(--muted);font-size:.85rem}@media (hover:hover){.sj-x{opacity:0}.sj-l li:hover .sj-x,.sj-x:focus-visible{opacity:1}}
+.sj-ny{align-self:stretch;display:flex;gap:8px;margin-top:10px}.sj-ny .sj-inn{flex:1;min-width:0;min-height:42px;box-sizing:border-box;margin:0;padding:6px 12px;font:inherit;font-size:16px;color:inherit;background:#fff;border:1.5px solid #cfc9dc;border-radius:10px}.wg-c .sj-ny button{flex:none;margin:0;min-height:42px;padding:6px 14px;font-size:.92rem}
 `}));
 window.FANER={halvveis,anbefalt,repeterLiten,temaer,pool,utenNr,regnRekke,fri:iso=>fri(nr(iso)),get holder(){return !!holdt},deco,render,redraw,list,idag:idagSide,rad};
 })();
