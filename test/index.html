@@ -11,7 +11,7 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <script>
 /* Sjekker om en nyere versjon er publisert. Laster inn på nytt med én gang hvis brukeren ikke har begynt, ellers vises en knapp. Er noe i gang (.hud), for eksempel en pasient som bare leser i OSKE, lastes det ikke inn på nytt. */
-(function(){var V='980c087417cd',rort=false;function B(){return window.BANKV||''}
+(function(){var V='bc7f831c91ae',rort=false;function B(){return window.BANKV||''}
 ['pointerdown','keydown','touchstart'].forEach(function(e){addEventListener(e,function(){rort=true},{once:true,capture:true})});
 function last(nv){location.replace(location.pathname+'?v='+nv+location.hash)}
 function banner(nv){if(document.getElementById('nyver'))return;var b=document.createElement('button');b.id='nyver';
@@ -9223,7 +9223,7 @@ window.FBCFG={"apiKey": "AIzaSyDrTpAwoiGrEGoxIPH5Z06KOuwUX4LSRxU", "authDomain":
 (function(){
 const CFG=window.FBCFG||null,DEMO=!CFG&&!!window.FBDEMO;
 if(!CFG&&!DEMO)return;
-const KEYS={q:1,sessions:1,resetAt:1,lchk:1,lmg:1};
+const KEYS={q:1,sessions:1,resetAt:1,lchk:1,lmg:1,sjekk:1};
 const WAIT=15e3,MAXWAIT=60e3,PULLGAP=60e3;
 const F={st:DEMO?"demo":"load",user:null,auth:null,db:null,functions:null,sdk:null,t:null,first:0,busy:false,again:false,last:0,pulled:0,applying:false,gone:false,hold:null};
 const RET=(()=>{try{const h=new URLSearchParams(location.hash.slice(1));if(!h.get("state")||!(h.get("id_token")||h.get("error")))return null;
@@ -9249,7 +9249,10 @@ store.set=function(k,v){if(F.gone)return;if(k==="lmg"&&!F.applying)_set("lmgt",D
 /* notatene leses først, resten uten opphold etterpå, og alltid med det andre faner har lagret. Ellers kunne svar gitt i mellomtiden blitt skrevet over. */
 async function local(){const notes=window.LEKSYNC?await LEKSYNC.notes():null;if(!F.gone)hentLagret();const o={q:qhist,s:shist,r:CLOUD.resetAt||0},X=store.get("qx",null);if(X)o.qx=X; /* slettede eksamensforsøk, se mergeQ */
   if(notes){o.chk=store.get("lchk",{});o.mg=store.get("lmg",null);o.mgt=store.get("lmgt",0);o.notes=notes}
-  if(window.OSKE&&OSKE.synk){const h=OSKE.synk.til();if(h.length)o.os=h}return o}
+  if(window.OSKE&&OSKE.synk){const h=OSKE.synk.til();if(h.length)o.os=h}
+  const sj=store.get("sjekk",null);if(Array.isArray(sj)&&sj.length)o.sj=sj;return o}
+/* «Min sjekkliste» (faner.js): den nyeste utgaven av hvert punkt gjelder. Slettede punkter er merket d, så de ikke kommer tilbake. */
+function mergeSj(a,b){const M=new Map();for(const x of [...(Array.isArray(a)?a:[]),...(Array.isArray(b)?b:[])]){if(!x||!x.i)continue;const y=M.get(x.i);if(!y||(x.t||0)>(y.t||0))M.set(x.i,x)}return [...M.values()].sort((x,y)=>x.i<y.i?-1:x.i>y.i?1:0)}
 function mergeChk(a,b){const o=Object.assign({},a||{});for(const[k,v]of Object.entries(b||{}))if(typeof v==="number"&&(!(k in o)||Math.abs(v)>Math.abs(o[k])))o[k]=v;return o}
 /* Den nyeste utgaven av et notat gjelder. Er notatet endret både her og på en annen enhet siden sist de var like, slås de sammen, så ingen tekst blir borte.
    «nsynk» = {u:konto, n:{notat:tidspunktet utgaven på kontoen hadde ved siste synk}}, bare i nettleseren. Mangler det hos en som alt var innlogget, gjelder den nyeste. */
@@ -9261,13 +9264,14 @@ function mergeNotes(a,b){const o=Object.assign({},a||{}),B=sistLike();for(const[
 function merge(R,L){if(!R)return L;const r=Math.max(+R.r||0,L.r||0),X={...R.qx,...L.qx},o={r,q:mergeQ(R.q,L.q,r,X),s:mergeS(R.s,L.s,r)};if(R.qx||L.qx)o.qx=X;
   if(L.chk||R.chk){o.chk=mergeChk(R.chk,L.chk);const ny=(+R.mgt||0)>(L.mgt||0)||(L.mg==null&&R.mg!=null);o.mg=ny?R.mg:L.mg;o.mgt=ny?(+R.mgt||0):(L.mgt||0);o.notes=mergeNotes(R.notes,L.notes)}
   if(L.os||R.os)o.os=window.OSKE&&OSKE.synk?OSKE.synk.slaa(R.os,L.os):R.os||L.os; /* OSKE-forsøkene, bare MED6 */
+  if(L.sj||R.sj)o.sj=mergeSj(R.sj,L.sj);
   return o}
 const sort=x=>x&&typeof x==="object"&&!Array.isArray(x)?Object.keys(x).sort().reduce((a,k)=>(a[k]=sort(x[k]),a),{}):x;
 const same=(a,b)=>JSON.stringify(sort(a))===JSON.stringify(sort(b));
 async function apply(M,L){if(same(M,L))return false;F.applying=true;
   try{if(M.qx)_set("qx",M.qx);CLOUD.resetAt=M.r;_set("resetAt",M.r);qhist=M.q;shist=M.s;store.set("q",qhist);store.set("sessions",shist);
     if(M.chk&&window.LEKSYNC){_set("lchk",M.chk);if(M.mg!=null)_set("lmg",M.mg);_set("lmgt",M.mgt||0);await LEKSYNC.setNotes(M.notes||{})}
-    if(M.os&&window.OSKE&&OSKE.synk)OSKE.synk.fra(M.os)}
+    if(M.os&&window.OSKE&&OSKE.synk)OSKE.synk.fra(M.os);if(M.sj)_set("sjekk",M.sj)}
   finally{F.applying=false}
   return true}
 const pack=async o=>{const js=JSON.stringify(o);return window.CompressionStream?"Z"+b64e(await zip(js)):"J"+js};
@@ -9535,7 +9539,7 @@ function askKeep(){return new Promise(res=>{let v=null;const d=dialog("Du bruker
 const PRIV=[
   ["Du velger selv","Innlogging med Google er frivillig. Uten innlogging lagres alt bare i nettleseren din."],
   ["Hva siden får vite om deg","Siden ber verken om navn eller e-postadresse. Den får bare et unikt ID-nummer, som kjenner deg igjen på enhetene dine."],
-  ["Hva som lagres","Fremgang, avkryssinger, M-gruppe, notater, egne flashkort og OSKE-forsøk med refleksjoner, slik at du får det samme på PC og mobil. Andre studenter kan ikke lese dataene dine"+(DELT?", bortsett fra flashkort du selv velger å dele.":".")],
+  ["Hva som lagres","Fremgang, avkryssinger, M-gruppe, notater, sjekkliste, egne flashkort og OSKE-forsøk med refleksjoner, slik at du får det samme på PC og mobil. Andre studenter kan ikke lese dataene dine"+(DELT?", bortsett fra flashkort du selv velger å dele.":".")],
   ["Hvor det lagres","Oppgave- og notatdataene lagres hos Google i Stockholm. Innlogging og sletting går gjennom Google, som kan behandle tekniske opplysninger i USA eller andre land. Det kan være nettlesertype, feillogger og IP-adresse (nummeret som kobler deg til internett), og det brukes til sikkerhet og feilsøking."],
   ["Hvem som driver siden","Nettsiden drives av én medstudent, som teknisk sett kan se det som er lagret. Det er knyttet til ID-nummeret ditt, ikke til navn eller e-post."],
   ["Sletting","Under «Konto» kan du slette Medisinøving-kontoen, dataene i skyen og dataene i nettleseren du bruker. Google-kontoen din slettes ikke, og data på andre enheter må slettes der.",[
